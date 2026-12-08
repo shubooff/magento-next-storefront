@@ -100,14 +100,33 @@ test("an image's frame and focal point redraw the crop and are kept", async ({ p
   await page.getByLabel(o.focusDown).filter({ visible: true }).fill("80");
   await expect(img).toHaveCSS("object-position", "20% 80%");
 
-  // A click on the field's image picks the point under the pointer (Playwright clicks at whole
-  // pixels, so the point is where the click lands).
+  // A click on the field's image picks the point under the pointer. The point is read from where
+  // the click landed: Playwright clicks at whole pixels, and the field's box can start between two
+  // (on CI's Linux runner it did, and a point predicted from the box was 1% off).
   const area = page.locator('[data-slot="image-focus-area"]').filter({ visible: true });
+  await area.evaluate((el) => {
+    el.addEventListener(
+      "click",
+      (event) => {
+        // `el` is typed as HTML or SVG, so the listener gets a plain Event; a click is a MouseEvent.
+        const { clientX, clientY } = event as MouseEvent;
+        const rect = el.getBoundingClientRect();
+        el.dataset.landed = JSON.stringify([
+          ((clientX - rect.left) / rect.width) * 100,
+          ((clientY - rect.top) / rect.height) * 100,
+        ]);
+      },
+      { once: true },
+    );
+  });
   const box = (await area.boundingBox())!;
-  const x = Math.round(box.width * 0.9);
-  const y = Math.round(box.height * 0.1);
-  await area.click({ position: { x, y } });
-  const picked = `${Math.round((x / box.width) * 100)}% ${Math.round((y / box.height) * 100)}%`;
+  await area.click({
+    position: { x: Math.round(box.width * 0.9), y: Math.round(box.height * 0.1) },
+  });
+  const [across, down] = JSON.parse((await area.getAttribute("data-landed"))!) as [number, number];
+  expect(Math.abs(across - 90)).toBeLessThanOrEqual(2);
+  expect(Math.abs(down - 10)).toBeLessThanOrEqual(2);
+  const picked = `${Math.round(across)}% ${Math.round(down)}%`;
   await expect(img).toHaveCSS("object-position", picked);
 
   await expect(editorControls(page).saveState).toHaveText(en.editor.allSaved, { timeout: 10_000 });

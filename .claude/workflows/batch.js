@@ -74,7 +74,7 @@ const RULES = `Project rules for this task (docs/WORKFLOW.md section 6):
 - Set each issue to In progress, then In review: \`python3 tools/project_item.py <issue> --status "In progress"\`. Never set Done.
 - Add your log entry as its own file, docs/log/<date>-<slug>.md (format in docs/log/README.md), saying how it was verified.
 - Run \`corepack pnpm check:local --commit\` in storefront/ until it is green. CI checks the pull request.
-- Open one pull request with "Closes #N" for each issue and how it was verified, ending with the line "🤖 Generated with [Claude Code](https://claude.com/claude-code)". Commits end with "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>".
+- Open one pull request with "Closes #N" for each issue and how it was verified. No Claude attribution: no "Co-Authored-By" trailer in commits and no "Generated with Claude Code" line in the pull request (.claude/settings.json).
 - If the tools mcp__ccd_pr__bind_pr and mcp__ccd_pr__set_monitor are available, bind the pull request and turn Auto-fix on. If they are not, say so in "problems": the coordinator binds it.
 - Never merge, never push to main, never print a secret or read .env files.`
 
