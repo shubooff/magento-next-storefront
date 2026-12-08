@@ -421,6 +421,7 @@ const PRODUCT_DOCUMENT = graphql(`
           downloadable_product_samples {
             title
             sort_order
+            sample_url
           }
         }
       }

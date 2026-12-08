@@ -234,8 +234,12 @@ describe("toDownloadableOptions", () => {
         { uid: "l3", title: " ", sort_order: 3 },
       ],
       [
-        { title: "Fabric guide", sort_order: 2 },
-        { title: "Preview", sort_order: 1 },
+        {
+          title: "Fabric guide",
+          sort_order: 2,
+          sample_url: "http://shop.test:3000/downloadable/download/sample/sample_id/2/",
+        },
+        { title: "Preview", sort_order: 1, sample_url: "https://elsewhere.example/sample.pdf" },
       ],
     );
     expect(options).toEqual({
@@ -246,7 +250,10 @@ describe("toDownloadableOptions", () => {
         { uid: "l1", title: "Size S" },
         { uid: "l2", title: "Size M" },
       ],
-      samples: ["Preview", "Fabric guide"],
+      samples: [
+        { title: "Preview", path: null },
+        { title: "Fabric guide", path: "/downloadable/download/sample/sample_id/2/" },
+      ],
     });
     expect(toDownloadableOptions(null, 0, [], null).separately).toBe(false);
   });
@@ -458,7 +465,10 @@ const downloadable: DownloadableOptions = {
     { uid: "l1", title: "Size S" },
     { uid: "l2", title: "Size M" },
   ],
-  samples: ["Preview"],
+  samples: [
+    { title: "Preview", path: "/downloadable/download/sample/sample_id/1/" },
+    { title: "Fabric guide", path: null },
+  ],
 };
 
 describe("downloadableState", () => {
@@ -542,7 +552,12 @@ describe("option forms", () => {
     const html = render(downloadable, []);
     expect(html.match(/type="checkbox"/g)).toHaveLength(2);
     expect(html).toContain("+$12.00");
-    expect(html).toContain("Preview");
+    // A sample the storefront serves is a download link (D-145); one it does not, its title alone.
+    expect(html).toMatch(
+      /<a href="\/downloadable\/download\/sample\/sample_id\/1\/" download=""[^>]*>Preview<\/a>/,
+    );
+    expect(html).toContain("Fabric guide");
+    expect(html).not.toMatch(/<a[^>]*>Fabric guide/);
   });
 });
 

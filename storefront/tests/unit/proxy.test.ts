@@ -74,6 +74,20 @@ describe("before Magento", () => {
     });
   });
 
+  it("passes Magento's sample file paths through unchanged and 404s any other download (D-145)", async () => {
+    expect(await run("/downloadable/download/sample/sample_id/1/")).toMatchObject({
+      rewrite: "/default/downloadable/download/sample/sample_id/1/",
+    });
+    expect(await run("/downloadable/download/linkSample/link_id/2/")).toMatchObject({
+      rewrite: "/default/downloadable/download/linkSample/link_id/2/",
+    });
+    // Any other download path goes on like any path: Magento has no such URL, so a 404.
+    expect(await run("/downloadable/download/link/id/abc123")).toMatchObject({
+      rewrite: "/default/not-found-page",
+    });
+    expect(routes.paths).toEqual(["downloadable/download/link/id/abc123"]);
+  });
+
   it("rewrites the home page and code-owned paths without asking Magento", async () => {
     expect(await run("/")).toMatchObject({ rewrite: "/default" });
     expect(await run("/cart")).toMatchObject({ rewrite: "/default/cart" });

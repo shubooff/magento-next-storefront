@@ -1,4 +1,5 @@
 import { HEX_COLOUR, toBreadcrumbs, toProductTile } from "@/lib/catalog/listing";
+import { sampleUrlPath } from "@/lib/downloads/request";
 import type {
   AttributeMetadata,
   BundleInput,
@@ -503,11 +504,13 @@ type MagentoDownloadableLink = {
 type MagentoDownloadableSample = {
   readonly title: string | null;
   readonly sort_order: number | null;
+  readonly sample_url?: string | null;
 } | null;
 
 /**
  * A downloadable product's links (spec 03, section 4.1) and samples in Magento's sort order:
  * checkboxes when the links are bought separately, otherwise the list of what the product grants.
+ * A sample's URL, on the storefront's host, becomes its storefront path (D-145).
  */
 export function toDownloadableOptions(
   title: string | null | undefined,
@@ -528,7 +531,10 @@ export function toDownloadableOptions(
     samples: (samples ?? [])
       .flatMap((sample) => (sample?.title?.trim() ? [sample] : []))
       .sort(bySortOrder)
-      .map((sample) => sample.title?.trim() ?? ""),
+      .map((sample) => ({
+        title: sample.title?.trim() ?? "",
+        path: sampleUrlPath(sample.sample_url),
+      })),
   };
 }
 

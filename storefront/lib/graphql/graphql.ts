@@ -1578,7 +1578,7 @@ export type ProductQuery = { products: { items: Array<
             | { code: string, selected_options: Array<{ label: string } | null> }
             | { value: string, code: string }
            | null> } | null }
-      | { __typename: 'DownloadableProduct', links_title: string | null, links_purchased_separately: number | null, uid: string, sku: string | null, name: string | null, url_key: string | null, meta_title: string | null, meta_description: string | null, stock_status: ProductStockStatus | null, downloadable_product_links: Array<{ uid: string, title: string | null, sort_order: number | null } | null> | null, downloadable_product_samples: Array<{ title: string | null, sort_order: number | null } | null> | null, image: { url: string | null, label: string | null } | null, media_gallery: Array<
+      | { __typename: 'DownloadableProduct', links_title: string | null, links_purchased_separately: number | null, uid: string, sku: string | null, name: string | null, url_key: string | null, meta_title: string | null, meta_description: string | null, stock_status: ProductStockStatus | null, downloadable_product_links: Array<{ uid: string, title: string | null, sort_order: number | null } | null> | null, downloadable_product_samples: Array<{ title: string | null, sort_order: number | null, sample_url: string | null } | null> | null, image: { url: string | null, label: string | null } | null, media_gallery: Array<
           | { __typename: 'ProductImage', url: string | null, label: string | null, position: number | null, disabled: boolean | null }
           | { __typename: 'ProductVideo', url: string | null, label: string | null, position: number | null, disabled: boolean | null }
          | null> | null, description: { html: string } | null, short_description: { html: string } | null, content_block: { block_id: number | null, identifier: string | null, blocks_json: string | null, blocks_version: number | null } | null, categories: Array<{ uid: string, name: string | null, url_path: string | null, level: number | null, breadcrumbs: Array<{ category_uid: string, category_name: string | null, category_url_path: string | null } | null> | null } | null> | null, custom_attributesV2: { items: Array<
@@ -3629,6 +3629,7 @@ export const ProductDocument = new TypedDocumentString(`
         downloadable_product_samples {
           title
           sort_order
+          sample_url
         }
       }
     }
