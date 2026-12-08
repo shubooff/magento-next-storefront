@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "77052b12d1f176b5d3b730ee8c11af28",
+    "content-hash": "325aba3ee179f21c0971e9ba4ada959a",
     "packages": [
         {
             "name": "2tvenom/cborencode",
@@ -21966,16 +21966,16 @@
         },
         {
             "name": "shubo/module-sample-catalog",
-            "version": "v0.3.1",
+            "version": "v0.3.2",
             "source": {
                 "type": "git",
                 "url": "git@github.com:shubooff/magento2-sample-catalog.git",
-                "reference": "044a591738312f82ca7aae2e3d8bba83b50b722c"
+                "reference": "0f78bedb9065e99bd8fb1c5c72ff5682f0f0084a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/shubooff/magento2-sample-catalog/zipball/044a591738312f82ca7aae2e3d8bba83b50b722c",
-                "reference": "044a591738312f82ca7aae2e3d8bba83b50b722c",
+                "url": "https://api.github.com/repos/shubooff/magento2-sample-catalog/zipball/0f78bedb9065e99bd8fb1c5c72ff5682f0f0084a",
+                "reference": "0f78bedb9065e99bd8fb1c5c72ff5682f0f0084a",
                 "shasum": ""
             },
             "require": {
@@ -22021,10 +22021,10 @@
             ],
             "description": "Shubo_SampleCatalog: the demo fashion and apparel catalogue of magento-next-storefront, with idempotent install and verify commands. Never for a real shop.",
             "support": {
-                "source": "https://github.com/shubooff/magento2-sample-catalog/tree/v0.3.1",
+                "source": "https://github.com/shubooff/magento2-sample-catalog/tree/v0.3.2",
                 "issues": "https://github.com/shubooff/magento2-sample-catalog/issues"
             },
-            "time": "2026-11-23T23:28:23+00:00"
+            "time": "2026-12-08T22:20:53+00:00"
         },
         {
             "name": "spomky-labs/aes-key-wrap",
