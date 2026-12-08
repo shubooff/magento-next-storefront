@@ -544,8 +544,20 @@ describe("ProductPurchase", () => {
 });
 
 describe("BuyBoxView", () => {
+  // With what the button adds; a box without it (an option still to choose) keeps it disabled.
+  const item = {
+    input: { kind: "simple", sku: "E2E-SIMPLE" },
+    product: {
+      sku: "E2E-SIMPLE",
+      variantSku: null,
+      name: "E2E Simple",
+      urlKey: "e2e-simple",
+      image: null,
+      options: [],
+    },
+  } as const;
   const view = (stock: Parameters<typeof BuyBoxView>[0]["stock"]) =>
-    renderToStaticMarkup(<BuyBoxView stock={stock} locale="en-US" t={t} />);
+    renderToStaticMarkup(<BuyBoxView stock={stock} locale="en-US" t={t} item={item} />);
 
   it("is neutral until stock is read: the button disabled, the label empty and busy", () => {
     const html = view(null);
@@ -565,6 +577,24 @@ describe("BuyBoxView", () => {
     expect(button("Increase quantity")).not.toContain(' disabled=""');
     expect(button("Decrease quantity")).toContain(' disabled=""');
     expect(text(html)).toContain(en.product.inStock);
+  });
+
+  it("keeps the button disabled without an item, and leaves the stepper out on request", () => {
+    const stock = { inStock: true, onlyLeft: null };
+    const without = renderToStaticMarkup(<BuyBoxView stock={stock} locale="en-US" t={t} />);
+    expect(without).toMatch(/<button[^>]*data-slot="add-to-cart"[^>]*disabled=""/);
+    const set = renderToStaticMarkup(
+      <BuyBoxView
+        stock={stock}
+        locale="en-US"
+        t={t}
+        item={item}
+        stepper={false}
+        label={en.product.addSetToCart}
+      />,
+    );
+    expect(set).not.toContain('data-slot="quantity-stepper"');
+    expect(text(set)).toContain(en.product.addSetToCart);
   });
 
   it("says how many are left at or below the threshold", () => {

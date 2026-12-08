@@ -567,7 +567,7 @@ describe("ProductPurchase", () => {
   });
 
   it.each([
-    ["bundle", bundle, en.product.chooseOptions],
+    ["bundle", bundle, en.product.chooseBundle],
     [
       "grouped",
       { ...grouped, children: grouped.children.map((c) => ({ ...c, quantity: 0 })) },

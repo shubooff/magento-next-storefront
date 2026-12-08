@@ -480,7 +480,12 @@ async function RecordedPairs({
                     <PricedOptions store={store} sku={bundle.sku} options={choices} />
                   </Suspense>
                   <Suspense>
-                    <ChoiceStockBox store={store} sku={bundle.sku} options={choices} />
+                    <ChoiceStockBox
+                      store={store}
+                      sku={bundle.sku}
+                      options={choices}
+                      product={cartProduct(bundle)}
+                    />
                   </Suspense>
                 </PurchaseChoiceProvider>
               </ProductSelectionProvider>
@@ -491,7 +496,7 @@ async function RecordedPairs({
               <ProductSelectionProvider options={bundle.options}>
                 <PurchaseChoiceProvider initial={initialChoice(choices)}>
                   <PurchaseOptionsForm options={choices} prices={null} money={null} />
-                  <PurchaseBuyBox options={choices} stock={null} />
+                  <PurchaseBuyBox options={choices} stock={null} product={cartProduct(bundle)} />
                 </PurchaseChoiceProvider>
               </ProductSelectionProvider>
             </div>

@@ -9,25 +9,31 @@ export function toCart(cart: CartFieldsFragment): Cart {
     const variant = "configured_variant" in item ? item.configured_variant : null;
     const image = variant?.small_image?.url ? variant.small_image : item.product.small_image;
     const options =
-      "configurable_options" in item
-        ? (item.configurable_options ?? []).flatMap((option) =>
-            option ? [{ label: option.option_label, value: option.value_label }] : [],
+      "bundle_options" in item
+        ? (item.bundle_options ?? []).flatMap((option) =>
+            option ? [{ label: option.label, value: bundleValues(option.values) }] : [],
           )
-        : "customizable_options" in item
-          ? (item.customizable_options ?? []).flatMap((option) =>
-              option
-                ? [
-                    {
-                      label: option.label,
-                      value: (option.values ?? [])
-                        .map((value) => value?.label || value?.value || "")
-                        .filter(Boolean)
-                        .join(", "),
-                    },
-                  ]
-                : [],
-            )
-          : [];
+        : "links" in item
+          ? downloadLinks(item.links)
+          : "configurable_options" in item
+            ? (item.configurable_options ?? []).flatMap((option) =>
+                option ? [{ label: option.option_label, value: option.value_label }] : [],
+              )
+            : "customizable_options" in item
+              ? (item.customizable_options ?? []).flatMap((option) =>
+                  option
+                    ? [
+                        {
+                          label: option.label,
+                          value: (option.values ?? [])
+                            .map((value) => value?.label || value?.value || "")
+                            .filter(Boolean)
+                            .join(", "),
+                        },
+                      ]
+                    : [],
+                )
+              : [];
     const errors = (item.errors ?? []).flatMap((error) => (error?.message ? [error.message] : []));
     if (item.not_available_message && !errors.includes(item.not_available_message)) {
       errors.push(item.not_available_message);
@@ -60,4 +66,19 @@ export function toCart(cart: CartFieldsFragment): Cart {
     ),
     total: cart.prices?.grand_total?.value ?? null,
   };
+}
+
+/** A bundle item's chosen selections, "2 × Merino Hiking Socks, Arc Earrings", as Magento names them. */
+function bundleValues(values: readonly ({ label: string; quantity: number } | null)[]): string {
+  return values
+    .flatMap((value) =>
+      value ? [value.quantity === 1 ? value.label : `${value.quantity} × ${value.label}`] : [],
+    )
+    .join(", ");
+}
+
+/** A downloadable line's links, one option without a label: the product's links' titles. */
+function downloadLinks(links: readonly ({ title: string | null } | null)[] | null) {
+  const titles = (links ?? []).flatMap((link) => (link?.title ? [link.title] : []));
+  return titles.length > 0 ? [{ label: "", value: titles.join(", ") }] : [];
 }

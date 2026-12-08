@@ -91,8 +91,17 @@ export function ProductPurchase({
         <Hole fallback={<PurchaseOptionsForm options={options} prices={null} money={null} />}>
           <PricedOptions store={store} sku={product.sku} options={options} />
         </Hole>
-        <Hole fallback={<PurchaseBuyBox options={options} stock={null} />}>
-          <ChoiceStockBox store={store} sku={product.sku} options={options} />
+        <Hole
+          fallback={
+            <PurchaseBuyBox options={options} stock={null} product={cartProduct(product)} />
+          }
+        >
+          <ChoiceStockBox
+            store={store}
+            sku={product.sku}
+            options={options}
+            product={cartProduct(product)}
+          />
         </Hole>
       </PurchaseChoiceProvider>
     );

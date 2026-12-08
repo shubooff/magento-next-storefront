@@ -65,6 +65,20 @@ export const CART_FIELDS_FRAGMENT = graphql(`
             }
           }
         }
+        ... on BundleCartItem {
+          bundle_options {
+            label
+            values {
+              label
+              quantity
+            }
+          }
+        }
+        ... on DownloadableCartItem {
+          links {
+            title
+          }
+        }
         ... on SimpleCartItem {
           customizable_options {
             label
@@ -272,13 +286,17 @@ export async function fetchMergeCarts(
 export async function fetchAddToCart(
   access: CartAccess,
   cartId: string,
-  item: CartItemRequest,
+  items: readonly CartItemRequest[],
 ): Promise<CartMutation> {
   const { data, errors } = await magento(
     ADD_TO_CART_DOCUMENT,
     {
       cartId,
-      items: [{ ...item, selected_options: item.selected_options && [...item.selected_options] }],
+      items: items.map((item) => ({
+        ...item,
+        selected_options: item.selected_options && [...item.selected_options],
+        entered_options: item.entered_options && item.entered_options.map((o) => ({ ...o })),
+      })),
     },
     {
       store: access.store,
