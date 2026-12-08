@@ -50,8 +50,9 @@
 // budget for what they ask for.
 //
 // --design-args (CI's `design` job) prints, as JSON, the `test:design` arguments for the boards and
-// bundle budgets the diff against --base selects, every selected board whole and with no budget, or
-// null when it selects none; it runs nothing.
+// bundle budgets the diff against --base selects, or null when it selects none; it runs nothing. A
+// shared foundation selects each page's main board in light, and the boards stop at
+// CI_DESIGN_BUDGET_MS; the rest are named and left to the nightly run of every board (D-142).
 //
 // Before each heavy step (a build, browser tests, PHPUnit) it waits while another heavy job runs on
 // the Mac (another session's), as the one-heavy-job rule asks. --no-wait (#320), only for a run the
@@ -651,8 +652,18 @@ function localSelection({
 }
 
 /**
- * CI's `design` job (D-141): the `test:design` arguments for every board and bundle budget the diff
- * selects, each board whole (no smoke set for a shared foundation) and with no budget, or null.
+ * The board time CI's `design` job may spend on a pull request or a push, from the measured
+ * averages (the defaults in CI). Every board takes about 90 minutes; a pull request never runs that
+ * (D-142). The boards over it are named and run in the nightly run of every board.
+ */
+export const CI_DESIGN_BUDGET_MS = 15 * 60_000;
+
+/**
+ * CI's `design` job (D-141, D-142): the `test:design` arguments for the boards and bundle budgets
+ * the diff selects, or null. A shared foundation selects each page's main board, light only (the
+ * smoke set, as in the pull request check); the boards are then taken closest to the diff first
+ * within CI_DESIGN_BUDGET_MS. The bundle budgets always run. `deferred` names what was left to the
+ * nightly run.
  */
 export function ciDesignArgs({
   changes,
@@ -663,6 +674,7 @@ export function ciDesignArgs({
   closures,
   timings,
   app = APP,
+  budgetMs = CI_DESIGN_BUDGET_MS,
 }) {
   const all = candidates({
     mode: "ci",
@@ -677,8 +689,17 @@ export function ciDesignArgs({
   });
   const items = all.items.filter((item) => item.step === "design");
   if (!items.length) return null;
-  const boards = items.filter((item) => !item.performance);
-  const checks = items.filter((item) => item.performance);
+  // The bundle budgets are `required`: they run whatever the budget.
+  const fitted = fit(items, { budgetMs, fixedMs: 0, overheads: {} });
+  const boards = fitted.taken.filter((item) => !item.performance);
+  const checks = fitted.taken.filter((item) => item.performance);
+  // Never an empty list: `test:design` with no arguments runs every board.
+  if (!boards.length && !checks.length) return null;
+  const deferred = [
+    // The lab timing budgets run only in the release check, not nightly.
+    ...all.deferred.filter((item) => item.step === "design" && !item.id.startsWith("lab:")),
+    ...fitted.deferred,
+  ];
   return {
     args: [
       ...boards.flatMap((item) => ["--board", item.arg]),
@@ -688,9 +709,11 @@ export function ciDesignArgs({
     why: [
       describeItems(boards, "board"),
       checks.length ? `bundle bytes of ${checks.map((item) => item.arg).join(", ")}` : "",
+      deferred.length ? `${deferred.length} more left to the nightly run of every board` : "",
     ]
       .filter(Boolean)
       .join("; "),
+    deferred: deferred.map((item) => item.label ?? item.id),
   };
 }
 
@@ -1213,7 +1236,16 @@ async function main(argv) {
   });
   const e2e = e2eTargets(changes, { graph, closures });
   if (options.designArgs) {
-    const args = ciDesignArgs({ changes, graph, manifest, design, e2e, closures, timings });
+    // CI has no measured averages, so plan with the defaults here too: the same output everywhere.
+    const args = ciDesignArgs({
+      changes,
+      graph,
+      manifest,
+      design,
+      e2e,
+      closures,
+      timings: { version: 1, items: {} },
+    });
     process.stdout.write(`${JSON.stringify(args)}\n`);
     return 0;
   }

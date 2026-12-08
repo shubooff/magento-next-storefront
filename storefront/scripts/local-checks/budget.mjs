@@ -17,8 +17,9 @@
 //   whatever the budget, as the static checks do; the lab timing budgets are deferred to the
 //   release check.
 //
-// Modes: "commit" (no suites), "pr" (the budget, for every change), "release" (everything, the lab
-// included).
+// Modes: "commit" (no suites), "pr" (the budget, for every change), "ci" (CI's design job on a pull
+// request or a push: the smoke set for a shared foundation, then CI_DESIGN_BUDGET_MS; D-142),
+// "release" (everything, the lab included).
 
 import { existsSync } from "node:fs";
 import path from "node:path";
@@ -148,7 +149,9 @@ export function candidates({
 
   const boards = new Map(runnable(manifest.BOARDS).map((entry) => [entry.board, entry]));
   const mains = new Set(mainBoards(manifest.BOARDS).map((entry) => entry.board));
-  const foundation = new Set(mode === "pr" ? (design.foundation ?? []) : []);
+  // A pull request never runs every board, here or in CI's design job (D-142): a shared foundation
+  // runs the smoke set, and every board runs nightly.
+  const foundation = new Set(mode === "pr" || mode === "ci" ? (design.foundation ?? []) : []);
   for (const selection of design.boards ?? []) {
     const entry = boards.get(selection.board);
     if (!entry) continue;
