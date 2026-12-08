@@ -50,6 +50,15 @@ export function BuyBoxView({
         : stock.onlyLeft !== null
           ? "low"
           : "in-stock";
+  const addToCart = (
+    <AddToCart
+      item={item}
+      disabled={stock === null || item === null}
+      max={stock?.onlyLeft ?? null}
+      stepper={stepper}
+      label={label}
+    />
+  );
   return (
     <div data-slot="buy-box" data-stock={state} className="flex flex-col gap-3 border-t pt-4">
       <div className="flex min-h-5 flex-wrap items-center gap-x-3 gap-y-2">
@@ -76,14 +85,11 @@ export function BuyBoxView({
           >
             {t("product.soldOut")}
           </button>
+        ) : reserveNote || note ? (
+          // Over a note, the stepper and the button keep their own row, as the type boards draw it.
+          <div className="flex flex-wrap gap-2">{addToCart}</div>
         ) : (
-          <AddToCart
-            item={item}
-            disabled={stock === null || item === null}
-            max={stock?.onlyLeft ?? null}
-            stepper={stepper}
-            label={label}
-          />
+          addToCart
         )}
         {(note || reserveNote) && (
           <p data-slot="stock-note" className="min-h-5 text-muted-foreground">
