@@ -1,6 +1,6 @@
 # 09 — Hosting and environments (Vercel)
 
-Decisions: D-013 (its region superseded by D-036), D-023, D-025, D-036, D-042, D-043, D-045, D-059, D-060, D-063, D-069, D-080. Research: `research/12-vercel-platform.md` is the implementation-level source (every fact there carries a Vercel documentation URL and date; its last section has ready configuration files). It assumes the Pro plan; where it disagrees with this spec, this spec wins (D-042). Facts below were read from Vercel's documentation on 2026-11-19; the Hobby limits were read again on 2026-11-20. Facts marked *measured* come from task P0-5 (2026-11-20): a deployment on the owner's Hobby account with functions in `fra1` and a stub origin in the same deployment; the method and the raw numbers are in `STATUS.md`.
+Decisions: D-013 (its region superseded by D-036), D-023, D-025, D-036, D-042, D-043, D-045, D-059, D-060, D-063, D-069, D-080, D-145. Research: `research/12-vercel-platform.md` is the implementation-level source (every fact there carries a Vercel documentation URL and date; its last section has ready configuration files). It assumes the Pro plan; where it disagrees with this spec, this spec wins (D-042). Facts below were read from Vercel's documentation on 2026-11-19; the Hobby limits were read again on 2026-11-20. Facts marked *measured* come from task P0-5 (2026-11-20): a deployment on the owner's Hobby account with functions in `fra1` and a stub origin in the same deployment; the method and the raw numbers are in `STATUS.md`.
 
 ## 1. Shape
 
@@ -54,6 +54,8 @@ Payment-provider callbacks and carrier webhooks arrive at the storefront domain 
 4. Caching of external rewrites is switched off for these paths.
 
 The rewrite attaches the origin secret header (`requestHeaders` with `deploymentEnv('ORIGIN_SECRET')`; with options, `routes.rewrite` is typed `Rewrite | Route`, so the entry needs a cast to sit in `rewrites`). That POST bodies are forwarded intact is not stated verbatim in Vercel's documentation. P0-5 measured it for a 41-byte JSON body to a stub in the same deployment (same SHA-256 at the target, no redirect for a trailing slash, `x-vercel-cache: MISS`); task P6-3 still tests it with a real callback to Magento. The CLI compiles `vercel.ts` on the machine that runs `vercel deploy`, where Vercel's system variables are not set, so the file must not depend on them.
+
+**Not a pass-through: downloadable samples (#205, D-145).** Magento builds a downloadable product's sample URLs on the storefront's host (`/downloadable/download/sample/sample_id/<id>/`, `/downloadable/download/linkSample/link_id/<id>/`). They are not forwarded by a platform rewrite, which would pass Magento's own headers and cookies to the shop's origin, but by the proxy to a route handler that reads the file from Magento with the origin secret and streams it with headers of its own (an attachment, `nosniff`, no cookies). Streaming keeps a large file off the 4.5 MB limit on a function's buffered answer; a sample still takes a function's time while it streams.
 
 ## 5. Environments
 

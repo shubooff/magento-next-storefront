@@ -538,14 +538,20 @@ describe("option forms", () => {
     expect(html).toContain("Mini, +$2.00");
     expect(html).toMatch(/checked="" value="tee-white"/);
     expect(html).toMatch(/type="checkbox"[^>]*value="socks-merino"/);
-    expect(html).toContain(en.product.optionRequired);
+    expect(html).toContain("Bag · required");
+    // A multi-select item is the board's native multi-select, without the drop-down's chevron.
+    expect(html).toMatch(
+      /<select data-slot="native-select" class="[^"]*h-16[^"]*" id="[^"]+" multiple=""/,
+    );
+    expect(html).toContain("Jewellery · optional, choose any");
+    expect(html).toContain(en.product.bundlePriceNote);
   });
 
-  it("renders a grouped product's children with their own prices and quantity fields", () => {
+  it("renders a grouped product's children with their own prices and quantity steppers", () => {
     const html = render(grouped, initialGroupedChoice(grouped));
     expect(html).toContain("$15.00");
     expect(html).toContain("<s");
-    expect(html.match(/data-slot="quantity"/g)).toHaveLength(2);
+    expect(html.match(/data-slot="quantity-stepper"/g)).toHaveLength(2);
   });
 
   it("renders a downloadable product's link checkboxes with prices, and its samples", () => {
@@ -622,6 +628,8 @@ describe("ProductPurchase", () => {
         />,
       );
       expect(html).toContain(en.product.notAvailable);
+      // The board's way to order it anyway: the contact page.
+      expect(html).toMatch(/<a [^>]*href="\/contact"[^>]*>Contact us<\/a>/);
     }
   });
 });

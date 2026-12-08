@@ -141,7 +141,14 @@ export const en = {
     priceRange: "{from} – {to}",
     optionNone: "None",
     optionSelect: "Choose…",
-    optionRequired: "Required",
+    bundleItemRequired: "{title} · required",
+    bundleItemOptional: "{title} · optional",
+    bundleItemAnyRequired: "{title} · required, choose any",
+    bundleItemAnyOptional: "{title} · optional, choose any",
+    bundlePriceNote:
+      "The exact price of your set is shown in the cart, where Magento calculates it.",
+    stepDown: "Decrease",
+    stepUp: "Increase",
     optionPrice: "+{price}",
     optionPercent: "+{percent}% of the price",
     optionQuantity: "{quantity} ×",
@@ -155,6 +162,7 @@ export const en = {
     notAvailable: "Not available online",
     notAvailableBody:
       "This product cannot be ordered on this website yet. Please contact us to order it.",
+    contactUs: "Contact us",
     related: "Related products",
     upsell: "You may also like",
   },

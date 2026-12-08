@@ -51,6 +51,23 @@ async function blur(page: Page) {
 }
 
 export const SETUP: Record<string, (page: Page) => Promise<void>> = {
+  /** "Product · desktop · downloadable": the Size M pattern chosen (no link is chosen at first). */
+  "choose-size-m": async (page) => {
+    const form = page.locator('[data-slot="product-options"][data-kind="downloadable"]');
+    await form.getByText("Size M", { exact: true }).click();
+    await form.getByRole("checkbox", { name: "Size M" }).and(page.locator(":checked")).waitFor();
+    await blur(page);
+  },
+  /**
+   * "Product · desktop · bundle": the socks item's Merino pair chosen, which shows its quantity
+   * stepper at Magento's default quantity (no selection of that item is a default in Magento).
+   */
+  "choose-merino-socks": async (page) => {
+    const form = page.locator('[data-slot="product-options"][data-kind="bundle"]');
+    await form.getByText("Merino Hiking Socks", { exact: true }).click();
+    await form.locator('[data-slot="quantity-stepper"]').first().waitFor();
+    await blur(page);
+  },
   /** "Cart drawer": the buy box's Add to cart pressed, the drawer open with Magento's answer. */
   "add-to-cart": addToCart,
   /**

@@ -2,9 +2,11 @@
 
 import { Image } from "@/components/ui/image";
 
-import { QuantityField, SoldOutMark } from "@/components/product/option-parts";
+import { QuantityStepper } from "@/components/cart/quantity-stepper";
+import { SoldOutMark } from "@/components/product/option-parts";
 import { useChildSoldOut, useChoice } from "@/components/product/purchase-choice";
 import { useTranslator } from "@/components/shell/locale-provider";
+import { MAX_QUANTITY, parseGroupedQuantity } from "@/lib/catalog/product-choice";
 import type { GroupedChoice } from "@/lib/catalog/product-choice";
 import type { GroupedOptions, TierPrice, VariantPrice } from "@/lib/catalog/types";
 import { formatMoney } from "@/lib/format/money";
@@ -13,9 +15,10 @@ import { formatNumber } from "@/lib/format/number";
 import type { ClientTranslate } from "@/lib/i18n/translate";
 
 /**
- * A grouped product's children (spec 03, section 4.1): each with its thumbnail, its own price as
- * Magento gives it, its stock state and a quantity field. A sold-out child's field is disabled.
- * `prices` is null until the price entry is read.
+ * A grouped product's children (spec 03, section 4.1; the grouped board): each with its thumbnail,
+ * its own price as Magento gives it (the design system's Price at its `sm` size), its stock state
+ * and a quantity stepper from 0. A sold-out child's stepper is disabled at 0. `prices` is null
+ * until the price entry is read.
  */
 export function GroupedOptionsForm({
   options,
@@ -30,7 +33,7 @@ export function GroupedOptionsForm({
   const [choice, setChoice] = useChoice<GroupedChoice>();
   const soldOut = useChildSoldOut();
   return (
-    <ul data-slot="product-options" data-kind="grouped" className="flex flex-col divide-y border-y">
+    <ul data-slot="product-options" data-kind="grouped" className="border-t">
       {options.children.map((child) => {
         const price = prices?.find((entry) => entry.sku === child.sku);
         const out = soldOut(child.sku);
@@ -40,43 +43,56 @@ export function GroupedOptionsForm({
             data-slot="grouped-child"
             data-sku={child.sku}
             data-state={out ? "sold-out" : "available"}
-            className="flex items-center gap-3 py-3"
+            className="grid grid-cols-[56px_minmax(0,1fr)_auto] items-center gap-3 border-b py-3"
           >
-            <div className="size-14 shrink-0 overflow-hidden rounded-md bg-muted">
+            <div data-slot="grouped-child-image" className="aspect-4/5 overflow-hidden bg-muted">
               {child.image && (
                 <Image
                   src={child.image.url}
                   alt={child.image.label}
                   width={56}
-                  height={56}
+                  height={70}
                   className="size-full object-cover"
                 />
               )}
             </div>
-            <div className="flex min-w-0 flex-1 flex-col gap-0.5 text-sm">
+            <div className="flex min-w-0 flex-col gap-1">
               <span className="font-medium wrap-label">{child.name}</span>
               {price && money && (
-                <span data-slot="option-price" className="flex items-baseline gap-2">
-                  <data value={price.final}>{formatMoney(price.final, money)}</data>
+                <p
+                  data-slot="option-price"
+                  className="figure flex flex-wrap items-baseline gap-x-2 gap-y-1"
+                >
+                  <data
+                    value={price.final}
+                    className="text-xs leading-[14px] font-medium text-foreground"
+                  >
+                    {formatMoney(price.final, money)}
+                  </data>
                   {price.regular > price.final && (
-                    <s className="text-muted-foreground">
+                    <s className="text-xs leading-[14px] text-muted-foreground decoration-1">
                       <span className="sr-only">{t("product.regularPrice")} </span>
                       {formatMoney(price.regular, money)}
                     </s>
                   )}
-                </span>
+                </p>
               )}
               {price && money && price.tiers[0] && (
                 <TierLine tier={price.tiers[0]} money={money} t={t} />
               )}
               <SoldOutMark soldOut={out} t={t} />
             </div>
-            <QuantityField
-              label={t("product.quantityOf", { name: child.name })}
-              value={out ? "0" : (choice[child.sku] ?? "")}
+            <QuantityStepper
+              value={out ? 0 : (parseGroupedQuantity(choice[child.sku] ?? "") ?? 0)}
               min={0}
+              max={MAX_QUANTITY}
               disabled={out === true}
-              onChange={(text) => setChoice((current) => ({ ...current, [child.sku]: text }))}
+              onChange={(quantity) =>
+                setChoice((current) => ({ ...current, [child.sku]: String(quantity) }))
+              }
+              label={t("product.quantityOf", { name: child.name })}
+              decreaseLabel={t("product.stepDown")}
+              increaseLabel={t("product.stepUp")}
             />
           </li>
         );
@@ -94,7 +110,7 @@ function TierLine({ tier, money, t }: { tier: TierPrice; money: MoneyFormat; t: 
   const quantity = formatNumber(tier.quantity, money.locale);
   const price = formatMoney(tier.price, money);
   return (
-    <span data-slot="tier-price" className="text-xs text-success">
+    <span data-slot="tier-price" className="text-xs leading-4 text-success">
       {tier.percentOff != null && tier.percentOff > 0
         ? t("product.tierChild", {
             quantity,

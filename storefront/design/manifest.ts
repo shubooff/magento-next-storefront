@@ -2200,10 +2200,10 @@ const PRODUCT_MOBILE: Partial<Board> = {
  * above), price and, on phones, short description, laid out as the Product boards. The canvas
  * draws the column's header (line heights) and, on desktop, the short description's measure
  * differently on these boards than on the Product boards (#300, the owner's choice):
- * expected-fail on that issue. Each type's option form and buy box are
- * the add-to-cart parts P5-8 builds (with P5-1's quantity stepper).
+ * expected-fail on that issue. Each type's option form is the add-to-cart part P5-8 builds; a
+ * virtual product's is the simple product's buy box.
  */
-function productType(route: string, desktop: boolean, form: Region): Partial<Board> {
+function productType(route: string, desktop: boolean, ...forms: Region[]): Partial<Board> {
   const canvasDisagrees = { status: "expected-fail" as const, issue: 300 };
   return {
     status: "active",
@@ -2216,19 +2216,19 @@ function productType(route: string, desktop: boolean, form: Region): Partial<Boa
       PRODUCT_PRICE,
       // The measure differs only where the column is wider than 60 characters: on phones it agrees.
       desktop ? { ...PRODUCT_SHORT, ...canvasDisagrees } : PRODUCT_SHORT,
-      form,
+      ...forms,
     ],
   };
 }
 
-function typeForm(board: string, page: string): Region {
+function typeForm(board: string, page: string, checks: Partial<Region> = {}): Region {
   return {
     name: "add-to-cart",
     board: `${BOARD_BUY} ${board}`,
     page: `${PAGE_BUY} ${page}`,
     owner: P5_8,
-    status: "expected-fail",
-    issue: 58,
+    status: "enforced",
+    ...checks,
   };
 }
 
@@ -3160,11 +3160,30 @@ export const BOARDS: Board[] = [
     1000,
     "light",
     true,
-    productType(
-      "/weekend-capsule-set",
-      true,
-      typeForm("> div:has(select)", '[data-kind="bundle"]'),
-    ),
+    {
+      ...productType(
+        "/weekend-capsule-set",
+        true,
+        typeForm("> div:has(select)", '[data-kind="bundle"]', {
+          // The demo catalogue's Arc Earrings are sold out, which the shop says in the option's
+          // text (D-079) and the board does not draw: the multi-select is compared as a box.
+          mask: {
+            board: ["select[multiple]"],
+            page: ["select[multiple]"],
+            reason: "The fixture's sold-out jewellery selection, named in its option text (D-079)",
+          },
+          pairs: [
+            {
+              board: "combobox",
+              page: 'combobox "Bag · required"',
+              reason:
+                "The board's Select is not tied to its Field's label; the shop's drop-down is named by it",
+            },
+          ],
+        }),
+      ),
+      setup: ["choose-merino-socks"],
+    },
   ),
   board(
     "ProductType-downloadable.dc.html",
@@ -3175,11 +3194,14 @@ export const BOARDS: Board[] = [
     900,
     "light",
     true,
-    productType(
-      "/chore-jacket-sewing-pattern",
-      true,
-      typeForm("> fieldset", '[data-kind="downloadable"]'),
-    ),
+    {
+      ...productType(
+        "/chore-jacket-sewing-pattern",
+        true,
+        typeForm("> fieldset", '[data-kind="downloadable"] > fieldset'),
+      ),
+      setup: ["choose-size-m"],
+    },
   ),
   board(
     "ProductType-grouped-mobile.dc.html",
@@ -3190,7 +3212,20 @@ export const BOARDS: Board[] = [
     1700,
     "light",
     true,
-    productType("/sock-trio", false, typeForm("> ul", '[data-kind="grouped"]')),
+    productType(
+      "/sock-trio",
+      false,
+      typeForm("> ul", '[data-kind="grouped"]', {
+        // The children's thumbnails are DS-4's placeholders. On phones the quantity field is 16 px
+        // (owner, 2026-11-23: iOS zooms in on focus below 16 px), so each stepper is a box here and
+        // its contents are compared on the bundle board.
+        mask: {
+          board: [".wf-img", ".nl-stepper"],
+          page: ['[data-slot="grouped-child-image"]', '[data-slot="quantity-stepper"]'],
+          reason: "Image placeholders; form fields are 16 px on phones (iOS focus zoom)",
+        },
+      }),
+    ),
   ),
   board(
     "ProductType-virtual-mobile.dc.html",
@@ -3201,11 +3236,7 @@ export const BOARDS: Board[] = [
     1300,
     "light",
     true,
-    productType(
-      "/alterations-service",
-      false,
-      typeForm("> div:last-child", '[data-slot="buy-box"]'),
-    ),
+    productType("/alterations-service", false, PRODUCT_BUY_BOX, PRODUCT_STEPPER_MOBILE),
   ),
   board(
     "ProductType-unavailable-mobile.dc.html",

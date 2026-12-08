@@ -1,6 +1,3 @@
-"use client";
-
-import { numberFieldInputVariants } from "@/components/ui/number-field-variants";
 import type { OptionPrice } from "@/lib/catalog/types";
 import { formatMoney } from "@/lib/format/money";
 import type { MoneyFormat } from "@/lib/format/money";
@@ -47,39 +44,4 @@ export function SoldOutMark({ soldOut, t }: { soldOut: boolean | null; t: Client
       {t("product.soldOut")}
     </span>
   ) : null;
-}
-
-/**
- * A whole-number quantity field, with the number field's `field` classes on a native input:
- * Base UI's NumberField would add about 8 KB to the product route, already near the 280 KB budget
- * (D-121). What is typed is kept as text and validated by the choice logic. 16 px below md, where
- * iOS zooms in on a smaller field (spec 07 section 6).
- */
-export function QuantityField({
-  label,
-  value,
-  min,
-  disabled,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  min: number;
-  disabled?: boolean;
-  onChange: (text: string) => void;
-}) {
-  return (
-    <input
-      data-slot="quantity"
-      type="number"
-      inputMode="numeric"
-      aria-label={label}
-      min={min}
-      step={1}
-      value={value}
-      disabled={disabled}
-      onChange={(event) => onChange(event.target.value)}
-      className={numberFieldInputVariants({ variant: "field" })}
-    />
-  );
 }
