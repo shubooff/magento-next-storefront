@@ -1926,3 +1926,26 @@ Why: every board is 3191 tests on one worker, 84 minutes on the runner (run 4814
 Rejected: **sharding the design job** over several runners for pull requests. It would rename or multiply the required check, and a pull request still would not need every board.
 
 Known limits: a pull request that breaks a board outside its smoke set or past the cap merges, and the nightly run finds it within a day.
+
+## D-149 · 2026-12-09 · Accepted · Claude (owner may override)
+
+**The eager images of a category's first row, other than the page's one preloaded image, are rendered inside a `<picture>` (with no `<source>`), so React's server renderer adds no preload hint for them; they still load eagerly, at their own priority.** Spec 03 section 1's "exactly one image per page gets `preload`" now holds on every category page, and the static-shell tests count every image preload (#395).
+
+React DOM's server renderer adds a preload hint for every `<img>` of the shell that is not `loading="lazy"`, not `fetchPriority="low"`, has a `src` or `srcset`, and is not inside a `<picture>` or `<noscript>` (`pushImg`). `/women/clothing` had 4 image preloads and `/sale` 5. The product card now wraps its `eager` image in `<picture>`; the `<img>` and its attributes are unchanged.
+
+Measured before deciding, in a throwaway Playwright spec against the fixture-origin build of `main` (`0acde7c8`) and then of this change, `/women/clothing`, local Chromium, seven cold loads per variant, alternating, a proxy in front of `next start` gzipping every text response (as a host does) and serving the product images from local JPEGs at the ladder's widths. Medians:
+
+| | Cards 2–4 start | First row loaded | First image loaded | LCP |
+|---|---|---|---|---|
+| Desktop (1440 px, 40 ms, 10 Mbps), `main` | 47 ms | 283 ms | 203 ms | 300 ms |
+| Desktop, this change | 59 ms | 282 ms | 202 ms | 300 ms |
+| Mobile (390 px, Lighthouse's throttling), `main` | 166 ms | 1559 ms | 966 ms | 1080 ms |
+| Mobile, this change | 245 ms | 1560 ms | 971 ms | 1096 ms |
+
+The hints only start the three images earlier (12 ms on desktop, 80 ms on mobile, the time until the parser reaches their `<img>` tags, about 17 KB into the 63 KB compressed shell); the row finishes at the same time because the link, not discovery, decides it, and the LCP image is not affected either way. Another session's design run was going on the machine during both runs, so the numbers are a comparison of two variants run back to back, not lab budgets.
+
+Rejected:
+- **`fetchPriority="low"` on the other first-row images**, which React also skips: it would keep the browser from raising them to high priority once they are seen in the viewport, a cost the `<picture>` does not have.
+- **Keeping the hints and documenting them**: they buy nothing measurable, and they break the one-preload rule that the shell tests check.
+
+Known limits: the rule is kept by the card alone. Another component that renders an eager, not preloaded image into a static shell has to do the same (none does today); the static-shell tests count every image preload on the page types they cover, so one that does not fails there.

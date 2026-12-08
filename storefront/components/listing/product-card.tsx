@@ -40,7 +40,10 @@ export function ProductCard({
   /** Null while the store config is read: the price's figures are placeholders (D-113). */
   money: MoneyFormat | null;
   t: Translate;
-  /** `preload` for the page's one LCP candidate (spec 03, section 1), `eager` for the first row. */
+  /**
+   * `preload` for the page's one LCP candidate (spec 03, section 1), `eager` for the first row:
+   * loaded at once, never preloaded.
+   */
   image?: ProductCardImage;
   /** `full` for the first row (spec 02, section 7). */
   prefetch?: LinkPrefetch;
@@ -108,7 +111,7 @@ function ProductImage({
   sizes: string;
   loading: ProductCardImage;
 }) {
-  return (
+  const img = (
     <Image
       src={image.url}
       // The name follows as the link's text; repeating it as alt text reads it twice.
@@ -120,6 +123,9 @@ function ProductImage({
       className="object-cover"
     />
   );
+  // React's server renderer adds a preload hint for every eager <img> of the shell outside a
+  // <picture>; the page keeps its one (spec 03 section 1, #395, D-149). The image is unchanged.
+  return loading === "eager" ? <picture>{img}</picture> : img;
 }
 
 /**
