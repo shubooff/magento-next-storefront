@@ -74,7 +74,7 @@ CI runs on every push to a pull request (`.github/workflows/ci.yml`; D-140, D-14
 | `browser` | `test:build-fixtures`, and the whole `test:e2e --origin=fixtures`, with `check:shell-tags` and `check:bundles` on its build |
 | `design` | The design boards closest to the diff (`scripts/design/targets.mjs`) and the routes' bundle budgets, in the pinned Playwright image |
 
-Nightly on `main`, every board runs as well. The lab timing budgets run only in the release check, on a machine with nothing else running.
+Nightly on `main`, every board runs as well: 3191 tests on one worker, about 90 minutes with the build, under the `design` job's 150-minute limit (#434). The lab timing budgets run only in the release check, on a machine with nothing else running.
 
 **A pull request merges only when all of these hold:**
 
