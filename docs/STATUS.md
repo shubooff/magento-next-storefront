@@ -4,7 +4,7 @@ Read this first in every session. Change it only when the plan changes: what is 
 
 ## Now
 
-State on 2026-12-08, with `main` at `25727bed` (#435). The work since 2026-11-28 is the move to the public repository and its CI (#430, #435; D-140, D-141, D-142). Task status is in the issues, each phase's milestone and the GitHub Project "M2 Storefront" (its "By phase" view; WORKFLOW section 8); `gh pr list` shows what is in review. The phase-by-phase history this section held until this date is in git (`docs/STATUS.md` at `67e0b7c6`) and in the session log.
+State on 2026-12-08, with `main` at `25727bed` (#435). The work since 2026-11-28 is the move to the public repository and its CI (#430, #435; D-140, D-141, D-142). Task status is in the issues and the GitHub Project "M2 Storefront"; `gh pr list` shows what is in review. The phase-by-phase history this section held until this date is in git (`docs/STATUS.md` at `67e0b7c6`) and in the session log.
 
 ### What exists
 

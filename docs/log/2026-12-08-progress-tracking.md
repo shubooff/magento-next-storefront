@@ -1,4 +1,4 @@
-### 2026-12-08 — Progress on GitHub after publishing: milestones, the project, the roadmap sync
+### 2026-12-08 — #438 Progress on GitHub after publishing: milestones, the project, the roadmap sync
 
 **The problem:**
 - **Milestones counted nothing done.** The finished work's issues stayed in the private archive. The 175 placeholders for archive issues here were titled "Archive #N", with no milestone, so the milestones of finished phases looked empty.
@@ -16,7 +16,8 @@
   - it never rewrites a closed issue;
   - for an open one it ignores, and keeps, the "Recreated from the private archive's #N" note;
   - `--dry` now plans nothing.
-- **WORKFLOW section 8** describes the placeholders and the project, and says where progress is seen. STATUS points to the milestones.
+- **WORKFLOW section 8** describes the placeholders and the project, and says where progress is seen.
+- **The review:** the sync reads every issue (and stops if it reaches its limit), takes the oldest issue when several titles start with one task ID ("P0-3 follow-up: …" beside "P0-3 Toolchain proof"), and finds the archive note with `\r\n` line ends too.
 
 **Verified:**
 - `gh issue list --milestone "Phase 1 — Platform core" --state closed` lists 28 issues.
