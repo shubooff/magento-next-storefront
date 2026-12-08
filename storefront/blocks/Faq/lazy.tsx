@@ -15,9 +15,10 @@ const Accordion = dynamic(() =>
 );
 
 /**
- * The Faq's accordion, its code loaded where a Faq is. The server renders the accordion into the
- * HTML; on a client-side navigation `frame` (the same questions without client code, rendered by
- * the server) shows until the code has loaded.
+ * The Faq's accordion, its code loaded where a Faq is. Until it is there, `frame` (the same
+ * questions without client code, rendered by the server): on a client-side navigation until the
+ * code has loaded, and in the server's HTML, which has the accordion out of place for React to swap
+ * in a moment later (what the browser reveals meanwhile: `frame.tsx`, #432).
  */
 export function LazyFaq({ items, frame }: { items: readonly FaqItem[]; frame: ReactNode }) {
   return (

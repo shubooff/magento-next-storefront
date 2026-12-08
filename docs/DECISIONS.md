@@ -1926,3 +1926,14 @@ Why: every board is 3191 tests on one worker, 84 minutes on the runner (run 4814
 Rejected: **sharding the design job** over several runners for pull requests. It would rename or multiply the required check, and a pull request still would not need every board.
 
 Known limits: a pull request that breaks a board outside its smoke set or past the cap merges, and the nightly run finds it within a day.
+
+## D-148 · 2026-12-09 · Accepted · Claude (#432)
+
+**A block may write a small inline script into the server's HTML to keep what the browser does before hydration, when no attribute or element can.** The first is the Faq's (#432, spec 04 section 4.4): React writes a boolean `hidden`, which the browser never searches, and the server's HTML has the `<details>` frame in place with the accordion out of place, so a text fragment's reveal was lost on most first loads.
+
+- **Server HTML only:** `blocks/Faq/script.tsx` (`ServerScript`) renders the script while rendering the server's HTML and hydrating it, and nothing in a render on the client, where a script never runs and React warns about one. Hydration then removes it.
+- **Static code:** no value from the request, the store or the content in the script, so spec 10's hash-based Content Security Policy (P7-4) can allow each one by its hash. P7-4 lists them with React's own.
+- **Its code as a prop** from the component that needs it, not a constant of `script.tsx`: the code is then in the HTML of the pages that render the block and not in a chunk every CMS route loads (#277).
+- **No state of its own:** a script changes only what the browser would change itself (the `hidden` attribute) and leaves the rest to the component at hydration.
+
+Rejected: **making the test wait for hydration** alone: a shopper following a link to a closed answer would still see it close. **Reading the DOM in render** to start the accordion open: the server's and the client's first render would differ.
