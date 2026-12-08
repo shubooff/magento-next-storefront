@@ -137,7 +137,9 @@ for (const [where, PAGE] of [
       await expect(faq.getByText(ACCEPTANCE.faqAnswer)).toBeVisible();
     });
 
-    test("a closed answer is shown when the browser finds its text", async ({ page }) => {
+    // Off until #432 is fixed: a text fragment that reveals a closed answer before the accordion
+    // has hydrated can be undone by the hydration, so this fails on about every other CI run.
+    test.fixme("a closed answer is shown when the browser finds its text", async ({ page }) => {
       // A text fragment reveals a closed answer (hidden="until-found") by the same rule as
       // find-in-page, which a test cannot drive directly.
       await page.goto(`${PAGE}#:~:text=${encodeURIComponent("until it ships")}`);

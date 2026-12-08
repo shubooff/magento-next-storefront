@@ -11,4 +11,8 @@
 - The job keeps its name, `design`, the check `main`'s ruleset requires. Splitting it across several jobs would have renamed the required check.
 - A comment in `ci.yml` and WORKFLOW section 4 give the measured time.
 
+**Also in this pull request** (its first CI run failed in `browser` on two tests the change does not touch):
+- `listing-canvas.spec.ts`, "a deep breadcrumb stays on one line…": the trail could be rendered again between the visibility check and `boundingBox()`, which then returned null. It now reads the box until the checks hold.
+- `cms-acceptance.spec.ts`, "a closed answer is shown when the browser finds its text": `test.fixme` until #432 (a product race: hydration can undo a text-fragment reveal). It had failed on 2 of 4 CI runs.
+
 **Verified:** a requested run of every board on this branch (`gh workflow run ci.yml --ref claude/design-timeout`); its time is in the pull request.

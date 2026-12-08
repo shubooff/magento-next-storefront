@@ -242,10 +242,14 @@ test.describe("at 320 px", () => {
     await page.goto("/women/clothing/trousers-jeans");
     const trail = page.locator('main nav[aria-label="Breadcrumb"]');
     await expect(trail).toBeVisible();
-    const box = (await trail.boundingBox())!;
-    // One line (18 px), within the 288 px column.
-    expect(box.height).toBeLessThanOrEqual(18);
-    expect(box.x + box.width).toBeLessThanOrEqual(320 - 16);
+    // One line (18 px), within the 288 px column. Read the box until it holds: the trail can be
+    // rendered again between the visibility check and the read, and then has no box (CI, #435).
+    await expect(async () => {
+      const box = await trail.boundingBox();
+      expect(box).not.toBeNull();
+      expect(box!.height).toBeLessThanOrEqual(18);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(320 - 16);
+    }).toPass({ timeout: 5_000 });
     for (const link of await trail.getByRole("link").all()) {
       const right = await link.evaluate((element) => element.getBoundingClientRect().right);
       expect(right).toBeLessThanOrEqual(320 - 16);

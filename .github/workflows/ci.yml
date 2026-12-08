@@ -244,9 +244,10 @@ jobs:
     # The references were rendered on ARM (Linux arm64 in Docker on the owner's Mac); the pinned
     # image is multi-arch, and an x64 Chromium could differ by pixels.
     runs-on: ubuntu-24.04-arm
-    # Every board (nightly, or on request) is 3191 tests on one worker: about 2320 of them ran in
-    # 56 minutes on this runner, so the whole run takes about 90 with the build (#434). The limit
-    # only stops a hung run; a pull request's run checks the boards its diff selects.
+    # Every board (nightly, on request, or a pull request that changes a shared foundation such as a
+    # layout or tokens.css) is 3191 tests on one worker: about 2320 of them ran in 56 minutes on this
+    # runner, so the whole run takes about 90 with the build (#434). The limit is for that run, so
+    # do not lower it for pull requests; it only stops a hung run.
     timeout-minutes: 150
     permissions:
       contents: read
