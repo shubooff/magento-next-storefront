@@ -244,11 +244,10 @@ jobs:
     # The references were rendered on ARM (Linux arm64 in Docker on the owner's Mac); the pinned
     # image is multi-arch, and an x64 Chromium could differ by pixels.
     runs-on: ubuntu-24.04-arm
-    # Every board (nightly, on request, or a pull request that changes a shared foundation such as a
-    # layout or tokens.css) is 3191 tests on one worker: about 2320 of them ran in 56 minutes on this
-    # runner, so the whole run takes about 90 with the build (#434). The limit is for that run, so
-    # do not lower it for pull requests; it only stops a hung run.
-    timeout-minutes: 150
+    # Every board runs only nightly or on request: 3191 tests on one worker, about 90 minutes with
+    # the build (#434). A pull request or push runs at most 15 minutes of boards, the main boards
+    # in light for a shared foundation (D-142), so its limit is lower; both only stop a hung run.
+    timeout-minutes: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 150 || 45 }}
     permissions:
       contents: read
     defaults:
@@ -265,7 +264,8 @@ jobs:
       - id: setup
         uses: ./.github/actions/setup-storefront
 
-      # The boards and bundle budgets the diff selects; every board on a nightly or requested run.
+      # The boards and bundle budgets the diff selects, capped (D-142); every board only on a nightly
+      # or requested run.
       - name: Select boards
         id: select
         env:

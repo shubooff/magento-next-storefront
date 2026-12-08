@@ -10,6 +10,7 @@
 - The limit is 150 minutes, so the run, about 90 minutes with the build, fits.
 - The job keeps its name, `design`, the check `main`'s ruleset requires. Splitting it across several jobs would have renamed the required check.
 - A comment in `ci.yml` and WORKFLOW section 4 give the measured time.
+- The owner then decided a pull request never runs every board (D-142): `--design-args` selects a shared foundation's main boards in light and stops at 15 minutes of boards, naming the rest for the nightly run. The job's limit is 150 minutes only for a nightly or requested run, 45 otherwise. A unit test covers the smoke set and the cap.
 
 **Also in this pull request** (its first CI run failed in `browser` on two tests the change does not touch):
 - `listing-canvas.spec.ts`, "a deep breadcrumb stays on one line…": the trail could be rendered again between the visibility check and `boundingBox()`, which then returned null. It now reads the box until the checks hold.

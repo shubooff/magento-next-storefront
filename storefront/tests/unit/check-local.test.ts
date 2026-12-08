@@ -343,22 +343,43 @@ describe("check:local levels", () => {
     expect(ui.design).toBeNull();
   });
 
-  it("gives CI's design job every board the diff selects, whole, with the bundle bytes", () => {
-    const changes = ["storefront/app/styles/tokens.css"];
-    const args = ciDesignArgs({
-      changes,
-      graph,
-      manifest,
-      design: designTargets(changes, { manifest, manifestDiff: undefined, graph, warn: () => {} }),
-      e2e: e2eTargets(changes, { graph, closures }),
-      closures,
-      timings,
-    })!.args as string[];
-    const boards = args.filter((_, i) => args[i - 1] === "--board");
-    expect(boards).toContain("Main.dc.html");
-    expect(boards).toContain("Category-mobile.dc.html");
-    expect(boards.some((board) => board.includes("@"))).toBe(false);
-    expect(args).toContain("--bytes-only");
+  it("never gives CI's design job every board for a diff: the smoke set, then a time cap (D-142)", () => {
+    const ci = (changes: string[], budgetMs?: number) =>
+      ciDesignArgs({
+        changes,
+        graph,
+        manifest,
+        design: designTargets(changes, {
+          manifest,
+          manifestDiff: undefined,
+          graph,
+          warn: () => {},
+        }),
+        e2e: e2eTargets(changes, { graph, closures }),
+        closures,
+        timings,
+        ...(budgetMs === undefined ? {} : { budgetMs }),
+      })!;
+    const boardsOf = (args: string[]) => args.filter((_, i) => args[i - 1] === "--board");
+
+    // A shared foundation: each page's main board, light only; the rest go to the nightly run.
+    const tokens = ci(["storefront/app/styles/tokens.css"]);
+    const boards = boardsOf(tokens.args as string[]);
+    expect(boards).toContain("Main.dc.html@light");
+    expect(boards).toContain("Category.dc.html@light");
+    expect(boards).not.toContain("Category-mobile.dc.html");
+    expect(boards.every((board) => board.endsWith("@light"))).toBe(true);
+    expect(tokens.args).toContain("--bytes-only");
+    expect(tokens.deferred.length).toBeGreaterThan(boards.length);
+    expect(tokens.why).toMatch(/left to the nightly run of every board/);
+
+    // A diff that selects whole boards stops at the budget, and the bundle bytes still run.
+    const button = ["storefront/components/ui/button.tsx"];
+    const whole = ci(button, Infinity);
+    const capped = ci(button, 1);
+    expect(boardsOf(whole.args as string[]).length).toBeGreaterThan(0);
+    expect(boardsOf(capped.args as string[])).toEqual([]);
+    expect(capped.deferred.length).toBeGreaterThan(0);
     const docs = ["docs/STATUS.md"];
     expect(
       ciDesignArgs({
