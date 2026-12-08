@@ -74,7 +74,7 @@ CI runs on every push to a pull request (`.github/workflows/ci.yml`; D-140, D-14
 | `browser` | `test:build-fixtures`, and the whole `test:e2e --origin=fixtures`, with `check:shell-tags` and `check:bundles` on its build |
 | `design` | The design boards closest to the diff (`scripts/design/targets.mjs`), at most 15 minutes of them, and the routes' bundle budgets, in the pinned Playwright image (D-142) |
 
-A pull request never runs every board (D-142): a shared foundation (tokens, `components/ui/`, the shell, `messages/`) runs each page's main board in light, and what does not fit in 15 minutes is named in the job's summary and left to the nightly run. Every board runs only nightly on `main` and on request (`gh workflow run ci.yml --ref <branch>`): 3191 tests on one worker, about 90 minutes with the build, under a 150-minute limit; a pull request's or push's `design` job stops at 60 (#434). The lab timing budgets run only in the release check, on a machine with nothing else running.
+A pull request never runs every board (D-142): a shared foundation (tokens, `components/ui/`, the shell, `messages/`) runs each page's main board in light, and what does not fit in 15 minutes is named in the job's summary and left to the nightly run. Every board runs only nightly on `main` and on request (`gh workflow run ci.yml --ref <branch>`): 3191 tests on one worker, 84 minutes on the runner, under a 150-minute limit. A pull request's or push's `design` job takes about 25 minutes at most, and stops at 40 (#434). The lab timing budgets run only in the release check, on a machine with nothing else running.
 
 **A pull request merges only when all of these hold:**
 

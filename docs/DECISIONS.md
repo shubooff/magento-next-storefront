@@ -1919,9 +1919,9 @@ The owner, 2026-12-08: "I think it should not be possible to run this much big t
 - **A shared foundation** (tokens, `components/ui/`, the shell, `messages/`, a recording every page reads) selects each page's main board in light only (`MAIN_BOARDS` in `scripts/design/targets.mjs`), as D-109's pull request check already did.
 - **The boards a diff selects** run closest to the diff first, each whole, while they fit in 15 minutes of board time (`CI_DESIGN_BUDGET_MS` in `scripts/check-local.mjs`, estimated from the default 30 seconds per board and scheme, since CI has no measured averages). The selected routes' bundle budgets always run.
 - **What does not fit** is counted and named in the job's summary ("N more left to the nightly run of every board"). The nightly run checks it the same night.
-- **The job's limit** is 150 minutes for a nightly or requested run and 60 for a pull request or push. Both only stop a hung run.
+- **The job's limit** is 150 minutes for a nightly or requested run and 40 for a pull request or push, whose run takes about 25 minutes at most (the boards take about 1.5 times their default estimate). Both only stop a hung run.
 
-Why: every board is 3191 tests on one worker, about 90 minutes with the build (#434). A pull request that touched a shared file would wait an hour and a half for its required check, and each push would start the run again.
+Why: every board is 3191 tests on one worker, 84 minutes on the runner (run 48146128633, #434). A pull request that touched a shared file would wait an hour and a half for its required check, and each push would start the run again.
 
 Rejected: **sharding the design job** over several runners for pull requests. It would rename or multiply the required check, and a pull request still would not need every board.
 

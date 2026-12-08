@@ -245,10 +245,12 @@ jobs:
     # The references were rendered on ARM (Linux arm64 in Docker on the owner's Mac); the pinned
     # image is multi-arch, and an x64 Chromium could differ by pixels.
     runs-on: ubuntu-24.04-arm
-    # Every board runs only nightly or on request: 3191 tests on one worker, about 90 minutes with
-    # the build (#434). A pull request or push runs at most 15 minutes of boards, the main boards
-    # in light for a shared foundation (D-142), so its limit is lower (about 40 minutes with the build and the image); both only stop a hung run.
-    timeout-minutes: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 150 || 60 }}
+    # Every board runs only nightly or on request: 3191 tests on one worker, 84 minutes in all on
+    # this runner (run 48146128633: about 40 s of build, 82 minutes of tests; #434). A pull request
+    # or push runs at most 15 estimated minutes of boards, the main boards in light for a shared
+    # foundation (D-142): about 25 minutes at most, since the boards run about 1.5 times their
+    # default estimate. Both limits only stop a hung run.
+    timeout-minutes: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 150 || 40 }}
     permissions:
       contents: read
     defaults:
