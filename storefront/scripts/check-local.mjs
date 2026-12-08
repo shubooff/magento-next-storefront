@@ -693,6 +693,8 @@ export function ciDesignArgs({
   const fitted = fit(items, { budgetMs, fixedMs: 0, overheads: {} });
   const boards = fitted.taken.filter((item) => !item.performance);
   const checks = fitted.taken.filter((item) => item.performance);
+  // Never an empty list: `test:design` with no arguments runs every board.
+  if (!boards.length && !checks.length) return null;
   const deferred = [
     // The lab timing budgets run only in the release check, not nightly.
     ...all.deferred.filter((item) => item.step === "design" && !item.id.startsWith("lab:")),
@@ -1234,7 +1236,16 @@ async function main(argv) {
   });
   const e2e = e2eTargets(changes, { graph, closures });
   if (options.designArgs) {
-    const args = ciDesignArgs({ changes, graph, manifest, design, e2e, closures, timings });
+    // CI has no measured averages, so plan with the defaults here too: the same output everywhere.
+    const args = ciDesignArgs({
+      changes,
+      graph,
+      manifest,
+      design,
+      e2e,
+      closures,
+      timings: { version: 1, items: {} },
+    });
     process.stdout.write(`${JSON.stringify(args)}\n`);
     return 0;
   }

@@ -13,8 +13,9 @@
 #   section 2), which replays recorded Magento answers, with the bundle and shell-tag checks on its
 #   build.
 # - "design": the design boards and bundle budgets the diff selects (scripts/design/targets.mjs,
-#   `check:local --design-args`), each board whole, in the pinned Playwright image (spec 11), on an
-#   ARM runner like the machine the references were rendered on. A diff that selects none passes.
+#   `check:local --design-args`): a shared foundation's main boards in light, and at most 15 minutes
+#   of boards, never every board (D-142); in the pinned Playwright image (spec 11), on an ARM runner
+#   like the machine the references were rendered on. A diff that selects none passes.
 #
 # Nightly on main, and on request (Actions → CI → Run workflow, on any branch): "browser" and every
 # board in "design" (with the bundle budgets; the lab timing budgets run only in the release check,
@@ -246,8 +247,8 @@ jobs:
     runs-on: ubuntu-24.04-arm
     # Every board runs only nightly or on request: 3191 tests on one worker, about 90 minutes with
     # the build (#434). A pull request or push runs at most 15 minutes of boards, the main boards
-    # in light for a shared foundation (D-142), so its limit is lower; both only stop a hung run.
-    timeout-minutes: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 150 || 45 }}
+    # in light for a shared foundation (D-142), so its limit is lower (about 40 minutes with the build and the image); both only stop a hung run.
+    timeout-minutes: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 150 || 60 }}
     permissions:
       contents: read
     defaults:
@@ -295,6 +296,8 @@ jobs:
           else
             echo "args=$(node -e 'console.log(JSON.stringify(JSON.parse(process.argv[1]).args))' "$plan")" >> "$GITHUB_OUTPUT"
             echo "why=$(node -e 'console.log(JSON.parse(process.argv[1]).why)' "$plan")" >> "$GITHUB_OUTPUT"
+            # The boards left to the nightly run, named in the summary (D-142).
+            node -e 'for (const d of JSON.parse(process.argv[1]).deferred) console.log(`- ${d}`)' "$plan" > "$RUNNER_TEMP/design-deferred.md"
           fi
 
       - name: Pull the design browser image
@@ -323,6 +326,14 @@ jobs:
             echo "### design"
             echo
             echo "Selected: $WHY."
+            if [ -s "$RUNNER_TEMP/design-deferred.md" ]; then
+              echo
+              echo "<details><summary>Left to the nightly run of every board</summary>"
+              echo
+              cat "$RUNNER_TEMP/design-deferred.md"
+              echo
+              echo "</details>"
+            fi
             if [ -f test-results/design/summary.md ]; then
               echo
               cat test-results/design/summary.md
