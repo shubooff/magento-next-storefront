@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Keep GitHub issues in step with docs/ROADMAP.md (D-028).
 
-Creates an issue for every roadmap task that has none, and updates the title-matched
-issue's body when the task's text changed. It never closes, reopens or deletes an issue:
-task status lives only in the issue state.
+Creates an issue for every roadmap task that has none, and updates the title-matched open
+issue's body when the task's text changed (keeping the note an issue recreated from the archive
+ends with). A closed issue is a done task's record and is never rewritten. It never closes,
+reopens or deletes an issue: task status lives only in the issue state.
 
 A new issue is also added to the GitHub Project "M2 Storefront" (D-046) with its Kind, Area
 and Status set: Todo when its phase number is the current one (the lowest phase number with
@@ -186,6 +187,21 @@ def add_to_project(proj, issue_url, values):
     return ok
 
 
+ARCHIVE_NOTE = "\n\n---\nRecreated from the private archive's"
+
+
+def own_body(body):
+    """An issue's body without the note an issue recreated from the archive ends with (WORKFLOW section 8)."""
+    i = body.find(ARCHIVE_NOTE)
+    return (body[:i] if i >= 0 else body).strip()
+
+
+def archive_note(body):
+    """That note, kept when the body is rewritten; empty for an issue made here."""
+    i = body.find(ARCHIVE_NOTE)
+    return body[i:].rstrip() + "\n" if i >= 0 else ""
+
+
 def phase_number(title):
     m = re.match(r"Phase (\d+) ", title or "")
     return int(m.group(1)) if m else None
@@ -226,13 +242,17 @@ def main():
             if proj and url:
                 add_to_project(proj, url, values)
             time.sleep(1.2)
-        elif cur["body"].strip() != t["body"].strip() or cur["title"] != t["title"]:
+        elif cur["state"] == "CLOSED":
+            # A done task's issue is its record: never rewritten when the roadmap's text moves on.
+            continue
+        elif own_body(cur["body"]) != t["body"].strip() or cur["title"] != t["title"]:
             print("update", f"#{cur['number']}", t["title"])
             updated += 1
             if DRY:
                 continue
+            body = t["body"].strip() + archive_note(cur["body"])
             gh("issue", "edit", str(cur["number"]), "--repo", REPO, "--title", t["title"], "--body-file", "-",
-               stdin=t["body"])
+               stdin=body)
             time.sleep(0.8)
     print(f"{'would create' if DRY else 'created'} {created}, {'would update' if DRY else 'updated'} {updated}")
 
