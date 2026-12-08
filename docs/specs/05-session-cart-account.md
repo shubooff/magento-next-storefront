@@ -121,7 +121,7 @@ Built by P5-4 (D-132): `/account` (the overview: the newest three orders, the de
 - **The address form is provisional** until P6-5 (spec 06 section 3): React Hook Form (D-121) over Magento's `countries` in the store's locale, its default country and its street line count (one cached read, `config`), the region a list where Magento has one, else a field; the region is optional in the browser, because GraphQL does not say which countries require one, and Magento's refusal is shown.
 - **Never in a shared cache:** every account route is a request-time page, which Next.js answers with `Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate`; a browser test checks each route, as a document and as RSC, for `private` and `no-store` and no `public` or `s-maxage`.
 - **Back after signing out** (check 4): a page the browser restores from its back-forward cache loads again (`BackGuard`), so the proxy sends it to sign-in.
-- **Not built here:** an order's cancellation (#401), a shipment's progress and a carrier's tracking link (P6-11), and the purchased downloads (#262: Magento's purchased-link download needs its own frontend session, so the list waits for a token-authenticated download endpoint; D-146, spec 03 section 4.1).
+- **Not built here:** an order's cancellation (#401), a shipment's progress and a carrier's tracking link (P6-11), and the purchased downloads (#441: Magento's purchased-link download needs its own frontend session, so the list waits for a token-authenticated download endpoint; D-146, spec 03 section 4.1).
 
 | Page | Magento operations |
 |---|---|
