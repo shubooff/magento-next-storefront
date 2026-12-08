@@ -251,15 +251,16 @@ test("a category without a leading image preloads its first card's image", async
   await loadStaticShell(page, request, "/women/clothing", { warm: true });
   const main = page.locator('main[data-template="category"]');
   await expect(main.locator('[data-slot="category-block"]')).toHaveCount(0);
-  const images = main
+  const cards = main
     .getByRole("list", { name: en.listing.products })
-    .locator('[data-slot="product-card"] [data-slot="product-card-image"] img');
-  await expectPreloaded(page, images.first());
+    .locator('[data-slot="product-card"]');
+  const image = (index: number) => cards.nth(index).locator('[data-slot="product-card-image"] img');
+  await expectPreloaded(page, image(0));
   for (const index of [1, 2, 3]) {
-    await expect(images.nth(index)).toHaveAttribute("loading", "eager");
-    await expect(images.nth(index)).not.toHaveAttribute("fetchpriority", "high");
+    await expect(image(index)).toHaveAttribute("loading", "eager");
+    await expect(image(index)).not.toHaveAttribute("fetchpriority", "high");
   }
-  await expect(images.nth(4)).toHaveAttribute("loading", "lazy");
+  await expect(image(4)).toHaveAttribute("loading", "lazy");
 });
 
 // The search page without a query is static: the heading, an empty box and the prompt

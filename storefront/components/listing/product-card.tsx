@@ -124,8 +124,10 @@ function ProductImage({
     />
   );
   // React's server renderer adds a preload hint for every eager <img> of the shell outside a
-  // <picture>; the page keeps its one (spec 03 section 1, #395, D-149). The image is unchanged.
-  return loading === "eager" ? <picture>{img}</picture> : img;
+  // <picture>, so the first row's are not preloaded; the page keeps its one, which `Image`'s own
+  // preload() sends (spec 03 section 1, #395, D-149). Every position has the <picture>, so a card
+  // that moves between positions keeps its <img>.
+  return <picture>{img}</picture>;
 }
 
 /**

@@ -1929,9 +1929,9 @@ Known limits: a pull request that breaks a board outside its smoke set or past t
 
 ## D-149 · 2026-12-09 · Accepted · Claude (owner may override)
 
-**The eager images of a category's first row, other than the page's one preloaded image, are rendered inside a `<picture>` (with no `<source>`), so React's server renderer adds no preload hint for them; they still load eagerly, at their own priority.** Spec 03 section 1's "exactly one image per page gets `preload`" now holds on every category page, and the static-shell tests count every image preload (#395).
+**The product card's image is rendered inside a `<picture>` (with no `<source>`) at every position, so React's server renderer adds no preload hint for the eager images of a category's first row; they still load eagerly, at their own priority, and the page's one preloaded image keeps the hint its `preload()` call sends.** Spec 03 section 1's "exactly one image per page gets `preload`" now holds on every category page, and the static-shell tests count every image preload (#395).
 
-React DOM's server renderer adds a preload hint for every `<img>` of the shell that is not `loading="lazy"`, not `fetchPriority="low"`, has a `src` or `srcset`, and is not inside a `<picture>` or `<noscript>` (`pushImg`). `/women/clothing` had 4 image preloads and `/sale` 5. The product card now wraps its `eager` image in `<picture>`; the `<img>` and its attributes are unchanged.
+React DOM's server renderer adds a preload hint for every `<img>` of the shell that is not `loading="lazy"`, not `fetchPriority="low"`, has a `src` or `srcset`, and is not inside a `<picture>` or `<noscript>` (`pushImg`). `/women/clothing` had 4 image preloads and `/sale` 5. The product card now wraps its image in `<picture>`; the `<img>` and its attributes are unchanged. It does so at every position, not only for `eager`, so a card that moves between positions (a sort or filter in the browser) keeps its `<img>` element (the review of #440).
 
 Measured before deciding, in a throwaway Playwright spec against the fixture-origin build of `main` (`0acde7c8`) and then of this change, `/women/clothing`, local Chromium, seven cold loads per variant, alternating, a proxy in front of `next start` gzipping every text response (as a host does) and serving the product images from local JPEGs at the ladder's widths. Medians:
 
@@ -1948,4 +1948,4 @@ Rejected:
 - **`fetchPriority="low"` on the other first-row images**, which React also skips: it would keep the browser from raising them to high priority once they are seen in the viewport, a cost the `<picture>` does not have.
 - **Keeping the hints and documenting them**: they buy nothing measurable, and they break the one-preload rule that the shell tests check.
 
-Known limits: the rule is kept by the card alone. Another component that renders an eager, not preloaded image into a static shell has to do the same (none does today); the static-shell tests count every image preload on the page types they cover, so one that does not fails there.
+Known limits: the rule is kept by the card alone. Any other component that renders an eager, not preloaded image on the server has to do the same. One does today: the product gallery's main image when a variant is chosen in the URL (`preloadFirst={false}`), which probably adds a second preload on such a URL. It is #444, left for after P5-8, whose area it is. The static-shell tests count every image preload on the URLs they load, which carry no selection.
