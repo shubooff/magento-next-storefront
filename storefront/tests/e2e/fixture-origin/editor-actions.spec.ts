@@ -313,10 +313,15 @@ test("a revision's preview shows it read-only and keeps the draft", async ({ pag
   await editor.revisions.click();
   await list.getByRole("button", { name: `${en.editor.preview} 1` }).click();
   await preview.getByRole("button", { name: en.editor.restoreThis }).click();
-  await page
+  // "Unsaved three" is autosaved 2 s after the edit (AUTOSAVE_DELAY_MS). On a slow runner that
+  // lands during the preview round trip, and then there is nothing unsaved to ask about: the
+  // restore runs without the dialog (CI, #430). The dialog itself is tested above.
+  const drop = page
     .getByRole("dialog", { name: en.editor.dropUnsavedTitle })
-    .getByRole("button", { name: en.editor.dropUnsavedConfirm })
-    .click();
+    .getByRole("button", { name: en.editor.dropUnsavedConfirm });
+  const restored = editor.notice.filter({ hasText: en.editor.restored });
+  await expect(drop.or(restored)).toBeVisible();
+  if (await drop.isVisible()) await drop.click();
   await expect(editor.notice).toHaveText(en.editor.restored);
   await expect(preview).toBeHidden();
   await expect(heroHeading(page)).toHaveText("Version one");

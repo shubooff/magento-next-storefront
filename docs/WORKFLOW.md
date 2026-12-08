@@ -111,6 +111,7 @@ Every task session starts from a brief:
    - Add your log entry file in `docs/log/`. Don't edit `STATUS.md` or the root `CLAUDE.md`. Only the coordinator merges.
    - Run `check:local --commit` during development. CI checks the pull request; fix what it finds.
    - Merge `origin/main` only when the coordinator says it is your turn.
+   - No Claude attribution: no `Co-Authored-By` trailer in commits and no "Generated with Claude Code" line in pull requests (`.claude/settings.json` turns them off; a session started elsewhere follows it by hand).
    - At most two heavy local jobs at once, one of them on local Magento; the second with `--no-wait`.
    - Magento lane only: you alone change `magento/`, `Shubo_E2eFixtures`, the recordings and local Magento. After every run, put the stack back on `main`'s code (section 2).
 
