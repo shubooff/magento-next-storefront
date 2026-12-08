@@ -166,8 +166,9 @@ describe("the fields' helpers", () => {
     );
   });
 
-  // #399: both fields round a size down, so a file over the limit never reads as the limit or more
-  // than it is; the server's refusal shows the same message.
+  // #399: both fields round a size down, so it is never shown as more than it is, and a file over the
+  // limit (a whole tenth of a megabyte) never reads as under it; the server's refusal shows the same
+  // message.
   it("show a size just under the next tenth rounded down, in both upload fields", () => {
     const size = Math.round(3.96 * 1024 * 1024);
     expect(uploadProblem({ size, type: "image/webp" })).toBe(
