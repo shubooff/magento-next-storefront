@@ -1,10 +1,10 @@
 # Findings of the secret scan that are not secrets (.gitleaks.toml), by fingerprint
 # (commit:file:rule:line). Each is a test constant, in the commit that added it.
 # StorefrontUrlsTest: url_key values of its data fixtures (shubo-it-paging-1 to -3).
-84a8d979b049f2f553159997c47df4a79302cade:magento/app/code/Shubo/HeadlessGraphQl/Test/Integration/StorefrontUrlsTest.php:generic-api-key:187
-84a8d979b049f2f553159997c47df4a79302cade:magento/app/code/Shubo/HeadlessGraphQl/Test/Integration/StorefrontUrlsTest.php:generic-api-key:188
-84a8d979b049f2f553159997c47df4a79302cade:magento/app/code/Shubo/HeadlessGraphQl/Test/Integration/StorefrontUrlsTest.php:generic-api-key:189
+c1a93149e33a0dba0f279025ae4fe33d8d310092:magento/app/code/Shubo/HeadlessGraphQl/Test/Integration/StorefrontUrlsTest.php:generic-api-key:195
+c1a93149e33a0dba0f279025ae4fe33d8d310092:magento/app/code/Shubo/HeadlessGraphQl/Test/Integration/StorefrontUrlsTest.php:generic-api-key:196
+c1a93149e33a0dba0f279025ae4fe33d8d310092:magento/app/code/Shubo/HeadlessGraphQl/Test/Integration/StorefrontUrlsTest.php:generic-api-key:197
 # GuardTest: the made-up control token the unit test checks against.
-5f81b630320ada88a85cc53ffae25b4a76a518a4:magento/app/code/Shubo/E2eFixtures/Test/Unit/Model/GuardTest.php:generic-api-key:13
+c1a93149e33a0dba0f279025ae4fe33d8d310092:magento/app/code/Shubo/E2eFixtures/Test/Unit/Model/GuardTest.php:generic-api-key:13
 # WorkerTest: the made-up signing secret of the integration test.
-69dce276d129e3a340ac44be723d73e61ec2f098:magento/app/code/Shubo/NextCache/Test/Integration/WorkerTest.php:generic-api-key:24
+c1a93149e33a0dba0f279025ae4fe33d8d310092:magento/app/code/Shubo/NextCache/Test/Integration/WorkerTest.php:generic-api-key:24
