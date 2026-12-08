@@ -22,4 +22,4 @@
 - `gh issue list --milestone "Phase 1 — Platform core" --state closed` lists 28 issues.
 - The project's items, read back through GraphQL, show the counts above, and none lacks a Kind or an Area.
 - `sync_roadmap_issues.py --dry` prints "would create 0, would update 0".
-- The milestones' own counters on GitHub still showed 0 closed right after the edits.
+- The milestones' own counters (`closed_issues`, the progress bar) stayed at 0 after the edits, while GraphQL counted the issues. Removing and setting again one closed issue's milestone made GitHub recount each milestone. They now read: Phase 0 12 closed, Phase 1 28, Phase 2 25, Phase 3 34 of 35, Phase 4 40 of 48, Phase 5 13 of 21, Phase 7 2 of 20.
