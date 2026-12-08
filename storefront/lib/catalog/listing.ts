@@ -1,0 +1,223 @@
+import type {
+  CategoryLink,
+  Facet,
+  FacetSwatch,
+  ListingParams,
+  ListingState,
+  ProductListing,
+  ProductTile,
+  TileSwatch,
+} from "@/lib/catalog/types";
+import type {
+  CategoryListingQuery,
+  ProductListingFragment,
+  ProductTileFragment,
+} from "@/lib/graphql/graphql";
+
+// Maps Magento's listing answers into the catalogue's listing types. Shared by every operation that
+// reads a product listing (the category's default and refine views, search).
+
+type Breadcrumbs = NonNullable<
+  NonNullable<NonNullable<CategoryListingQuery["categories"]>["items"]>[number]
+>["breadcrumbs"];
+
+/** Products per listing page (spec 03, section 3.1). */
+export const LISTING_PAGE_SIZE = 24;
+
+/**
+ * Cards per row at the widest layout: the first row prefetches fully and loads eagerly, and the
+ * warm-up lists the first row of each listed category (spec 01, section 6).
+ */
+export const LISTING_FIRST_ROW = 4;
+
+// Only a plain hex colour reaches a `style` attribute; anything else is shown as its label.
+export const HEX_COLOUR = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
+
+/**
+ * A category's default sort (spec 03, section 3.1): Magento's position, ascending. Fixed rather than
+ * taken from Magento's `sort_fields.default` (the store's `default_sort_by`), because the default
+ * listing is asked for in one query that must name its sort before the answer arrives.
+ */
+export const CATEGORY_DEFAULT_SORT = "position";
+
+/** No filters, the default sort, page 1: what a category's default view shows. */
+export const DEFAULT_LISTING_PARAMS: ListingParams = { page: 1, sort: null, filters: {} };
+
+/** The listing store's state for a listing rendered without parameters. */
+export function defaultListingState(listing: ProductListing): ListingState {
+  return {
+    params: DEFAULT_LISTING_PARAMS,
+    facets: listing.facets,
+    totalCount: listing.totalCount,
+  };
+}
+
+/**
+ * The facets the panel shows for a refined listing, in the default listing's order. Magento's
+ * aggregations narrow to the filtered results, so a facet with an active filter would list only the
+ * chosen values: it keeps the default listing's options and counts instead, so a second value or
+ * another price range can still be chosen. The other facets show the filtered answer's options and
+ * counts. An empty answer (a page beyond the last) has none, so the panel keeps the category's.
+ */
+export function panelFacets(
+  defaults: readonly Facet[],
+  refined: readonly Facet[],
+  params: ListingParams,
+): readonly Facet[] {
+  if (refined.length === 0) return defaults;
+  return defaults.flatMap((facet) => {
+    if ((params.filters[facet.code]?.length ?? 0) > 0) return [facet];
+    const narrowed = refined.find((entry) => entry.code === facet.code);
+    return narrowed ? [narrowed] : [];
+  });
+}
+
+/** A category's ancestors below the store root, top first, as links. */
+export function toBreadcrumbs(breadcrumbs: Breadcrumbs): CategoryLink[] {
+  return (breadcrumbs ?? []).flatMap((crumb) =>
+    crumb?.category_name && crumb.category_url_path
+      ? [
+          {
+            uid: crumb.category_uid,
+            name: crumb.category_name,
+            path: `/${crumb.category_url_path}`,
+          },
+        ]
+      : [],
+  );
+}
+
+/** One page of a listing. `pageSize` is the size asked for, used when Magento omits its own. */
+export function toProductListing(
+  products: ProductListingFragment | null | undefined,
+  pageSize: number,
+): ProductListing {
+  const totalCount = products?.total_count ?? 0;
+  const size = products?.page_info?.page_size ?? pageSize;
+  return {
+    totalCount,
+    currentPage: products?.page_info?.current_page ?? 1,
+    pageSize: size,
+    totalPages: products?.page_info?.total_pages ?? Math.max(1, Math.ceil(totalCount / size)),
+    facets: toFacets(products?.aggregations),
+    sorts: (products?.sort_fields?.options ?? []).flatMap((option) =>
+      option?.label && option.value ? [{ label: option.label, value: option.value }] : [],
+    ),
+    defaultSort: products?.sort_fields?.default || null,
+    products: (products?.items ?? []).flatMap((item) => {
+      const tile = item ? toProductTile(item) : null;
+      return tile ? [tile] : [];
+    }),
+  };
+}
+
+function toFacets(aggregations: ProductListingFragment["aggregations"] | undefined): Facet[] {
+  return (aggregations ?? []).flatMap((aggregation) => {
+    if (!aggregation) return [];
+    const options = (aggregation.options ?? []).flatMap((option) =>
+      option?.label
+        ? [
+            {
+              label: option.label,
+              value: option.value,
+              count: option.count ?? 0,
+              swatch: toFacetSwatch(option.swatch_data),
+            },
+          ]
+        : [],
+    );
+    if (options.length === 0) return [];
+    return [
+      {
+        code: aggregation.attribute_code,
+        label: aggregation.label || aggregation.attribute_code,
+        options,
+      },
+    ];
+  });
+}
+
+/**
+ * A facet option's swatch from Magento's `swatch_data` (Shubo_HeadlessGraphQl, D-091): a `#rgb` or
+ * `#rrggbb` colour, or an image swatch's thumbnail. A text swatch (a size) or anything else is none.
+ */
+function toFacetSwatch(
+  swatch:
+    | {
+        readonly __typename: string;
+        readonly value: string | null;
+        readonly thumbnail?: string | null;
+      }
+    | null
+    | undefined,
+): FacetSwatch | null {
+  const value = swatch?.value?.trim() ?? "";
+  if (swatch?.__typename === "ColorSwatchData" && HEX_COLOUR.test(value)) {
+    return { color: value, image: null };
+  }
+  if (swatch?.__typename === "ImageSwatchData" && swatch.thumbnail) {
+    return { color: null, image: swatch.thumbnail };
+  }
+  return null;
+}
+
+/** A tile, or null for an item Magento answered without the fields a tile links with. */
+export function toProductTile(item: ProductTileFragment): ProductTile | null {
+  if (!item.sku || !item.name || !item.url_key) return null;
+  const minimum = item.price_range.minimum_price.final_price.value;
+  const imageUrl = item.small_image?.url;
+  return {
+    uid: item.uid,
+    sku: item.sku,
+    name: item.name,
+    urlKey: item.url_key,
+    image: imageUrl ? { url: imageUrl, label: item.small_image?.label || item.name } : null,
+    price:
+      minimum == null
+        ? null
+        : {
+            minimum,
+            maximum: item.price_range.maximum_price?.final_price.value ?? minimum,
+            regular: item.price_range.minimum_price.regular_price.value ?? minimum,
+          },
+    attributes: (item.listing_attributes ?? []).flatMap((attribute) =>
+      attribute?.code && attribute.value.trim()
+        ? [{ code: attribute.code, label: attribute.label, value: attribute.value.trim() }]
+        : [],
+    ),
+    swatches: "configurable_options" in item ? toSwatches(item.configurable_options) : null,
+  };
+}
+
+type ConfigurableOptions = Extract<
+  ProductTileFragment,
+  { configurable_options: unknown }
+>["configurable_options"];
+
+/**
+ * The option a tile shows as dots: the first (by Magento's position) whose values carry a colour or
+ * an image swatch. A value without one is left out; an option without any is not shown, nor are
+ * text swatches such as sizes (spec 03, section 3.1).
+ */
+function toSwatches(options: ConfigurableOptions): ProductTile["swatches"] {
+  const chosen = (options ?? [])
+    .flatMap((option) => {
+      if (!option?.label) return [];
+      const values = (option.values ?? []).flatMap((value): TileSwatch[] => {
+        const swatch = value?.swatch_data;
+        if (!value?.label || !swatch) return [];
+        const uid = value.uid ?? value.label;
+        const colour = swatch.value?.trim() ?? "";
+        if (swatch.__typename === "ColorSwatchData" && HEX_COLOUR.test(colour)) {
+          return [{ uid, label: value.label, color: colour, image: null }];
+        }
+        if (swatch.__typename === "ImageSwatchData" && "thumbnail" in swatch && swatch.thumbnail) {
+          return [{ uid, label: value.label, color: null, image: swatch.thumbnail }];
+        }
+        return [];
+      });
+      return values.length > 0 ? [{ option, values }] : [];
+    })
+    .sort((a, b) => (a.option.position ?? 0) - (b.option.position ?? 0))[0];
+  return chosen?.option.label ? { label: chosen.option.label, values: chosen.values } : null;
+}

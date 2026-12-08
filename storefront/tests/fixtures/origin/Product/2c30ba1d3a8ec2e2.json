@@ -1,0 +1,480 @@
+{
+  "operationName": "Product",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "urlKey": "boxy-pocket-tee"
+  },
+  "documentHash": "9f31e2e399a33f45",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "NTQz",
+            "sku": "W-TOP-07",
+            "name": "Boxy Pocket Tee",
+            "url_key": "boxy-pocket-tee",
+            "image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-top-07-rust-front-6d516cbb_5.jpg",
+              "label": "Boxy Pocket Tee"
+            },
+            "media_gallery": [
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-top-07-rust-front-6d516cbb_5.jpg",
+                "label": "Boxy Pocket Tee, rust, front view",
+                "position": 1,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-top-07-rust-back-f46b2960_5.png",
+                "label": "Boxy Pocket Tee, rust, back view",
+                "position": 2,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-top-07-rust-detail-1754da60_5.png",
+                "label": "Boxy Pocket Tee, rust, close-up of the fabric",
+                "position": 3,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-top-07-navy-front-24e570ed_5.jpg",
+                "label": "Boxy Pocket Tee, navy, front view",
+                "position": 4,
+                "disabled": false
+              }
+            ],
+            "description": {
+              "html": "<p>The Boxy Pocket Tee by Common Thread, made in organic cotton with a oversized fit. Designed to be worn often and kept for years.</p><ul><li>Organic cotton</li><li>Designed in-house</li><li>Fictional demo product</li></ul>"
+            },
+            "short_description": {
+              "html": "Boxy Pocket Tee in organic cotton."
+            },
+            "meta_title": "Boxy Pocket Tee",
+            "meta_description": "Boxy Pocket Tee in organic cotton.",
+            "stock_status": "IN_STOCK",
+            "content_block": null,
+            "categories": [
+              {
+                "uid": "Mw==",
+                "name": "Women",
+                "url_path": "women",
+                "level": 2,
+                "breadcrumbs": null
+              },
+              {
+                "uid": "NA==",
+                "name": "Clothing",
+                "url_path": "women/clothing",
+                "level": 3,
+                "breadcrumbs": [
+                  {
+                    "category_uid": "Mw==",
+                    "category_name": "Women",
+                    "category_url_path": "women"
+                  }
+                ]
+              },
+              {
+                "uid": "Ng==",
+                "name": "Tops",
+                "url_path": "women/clothing/tops",
+                "level": 4,
+                "breadcrumbs": [
+                  {
+                    "category_uid": "Mw==",
+                    "category_name": "Women",
+                    "category_url_path": "women"
+                  },
+                  {
+                    "category_uid": "NA==",
+                    "category_name": "Clothing",
+                    "category_url_path": "women/clothing"
+                  }
+                ]
+              },
+              {
+                "uid": "MzE=",
+                "name": "Sale",
+                "url_path": "sale",
+                "level": 2,
+                "breadcrumbs": null
+              }
+            ],
+            "custom_attributesV2": {
+              "items": [
+                {
+                  "code": "brand",
+                  "selected_options": [
+                    {
+                      "label": "Common Thread"
+                    }
+                  ]
+                },
+                {
+                  "code": "material",
+                  "selected_options": [
+                    {
+                      "label": "Organic cotton"
+                    }
+                  ]
+                },
+                {
+                  "code": "season",
+                  "selected_options": [
+                    {
+                      "label": "Spring"
+                    },
+                    {
+                      "label": "Summer"
+                    }
+                  ]
+                },
+                {
+                  "code": "fit",
+                  "selected_options": [
+                    {
+                      "label": "Oversized"
+                    }
+                  ]
+                },
+                {
+                  "code": "pattern",
+                  "selected_options": [
+                    {
+                      "label": "Plain"
+                    }
+                  ]
+                },
+                {
+                  "code": "sleeve_length",
+                  "selected_options": [
+                    {
+                      "label": "Short"
+                    }
+                  ]
+                },
+                {
+                  "code": "neckline",
+                  "selected_options": [
+                    {
+                      "label": "Crew"
+                    }
+                  ]
+                },
+                {
+                  "code": "sustainable",
+                  "value": "1"
+                },
+                {
+                  "code": "care",
+                  "value": "Machine wash at 30 °C. Tumble dry low."
+                }
+              ]
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "label": "Navy",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#1F2A44"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE5",
+                    "label": "Rust",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#B5502A"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "size",
+                "label": "Size",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                    "label": "XS",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XS"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "label": "S",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "S"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "label": "M",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "M"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "label": "L",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "L"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "label": "XL",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XL"
+                    }
+                  }
+                ]
+              }
+            ],
+            "variants": [
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE5",
+                    "value_index": 19
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                    "value_index": 30
+                  }
+                ],
+                "product": {
+                  "uid": "NTMz",
+                  "sku": "W-TOP-07-RUST-XS",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-top-07-rust-front-6d516cbb.jpg",
+                    "label": "Boxy Pocket Tee, rust, front view"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE5",
+                    "value_index": 19
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "value_index": 31
+                  }
+                ],
+                "product": {
+                  "uid": "NTM0",
+                  "sku": "W-TOP-07-RUST-S",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-top-07-rust-front-6d516cbb_1.jpg",
+                    "label": "Boxy Pocket Tee - Rust / S"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE5",
+                    "value_index": 19
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "value_index": 32
+                  }
+                ],
+                "product": {
+                  "uid": "NTM1",
+                  "sku": "W-TOP-07-RUST-M",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-top-07-rust-front-6d516cbb_2.jpg",
+                    "label": "Boxy Pocket Tee - Rust / M"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE5",
+                    "value_index": 19
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "value_index": 33
+                  }
+                ],
+                "product": {
+                  "uid": "NTM2",
+                  "sku": "W-TOP-07-RUST-L",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-top-07-rust-front-6d516cbb_3.jpg",
+                    "label": "Boxy Pocket Tee - Rust / L"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE5",
+                    "value_index": 19
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "value_index": 34
+                  }
+                ],
+                "product": {
+                  "uid": "NTM3",
+                  "sku": "W-TOP-07-RUST-XL",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-top-07-rust-front-6d516cbb_4.jpg",
+                    "label": "Boxy Pocket Tee - Rust / XL"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "value_index": 13
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                    "value_index": 30
+                  }
+                ],
+                "product": {
+                  "uid": "NTM4",
+                  "sku": "W-TOP-07-NAVY-XS",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-top-07-navy-front-24e570ed.jpg",
+                    "label": "Boxy Pocket Tee, navy, front view"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "value_index": 13
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "value_index": 31
+                  }
+                ],
+                "product": {
+                  "uid": "NTM5",
+                  "sku": "W-TOP-07-NAVY-S",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-top-07-navy-front-24e570ed_1.jpg",
+                    "label": "Boxy Pocket Tee - Navy / S"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "value_index": 13
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "value_index": 32
+                  }
+                ],
+                "product": {
+                  "uid": "NTQw",
+                  "sku": "W-TOP-07-NAVY-M",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-top-07-navy-front-24e570ed_2.jpg",
+                    "label": "Boxy Pocket Tee - Navy / M"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "value_index": 13
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "value_index": 33
+                  }
+                ],
+                "product": {
+                  "uid": "NTQx",
+                  "sku": "W-TOP-07-NAVY-L",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-top-07-navy-front-24e570ed_3.jpg",
+                    "label": "Boxy Pocket Tee - Navy / L"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "value_index": 13
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "value_index": 34
+                  }
+                ],
+                "product": {
+                  "uid": "NTQy",
+                  "sku": "W-TOP-07-NAVY-XL",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-top-07-navy-front-24e570ed_4.jpg",
+                    "label": "Boxy Pocket Tee - Navy / XL"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

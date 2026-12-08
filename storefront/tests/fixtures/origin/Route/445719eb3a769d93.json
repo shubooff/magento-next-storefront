@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "high-rise-wide-jeans"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "ConfigurableProduct",
+        "type": "PRODUCT",
+        "relative_url": "high-rise-wide-jeans",
+        "redirect_code": 0,
+        "uid": "NzU5",
+        "sku": "W-TRS-02",
+        "url_key": "high-rise-wide-jeans"
+      }
+    }
+  }
+}

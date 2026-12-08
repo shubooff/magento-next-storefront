@@ -1,0 +1,169 @@
+{
+  "operationName": "SearchResults",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "search": "paging",
+    "filter": {
+      "color": {
+        "eq": "4"
+      }
+    },
+    "pageSize": 24,
+    "currentPage": 2
+  },
+  "documentHash": "727c5a36a469bc9f",
+  "response": {
+    "data": {
+      "products": {
+        "total_count": 25,
+        "page_info": {
+          "current_page": 2,
+          "page_size": 24,
+          "total_pages": 2
+        },
+        "sort_fields": {
+          "default": "position",
+          "options": [
+            {
+              "label": "Position",
+              "value": "position"
+            },
+            {
+              "label": "Product Name",
+              "value": "name"
+            },
+            {
+              "label": "Price",
+              "value": "price"
+            },
+            {
+              "label": "Brand",
+              "value": "brand"
+            }
+          ]
+        },
+        "aggregations": [
+          {
+            "attribute_code": "price",
+            "label": "Price",
+            "options": [
+              {
+                "label": "10-20",
+                "value": "10_20",
+                "count": 4,
+                "swatch_data": null
+              },
+              {
+                "label": "20-30",
+                "value": "20_30",
+                "count": 5,
+                "swatch_data": null
+              },
+              {
+                "label": "30-40",
+                "value": "30_40",
+                "count": 5,
+                "swatch_data": null
+              },
+              {
+                "label": "40-50",
+                "value": "40_50",
+                "count": 5,
+                "swatch_data": null
+              },
+              {
+                "label": "50-60",
+                "value": "50_60",
+                "count": 5,
+                "swatch_data": null
+              },
+              {
+                "label": "60-70",
+                "value": "60_70",
+                "count": 1,
+                "swatch_data": null
+              }
+            ]
+          },
+          {
+            "attribute_code": "category_uid",
+            "label": "Category",
+            "options": [
+              {
+                "label": "E2E fixtures",
+                "value": "MzY=",
+                "count": 25,
+                "swatch_data": null
+              },
+              {
+                "label": "E2E paging",
+                "value": "Mzg=",
+                "count": 25,
+                "swatch_data": null
+              }
+            ]
+          },
+          {
+            "attribute_code": "color",
+            "label": "Colour",
+            "options": [
+              {
+                "label": "Black",
+                "value": "4",
+                "count": 25,
+                "swatch_data": {
+                  "__typename": "ColorSwatchData",
+                  "value": "#1C1C1C"
+                }
+              }
+            ]
+          },
+          {
+            "attribute_code": "size",
+            "label": "Size",
+            "options": [
+              {
+                "label": "One size",
+                "value": "35",
+                "count": 25,
+                "swatch_data": {
+                  "__typename": "TextSwatchData",
+                  "value": "One size"
+                }
+              }
+            ]
+          }
+        ],
+        "items": [
+          {
+            "uid": "OTM5",
+            "sku": "E2E-PAGE-02",
+            "name": "E2E Paging 02",
+            "url_key": "e2e-page-02",
+            "listing_attributes": [],
+            "small_image": {
+              "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "label": "E2E Paging 02"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 12
+                },
+                "final_price": {
+                  "value": 12
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 12
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

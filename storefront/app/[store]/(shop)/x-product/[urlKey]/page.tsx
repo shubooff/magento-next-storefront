@@ -1,0 +1,83 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+
+import { ProductView, ProductViewPlaceholder } from "@/components/product/product-view";
+import { ProductStructuredData } from "@/components/seo/product-structured-data";
+import {
+  orNotFound,
+  PLACEHOLDER_PARAM,
+  type StoreStaticParams,
+  warmUpParams,
+} from "@/components/shell/static-params";
+import { getProduct } from "@/lib/catalog/server";
+import { translator } from "@/lib/i18n/messages";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { metadataOrNone, siteSeo } from "@/lib/seo/site";
+import { storeFromRootParams, storeLocale } from "@/lib/store/root";
+import { warmUpProductUrlKeys } from "@/lib/warm-up/lists";
+
+// The product page (spec 03, section 4). Everything but the stock and the buy button's state is
+// in the static shell; P2-6 adds the stock hole, P2-5 the configurable product's options.
+
+// The warm-up: the first row of each listed category (spec 01, section 6; #153).
+export async function generateStaticParams(parent: StoreStaticParams) {
+  const keys = await warmUpParams("product", parent, warmUpProductUrlKeys, PLACEHOLDER_PARAM);
+  return keys.map((urlKey) => ({ urlKey }));
+}
+
+type ProductProps = PageProps<"/[store]/x-product/[urlKey]">;
+
+/** Title, description, canonical URL and social tags from the cached product (spec 03, section 6). */
+export async function generateMetadata({ params }: ProductProps): Promise<Metadata> {
+  const urlKey = decodeURIComponent((await params).urlKey);
+  const store = await storeFromRootParams();
+  return metadataOrNone(async () => {
+    const [product, site] = await Promise.all([
+      orNotFound(urlKey, () => getProduct(store, urlKey)),
+      siteSeo(store),
+    ]);
+    return pageMetadata(site, {
+      title: product.metaTitle ?? product.name,
+      description: product.summary,
+      path: `/${product.urlKey}`,
+      image: product.image,
+      type: "product",
+    });
+  });
+}
+
+async function Product({ params }: Pick<PageProps<"/[store]/x-product/[urlKey]">, "params">) {
+  const urlKey = decodeURIComponent((await params).urlKey);
+  const store = await storeFromRootParams();
+  const [product, locale] = await Promise.all([
+    orNotFound(urlKey, () => getProduct(store, urlKey)),
+    storeLocale(store),
+  ]);
+  return (
+    <>
+      <ProductView store={store} product={product} locale={locale} />
+      {/* Its own boundary: its price read never holds back the product's content. */}
+      <Suspense fallback={null}>
+        <ProductStructuredData store={store} product={product} />
+      </Suspense>
+    </>
+  );
+}
+
+/**
+ * The page's column as the Product boards draw it: 1440 px at most, a 32 px gutter (16 px on
+ * phones), 20 px above and 64 px below, its parts 48 px apart.
+ */
+export default async function ProductPage({ params }: PageProps<"/[store]/x-product/[urlKey]">) {
+  const locale = await storeLocale(await storeFromRootParams());
+  return (
+    <main
+      data-template="product"
+      className="mx-auto flex w-full max-w-360 flex-col gap-12 px-4 pt-5 pb-16 md:px-8"
+    >
+      <Suspense fallback={<ProductViewPlaceholder locale={locale} t={translator(locale)} />}>
+        <Product params={params} />
+      </Suspense>
+    </main>
+  );
+}

@@ -1,0 +1,21 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "terms-and-conditions"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "CmsPage",
+        "type": "CMS_PAGE",
+        "relative_url": "terms-and-conditions",
+        "redirect_code": 0,
+        "identifier": "terms-and-conditions",
+        "page_id": 26
+      }
+    }
+  }
+}

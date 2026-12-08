@@ -1,0 +1,297 @@
+{
+  "operationName": "Navigation",
+  "store": "default",
+  "currency": "USD",
+  "variables": {},
+  "documentHash": "1972b3d43a2ab5a5",
+  "response": {
+    "data": {
+      "categories": {
+        "items": [
+          {
+            "uid": "Mg==",
+            "children": [
+              {
+                "uid": "Mw==",
+                "name": "Women",
+                "url_path": "women",
+                "include_in_menu": 1,
+                "position": 1,
+                "children": [
+                  {
+                    "uid": "NA==",
+                    "name": "Clothing",
+                    "url_path": "women/clothing",
+                    "include_in_menu": 1,
+                    "position": 1,
+                    "children": [
+                      {
+                        "uid": "NQ==",
+                        "name": "Dresses",
+                        "url_path": "women/clothing/dresses",
+                        "include_in_menu": 1,
+                        "position": 1
+                      },
+                      {
+                        "uid": "Ng==",
+                        "name": "Tops",
+                        "url_path": "women/clothing/tops",
+                        "include_in_menu": 1,
+                        "position": 2
+                      },
+                      {
+                        "uid": "Nw==",
+                        "name": "Knitwear",
+                        "url_path": "women/clothing/knitwear",
+                        "include_in_menu": 1,
+                        "position": 3
+                      },
+                      {
+                        "uid": "OA==",
+                        "name": "Outerwear",
+                        "url_path": "women/clothing/outerwear",
+                        "include_in_menu": 1,
+                        "position": 4
+                      },
+                      {
+                        "uid": "OQ==",
+                        "name": "Trousers & jeans",
+                        "url_path": "women/clothing/trousers-jeans",
+                        "include_in_menu": 1,
+                        "position": 5
+                      },
+                      {
+                        "uid": "MTA=",
+                        "name": "Skirts",
+                        "url_path": "women/clothing/skirts",
+                        "include_in_menu": 1,
+                        "position": 6
+                      }
+                    ]
+                  },
+                  {
+                    "uid": "MTE=",
+                    "name": "Shoes",
+                    "url_path": "women/shoes",
+                    "include_in_menu": 1,
+                    "position": 2,
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "uid": "MTI=",
+                "name": "Men",
+                "url_path": "men",
+                "include_in_menu": 1,
+                "position": 2,
+                "children": [
+                  {
+                    "uid": "MTM=",
+                    "name": "Clothing",
+                    "url_path": "men/clothing",
+                    "include_in_menu": 1,
+                    "position": 1,
+                    "children": [
+                      {
+                        "uid": "MTQ=",
+                        "name": "T-shirts & polos",
+                        "url_path": "men/clothing/t-shirts-polos",
+                        "include_in_menu": 1,
+                        "position": 1
+                      },
+                      {
+                        "uid": "MTU=",
+                        "name": "Shirts",
+                        "url_path": "men/clothing/shirts",
+                        "include_in_menu": 1,
+                        "position": 2
+                      },
+                      {
+                        "uid": "MTY=",
+                        "name": "Knitwear",
+                        "url_path": "men/clothing/knitwear",
+                        "include_in_menu": 1,
+                        "position": 3
+                      },
+                      {
+                        "uid": "MTc=",
+                        "name": "Outerwear",
+                        "url_path": "men/clothing/outerwear",
+                        "include_in_menu": 1,
+                        "position": 4
+                      },
+                      {
+                        "uid": "MTg=",
+                        "name": "Trousers & jeans",
+                        "url_path": "men/clothing/trousers-jeans",
+                        "include_in_menu": 1,
+                        "position": 5
+                      }
+                    ]
+                  },
+                  {
+                    "uid": "MTk=",
+                    "name": "Shoes",
+                    "url_path": "men/shoes",
+                    "include_in_menu": 1,
+                    "position": 2,
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "uid": "MjA=",
+                "name": "Accessories",
+                "url_path": "accessories",
+                "include_in_menu": 1,
+                "position": 3,
+                "children": [
+                  {
+                    "uid": "MjE=",
+                    "name": "Bags",
+                    "url_path": "accessories/bags",
+                    "include_in_menu": 1,
+                    "position": 1,
+                    "children": []
+                  },
+                  {
+                    "uid": "MjI=",
+                    "name": "Belts",
+                    "url_path": "accessories/belts",
+                    "include_in_menu": 1,
+                    "position": 2,
+                    "children": []
+                  },
+                  {
+                    "uid": "MjM=",
+                    "name": "Scarves & hats",
+                    "url_path": "accessories/scarves-hats",
+                    "include_in_menu": 1,
+                    "position": 3,
+                    "children": []
+                  },
+                  {
+                    "uid": "MjQ=",
+                    "name": "Socks",
+                    "url_path": "accessories/socks",
+                    "include_in_menu": 1,
+                    "position": 4,
+                    "children": []
+                  },
+                  {
+                    "uid": "MjU=",
+                    "name": "Jewellery",
+                    "url_path": "accessories/jewellery",
+                    "include_in_menu": 1,
+                    "position": 5,
+                    "children": []
+                  },
+                  {
+                    "uid": "MjY=",
+                    "name": "Sunglasses",
+                    "url_path": "accessories/sunglasses",
+                    "include_in_menu": 1,
+                    "position": 6,
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "uid": "Mjc=",
+                "name": "Studio",
+                "url_path": "studio",
+                "include_in_menu": 1,
+                "position": 4,
+                "children": [
+                  {
+                    "uid": "Mjg=",
+                    "name": "Sewing patterns",
+                    "url_path": "studio/sewing-patterns",
+                    "include_in_menu": 1,
+                    "position": 1,
+                    "children": []
+                  },
+                  {
+                    "uid": "Mjk=",
+                    "name": "Services",
+                    "url_path": "studio/services",
+                    "include_in_menu": 1,
+                    "position": 2,
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "uid": "MzA=",
+                "name": "New In",
+                "url_path": "new-in",
+                "include_in_menu": 1,
+                "position": 5,
+                "children": []
+              },
+              {
+                "uid": "MzE=",
+                "name": "Sale",
+                "url_path": "sale",
+                "include_in_menu": 1,
+                "position": 6,
+                "children": []
+              },
+              {
+                "uid": "MzI=",
+                "name": "Collections",
+                "url_path": "collections",
+                "include_in_menu": 0,
+                "position": 7,
+                "children": [
+                  {
+                    "uid": "MzM=",
+                    "name": "The Linen Edit",
+                    "url_path": "collections/the-linen-edit",
+                    "include_in_menu": 0,
+                    "position": 1,
+                    "children": []
+                  },
+                  {
+                    "uid": "MzQ=",
+                    "name": "Essentials",
+                    "url_path": "collections/essentials",
+                    "include_in_menu": 0,
+                    "position": 2,
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "uid": "MzY=",
+                "name": "E2E fixtures",
+                "url_path": "e2e",
+                "include_in_menu": 0,
+                "position": 100,
+                "children": [
+                  {
+                    "uid": "Mzc=",
+                    "name": "E2E product types",
+                    "url_path": "e2e/types",
+                    "include_in_menu": 0,
+                    "position": 1,
+                    "children": []
+                  },
+                  {
+                    "uid": "Mzg=",
+                    "name": "E2E paging",
+                    "url_path": "e2e/paging",
+                    "include_in_menu": 0,
+                    "position": 2,
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

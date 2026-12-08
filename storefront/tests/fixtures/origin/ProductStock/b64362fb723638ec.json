@@ -1,0 +1,122 @@
+{
+  "operationName": "ProductStock",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "W-SHO-01"
+  },
+  "documentHash": "4ab7c3b9ce44f6a1",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "ODgy",
+            "sku": "W-SHO-01",
+            "stock_status": "IN_STOCK",
+            "only_x_left_in_stock": null,
+            "variants": [
+              {
+                "product": {
+                  "uid": "ODcw",
+                  "sku": "W-SHO-01-BLACK-36",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "ODcx",
+                  "sku": "W-SHO-01-BLACK-37",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "ODcy",
+                  "sku": "W-SHO-01-BLACK-38",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "ODcz",
+                  "sku": "W-SHO-01-BLACK-39",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "ODc0",
+                  "sku": "W-SHO-01-BLACK-40",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "ODc1",
+                  "sku": "W-SHO-01-BLACK-41",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "ODc2",
+                  "sku": "W-SHO-01-BROWN-36",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "ODc3",
+                  "sku": "W-SHO-01-BROWN-37",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "ODc4",
+                  "sku": "W-SHO-01-BROWN-38",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "ODc5",
+                  "sku": "W-SHO-01-BROWN-39",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "ODgw",
+                  "sku": "W-SHO-01-BROWN-40",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "ODgx",
+                  "sku": "W-SHO-01-BROWN-41",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

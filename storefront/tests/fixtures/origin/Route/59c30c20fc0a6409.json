@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "boxy-pocket-tee"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "ConfigurableProduct",
+        "type": "PRODUCT",
+        "relative_url": "boxy-pocket-tee",
+        "redirect_code": 0,
+        "uid": "NTQz",
+        "sku": "W-TOP-07",
+        "url_key": "boxy-pocket-tee"
+      }
+    }
+  }
+}

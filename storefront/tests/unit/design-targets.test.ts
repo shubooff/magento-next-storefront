@@ -1,0 +1,289 @@
+import { describe, expect, it } from "vitest";
+
+import * as manifest from "@/design/manifest";
+import type { Board } from "@/design/manifest";
+
+import {
+  designTargets,
+  importGraph,
+  MAIN_BOARDS,
+  mainBoards,
+  manifestChanges,
+  routeEntries,
+  runnable,
+} from "../../scripts/design/targets.mjs";
+
+// scripts/design/targets.mjs (D-103): which canvas pages and performance checks a diff selects,
+// on the app's real import graph. The manifest adds an active category and product board to
+// today's, so the tests do not depend on which boards are enforced yet.
+
+const graph = importGraph();
+
+const board = (page: Board["page"], route: string): Board =>
+  ({
+    board: `Test-${page}.dc.html`,
+    page,
+    title: page,
+    owner: { task: "test", issue: 0 },
+    width: 1440,
+    height: 900,
+    theme: "light",
+    themeProp: false,
+    status: "active",
+    route,
+    regions: [],
+  }) as Board;
+
+const MANIFEST = {
+  ...manifest,
+  BOARDS: [
+    ...manifest.BOARDS,
+    board("category", "/women/clothing?color=4"),
+    board("product", "/linen-wrap-dress"),
+  ],
+};
+const PAGES = [...new Set(runnable(MANIFEST.BOARDS).map((entry: Board) => entry.page))].sort();
+const CHECKS = manifest.PERFORMANCE.map((check) => check.name);
+
+function select(changes: string[], manifestDiff?: ReturnType<typeof manifestChanges>) {
+  const targets = designTargets(changes, { manifest: MANIFEST, manifestDiff, graph });
+  return {
+    pages: targets.pages.map((target: { page: string }) => target.page),
+    performance: targets.performance.map((target: { name: string }) => target.name).sort(),
+    every: targets.every,
+  };
+}
+
+describe("design targets", () => {
+  it("selects the category page for a category component", () => {
+    const { pages, performance } = select(["storefront/components/category/category-header.tsx"]);
+    expect(pages).toEqual(["category"]);
+    expect(performance).toEqual(["category"]);
+  });
+
+  it("selects the account, category, CMS and product pages for the breadcrumb", () => {
+    const { pages, performance } = select(["storefront/components/ui/breadcrumb.tsx"]);
+    // The cart drawer's boards open on a product page; the account's pages have a trail (P5-4).
+    expect(pages).toEqual(["account", "cart", "category", "content", "product"]);
+    // The contact page has a trail (P5-9).
+    expect(performance).toEqual(["category", "contact", "product"]);
+  });
+
+  it("selects every page and check for the tokens, the shell and dependencies", () => {
+    for (const file of [
+      "storefront/app/styles/tokens.css",
+      "storefront/components/header/header.tsx",
+      "storefront/pnpm-lock.yaml",
+      "storefront/next.config.ts",
+      "storefront/design/fonts/inter.woff2",
+      "package.json",
+    ]) {
+      const { pages, performance } = select([file]);
+      expect(pages, file).toEqual(PAGES);
+      expect(performance, file).toEqual([...CHECKS].sort());
+    }
+    expect(select(["storefront/proxy.ts"]).every).not.toEqual([]);
+  });
+
+  it("selects nothing for docs, Magento, unit tests, browser specs and generated types", () => {
+    for (const file of [
+      "docs/STATUS.md",
+      "CLAUDE.md",
+      "storefront/CLAUDE.md",
+      "magento/app/code/Shubo/Content/Model/Tree.php",
+      "magento/app/code/Shubo/Content/etc/schema.graphqls",
+      "storefront/tests/unit/env.test.ts",
+      "storefront/tests/e2e/header.spec.ts",
+      "storefront/lib/graphql/graphql.ts",
+      "storefront/schema.graphql",
+      "storefront/scripts/check-local.mjs",
+    ]) {
+      const { pages, performance } = select([file]);
+      expect(pages, file).toEqual([]);
+      expect(performance, file).toEqual([]);
+    }
+  });
+
+  it("selects the harness's pages: boards for the comparisons, checks for the lab", () => {
+    expect(select(["storefront/tests/design/boards.spec.ts"])).toMatchObject({
+      pages: PAGES,
+      performance: [],
+    });
+    expect(select(["storefront/tests/design/performance.spec.ts"])).toMatchObject({
+      pages: [],
+      performance: [...CHECKS].sort(),
+    });
+  });
+
+  it("selects a page for its references and its test page", () => {
+    expect(select(["storefront/design/reference/category/Category/grid.png"]).pages).toEqual([
+      "category",
+    ]);
+    const errorBoard = manifest.BOARDS.find((entry) => entry.route?.includes("error-board"));
+    expect(select(["storefront/tests/e2e/pages/error-board.test/page.tsx"]).pages).toEqual([
+      errorBoard!.page,
+    ]);
+  });
+
+  it("selects the pages of the boards a manifest change touches", () => {
+    const changed = MANIFEST.BOARDS.map((entry: Board) =>
+      entry.page === "category" ? { ...entry, title: "changed" } : entry,
+    );
+    const diff = manifestChanges(MANIFEST, { ...MANIFEST, BOARDS: changed });
+    expect(select(["storefront/design/manifest.ts"], diff)).toMatchObject({
+      pages: ["category"],
+      performance: [],
+    });
+    const budgets = manifestChanges(MANIFEST, {
+      ...MANIFEST,
+      BUDGETS: { ...manifest.BUDGETS, lcpMs: 1 },
+    });
+    expect(select(["storefront/design/manifest.ts"], budgets)).toMatchObject({
+      pages: [],
+      performance: [...CHECKS].sort(),
+    });
+  });
+
+  it("reaches a recording's page through the file that sends its operation, and a route handler through its callers", () => {
+    expect(select(["storefront/tests/fixtures/origin/CategoryProducts/abc.json"]).pages).toContain(
+      "category",
+    );
+    expect(select(["storefront/app/api/search/suggest/route.ts"]).pages).toEqual(PAGES);
+    expect(select(["storefront/app/sitemap.xml/route.ts"]).pages).toEqual([]);
+    // A route handler is named by its whole path: `/customer/account` (a redirect, P5-2) is not
+    // named by the manifest's `/customer/account/createPassword/`.
+    expect(select(["storefront/app/[store]/(shop)/customer/account/route.ts"]).pages).toEqual([]);
+  });
+
+  it("selects every lab check for the error and not-found boundaries, whose code ships with every route", () => {
+    for (const file of [
+      "storefront/app/[store]/(shop)/error.tsx",
+      "storefront/app/[store]/(shop)/not-found.tsx",
+      "storefront/app/global-error.tsx",
+    ])
+      expect(select([file]).performance, file).toEqual([...CHECKS].sort());
+  });
+
+  it("follows a route handler's imports to the pages naming its path", () => {
+    // The search palette, on every page, fetches /api/search/suggest; the handler calls
+    // lib/search/operations.ts.
+    for (const file of [
+      "storefront/app/api/search/suggest/route.ts",
+      "storefront/lib/search/operations.ts",
+    ])
+      expect(select([file]).pages, file).toEqual(PAGES);
+  });
+
+  it("selects every page and check for the proxy's run-time imports and its Route recordings", () => {
+    for (const file of [
+      "storefront/lib/catalog/request.ts",
+      "storefront/lib/store/request.ts",
+      "storefront/lib/magento/magento.ts",
+      "storefront/tests/fixtures/origin/Route/abc.json",
+    ]) {
+      const { pages, performance } = select([file]);
+      expect(pages, file).toEqual(PAGES);
+      expect(performance, file).toEqual([...CHECKS].sort());
+    }
+  });
+
+  it("leaves the build-check scripts out of the harness (D-103)", () => {
+    for (const file of [
+      "storefront/scripts/check-bundles.mjs",
+      "storefront/scripts/check-shell-tags.mjs",
+    ])
+      expect(select([file]), file).toEqual({ pages: [], performance: [], every: [] });
+  });
+
+  it("selects every page and check for the harness and what it imports", () => {
+    for (const file of [
+      "storefront/scripts/design/browser.mjs",
+      "storefront/scripts/design.mjs",
+      "storefront/playwright.config.ts",
+    ]) {
+      const { pages, performance } = select([file]);
+      expect(pages, file).toEqual(PAGES);
+      expect(performance, file).toEqual([...CHECKS].sort());
+    }
+  });
+
+  it("selects a board whose route it cannot place for any change, and warns", () => {
+    const warnings: string[] = [];
+    const odd = { ...board("cart", "/checkout/somewhere"), board: "Odd.dc.html" } as Board;
+    const targets = designTargets(["storefront/components/category/category-header.tsx"], {
+      manifest: { ...MANIFEST, BOARDS: [...MANIFEST.BOARDS, odd] },
+      manifestDiff: undefined,
+      graph,
+      warn: (message: string) => warnings.push(message),
+    });
+    expect(targets.pages.map((target: { page: string }) => target.page)).toEqual([
+      "cart",
+      "category",
+    ]);
+    expect(warnings.join("\n")).toMatch(/Odd\.dc\.html: design targets: no app files known/);
+  });
+
+  it("places every route of the manifest", () => {
+    for (const entry of runnable(manifest.BOARDS).filter((b: Board) => b.route))
+      expect(routeEntries(graph, entry.route!, entry.page).length, entry.board).toBeGreaterThan(0);
+    for (const check of manifest.PERFORMANCE)
+      expect(routeEntries(graph, check.route, check.name).length, check.name).toBeGreaterThan(0);
+    expect(() => routeEntries(graph, "/some/page", "cart")).toThrow(/no app files known/);
+    // A dynamic last segment: the order's number is the `[number]` folder's (P5-4).
+    expect(routeEntries(graph, "/account/orders/000000031", "account")).toContain(
+      "app/[store]/(shop)/account/orders/[number]/page.tsx",
+    );
+    const pending = {
+      ...board("home", "/"),
+      status: "pending",
+      route: undefined,
+      interactions: [
+        {
+          name: "menu-drawer",
+          status: "enforced",
+          route: "/",
+          viewport: { width: 390, height: 844 },
+        },
+      ],
+    } as Board;
+    const targets = designTargets(["storefront/app/[store]/(shop)/page.tsx"], {
+      manifest: { ...MANIFEST, BOARDS: [...MANIFEST.BOARDS, pending] },
+      manifestDiff: undefined,
+      graph,
+    });
+    expect(targets.pages.map((target: { page: string }) => target.page)).toContain("home");
+  });
+
+  it("names the boards each change selects, and a file every page reaches as a shared foundation (D-109)", () => {
+    const tokens = designTargets(["storefront/app/styles/tokens.css"], {
+      manifest,
+      manifestDiff: undefined,
+      graph,
+    });
+    expect(tokens.foundation).toEqual(["storefront/app/styles/tokens.css"]);
+    expect(tokens.boards.length).toBe(runnable(manifest.BOARDS).length);
+    const component = designTargets(["storefront/components/category/category-header.tsx"], {
+      manifest,
+      manifestDiff: undefined,
+      graph,
+    });
+    expect(component.foundation).toEqual([]);
+    expect(component.boards.every((b: { page: string }) => b.page === "category")).toBe(true);
+    const reference = designTargets(["storefront/design/reference/category/Category/board.png"], {
+      manifest,
+      manifestDiff: undefined,
+      graph,
+    });
+    expect(reference.boards.map((b: { board: string }) => b.board)).toEqual(["Category.dc.html"]);
+  });
+
+  it("has an active main board for every page with a runnable board", () => {
+    const pages = new Set(runnable(manifest.BOARDS).map((entry: Board) => entry.page));
+    const mains = mainBoards(manifest.BOARDS);
+    expect(new Set(mains.map((entry: Board) => entry.page))).toEqual(pages);
+    for (const entry of mains) {
+      expect(entry.board, entry.page).toBe(MAIN_BOARDS[entry.page as keyof typeof MAIN_BOARDS]);
+      expect(entry.status, entry.board).toBe("active");
+    }
+  });
+});

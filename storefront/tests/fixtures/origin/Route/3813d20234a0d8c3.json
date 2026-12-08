@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "weekend-capsule-set"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "BundleProduct",
+        "type": "PRODUCT",
+        "relative_url": "weekend-capsule-set",
+        "redirect_code": 0,
+        "uid": "OTI0",
+        "sku": "W-BND-01",
+        "url_key": "weekend-capsule-set"
+      }
+    }
+  }
+}

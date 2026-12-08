@@ -1,0 +1,44 @@
+{
+    "shubo_nextcache_pending": {
+        "column": {
+            "tag": true,
+            "immediate": true,
+            "first_seen_ms": true,
+            "last_seen_ms": true
+        },
+        "index": {
+            "SHUBO_NEXTCACHE_PENDING_FIRST_SEEN_MS": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "shubo_nextcache_target_tag": {
+        "column": {
+            "target_code": true,
+            "tag": true,
+            "immediate": true,
+            "queued_ms": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "shubo_nextcache_target_state": {
+        "column": {
+            "target_code": true,
+            "fail_count": true,
+            "failing_since": true,
+            "next_attempt_at": true,
+            "last_success_at": true,
+            "last_flush_all_at": true,
+            "last_error": true,
+            "suspended": true,
+            "delivery_id": true,
+            "delivery_hash": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    }
+}

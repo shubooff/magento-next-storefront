@@ -1,0 +1,360 @@
+{
+  "operationName": "ProductRails",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "W-SKT-02"
+  },
+  "documentHash": "2e98a98debd65717",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "uid": "ODQ3",
+            "sku": "W-SKT-02",
+            "related_products": [
+              {
+                "uid": "ODQx",
+                "sku": "W-SKT-01",
+                "name": "Satin Slip Skirt",
+                "url_key": "satin-slip-skirt",
+                "listing_attributes": [
+                  {
+                    "code": "material",
+                    "label": "Material",
+                    "value": "Viscose"
+                  },
+                  {
+                    "code": "fit",
+                    "label": "Fit",
+                    "value": "Slim"
+                  }
+                ],
+                "small_image": {
+                  "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-skt-01-ivory-front-30aa9232_5.jpg",
+                  "label": "Satin Slip Skirt"
+                },
+                "price_range": {
+                  "minimum_price": {
+                    "regular_price": {
+                      "value": 89
+                    },
+                    "final_price": {
+                      "value": 89
+                    }
+                  },
+                  "maximum_price": {
+                    "final_price": {
+                      "value": 99
+                    }
+                  }
+                },
+                "configurable_options": [
+                  {
+                    "attribute_code": "color",
+                    "label": "Colour",
+                    "position": 1,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                        "label": "Black",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#1C1C1C"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzY=",
+                        "label": "Ivory",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#EFE8DA"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzEy",
+                        "label": "Forest",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#2F4F3A"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "attribute_code": "size",
+                    "label": "Size",
+                    "position": 0,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                        "label": "XS",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "XS"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                        "label": "S",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "S"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                        "label": "M",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "M"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                        "label": "L",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "L"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                        "label": "XL",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "XL"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "uid": "ODU4",
+                "sku": "W-SKT-03",
+                "name": "Pleated Maxi Skirt",
+                "url_key": "pleated-maxi-skirt",
+                "listing_attributes": [
+                  {
+                    "code": "material",
+                    "label": "Material",
+                    "value": "Recycled polyester"
+                  },
+                  {
+                    "code": "fit",
+                    "label": "Fit",
+                    "value": "Regular"
+                  }
+                ],
+                "small_image": {
+                  "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-skt-03-mustard-front-c9ea55b6_5.jpg",
+                  "label": "Pleated Maxi Skirt"
+                },
+                "price_range": {
+                  "minimum_price": {
+                    "regular_price": {
+                      "value": 95
+                    },
+                    "final_price": {
+                      "value": 95
+                    }
+                  },
+                  "maximum_price": {
+                    "final_price": {
+                      "value": 105
+                    }
+                  }
+                },
+                "configurable_options": [
+                  {
+                    "attribute_code": "color",
+                    "label": "Colour",
+                    "position": 1,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                        "label": "Navy",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#1F2A44"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzIz",
+                        "label": "Mustard",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#D4A62A"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "attribute_code": "size",
+                    "label": "Size",
+                    "position": 0,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                        "label": "XS",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "XS"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                        "label": "S",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "S"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                        "label": "M",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "M"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                        "label": "L",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "L"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                        "label": "XL",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "XL"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "uid": "ODY5",
+                "sku": "W-SKT-04",
+                "name": "Wool Mini Skirt",
+                "url_key": "wool-mini-skirt",
+                "listing_attributes": [
+                  {
+                    "code": "material",
+                    "label": "Material",
+                    "value": "Wool"
+                  },
+                  {
+                    "code": "fit",
+                    "label": "Fit",
+                    "value": "Slim"
+                  }
+                ],
+                "small_image": {
+                  "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-skt-04-houndstooth-front-1273938d_5.jpg",
+                  "label": "Wool Mini Skirt"
+                },
+                "price_range": {
+                  "minimum_price": {
+                    "regular_price": {
+                      "value": 79
+                    },
+                    "final_price": {
+                      "value": 79
+                    }
+                  },
+                  "maximum_price": {
+                    "final_price": {
+                      "value": 79
+                    }
+                  }
+                },
+                "configurable_options": [
+                  {
+                    "attribute_code": "color",
+                    "label": "Colour",
+                    "position": 1,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzE3",
+                        "label": "Charcoal",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#3A3A3A"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzI0",
+                        "label": "Houndstooth",
+                        "swatch_data": {
+                          "__typename": "ImageSwatchData",
+                          "value": "/s/w/sw-color-houndstooth-0876d87b.png",
+                          "thumbnail": "http://api.shop.test:8180/media/attribute/swatch/swatch_thumb/110x90/s/w/sw-color-houndstooth-0876d87b.png"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "attribute_code": "size",
+                    "label": "Size",
+                    "position": 0,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                        "label": "XS",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "XS"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                        "label": "S",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "S"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                        "label": "M",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "M"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                        "label": "L",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "L"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                        "label": "XL",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "XL"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "upsell_products": []
+          }
+        ]
+      }
+    }
+  }
+}

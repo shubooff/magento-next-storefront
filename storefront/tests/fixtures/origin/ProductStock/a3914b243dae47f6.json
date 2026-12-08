@@ -1,0 +1,122 @@
+{
+  "operationName": "ProductStock",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "W-SHO-03"
+  },
+  "documentHash": "4ab7c3b9ce44f6a1",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "OTA4",
+            "sku": "W-SHO-03",
+            "stock_status": "IN_STOCK",
+            "only_x_left_in_stock": null,
+            "variants": [
+              {
+                "product": {
+                  "uid": "ODk2",
+                  "sku": "W-SHO-03-BLACK-36",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "ODk3",
+                  "sku": "W-SHO-03-BLACK-37",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "ODk4",
+                  "sku": "W-SHO-03-BLACK-38",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "ODk5",
+                  "sku": "W-SHO-03-BLACK-39",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "OTAw",
+                  "sku": "W-SHO-03-BLACK-40",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "OTAx",
+                  "sku": "W-SHO-03-BLACK-41",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "OTAy",
+                  "sku": "W-SHO-03-BROWN-36",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "OTAz",
+                  "sku": "W-SHO-03-BROWN-37",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "OTA0",
+                  "sku": "W-SHO-03-BROWN-38",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "OTA1",
+                  "sku": "W-SHO-03-BROWN-39",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "OTA2",
+                  "sku": "W-SHO-03-BROWN-40",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "OTA3",
+                  "sku": "W-SHO-03-BROWN-41",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

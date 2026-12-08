@@ -1,0 +1,428 @@
+{
+  "operationName": "Product",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "urlKey": "cotton-zip-sweatshirt"
+  },
+  "documentHash": "9f31e2e399a33f45",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "MTk1",
+            "sku": "M-KNT-05",
+            "name": "Cotton Zip Sweatshirt",
+            "url_key": "cotton-zip-sweatshirt",
+            "image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-knt-05-grey-melange-front-42cd28df_4.jpg",
+              "label": "Cotton Zip Sweatshirt"
+            },
+            "media_gallery": [
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-knt-05-grey-melange-front-42cd28df_4.jpg",
+                "label": "Cotton Zip Sweatshirt, grey melange, front view",
+                "position": 1,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-knt-05-grey-melange-back-be816438_4.png",
+                "label": "Cotton Zip Sweatshirt, grey melange, back view",
+                "position": 2,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-knt-05-grey-melange-detail-12db885d_4.png",
+                "label": "Cotton Zip Sweatshirt, grey melange, close-up of the fabric",
+                "position": 3,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-knt-05-navy-front-06555a53_4.jpg",
+                "label": "Cotton Zip Sweatshirt, navy, front view",
+                "position": 4,
+                "disabled": false
+              }
+            ],
+            "description": {
+              "html": "<p>The Cotton Zip Sweatshirt by Common Thread, made in organic cotton with a relaxed fit. Designed to be worn often and kept for years.</p><ul><li>Organic cotton</li><li>Designed in-house</li><li>Fictional demo product</li></ul>"
+            },
+            "short_description": {
+              "html": "Cotton Zip Sweatshirt in organic cotton."
+            },
+            "meta_title": "Cotton Zip Sweatshirt",
+            "meta_description": "Cotton Zip Sweatshirt in organic cotton.",
+            "stock_status": "IN_STOCK",
+            "content_block": null,
+            "categories": [
+              {
+                "uid": "MTI=",
+                "name": "Men",
+                "url_path": "men",
+                "level": 2,
+                "breadcrumbs": null
+              },
+              {
+                "uid": "MTM=",
+                "name": "Clothing",
+                "url_path": "men/clothing",
+                "level": 3,
+                "breadcrumbs": [
+                  {
+                    "category_uid": "MTI=",
+                    "category_name": "Men",
+                    "category_url_path": "men"
+                  }
+                ]
+              },
+              {
+                "uid": "MTY=",
+                "name": "Knitwear",
+                "url_path": "men/clothing/knitwear",
+                "level": 4,
+                "breadcrumbs": [
+                  {
+                    "category_uid": "MTI=",
+                    "category_name": "Men",
+                    "category_url_path": "men"
+                  },
+                  {
+                    "category_uid": "MTM=",
+                    "category_name": "Clothing",
+                    "category_url_path": "men/clothing"
+                  }
+                ]
+              },
+              {
+                "uid": "MzA=",
+                "name": "New In",
+                "url_path": "new-in",
+                "level": 2,
+                "breadcrumbs": null
+              }
+            ],
+            "custom_attributesV2": {
+              "items": [
+                {
+                  "code": "brand",
+                  "selected_options": [
+                    {
+                      "label": "Common Thread"
+                    }
+                  ]
+                },
+                {
+                  "code": "material",
+                  "selected_options": [
+                    {
+                      "label": "Organic cotton"
+                    }
+                  ]
+                },
+                {
+                  "code": "season",
+                  "selected_options": [
+                    {
+                      "label": "Spring"
+                    },
+                    {
+                      "label": "Autumn"
+                    }
+                  ]
+                },
+                {
+                  "code": "fit",
+                  "selected_options": [
+                    {
+                      "label": "Relaxed"
+                    }
+                  ]
+                },
+                {
+                  "code": "pattern",
+                  "selected_options": [
+                    {
+                      "label": "Plain"
+                    }
+                  ]
+                },
+                {
+                  "code": "sleeve_length",
+                  "selected_options": [
+                    {
+                      "label": "Long"
+                    }
+                  ]
+                },
+                {
+                  "code": "neckline",
+                  "selected_options": [
+                    {
+                      "label": "Collar"
+                    }
+                  ]
+                },
+                {
+                  "code": "sustainable",
+                  "value": "1"
+                },
+                {
+                  "code": "care",
+                  "value": "Machine wash at 30 °C. Tumble dry low."
+                }
+              ]
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "label": "Navy",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#1F2A44"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE2",
+                    "label": "Grey melange",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#9A9A9A"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "size",
+                "label": "Size",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "label": "S",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "S"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "label": "M",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "M"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "label": "L",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "L"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "label": "XL",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XL"
+                    }
+                  }
+                ]
+              }
+            ],
+            "variants": [
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE2",
+                    "value_index": 16
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "value_index": 31
+                  }
+                ],
+                "product": {
+                  "uid": "MTg3",
+                  "sku": "M-KNT-05-GREY-MELANGE-S",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-knt-05-grey-melange-front-42cd28df.jpg",
+                    "label": "Cotton Zip Sweatshirt, grey melange, front view"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE2",
+                    "value_index": 16
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "value_index": 32
+                  }
+                ],
+                "product": {
+                  "uid": "MTg4",
+                  "sku": "M-KNT-05-GREY-MELANGE-M",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-knt-05-grey-melange-front-42cd28df_1.jpg",
+                    "label": "Cotton Zip Sweatshirt - Grey melange / M"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE2",
+                    "value_index": 16
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "value_index": 33
+                  }
+                ],
+                "product": {
+                  "uid": "MTg5",
+                  "sku": "M-KNT-05-GREY-MELANGE-L",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-knt-05-grey-melange-front-42cd28df_2.jpg",
+                    "label": "Cotton Zip Sweatshirt - Grey melange / L"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE2",
+                    "value_index": 16
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "value_index": 34
+                  }
+                ],
+                "product": {
+                  "uid": "MTkw",
+                  "sku": "M-KNT-05-GREY-MELANGE-XL",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-knt-05-grey-melange-front-42cd28df_3.jpg",
+                    "label": "Cotton Zip Sweatshirt - Grey melange / XL"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "value_index": 13
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "value_index": 31
+                  }
+                ],
+                "product": {
+                  "uid": "MTkx",
+                  "sku": "M-KNT-05-NAVY-S",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-knt-05-navy-front-06555a53.jpg",
+                    "label": "Cotton Zip Sweatshirt, navy, front view"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "value_index": 13
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "value_index": 32
+                  }
+                ],
+                "product": {
+                  "uid": "MTky",
+                  "sku": "M-KNT-05-NAVY-M",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-knt-05-navy-front-06555a53_1.jpg",
+                    "label": "Cotton Zip Sweatshirt - Navy / M"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "value_index": 13
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "value_index": 33
+                  }
+                ],
+                "product": {
+                  "uid": "MTkz",
+                  "sku": "M-KNT-05-NAVY-L",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-knt-05-navy-front-06555a53_2.jpg",
+                    "label": "Cotton Zip Sweatshirt - Navy / L"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "value_index": 13
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "value_index": 34
+                  }
+                ],
+                "product": {
+                  "uid": "MTk0",
+                  "sku": "M-KNT-05-NAVY-XL",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-knt-05-navy-front-06555a53_3.jpg",
+                    "label": "Cotton Zip Sweatshirt - Navy / XL"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

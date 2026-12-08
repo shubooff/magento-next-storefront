@@ -1,0 +1,161 @@
+{
+    "wysiwyg": {
+        "tree": {
+            "root": {
+                "props": {}
+            },
+            "content": [
+                {
+                    "type": "RichText",
+                    "props": {
+                        "id": "RichText-1",
+                        "body": "<h2>About our shirts</h2><p>We cut every shirt from <strong>washed linen</strong> in our <a target=\"\" rel=\"noopener noreferrer nofollow\" href=\"/about-us\">own studio</a>.&nbsp;Questions? <a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"mailto:hello@shop.example\">Write to us</a>.</p>"
+                    }
+                },
+                {
+                    "type": "Image",
+                    "props": {
+                        "id": "Image-1",
+                        "image": {
+                            "path": "wysiwyg/storefront/b7/shirt-b7d2dbd4696c6fd7.png",
+                            "width": 48,
+                            "height": 48,
+                            "alt": "A blue shirt"
+                        },
+                        "caption": "",
+                        "link": null
+                    }
+                },
+                {
+                    "type": "RichText",
+                    "props": {
+                        "id": "RichText-2",
+                        "body": "<ul><li><p>Pre-washed, so it <em>keeps its size</em></p></li><li><p>Made in small runs<br>since 2019</p></li></ul>"
+                    }
+                },
+                {
+                    "type": "SpecTable",
+                    "props": {
+                        "id": "SpecTable-1",
+                        "heading": "",
+                        "caption": "",
+                        "columns": [
+                            {
+                                "label": "Size"
+                            },
+                            {
+                                "label": "Chest (cm)"
+                            }
+                        ],
+                        "rows": [
+                            {
+                                "cells": [
+                                    {
+                                        "value": "S"
+                                    },
+                                    {
+                                        "value": "90"
+                                    }
+                                ]
+                            },
+                            {
+                                "cells": [
+                                    {
+                                        "value": "M"
+                                    },
+                                    {
+                                        "value": "96"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        "report": [
+            "The {{widget}} directive (Magento\\CatalogWidget\\Block\\Product\\ProductsList)",
+            "Image drawing.svg: Only JPEG, PNG, GIF and WebP images, or MP4 and WebM videos, can be uploaded"
+        ]
+    },
+    "pagebuilder": {
+        "tree": {
+            "root": {
+                "props": {}
+            },
+            "content": [
+                {
+                    "type": "RichText",
+                    "props": {
+                        "id": "RichText-1",
+                        "body": "<h2>Our story</h2><p>Linen from one mill, sewn by <em>four people</em>.</p><p><a target=\"_blank\" rel=\"noopener noreferrer nofollow\" href=\"/care\">How to care for linen</a></p>"
+                    }
+                },
+                {
+                    "type": "Image",
+                    "props": {
+                        "id": "Image-1",
+                        "image": {
+                            "path": "wysiwyg/storefront/a2/linen-a2c86f20a7d607aa.jpg",
+                            "width": 64,
+                            "height": 40,
+                            "alt": "Linen on the table"
+                        },
+                        "caption": "Washed linen, before cutting",
+                        "link": null
+                    }
+                },
+                {
+                    "type": "SpecTable",
+                    "props": {
+                        "id": "SpecTable-1",
+                        "heading": "",
+                        "caption": "",
+                        "columns": [
+                            {
+                                "label": "Care"
+                            },
+                            {
+                                "label": "How"
+                            }
+                        ],
+                        "rows": [
+                            {
+                                "cells": [
+                                    {
+                                        "value": "Wash"
+                                    },
+                                    {
+                                        "value": "40 °C, inside out"
+                                    }
+                                ]
+                            },
+                            {
+                                "cells": [
+                                    {
+                                        "value": "Dry"
+                                    },
+                                    {
+                                        "value": "On the line"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                },
+                {
+                    "type": "RichText",
+                    "props": {
+                        "id": "RichText-2",
+                        "body": "<hr>"
+                    }
+                }
+            ]
+        },
+        "report": [
+            "The {{widget}} directive (Magento\\CatalogWidget\\Block\\Product\\ProductsList)",
+            "The column layout",
+            "A Page Builder product list"
+        ]
+    }
+}

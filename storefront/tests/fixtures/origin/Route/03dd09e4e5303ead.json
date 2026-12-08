@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "e2e-simple"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "SimpleProduct",
+        "type": "PRODUCT",
+        "relative_url": "e2e-simple",
+        "redirect_code": 0,
+        "uid": "OTI1",
+        "sku": "E2E-SIMPLE",
+        "url_key": "e2e-simple"
+      }
+    }
+  }
+}

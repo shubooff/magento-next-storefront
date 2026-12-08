@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "accessories/scarves-hats"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "CategoryTree",
+        "type": "CATEGORY",
+        "relative_url": "accessories/scarves-hats",
+        "redirect_code": 0,
+        "uid": "MjM=",
+        "url_key": "scarves-hats",
+        "url_path": "accessories/scarves-hats"
+      }
+    }
+  }
+}

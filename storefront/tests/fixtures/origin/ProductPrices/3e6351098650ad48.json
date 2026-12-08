@@ -1,0 +1,38 @@
+{
+  "operationName": "ProductPrices",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "E2E-PAGE-44"
+  },
+  "documentHash": "cc47a3f685d2a51e",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "SimpleProduct",
+            "uid": "OTgx",
+            "sku": "E2E-PAGE-44",
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 54
+                },
+                "final_price": {
+                  "value": 54
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 54
+                }
+              }
+            },
+            "price_tiers": []
+          }
+        ]
+      }
+    }
+  }
+}

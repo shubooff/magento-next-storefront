@@ -1,0 +1,457 @@
+{
+  "operationName": "Product",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "urlKey": "cigarette-trousers"
+  },
+  "documentHash": "9f31e2e399a33f45",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "Nzk3",
+            "sku": "W-TRS-05",
+            "name": "Cigarette Trousers",
+            "url_key": "cigarette-trousers",
+            "image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-05-black-front-c397390a_5.jpg",
+              "label": "Cigarette Trousers"
+            },
+            "media_gallery": [
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-05-black-front-c397390a_5.jpg",
+                "label": "Cigarette Trousers, black, front view",
+                "position": 1,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-05-black-back-c74de3e3_5.png",
+                "label": "Cigarette Trousers, black, back view",
+                "position": 2,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-05-black-detail-be7f1c03_5.png",
+                "label": "Cigarette Trousers, black, close-up of the fabric",
+                "position": 3,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-05-navy-front-0737ef05_5.jpg",
+                "label": "Cigarette Trousers, navy, front view",
+                "position": 4,
+                "disabled": false
+              }
+            ],
+            "description": {
+              "html": "<p>The Cigarette Trousers by Northlane, made in viscose with a slim fit. Designed to be worn often and kept for years.</p><ul><li>Viscose</li><li>Designed in-house</li><li>Fictional demo product</li></ul>"
+            },
+            "short_description": {
+              "html": "Cigarette Trousers in viscose."
+            },
+            "meta_title": "Cigarette Trousers",
+            "meta_description": "Cigarette Trousers in viscose.",
+            "stock_status": "IN_STOCK",
+            "content_block": null,
+            "categories": [
+              {
+                "uid": "Mw==",
+                "name": "Women",
+                "url_path": "women",
+                "level": 2,
+                "breadcrumbs": null
+              },
+              {
+                "uid": "NA==",
+                "name": "Clothing",
+                "url_path": "women/clothing",
+                "level": 3,
+                "breadcrumbs": [
+                  {
+                    "category_uid": "Mw==",
+                    "category_name": "Women",
+                    "category_url_path": "women"
+                  }
+                ]
+              },
+              {
+                "uid": "OQ==",
+                "name": "Trousers & jeans",
+                "url_path": "women/clothing/trousers-jeans",
+                "level": 4,
+                "breadcrumbs": [
+                  {
+                    "category_uid": "Mw==",
+                    "category_name": "Women",
+                    "category_url_path": "women"
+                  },
+                  {
+                    "category_uid": "NA==",
+                    "category_name": "Clothing",
+                    "category_url_path": "women/clothing"
+                  }
+                ]
+              }
+            ],
+            "custom_attributesV2": {
+              "items": [
+                {
+                  "code": "brand",
+                  "selected_options": [
+                    {
+                      "label": "Northlane"
+                    }
+                  ]
+                },
+                {
+                  "code": "material",
+                  "selected_options": [
+                    {
+                      "label": "Viscose"
+                    }
+                  ]
+                },
+                {
+                  "code": "season",
+                  "selected_options": [
+                    {
+                      "label": "Spring"
+                    },
+                    {
+                      "label": "Autumn"
+                    }
+                  ]
+                },
+                {
+                  "code": "fit",
+                  "selected_options": [
+                    {
+                      "label": "Slim"
+                    }
+                  ]
+                },
+                {
+                  "code": "pattern",
+                  "selected_options": [
+                    {
+                      "label": "Plain"
+                    }
+                  ]
+                },
+                {
+                  "code": "sustainable",
+                  "value": "0"
+                },
+                {
+                  "code": "care",
+                  "value": "Machine wash at 30 °C. Tumble dry low."
+                }
+              ]
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "label": "Black",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#1C1C1C"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "label": "Navy",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#1F2A44"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "size",
+                "label": "Size",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                    "label": "XS",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XS"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "label": "S",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "S"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "label": "M",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "M"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "label": "L",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "L"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "label": "XL",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XL"
+                    }
+                  }
+                ]
+              }
+            ],
+            "variants": [
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                    "value_index": 30
+                  }
+                ],
+                "product": {
+                  "uid": "Nzg3",
+                  "sku": "W-TRS-05-BLACK-XS",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-05-black-front-c397390a.jpg",
+                    "label": "Cigarette Trousers, black, front view"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "value_index": 31
+                  }
+                ],
+                "product": {
+                  "uid": "Nzg4",
+                  "sku": "W-TRS-05-BLACK-S",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-05-black-front-c397390a_1.jpg",
+                    "label": "Cigarette Trousers - Black / S"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "value_index": 32
+                  }
+                ],
+                "product": {
+                  "uid": "Nzg5",
+                  "sku": "W-TRS-05-BLACK-M",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-05-black-front-c397390a_2.jpg",
+                    "label": "Cigarette Trousers - Black / M"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "value_index": 33
+                  }
+                ],
+                "product": {
+                  "uid": "Nzkw",
+                  "sku": "W-TRS-05-BLACK-L",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-05-black-front-c397390a_3.jpg",
+                    "label": "Cigarette Trousers - Black / L"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "value_index": 34
+                  }
+                ],
+                "product": {
+                  "uid": "Nzkx",
+                  "sku": "W-TRS-05-BLACK-XL",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-05-black-front-c397390a_4.jpg",
+                    "label": "Cigarette Trousers - Black / XL"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "value_index": 13
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                    "value_index": 30
+                  }
+                ],
+                "product": {
+                  "uid": "Nzky",
+                  "sku": "W-TRS-05-NAVY-XS",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-05-navy-front-0737ef05.jpg",
+                    "label": "Cigarette Trousers, navy, front view"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "value_index": 13
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "value_index": 31
+                  }
+                ],
+                "product": {
+                  "uid": "Nzkz",
+                  "sku": "W-TRS-05-NAVY-S",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-05-navy-front-0737ef05_1.jpg",
+                    "label": "Cigarette Trousers - Navy / S"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "value_index": 13
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "value_index": 32
+                  }
+                ],
+                "product": {
+                  "uid": "Nzk0",
+                  "sku": "W-TRS-05-NAVY-M",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-05-navy-front-0737ef05_2.jpg",
+                    "label": "Cigarette Trousers - Navy / M"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "value_index": 13
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "value_index": 33
+                  }
+                ],
+                "product": {
+                  "uid": "Nzk1",
+                  "sku": "W-TRS-05-NAVY-L",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-05-navy-front-0737ef05_3.jpg",
+                    "label": "Cigarette Trousers - Navy / L"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "value_index": 13
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "value_index": 34
+                  }
+                ],
+                "product": {
+                  "uid": "Nzk2",
+                  "sku": "W-TRS-05-NAVY-XL",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-05-navy-front-0737ef05_4.jpg",
+                    "label": "Cigarette Trousers - Navy / XL"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

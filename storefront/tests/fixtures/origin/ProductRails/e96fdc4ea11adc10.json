@@ -1,0 +1,586 @@
+{
+  "operationName": "ProductRails",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "W-KNT-05"
+  },
+  "documentHash": "2e98a98debd65717",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "uid": "NjI2",
+            "sku": "W-KNT-05",
+            "related_products": [
+              {
+                "uid": "NjA0",
+                "sku": "W-KNT-03",
+                "name": "Chunky Roll-neck",
+                "url_key": "chunky-roll-neck",
+                "listing_attributes": [
+                  {
+                    "code": "material",
+                    "label": "Material",
+                    "value": "Wool"
+                  },
+                  {
+                    "code": "fit",
+                    "label": "Fit",
+                    "value": "Oversized"
+                  }
+                ],
+                "small_image": {
+                  "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-knt-03-ivory-front-fc7f5852_5.jpg",
+                  "label": "Chunky Roll-neck"
+                },
+                "price_range": {
+                  "minimum_price": {
+                    "regular_price": {
+                      "value": 139
+                    },
+                    "final_price": {
+                      "value": 139
+                    }
+                  },
+                  "maximum_price": {
+                    "final_price": {
+                      "value": 149
+                    }
+                  }
+                },
+                "configurable_options": [
+                  {
+                    "attribute_code": "color",
+                    "label": "Colour",
+                    "position": 1,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzY=",
+                        "label": "Ivory",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#EFE8DA"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzEy",
+                        "label": "Forest",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#2F4F3A"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "attribute_code": "size",
+                    "label": "Size",
+                    "position": 0,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                        "label": "XS",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "XS"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                        "label": "S",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "S"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                        "label": "M",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "M"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                        "label": "L",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "L"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                        "label": "XL",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "XL"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "uid": "NTgy",
+                "sku": "W-KNT-01",
+                "name": "Cashmere Crew Jumper",
+                "url_key": "cashmere-crew-jumper",
+                "listing_attributes": [
+                  {
+                    "code": "material",
+                    "label": "Material",
+                    "value": "Cashmere"
+                  },
+                  {
+                    "code": "fit",
+                    "label": "Fit",
+                    "value": "Regular"
+                  }
+                ],
+                "small_image": {
+                  "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-knt-01-camel-front-465f2895_5.jpg",
+                  "label": "Cashmere Crew Jumper"
+                },
+                "price_range": {
+                  "minimum_price": {
+                    "regular_price": {
+                      "value": 229
+                    },
+                    "final_price": {
+                      "value": 229
+                    }
+                  },
+                  "maximum_price": {
+                    "final_price": {
+                      "value": 239
+                    }
+                  }
+                },
+                "configurable_options": [
+                  {
+                    "attribute_code": "color",
+                    "label": "Colour",
+                    "position": 1,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzg=",
+                        "label": "Camel",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#B58A5A"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                        "label": "Navy",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#1F2A44"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzE2",
+                        "label": "Grey melange",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#9A9A9A"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "attribute_code": "size",
+                    "label": "Size",
+                    "position": 0,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                        "label": "XS",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "XS"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                        "label": "S",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "S"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                        "label": "M",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "M"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                        "label": "L",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "L"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                        "label": "XL",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "XL"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "uid": "NjE1",
+                "sku": "W-KNT-04",
+                "name": "Cotton Knit Vest",
+                "url_key": "cotton-knit-vest",
+                "listing_attributes": [
+                  {
+                    "code": "material",
+                    "label": "Material",
+                    "value": "Cotton"
+                  },
+                  {
+                    "code": "fit",
+                    "label": "Fit",
+                    "value": "Relaxed"
+                  }
+                ],
+                "small_image": {
+                  "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-knt-04-sand-front-cfa4efb1_5.jpg",
+                  "label": "Cotton Knit Vest"
+                },
+                "price_range": {
+                  "minimum_price": {
+                    "regular_price": {
+                      "value": 59
+                    },
+                    "final_price": {
+                      "value": 47.2
+                    }
+                  },
+                  "maximum_price": {
+                    "final_price": {
+                      "value": 47.2
+                    }
+                  }
+                },
+                "configurable_options": [
+                  {
+                    "attribute_code": "color",
+                    "label": "Colour",
+                    "position": 1,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzc=",
+                        "label": "Sand",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#D8C3A0"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzIy",
+                        "label": "Lilac",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#B9A6D3"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "attribute_code": "size",
+                    "label": "Size",
+                    "position": 0,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                        "label": "XS",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "XS"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                        "label": "S",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "S"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                        "label": "M",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "M"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                        "label": "L",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "L"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                        "label": "XL",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "XL"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "uid": "NjM3",
+                "sku": "W-KNT-06",
+                "name": "Fine-knit Polo",
+                "url_key": "fine-knit-polo",
+                "listing_attributes": [
+                  {
+                    "code": "material",
+                    "label": "Material",
+                    "value": "Merino"
+                  },
+                  {
+                    "code": "fit",
+                    "label": "Fit",
+                    "value": "Slim"
+                  }
+                ],
+                "small_image": {
+                  "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-knt-06-black-front-e0df4fd8_5.jpg",
+                  "label": "Fine-knit Polo"
+                },
+                "price_range": {
+                  "minimum_price": {
+                    "regular_price": {
+                      "value": 109
+                    },
+                    "final_price": {
+                      "value": 109
+                    }
+                  },
+                  "maximum_price": {
+                    "final_price": {
+                      "value": 119
+                    }
+                  }
+                },
+                "configurable_options": [
+                  {
+                    "attribute_code": "color",
+                    "label": "Colour",
+                    "position": 1,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                        "label": "Black",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#1C1C1C"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzE5",
+                        "label": "Rust",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#B5502A"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "attribute_code": "size",
+                    "label": "Size",
+                    "position": 0,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                        "label": "XS",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "XS"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                        "label": "S",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "S"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                        "label": "M",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "M"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                        "label": "L",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "L"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                        "label": "XL",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "XL"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "upsell_products": [
+              {
+                "uid": "NTgy",
+                "sku": "W-KNT-01",
+                "name": "Cashmere Crew Jumper",
+                "url_key": "cashmere-crew-jumper",
+                "listing_attributes": [
+                  {
+                    "code": "material",
+                    "label": "Material",
+                    "value": "Cashmere"
+                  },
+                  {
+                    "code": "fit",
+                    "label": "Fit",
+                    "value": "Regular"
+                  }
+                ],
+                "small_image": {
+                  "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-knt-01-camel-front-465f2895_5.jpg",
+                  "label": "Cashmere Crew Jumper"
+                },
+                "price_range": {
+                  "minimum_price": {
+                    "regular_price": {
+                      "value": 229
+                    },
+                    "final_price": {
+                      "value": 229
+                    }
+                  },
+                  "maximum_price": {
+                    "final_price": {
+                      "value": 239
+                    }
+                  }
+                },
+                "configurable_options": [
+                  {
+                    "attribute_code": "color",
+                    "label": "Colour",
+                    "position": 1,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzg=",
+                        "label": "Camel",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#B58A5A"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                        "label": "Navy",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#1F2A44"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzE2",
+                        "label": "Grey melange",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#9A9A9A"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "attribute_code": "size",
+                    "label": "Size",
+                    "position": 0,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                        "label": "XS",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "XS"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                        "label": "S",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "S"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                        "label": "M",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "M"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                        "label": "L",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "L"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                        "label": "XL",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "XL"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

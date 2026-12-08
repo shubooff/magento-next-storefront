@@ -1,0 +1,1 @@
+{ "rule": "magento-call", "files": ["lib/catalog/operations.ts"] }

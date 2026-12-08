@@ -1,0 +1,677 @@
+{
+  "operationName": "Product",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "urlKey": "high-rise-wide-jeans"
+  },
+  "documentHash": "9f31e2e399a33f45",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "NzU5",
+            "sku": "W-TRS-02",
+            "name": "High-rise Wide Jeans",
+            "url_key": "high-rise-wide-jeans",
+            "image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-02-denim-blue-front-1a6ba36d_8.jpg",
+              "label": "High-rise Wide Jeans"
+            },
+            "media_gallery": [
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-02-denim-blue-front-1a6ba36d_8.jpg",
+                "label": "High-rise Wide Jeans, denim blue, front view",
+                "position": 1,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-02-denim-blue-model-cd83709a_8.png",
+                "label": "High-rise Wide Jeans, denim blue, worn by a model",
+                "position": 2,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-02-ivory-front-4885bae1_8.jpg",
+                "label": "High-rise Wide Jeans, ivory, front view",
+                "position": 3,
+                "disabled": false
+              }
+            ],
+            "description": {
+              "html": "<p>The High-rise Wide Jeans by Northlane, made in denim with a relaxed fit. Designed to be worn often and kept for years.</p><ul><li>Denim</li><li>Designed in-house</li><li>Fictional demo product</li></ul>"
+            },
+            "short_description": {
+              "html": "High-rise Wide Jeans in denim."
+            },
+            "meta_title": "High-rise Wide Jeans",
+            "meta_description": "High-rise Wide Jeans in denim.",
+            "stock_status": "IN_STOCK",
+            "content_block": null,
+            "categories": [
+              {
+                "uid": "Mw==",
+                "name": "Women",
+                "url_path": "women",
+                "level": 2,
+                "breadcrumbs": null
+              },
+              {
+                "uid": "NA==",
+                "name": "Clothing",
+                "url_path": "women/clothing",
+                "level": 3,
+                "breadcrumbs": [
+                  {
+                    "category_uid": "Mw==",
+                    "category_name": "Women",
+                    "category_url_path": "women"
+                  }
+                ]
+              },
+              {
+                "uid": "OQ==",
+                "name": "Trousers & jeans",
+                "url_path": "women/clothing/trousers-jeans",
+                "level": 4,
+                "breadcrumbs": [
+                  {
+                    "category_uid": "Mw==",
+                    "category_name": "Women",
+                    "category_url_path": "women"
+                  },
+                  {
+                    "category_uid": "NA==",
+                    "category_name": "Clothing",
+                    "category_url_path": "women/clothing"
+                  }
+                ]
+              }
+            ],
+            "custom_attributesV2": {
+              "items": [
+                {
+                  "code": "brand",
+                  "selected_options": [
+                    {
+                      "label": "Northlane"
+                    }
+                  ]
+                },
+                {
+                  "code": "material",
+                  "selected_options": [
+                    {
+                      "label": "Denim"
+                    }
+                  ]
+                },
+                {
+                  "code": "season",
+                  "selected_options": [
+                    {
+                      "label": "Spring"
+                    },
+                    {
+                      "label": "Autumn"
+                    }
+                  ]
+                },
+                {
+                  "code": "fit",
+                  "selected_options": [
+                    {
+                      "label": "Relaxed"
+                    }
+                  ]
+                },
+                {
+                  "code": "pattern",
+                  "selected_options": [
+                    {
+                      "label": "Plain"
+                    }
+                  ]
+                },
+                {
+                  "code": "sustainable",
+                  "value": "0"
+                },
+                {
+                  "code": "care",
+                  "value": "Wash inside out at 30 °C. Line dry."
+                }
+              ]
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 2,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzY=",
+                    "label": "Ivory",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#EFE8DA"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE0",
+                    "label": "Denim blue",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#4A6FA5"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "waist",
+                "label": "Waist",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS80Nw==",
+                    "label": "26",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "26"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS80OA==",
+                    "label": "28",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "28"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS80OQ==",
+                    "label": "30",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "30"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS81MA==",
+                    "label": "32",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "32"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "length",
+                "label": "Length",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81Mw==",
+                    "label": "30",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "30"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81NA==",
+                    "label": "32",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "32"
+                    }
+                  }
+                ]
+              }
+            ],
+            "variants": [
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE0",
+                    "value_index": 14
+                  },
+                  {
+                    "code": "waist",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS80Nw==",
+                    "value_index": 47
+                  },
+                  {
+                    "code": "length",
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81Mw==",
+                    "value_index": 53
+                  }
+                ],
+                "product": {
+                  "uid": "NzQz",
+                  "sku": "W-TRS-02-DENIM-BLUE-26-30",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-02-denim-blue-front-1a6ba36d.jpg",
+                    "label": "High-rise Wide Jeans, denim blue, front view"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE0",
+                    "value_index": 14
+                  },
+                  {
+                    "code": "waist",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS80Nw==",
+                    "value_index": 47
+                  },
+                  {
+                    "code": "length",
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81NA==",
+                    "value_index": 54
+                  }
+                ],
+                "product": {
+                  "uid": "NzQ0",
+                  "sku": "W-TRS-02-DENIM-BLUE-26-32",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-02-denim-blue-front-1a6ba36d_1.jpg",
+                    "label": "High-rise Wide Jeans - Denim blue / 26 / 32"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE0",
+                    "value_index": 14
+                  },
+                  {
+                    "code": "waist",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS80OA==",
+                    "value_index": 48
+                  },
+                  {
+                    "code": "length",
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81Mw==",
+                    "value_index": 53
+                  }
+                ],
+                "product": {
+                  "uid": "NzQ1",
+                  "sku": "W-TRS-02-DENIM-BLUE-28-30",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-02-denim-blue-front-1a6ba36d_2.jpg",
+                    "label": "High-rise Wide Jeans - Denim blue / 28 / 30"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE0",
+                    "value_index": 14
+                  },
+                  {
+                    "code": "waist",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS80OA==",
+                    "value_index": 48
+                  },
+                  {
+                    "code": "length",
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81NA==",
+                    "value_index": 54
+                  }
+                ],
+                "product": {
+                  "uid": "NzQ2",
+                  "sku": "W-TRS-02-DENIM-BLUE-28-32",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-02-denim-blue-front-1a6ba36d_3.jpg",
+                    "label": "High-rise Wide Jeans - Denim blue / 28 / 32"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE0",
+                    "value_index": 14
+                  },
+                  {
+                    "code": "waist",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS80OQ==",
+                    "value_index": 49
+                  },
+                  {
+                    "code": "length",
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81Mw==",
+                    "value_index": 53
+                  }
+                ],
+                "product": {
+                  "uid": "NzQ3",
+                  "sku": "W-TRS-02-DENIM-BLUE-30-30",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-02-denim-blue-front-1a6ba36d_4.jpg",
+                    "label": "High-rise Wide Jeans - Denim blue / 30 / 30"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE0",
+                    "value_index": 14
+                  },
+                  {
+                    "code": "waist",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS80OQ==",
+                    "value_index": 49
+                  },
+                  {
+                    "code": "length",
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81NA==",
+                    "value_index": 54
+                  }
+                ],
+                "product": {
+                  "uid": "NzQ4",
+                  "sku": "W-TRS-02-DENIM-BLUE-30-32",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-02-denim-blue-front-1a6ba36d_5.jpg",
+                    "label": "High-rise Wide Jeans - Denim blue / 30 / 32"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE0",
+                    "value_index": 14
+                  },
+                  {
+                    "code": "waist",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS81MA==",
+                    "value_index": 50
+                  },
+                  {
+                    "code": "length",
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81Mw==",
+                    "value_index": 53
+                  }
+                ],
+                "product": {
+                  "uid": "NzQ5",
+                  "sku": "W-TRS-02-DENIM-BLUE-32-30",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-02-denim-blue-front-1a6ba36d_6.jpg",
+                    "label": "High-rise Wide Jeans - Denim blue / 32 / 30"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE0",
+                    "value_index": 14
+                  },
+                  {
+                    "code": "waist",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS81MA==",
+                    "value_index": 50
+                  },
+                  {
+                    "code": "length",
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81NA==",
+                    "value_index": 54
+                  }
+                ],
+                "product": {
+                  "uid": "NzUw",
+                  "sku": "W-TRS-02-DENIM-BLUE-32-32",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-02-denim-blue-front-1a6ba36d_7.jpg",
+                    "label": "High-rise Wide Jeans - Denim blue / 32 / 32"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzY=",
+                    "value_index": 6
+                  },
+                  {
+                    "code": "waist",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS80Nw==",
+                    "value_index": 47
+                  },
+                  {
+                    "code": "length",
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81Mw==",
+                    "value_index": 53
+                  }
+                ],
+                "product": {
+                  "uid": "NzUx",
+                  "sku": "W-TRS-02-IVORY-26-30",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-02-ivory-front-4885bae1.jpg",
+                    "label": "High-rise Wide Jeans, ivory, front view"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzY=",
+                    "value_index": 6
+                  },
+                  {
+                    "code": "waist",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS80Nw==",
+                    "value_index": 47
+                  },
+                  {
+                    "code": "length",
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81NA==",
+                    "value_index": 54
+                  }
+                ],
+                "product": {
+                  "uid": "NzUy",
+                  "sku": "W-TRS-02-IVORY-26-32",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-02-ivory-front-4885bae1_1.jpg",
+                    "label": "High-rise Wide Jeans - Ivory / 26 / 32"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzY=",
+                    "value_index": 6
+                  },
+                  {
+                    "code": "waist",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS80OA==",
+                    "value_index": 48
+                  },
+                  {
+                    "code": "length",
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81Mw==",
+                    "value_index": 53
+                  }
+                ],
+                "product": {
+                  "uid": "NzUz",
+                  "sku": "W-TRS-02-IVORY-28-30",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-02-ivory-front-4885bae1_2.jpg",
+                    "label": "High-rise Wide Jeans - Ivory / 28 / 30"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzY=",
+                    "value_index": 6
+                  },
+                  {
+                    "code": "waist",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS80OA==",
+                    "value_index": 48
+                  },
+                  {
+                    "code": "length",
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81NA==",
+                    "value_index": 54
+                  }
+                ],
+                "product": {
+                  "uid": "NzU0",
+                  "sku": "W-TRS-02-IVORY-28-32",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-02-ivory-front-4885bae1_3.jpg",
+                    "label": "High-rise Wide Jeans - Ivory / 28 / 32"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzY=",
+                    "value_index": 6
+                  },
+                  {
+                    "code": "waist",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS80OQ==",
+                    "value_index": 49
+                  },
+                  {
+                    "code": "length",
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81Mw==",
+                    "value_index": 53
+                  }
+                ],
+                "product": {
+                  "uid": "NzU1",
+                  "sku": "W-TRS-02-IVORY-30-30",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-02-ivory-front-4885bae1_4.jpg",
+                    "label": "High-rise Wide Jeans - Ivory / 30 / 30"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzY=",
+                    "value_index": 6
+                  },
+                  {
+                    "code": "waist",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS80OQ==",
+                    "value_index": 49
+                  },
+                  {
+                    "code": "length",
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81NA==",
+                    "value_index": 54
+                  }
+                ],
+                "product": {
+                  "uid": "NzU2",
+                  "sku": "W-TRS-02-IVORY-30-32",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-02-ivory-front-4885bae1_5.jpg",
+                    "label": "High-rise Wide Jeans - Ivory / 30 / 32"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzY=",
+                    "value_index": 6
+                  },
+                  {
+                    "code": "waist",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS81MA==",
+                    "value_index": 50
+                  },
+                  {
+                    "code": "length",
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81Mw==",
+                    "value_index": 53
+                  }
+                ],
+                "product": {
+                  "uid": "NzU3",
+                  "sku": "W-TRS-02-IVORY-32-30",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-02-ivory-front-4885bae1_6.jpg",
+                    "label": "High-rise Wide Jeans - Ivory / 32 / 30"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzY=",
+                    "value_index": 6
+                  },
+                  {
+                    "code": "waist",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS81MA==",
+                    "value_index": 50
+                  },
+                  {
+                    "code": "length",
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81NA==",
+                    "value_index": 54
+                  }
+                ],
+                "product": {
+                  "uid": "NzU4",
+                  "sku": "W-TRS-02-IVORY-32-32",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-02-ivory-front-4885bae1_7.jpg",
+                    "label": "High-rise Wide Jeans - Ivory / 32 / 32"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "operationName": "ProductRails",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "ACC-BAG-01"
+  },
+  "documentHash": "2e98a98debd65717",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "uid": "MQ==",
+            "sku": "ACC-BAG-01",
+            "related_products": [
+              {
+                "uid": "Mg==",
+                "sku": "ACC-BAG-02",
+                "name": "Canvas Weekender",
+                "url_key": "canvas-weekender",
+                "listing_attributes": [
+                  {
+                    "code": "material",
+                    "label": "Material",
+                    "value": "Organic cotton"
+                  }
+                ],
+                "small_image": {
+                  "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-bag-02-front-438e139b.jpg",
+                  "label": "Canvas Weekender, olive, front view"
+                },
+                "price_range": {
+                  "minimum_price": {
+                    "regular_price": {
+                      "value": 129
+                    },
+                    "final_price": {
+                      "value": 129
+                    }
+                  },
+                  "maximum_price": {
+                    "final_price": {
+                      "value": 129
+                    }
+                  }
+                }
+              },
+              {
+                "uid": "Mw==",
+                "sku": "ACC-BAG-03",
+                "name": "Mini Crossbody Bag",
+                "url_key": "mini-crossbody-bag",
+                "listing_attributes": [
+                  {
+                    "code": "material",
+                    "label": "Material",
+                    "value": "Leather"
+                  }
+                ],
+                "small_image": {
+                  "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-bag-03-front-c9344f1a.jpg",
+                  "label": "Mini Crossbody Bag, black, front view"
+                },
+                "price_range": {
+                  "minimum_price": {
+                    "regular_price": {
+                      "value": 99
+                    },
+                    "final_price": {
+                      "value": 59.4
+                    }
+                  },
+                  "maximum_price": {
+                    "final_price": {
+                      "value": 59.4
+                    }
+                  }
+                }
+              }
+            ],
+            "upsell_products": []
+          }
+        ]
+      }
+    }
+  }
+}

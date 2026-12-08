@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<!-- Admin-only observers of CMS pages and blocks (spec 04, section 3.6). -->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <event name="cms_page_save_after">
+        <observer name="shubo_content_record_saved_page" instance="Shubo\Content\Observer\RecordSavedEntity"/>
+    </event>
+    <event name="cms_block_save_after">
+        <observer name="shubo_content_record_saved_block" instance="Shubo\Content\Observer\RecordSavedEntity"/>
+    </event>
+    <!-- The slot blocks' protection (spec 04, section 3.6): admin only. -->
+    <event name="cms_block_save_before">
+        <observer name="shubo_content_protect_slot_block" instance="Shubo\Content\Observer\ProtectSlotBlock"/>
+    </event>
+    <event name="cms_block_delete_before">
+        <observer name="shubo_content_protect_slot_block" instance="Shubo\Content\Observer\ProtectSlotBlock"/>
+    </event>
+</config>

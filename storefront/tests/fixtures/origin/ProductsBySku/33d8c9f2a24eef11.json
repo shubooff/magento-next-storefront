@@ -1,0 +1,70 @@
+{
+  "operationName": "ProductsBySku",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "skus": ["E2E-VIRTUAL", "E2E-DOWNLOAD"],
+    "pageSize": 48
+  },
+  "documentHash": "18f5fd675c873fb6",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "uid": "OTI4",
+            "sku": "E2E-DOWNLOAD",
+            "name": "E2E Downloadable",
+            "url_key": "e2e-download",
+            "listing_attributes": [],
+            "small_image": {
+              "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "label": "E2E Downloadable"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 15
+                },
+                "final_price": {
+                  "value": 15
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 15
+                }
+              }
+            }
+          },
+          {
+            "uid": "OTI3",
+            "sku": "E2E-VIRTUAL",
+            "name": "E2E Virtual",
+            "url_key": "e2e-virtual",
+            "listing_attributes": [],
+            "small_image": {
+              "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "label": "E2E Virtual"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 40
+                },
+                "final_price": {
+                  "value": 40
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 40
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

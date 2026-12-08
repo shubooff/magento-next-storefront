@@ -1,0 +1,368 @@
+# Storefront CI (roadmap P1-11, spec 10 section 1, D-050, D-127, D-140, D-141). Nothing here needs
+# Magento: Magento's own tests and the local-Magento browser specs run on the owner's machine once
+# per batch (`pnpm check:local --batch`, docs/WORKFLOW.md section 5), so CI needs no
+# repo.magento.com keys and no token for the private catalogue package (#146).
+#
+# Per push (every pull request push and every push to main), the four jobs main's ruleset requires
+# (D-140):
+# - "static": lint, format, the rule checks and their fixtures, the secret scan, the type-check,
+#   the design source and token checks, and the GraphQL document checks. Every check runs even
+#   when an earlier one failed, so one run reports all of them.
+# - "test": Vitest, unit and integration, with a Valkey service for tests/integration/redis.test.ts.
+# - "browser": the build fixtures and every static-shell test against the fixture origin (spec 10
+#   section 2), which replays recorded Magento answers, with the bundle and shell-tag checks on its
+#   build.
+# - "design": the design boards and bundle budgets the diff selects (scripts/design/targets.mjs,
+#   `check:local --design-args`), each board whole, in the pinned Playwright image (spec 11), on an
+#   ARM runner like the machine the references were rendered on. A diff that selects none passes.
+#
+# Nightly on main, and on request (Actions → CI → Run workflow, on any branch): "browser" and every
+# board in "design" (with the bundle budgets; the lab timing budgets run only in the release check,
+# on a machine with nothing else running). The nightly run is skipped when it has already run on
+# main's commit (nightly or by hand, passing or failing).
+#
+# The repository is public (D-140), so Actions minutes are free on GitHub's standard runners.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    # Nightly on main (cron is UTC), off the hour.
+    - cron: "23 2 * * *"
+  workflow_dispatch:
+
+# A new push to a pull request cancels its stale run. Every other run (pushes to main, manual and
+# nightly runs) has a group of its own: GitHub keeps one pending run per group and cancels an older pending one,
+# so a shared group for main would drop a commit's run when several commits land at once.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions: {}
+
+env:
+  # next typegen loads next.config.ts in the build phase, which checks the build-time variables
+  # (spec 09 section 5). Placeholders: no step contacts these origins. CI=true is set by the runner.
+  MAGENTO_GRAPHQL_URL: http://127.0.0.1:4010/graphql
+  MAGENTO_MEDIA_ORIGIN: http://127.0.0.1:4010
+  STORE_CURRENCY: USD
+  STOREFRONT_ORIGIN: http://127.0.0.1:3000
+  COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+
+jobs:
+  static:
+    name: static
+    # The nightly run is the browser job's; the per-push jobs already ran on main's commit.
+    if: ${{ github.event_name != 'schedule' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: storefront
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The whole history, for the secret scan (check:secrets scans every commit; spec 08 check 1).
+          fetch-depth: 0
+
+      - id: setup
+        uses: ./.github/actions/setup-storefront
+
+      # Vercel's Corepack reads packageManager from the repository root, CI and local runs from
+      # storefront/ (spec 09 section 6): a bump in one place only would break only Vercel's builds.
+      - name: pnpm pin matches the root package.json
+        if: ${{ !cancelled() }}
+        run: |
+          node -e '
+          const read = (f) => JSON.parse(require("fs").readFileSync(f, "utf8")).packageManager;
+          const app = read("package.json"), root = read("../package.json");
+          if (app !== root) {
+            console.error(`packageManager differs: storefront/package.json ${app}, package.json ${root}`);
+            process.exit(1);
+          }
+          console.log(`packageManager ${app} in both`);'
+
+      - name: Lint (oxlint)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: pnpm lint
+
+      - name: Format (oxfmt --check)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: pnpm format:check
+
+      - name: Rule checks (spec 00 section 4)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: pnpm check:rules
+
+      - name: Rule fixtures
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: pnpm test:rules
+
+      - name: Secret scan (check:secrets, gitleaks)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: pnpm check:secrets
+
+      - name: Type-check (next typegen, tsc)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: pnpm typecheck
+
+      # The pinned design sources and the generated tokens (spec 11 sections 2 and 9; DS-5). The
+      # export and the design tests need the Docker browser and run locally until the `design` job.
+      - name: Design sources and manifest (design:source --check)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: pnpm design:source --check
+
+      - name: Design tokens (design:tokens --check)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: pnpm design:tokens --check
+
+      - name: GraphQL documents (check:graphql)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: pnpm check:graphql
+
+      - name: GraphQL check fixtures (test:graphql)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: pnpm test:graphql
+
+  # Whether tonight's run has anything new to test: whether the browser and design jobs have already run on
+  # main's commit, in a nightly or a manual run, passing or failing (D-127). A known failure is not
+  # tested again every night; a fix moves main. A few API calls; the browser job costs about ten
+  # minutes.
+  nightly-gate:
+    name: nightly gate
+    if: ${{ github.event_name == 'schedule' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      run: ${{ steps.gate.outputs.run }}
+    steps:
+      - id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          runs=$(gh run list --repo "$REPO" --workflow ci.yml --branch main --commit "$SHA" \
+            --status completed --limit 50 --json databaseId,event \
+            --jq '.[] | select(.event == "schedule" or .event == "workflow_dispatch") | .databaseId')
+          for id in $runs; do
+            result=$(gh run view "$id" --repo "$REPO" --json jobs \
+              --jq '[.jobs[] | select(.name == "browser" or .name == "design") | .conclusion] | if length == 2 and all(. == "success" or . == "failure") then "ran" else "" end')
+            if [ "$result" = "ran" ]; then
+              echo "the browser and design jobs ran on main at $SHA in run $id; nothing new to test"
+              echo "run=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "run=true" >> "$GITHUB_OUTPUT"
+
+  browser:
+    name: browser
+    needs: nightly-gate
+    # Every push, every request, and nightly when it has not run on main's commit yet.
+    if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.nightly-gate.outputs.run == 'true') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: storefront
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - id: setup
+        uses: ./.github/actions/setup-storefront
+
+      # --- Builds and static-shell tests against the fixture origin (P1-12, spec 10 section 2) ---
+      # tests/fixtures/server.mjs answers GraphQL from the recordings in tests/fixtures/origin/ at
+      # MAGENTO_GRAPHQL_URL (127.0.0.1:4010 above); a request without a recording fails the step.
+      # `next build` validates ensureStatic, so a shell that became dynamic fails here.
+      - name: Build fixtures (test:build-fixtures)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        env:
+          # Checked at start-up (spec 09 section 5); nothing contacts them in this job.
+          SESSION_SEAL_SECRET: ci-placeholder-not-a-secret-0123456789abcdef
+          REDIS_URL: redis://127.0.0.1:6379
+        run: |
+          node tests/fixtures/server.mjs --port 4010 &
+          origin_pid=$!
+          trap 'kill $origin_pid' EXIT
+          for _ in $(seq 50); do curl -fs http://127.0.0.1:4010/__fixtures/state >/dev/null && break; sleep 0.1; done
+          pnpm test:build-fixtures
+
+      - name: Browser for the static-shell tests
+        id: browser
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: pnpm exec playwright install --with-deps chromium
+
+      # scripts/e2e.mjs checks its own build before the browser tests: the cache tags on each static
+      # shell (check:shell-tags) and, spec 04 check 10, no Puck in a shop route's browser chunks
+      # (check:bundles). It removes the build afterwards, so neither can be a step of its own.
+      - name: Static-shell tests and shop bundles (test:e2e --origin=fixtures, check:bundles)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && steps.browser.outcome == 'success' }}
+        env:
+          SESSION_SEAL_SECRET: ci-placeholder-not-a-secret-0123456789abcdef
+          REDIS_URL: redis://127.0.0.1:6379
+        run: pnpm test:e2e --origin=fixtures
+
+      - name: Report
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: |
+          {
+            echo "### browser"
+            echo
+            echo "The build fixtures and every fixture-origin spec, with \`check:shell-tags\` and \`check:bundles\`."
+            if [ -d test-results ] && [ -n "$(ls -A test-results 2>/dev/null)" ]; then
+              echo
+              echo "Failure output is in the \`browser-test-results\` artifact."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload test results
+        if: ${{ failure() && steps.setup.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-test-results
+          path: storefront/test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  design:
+    name: design
+    needs: nightly-gate
+    if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.nightly-gate.outputs.run == 'true') }}
+    # The references were rendered on ARM (Linux arm64 in Docker on the owner's Mac); the pinned
+    # image is multi-arch, and an x64 Chromium could differ by pixels.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: storefront
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The selection compares the head with its merge base (the base branch, or the push's
+          # previous commit).
+          fetch-depth: 0
+
+      - id: setup
+        uses: ./.github/actions/setup-storefront
+
+      # The boards and bundle budgets the diff selects; every board on a nightly or requested run.
+      - name: Select boards
+        id: select
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          case "$EVENT" in
+            pull_request) base="origin/$BASE_REF" ;;
+            push)
+              if [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+                base="$BEFORE"
+              else
+                base="HEAD~1"
+              fi ;;
+            *) base="" ;;
+          esac
+          if [ -z "$base" ]; then
+            echo 'args=["--bytes-only"]' >> "$GITHUB_OUTPUT"
+            echo "why=every board, with the bundle budgets ($EVENT)" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          plan=$(node scripts/check-local.mjs --design-args --base "$base")
+          if [ "$plan" = "null" ]; then
+            echo "args=" >> "$GITHUB_OUTPUT"
+            echo "why=the diff against $base changes nothing a design page renders" >> "$GITHUB_OUTPUT"
+          else
+            echo "args=$(node -e 'console.log(JSON.stringify(JSON.parse(process.argv[1]).args))' "$plan")" >> "$GITHUB_OUTPUT"
+            echo "why=$(node -e 'console.log(JSON.parse(process.argv[1]).why)' "$plan")" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Pull the design browser image
+        if: ${{ steps.select.outputs.args != '' }}
+        run: |
+          image=$(node --input-type=module -e 'const m = await import("./design/manifest.ts"); console.log(m.DESIGN_IMAGE)')
+          docker pull --quiet "$image"
+
+      - name: Design tests (test:design)
+        if: ${{ steps.select.outputs.args != '' }}
+        env:
+          # Checked at start-up (spec 09 section 5); nothing contacts them in this job.
+          SESSION_SEAL_SECRET: ci-placeholder-not-a-secret-0123456789abcdef
+          REDIS_URL: redis://127.0.0.1:6379
+          ARGS: ${{ steps.select.outputs.args }}
+        run: |
+          mapfile -t args < <(node -e 'for (const a of JSON.parse(process.env.ARGS)) console.log(a)')
+          pnpm test:design "${args[@]}"
+
+      - name: Report
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        env:
+          WHY: ${{ steps.select.outputs.why }}
+        run: |
+          {
+            echo "### design"
+            echo
+            echo "Selected: $WHY."
+            if [ -f test-results/design/summary.md ]; then
+              echo
+              cat test-results/design/summary.md
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload design results
+        if: ${{ failure() && steps.setup.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: design-results
+          path: storefront/test-results/design/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  test:
+    name: test
+    if: ${{ github.event_name != 'schedule' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: storefront
+    services:
+      # The same image as the local kv (magento/compose.yaml).
+      valkey:
+        image: valkey/valkey:8
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "valkey-cli ping"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 15
+    env:
+      REDIS_URL: redis://127.0.0.1:6379
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-storefront
+
+      - name: Unit and integration tests (Vitest)
+        run: pnpm test

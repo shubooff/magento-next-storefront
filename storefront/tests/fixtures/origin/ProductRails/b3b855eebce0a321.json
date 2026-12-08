@@ -1,0 +1,468 @@
+{
+  "operationName": "ProductRails",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "W-TOP-10"
+  },
+  "documentHash": "2e98a98debd65717",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "uid": "NTY2",
+            "sku": "W-TOP-10",
+            "related_products": [
+              {
+                "uid": "NTA1",
+                "sku": "W-TOP-04",
+                "name": "Poplin Shirt",
+                "url_key": "poplin-shirt",
+                "listing_attributes": [
+                  {
+                    "code": "material",
+                    "label": "Material",
+                    "value": "Cotton"
+                  },
+                  {
+                    "code": "fit",
+                    "label": "Fit",
+                    "value": "Relaxed"
+                  }
+                ],
+                "small_image": {
+                  "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-top-04-white-front-40d4bc67_5.jpg",
+                  "label": "Poplin Shirt"
+                },
+                "price_range": {
+                  "minimum_price": {
+                    "regular_price": {
+                      "value": 69
+                    },
+                    "final_price": {
+                      "value": 69
+                    }
+                  },
+                  "maximum_price": {
+                    "final_price": {
+                      "value": 69
+                    }
+                  }
+                },
+                "configurable_options": [
+                  {
+                    "attribute_code": "color",
+                    "label": "Colour",
+                    "position": 1,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzU=",
+                        "label": "White",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#F7F7F5"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzE1",
+                        "label": "Sky",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#9EC5E8"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "attribute_code": "size",
+                    "label": "Size",
+                    "position": 0,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                        "label": "XS",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "XS"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                        "label": "S",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "S"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                        "label": "M",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "M"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                        "label": "L",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "L"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                        "label": "XL",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "XL"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "uid": "NTE2",
+                "sku": "W-TOP-05",
+                "name": "Linen Blouse",
+                "url_key": "linen-blouse",
+                "listing_attributes": [
+                  {
+                    "code": "material",
+                    "label": "Material",
+                    "value": "Linen"
+                  },
+                  {
+                    "code": "fit",
+                    "label": "Fit",
+                    "value": "Relaxed"
+                  }
+                ],
+                "small_image": {
+                  "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-top-05-sand-front-67e00e5c_5.jpg",
+                  "label": "Linen Blouse"
+                },
+                "price_range": {
+                  "minimum_price": {
+                    "regular_price": {
+                      "value": 89
+                    },
+                    "final_price": {
+                      "value": 89
+                    }
+                  },
+                  "maximum_price": {
+                    "final_price": {
+                      "value": 99
+                    }
+                  }
+                },
+                "configurable_options": [
+                  {
+                    "attribute_code": "color",
+                    "label": "Colour",
+                    "position": 1,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzU=",
+                        "label": "White",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#F7F7F5"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzc=",
+                        "label": "Sand",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#D8C3A0"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "attribute_code": "size",
+                    "label": "Size",
+                    "position": 0,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                        "label": "XS",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "XS"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                        "label": "S",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "S"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                        "label": "M",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "M"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                        "label": "L",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "L"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                        "label": "XL",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "XL"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "uid": "NDcy",
+                "sku": "W-TOP-01",
+                "name": "Organic Cotton Tee",
+                "url_key": "organic-cotton-tee",
+                "listing_attributes": [
+                  {
+                    "code": "material",
+                    "label": "Material",
+                    "value": "Organic cotton"
+                  },
+                  {
+                    "code": "fit",
+                    "label": "Fit",
+                    "value": "Regular"
+                  }
+                ],
+                "small_image": {
+                  "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-top-01-white-front-a5b098bc_5.jpg",
+                  "label": "Organic Cotton Tee"
+                },
+                "price_range": {
+                  "minimum_price": {
+                    "regular_price": {
+                      "value": 29
+                    },
+                    "final_price": {
+                      "value": 29
+                    }
+                  },
+                  "maximum_price": {
+                    "final_price": {
+                      "value": 29
+                    }
+                  }
+                },
+                "configurable_options": [
+                  {
+                    "attribute_code": "color",
+                    "label": "Colour",
+                    "position": 1,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                        "label": "Black",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#1C1C1C"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzU=",
+                        "label": "White",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#F7F7F5"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzEx",
+                        "label": "Sage",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#A3B18A"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "attribute_code": "size",
+                    "label": "Size",
+                    "position": 0,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                        "label": "XS",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "XS"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                        "label": "S",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "S"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                        "label": "M",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "M"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                        "label": "L",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "L"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                        "label": "XL",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "XL"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "uid": "NTQz",
+                "sku": "W-TOP-07",
+                "name": "Boxy Pocket Tee",
+                "url_key": "boxy-pocket-tee",
+                "listing_attributes": [
+                  {
+                    "code": "material",
+                    "label": "Material",
+                    "value": "Organic cotton"
+                  },
+                  {
+                    "code": "fit",
+                    "label": "Fit",
+                    "value": "Oversized"
+                  }
+                ],
+                "small_image": {
+                  "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-top-07-rust-front-6d516cbb_5.jpg",
+                  "label": "Boxy Pocket Tee"
+                },
+                "price_range": {
+                  "minimum_price": {
+                    "regular_price": {
+                      "value": 35
+                    },
+                    "final_price": {
+                      "value": 21
+                    }
+                  },
+                  "maximum_price": {
+                    "final_price": {
+                      "value": 21
+                    }
+                  }
+                },
+                "configurable_options": [
+                  {
+                    "attribute_code": "color",
+                    "label": "Colour",
+                    "position": 1,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                        "label": "Navy",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#1F2A44"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzE5",
+                        "label": "Rust",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#B5502A"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "attribute_code": "size",
+                    "label": "Size",
+                    "position": 0,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                        "label": "XS",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "XS"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                        "label": "S",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "S"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                        "label": "M",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "M"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                        "label": "L",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "L"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                        "label": "XL",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "XL"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "upsell_products": []
+          }
+        ]
+      }
+    }
+  }
+}

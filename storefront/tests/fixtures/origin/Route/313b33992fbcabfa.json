@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "women"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "CategoryTree",
+        "type": "CATEGORY",
+        "relative_url": "women",
+        "redirect_code": 0,
+        "uid": "Mw==",
+        "url_key": "women",
+        "url_path": "women"
+      }
+    }
+  }
+}

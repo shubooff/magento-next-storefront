@@ -1,0 +1,97 @@
+{
+  "operationName": "SearchSuggestions",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "search": "e2e-grouped",
+    "skus": ["e2e-grouped", "E2E-GROUPED"],
+    "productCount": 6,
+    "categoryCount": 4
+  },
+  "documentHash": "6d553b5db216cc88",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "uid": "OTM2",
+            "sku": "E2E-GROUPED",
+            "name": "E2E Grouped",
+            "url_key": "e2e-grouped",
+            "small_image": {
+              "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "label": "E2E Grouped"
+            }
+          },
+          {
+            "uid": "OTM1",
+            "sku": "E2E-CONFIG",
+            "name": "E2E Configurable",
+            "url_key": "e2e-config",
+            "small_image": {
+              "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "label": "E2E Configurable"
+            }
+          },
+          {
+            "uid": "OTM3",
+            "sku": "E2E-BUNDLE",
+            "name": "E2E Bundle",
+            "url_key": "e2e-bundle",
+            "small_image": {
+              "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "label": "E2E Bundle"
+            }
+          },
+          {
+            "uid": "OTI4",
+            "sku": "E2E-DOWNLOAD",
+            "name": "E2E Downloadable",
+            "url_key": "e2e-download",
+            "small_image": {
+              "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "label": "E2E Downloadable"
+            }
+          },
+          {
+            "uid": "OTI3",
+            "sku": "E2E-VIRTUAL",
+            "name": "E2E Virtual",
+            "url_key": "e2e-virtual",
+            "small_image": {
+              "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "label": "E2E Virtual"
+            }
+          },
+          {
+            "uid": "OTI1",
+            "sku": "E2E-SIMPLE",
+            "name": "E2E Simple",
+            "url_key": "e2e-simple",
+            "small_image": {
+              "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "label": "E2E Simple"
+            }
+          }
+        ]
+      },
+      "skuMatch": {
+        "items": [
+          {
+            "uid": "OTM2",
+            "sku": "E2E-GROUPED",
+            "name": "E2E Grouped",
+            "url_key": "e2e-grouped",
+            "small_image": {
+              "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "label": "E2E Grouped"
+            }
+          }
+        ]
+      },
+      "categories": {
+        "items": []
+      }
+    }
+  }
+}

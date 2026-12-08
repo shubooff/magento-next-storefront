@@ -1,0 +1,118 @@
+{
+  "operationName": "Product",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "urlKey": "chore-jacket-sewing-pattern"
+  },
+  "documentHash": "9f31e2e399a33f45",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "DownloadableProduct",
+            "uid": "MTQ=",
+            "sku": "STU-PAT-02",
+            "name": "Chore Jacket Sewing Pattern",
+            "url_key": "chore-jacket-sewing-pattern",
+            "image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-stu-pat-02-front-f4e89359.jpg",
+              "label": "Chore Jacket Sewing Pattern, ivory, front view"
+            },
+            "media_gallery": [
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-stu-pat-02-front-f4e89359.jpg",
+                "label": "Chore Jacket Sewing Pattern, ivory, front view",
+                "position": 1,
+                "disabled": false
+              }
+            ],
+            "description": {
+              "html": "<p>Chore Jacket Sewing Pattern. A fictional demo product.</p>"
+            },
+            "short_description": {
+              "html": "Chore Jacket Sewing Pattern."
+            },
+            "meta_title": "Chore Jacket Sewing Pattern",
+            "meta_description": "Chore Jacket Sewing Pattern.",
+            "stock_status": "IN_STOCK",
+            "content_block": null,
+            "categories": [
+              {
+                "uid": "Mjc=",
+                "name": "Studio",
+                "url_path": "studio",
+                "level": 2,
+                "breadcrumbs": null
+              },
+              {
+                "uid": "Mjg=",
+                "name": "Sewing patterns",
+                "url_path": "studio/sewing-patterns",
+                "level": 3,
+                "breadcrumbs": [
+                  {
+                    "category_uid": "Mjc=",
+                    "category_name": "Studio",
+                    "category_url_path": "studio"
+                  }
+                ]
+              }
+            ],
+            "custom_attributesV2": {
+              "items": [
+                {
+                  "code": "brand",
+                  "selected_options": [
+                    {
+                      "label": "Atelier Vale"
+                    }
+                  ]
+                },
+                {
+                  "code": "format",
+                  "selected_options": [
+                    {
+                      "label": "PDF pattern"
+                    }
+                  ]
+                }
+              ]
+            },
+            "links_title": "Sizes",
+            "links_purchased_separately": 1,
+            "downloadable_product_links": [
+              {
+                "uid": "ZG93bmxvYWRhYmxlLzc=",
+                "title": "Size S",
+                "sort_order": 1
+              },
+              {
+                "uid": "ZG93bmxvYWRhYmxlLzg=",
+                "title": "Size M",
+                "sort_order": 2
+              },
+              {
+                "uid": "ZG93bmxvYWRhYmxlLzk=",
+                "title": "Size L",
+                "sort_order": 3
+              }
+            ],
+            "downloadable_product_samples": [
+              {
+                "title": "Instructions preview",
+                "sort_order": 1
+              },
+              {
+                "title": "Fabric guide",
+                "sort_order": 2
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

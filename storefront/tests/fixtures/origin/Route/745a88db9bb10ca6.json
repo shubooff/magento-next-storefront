@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "linen-camp-shirt"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "ConfigurableProduct",
+        "type": "PRODUCT",
+        "relative_url": "linen-camp-shirt",
+        "redirect_code": 0,
+        "uid": "MTE4",
+        "sku": "M-SHT-02",
+        "url_key": "linen-camp-shirt"
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+# Everything Composer deploys or Magento generates stays out of git. Committed: our own files,
+# Composer's manifest and lock, the module list, app/code, and the integration-test files we own.
+/*
+!/.gitignore
+!/.env.example
+!/README.md
+!/compose.yaml
+!/compose.staging.yaml
+!/composer.json
+!/composer.lock
+!/cli/
+!/patches/
+!/docker/
+
+!/app/
+/app/*
+!/app/code/
+!/app/etc/
+/app/etc/*
+!/app/etc/config.php
+
+!/dev/
+/dev/*
+!/dev/tests/
+/dev/tests/*
+!/dev/tests/integration/
+/dev/tests/integration/*
+!/dev/tests/integration/phpunit.shubo.xml.dist
+!/dev/tests/integration/testsuite/
+/dev/tests/integration/testsuite/*
+!/dev/tests/integration/testsuite/Shubo/

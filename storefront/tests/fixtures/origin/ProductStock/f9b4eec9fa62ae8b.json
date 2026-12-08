@@ -1,0 +1,106 @@
+{
+  "operationName": "ProductStock",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "W-OUT-07"
+  },
+  "documentHash": "4ab7c3b9ce44f6a1",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "NzI1",
+            "sku": "W-OUT-07",
+            "stock_status": "IN_STOCK",
+            "only_x_left_in_stock": null,
+            "variants": [
+              {
+                "product": {
+                  "uid": "NzE1",
+                  "sku": "W-OUT-07-SAGE-XS",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "NzE2",
+                  "sku": "W-OUT-07-SAGE-S",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "NzE3",
+                  "sku": "W-OUT-07-SAGE-M",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "NzE4",
+                  "sku": "W-OUT-07-SAGE-L",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "NzE5",
+                  "sku": "W-OUT-07-SAGE-XL",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "NzIw",
+                  "sku": "W-OUT-07-SAND-XS",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "NzIx",
+                  "sku": "W-OUT-07-SAND-S",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "NzIy",
+                  "sku": "W-OUT-07-SAND-M",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "NzIz",
+                  "sku": "W-OUT-07-SAND-L",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "NzI0",
+                  "sku": "W-OUT-07-SAND-XL",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

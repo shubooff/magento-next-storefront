@@ -1,0 +1,30 @@
+# The TLS front of the staging server (compose.staging.yaml; spec 08, section 2.4; spec 09, section 3).
+# Caddy gets and renews the certificates itself; the A records of both hosts must point at the server.
+# It checks nothing itself: edge, behind it, rejects API requests without X-Origin-Secret (current or
+# previous value), strips the header and keeps /media/, /static/ and /img/ public. No access log, so
+# no request header is ever written to disk here.
+
+# edge trusts X-Real-IP and X-Forwarded-Proto only from this container's fixed address. Caddy's own
+# view of the caller goes in X-Real-IP, and Caddy sets X-Forwarded-Proto to https. X-Forwarded-For
+# goes on exactly as the caller sent it (the storefront forwards the shopper's address in it) and is
+# left out when the caller sent none: edge decides, by the secret, whether it is kept.
+{$API_HOST} {
+	@forwarded header X-Forwarded-For *
+	handle @forwarded {
+		reverse_proxy edge:8080 {
+			header_up X-Real-IP {remote_host}
+			header_up X-Forwarded-For {http.request.header.X-Forwarded-For}
+		}
+	}
+	handle {
+		reverse_proxy edge:8080 {
+			header_up X-Real-IP {remote_host}
+			header_up -X-Forwarded-For
+		}
+	}
+}
+
+# The admin listener: web's port 8081, which never serves GraphQL, REST or SOAP (403).
+{$ADMIN_HOST} {
+	reverse_proxy web:8081
+}

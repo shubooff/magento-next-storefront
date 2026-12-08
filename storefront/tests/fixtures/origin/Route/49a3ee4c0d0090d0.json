@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "cargo-trousers"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "ConfigurableProduct",
+        "type": "PRODUCT",
+        "relative_url": "cargo-trousers",
+        "redirect_code": 0,
+        "uid": "ODA4",
+        "sku": "W-TRS-06",
+        "url_key": "cargo-trousers"
+      }
+    }
+  }
+}

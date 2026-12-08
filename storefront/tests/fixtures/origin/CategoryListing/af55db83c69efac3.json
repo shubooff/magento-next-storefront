@@ -1,0 +1,156 @@
+{
+  "operationName": "CategoryListing",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "uid": "Mjg=",
+    "pageSize": 24
+  },
+  "documentHash": "bbe1adf062b5bab1",
+  "response": {
+    "data": {
+      "categories": {
+        "items": [
+          {
+            "uid": "Mjg=",
+            "name": "Sewing patterns",
+            "url_path": "studio/sewing-patterns",
+            "description": null,
+            "meta_title": null,
+            "meta_description": null,
+            "display_mode": "PRODUCTS",
+            "landing_page": null,
+            "breadcrumbs": [
+              {
+                "category_uid": "Mjc=",
+                "category_name": "Studio",
+                "category_url_path": "studio"
+              }
+            ]
+          }
+        ]
+      },
+      "products": {
+        "total_count": 2,
+        "page_info": {
+          "current_page": 1,
+          "page_size": 24,
+          "total_pages": 1
+        },
+        "sort_fields": {
+          "default": "position",
+          "options": [
+            {
+              "label": "Position",
+              "value": "position"
+            },
+            {
+              "label": "Product Name",
+              "value": "name"
+            },
+            {
+              "label": "Price",
+              "value": "price"
+            },
+            {
+              "label": "Brand",
+              "value": "brand"
+            }
+          ]
+        },
+        "aggregations": [
+          {
+            "attribute_code": "price",
+            "label": "Price",
+            "options": [
+              {
+                "label": "10-20",
+                "value": "10_20",
+                "count": 2,
+                "swatch_data": null
+              }
+            ]
+          },
+          {
+            "attribute_code": "brand",
+            "label": "Brand",
+            "options": [
+              {
+                "label": "Atelier Vale",
+                "value": "57",
+                "count": 2,
+                "swatch_data": null
+              }
+            ]
+          },
+          {
+            "attribute_code": "format",
+            "label": "Format",
+            "options": [
+              {
+                "label": "PDF pattern",
+                "value": "92",
+                "count": 2,
+                "swatch_data": null
+              }
+            ]
+          }
+        ],
+        "items": [
+          {
+            "uid": "MTQ=",
+            "sku": "STU-PAT-02",
+            "name": "Chore Jacket Sewing Pattern",
+            "url_key": "chore-jacket-sewing-pattern",
+            "listing_attributes": [],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-stu-pat-02-front-f4e89359.jpg",
+              "label": "Chore Jacket Sewing Pattern, ivory, front view"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 0
+                },
+                "final_price": {
+                  "value": 0
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 0
+                }
+              }
+            }
+          },
+          {
+            "uid": "MTM=",
+            "sku": "STU-PAT-01",
+            "name": "Wrap Dress Sewing Pattern",
+            "url_key": "wrap-dress-sewing-pattern",
+            "listing_attributes": [],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-stu-pat-01-front-88e2fe27.jpg",
+              "label": "Wrap Dress Sewing Pattern, ivory, front view"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 18
+                },
+                "final_price": {
+                  "value": 18
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 18
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

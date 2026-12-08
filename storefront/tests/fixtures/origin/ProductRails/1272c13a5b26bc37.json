@@ -1,0 +1,352 @@
+{
+  "operationName": "ProductRails",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "W-DRS-01"
+  },
+  "documentHash": "2e98a98debd65717",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "uid": "MzU3",
+            "sku": "W-DRS-01",
+            "related_products": [
+              {
+                "uid": "Mzc5",
+                "sku": "W-DRS-03",
+                "name": "Shirt Dress",
+                "url_key": "shirt-dress",
+                "listing_attributes": [
+                  {
+                    "code": "material",
+                    "label": "Material",
+                    "value": "Organic cotton"
+                  },
+                  {
+                    "code": "fit",
+                    "label": "Fit",
+                    "value": "Regular"
+                  }
+                ],
+                "small_image": {
+                  "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-drs-03-breton-stripe-front-a2d8a48b_5.jpg",
+                  "label": "Shirt Dress"
+                },
+                "price_range": {
+                  "minimum_price": {
+                    "regular_price": {
+                      "value": 98
+                    },
+                    "final_price": {
+                      "value": 58.8
+                    }
+                  },
+                  "maximum_price": {
+                    "final_price": {
+                      "value": 64.8
+                    }
+                  }
+                },
+                "configurable_options": [
+                  {
+                    "attribute_code": "color",
+                    "label": "Colour",
+                    "position": 1,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzE1",
+                        "label": "Sky",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#9EC5E8"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzI1",
+                        "label": "Breton stripe",
+                        "swatch_data": {
+                          "__typename": "ImageSwatchData",
+                          "value": "/s/w/sw-color-breton-stripe-806651e2.png",
+                          "thumbnail": "http://api.shop.test:8180/media/attribute/swatch/swatch_thumb/110x90/s/w/sw-color-breton-stripe-806651e2.png"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "attribute_code": "size",
+                    "label": "Size",
+                    "position": 0,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                        "label": "XS",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "XS"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                        "label": "S",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "S"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                        "label": "M",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "M"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                        "label": "L",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "L"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                        "label": "XL",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "XL"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "uid": "NDI5",
+                "sku": "W-DRS-08",
+                "name": "Smock Mini Dress",
+                "url_key": "smock-mini-dress",
+                "listing_attributes": [
+                  {
+                    "code": "material",
+                    "label": "Material",
+                    "value": "Cotton"
+                  },
+                  {
+                    "code": "fit",
+                    "label": "Fit",
+                    "value": "Oversized"
+                  }
+                ],
+                "small_image": {
+                  "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-drs-08-white-front-0bfa7a8d_5.jpg",
+                  "label": "Smock Mini Dress"
+                },
+                "price_range": {
+                  "minimum_price": {
+                    "regular_price": {
+                      "value": 59
+                    },
+                    "final_price": {
+                      "value": 59
+                    }
+                  },
+                  "maximum_price": {
+                    "final_price": {
+                      "value": 59
+                    }
+                  }
+                },
+                "configurable_options": [
+                  {
+                    "attribute_code": "color",
+                    "label": "Colour",
+                    "position": 1,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzU=",
+                        "label": "White",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#F7F7F5"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzIx",
+                        "label": "Blush",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#E8C4C0"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "attribute_code": "size",
+                    "label": "Size",
+                    "position": 0,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                        "label": "XS",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "XS"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                        "label": "S",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "S"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                        "label": "M",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "M"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                        "label": "L",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "L"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                        "label": "XL",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "XL"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "uid": "MzY4",
+                "sku": "W-DRS-02",
+                "name": "Slip Midi Dress",
+                "url_key": "slip-midi-dress",
+                "listing_attributes": [
+                  {
+                    "code": "material",
+                    "label": "Material",
+                    "value": "Silk"
+                  },
+                  {
+                    "code": "fit",
+                    "label": "Fit",
+                    "value": "Slim"
+                  }
+                ],
+                "small_image": {
+                  "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-drs-02-ivory-front-3b1b4be2_5.jpg",
+                  "label": "Slip Midi Dress"
+                },
+                "price_range": {
+                  "minimum_price": {
+                    "regular_price": {
+                      "value": 149
+                    },
+                    "final_price": {
+                      "value": 149
+                    }
+                  },
+                  "maximum_price": {
+                    "final_price": {
+                      "value": 159
+                    }
+                  }
+                },
+                "configurable_options": [
+                  {
+                    "attribute_code": "color",
+                    "label": "Colour",
+                    "position": 1,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                        "label": "Black",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#1C1C1C"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzY=",
+                        "label": "Ivory",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#EFE8DA"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "attribute_code": "size",
+                    "label": "Size",
+                    "position": 0,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                        "label": "XS",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "XS"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                        "label": "S",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "S"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                        "label": "M",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "M"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                        "label": "L",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "L"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                        "label": "XL",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "XL"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "upsell_products": []
+          }
+        ]
+      }
+    }
+  }
+}

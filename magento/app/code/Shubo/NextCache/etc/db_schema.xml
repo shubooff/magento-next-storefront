@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="shubo_nextcache_pending" resource="default" engine="innodb" comment="Shubo_NextCache: tags written by Magento, not yet fanned out">
+        <column xsi:type="varchar" name="tag" length="300" nullable="false" comment="Magento cache tag, or * for a full flush"/>
+        <column xsi:type="smallint" name="immediate" unsigned="true" nullable="false" default="0" comment="1: the storefront expires it at once"/>
+        <column xsi:type="bigint" name="first_seen_ms" unsigned="true" nullable="false" comment="Unix milliseconds"/>
+        <column xsi:type="bigint" name="last_seen_ms" unsigned="true" nullable="false" comment="Unix milliseconds"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="tag"/>
+        </constraint>
+        <index referenceId="SHUBO_NEXTCACHE_PENDING_FIRST_SEEN_MS" indexType="btree">
+            <column name="first_seen_ms"/>
+        </index>
+    </table>
+    <table name="shubo_nextcache_target_tag" resource="default" engine="innodb" comment="Shubo_NextCache: tags waiting for one target">
+        <column xsi:type="varchar" name="target_code" length="32" nullable="false"/>
+        <column xsi:type="varchar" name="tag" length="300" nullable="false"/>
+        <column xsi:type="smallint" name="immediate" unsigned="true" nullable="false" default="0"/>
+        <column xsi:type="bigint" name="queued_ms" unsigned="true" nullable="false" comment="Unix milliseconds of the latest change"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="target_code"/>
+            <column name="tag"/>
+        </constraint>
+    </table>
+    <table name="shubo_nextcache_target_state" resource="default" engine="innodb" comment="Shubo_NextCache: delivery state per target">
+        <column xsi:type="varchar" name="target_code" length="32" nullable="false"/>
+        <column xsi:type="int" name="fail_count" unsigned="true" nullable="false" default="0"/>
+        <column xsi:type="int" name="failing_since" unsigned="true" nullable="true" comment="Unix seconds of the first failure in a row"/>
+        <column xsi:type="int" name="next_attempt_at" unsigned="true" nullable="false" default="0" comment="Unix seconds"/>
+        <column xsi:type="int" name="last_success_at" unsigned="true" nullable="true" comment="Unix seconds"/>
+        <column xsi:type="int" name="last_flush_all_at" unsigned="true" nullable="true" comment="Unix seconds"/>
+        <column xsi:type="varchar" name="last_error" length="255" nullable="true"/>
+        <column xsi:type="smallint" name="suspended" unsigned="true" nullable="false" default="0"/>
+        <column xsi:type="varchar" name="delivery_id" length="36" nullable="true" comment="ID of the batch being retried"/>
+        <column xsi:type="varchar" name="delivery_hash" length="64" nullable="true" comment="SHA-256 of that batch's content"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="target_code"/>
+        </constraint>
+    </table>
+</schema>

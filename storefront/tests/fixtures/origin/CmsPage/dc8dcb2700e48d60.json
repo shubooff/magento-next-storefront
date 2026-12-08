@@ -1,0 +1,23 @@
+{
+  "operationName": "CmsPage",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "identifier": "enable-cookies"
+  },
+  "documentHash": "05a8ffd4930b118c",
+  "response": {
+    "data": {
+      "cmsPage": {
+        "page_id": 3,
+        "identifier": "enable-cookies",
+        "title": "Enable Cookies",
+        "meta_title": null,
+        "content_heading": "What are Cookies?",
+        "meta_description": null,
+        "blocks_json": null,
+        "blocks_version": null
+      }
+    }
+  }
+}

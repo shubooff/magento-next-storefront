@@ -1,0 +1,301 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  // Restricted imports for spec 00 section 4, rules 1, 2, 3, 6 and 12 (the "lint" half).
+  // The rest of those rules, and the rules oxlint cannot express, are in scripts/check-rules.mjs.
+  //
+  // An override that sets no-restricted-imports replaces the whole option list for the files it
+  // matches; it does not add to it. So each override below repeats every restriction that still
+  // applies to its files. Globs start with "**/" so that the failing fixtures under
+  // tests/fixtures/rules/<rule>/, which mirror the app's folders, get the same rules
+  // (scripts/check-rule-fixtures.mjs lints them with --no-ignore).
+  //
+  // The frontend rules (spec 00 section 4, rule 25; #344): the correctness, suspicious and perf
+  // categories, react/rules-of-hooks, and the jsx-a11y plugin. A rule of those that is off is listed
+  // in "rules" below, or for named files in "overrides", with the reason it is declined.
+  "plugins": ["typescript", "unicorn", "oxc", "react", "nextjs", "import", "jsx-a11y"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "error",
+    "perf": "error"
+  },
+  "ignorePatterns": [
+    "design/source/**",
+    "tests/fixtures/rules/**",
+    ".next/**",
+    ".next-build-fixtures/**",
+    ".next-e2e/**",
+    ".next-e2e-reuse/**",
+    "next-env.d.ts"
+  ],
+  "rules": {
+    // Pedantic in oxlint's grouping; a hook called conditionally or outside a component is a bug.
+    "react/rules-of-hooks": "error",
+
+    // Declined, suspicious: the automatic JSX runtime needs no React in scope.
+    "react/react-in-jsx-scope": "off",
+    // Declined, suspicious: helpers stay next to the one function that uses them (style, 89 places).
+    "unicorn/consistent-function-scoping": "off",
+    // Declined, suspicious: sorting or reversing an array the code just built is not a mutation
+    // anyone else sees (85 and 6 places).
+    "unicorn/no-array-sort": "off",
+    "unicorn/no-array-reverse": "off",
+    // Declined, suspicious: `import "server-only"` (rule 10) and stylesheet imports are side effects.
+    "import/no-unassigned-import": "off",
+    // Declined, suspicious: GraphQL's `__typename` and Node's `__dirname` are names we do not choose.
+    "eslint/no-underscore-dangle": "off",
+    // Declined, suspicious: a callback's `error` or `item` repeating an outer name is not a bug here
+    // (style, 35 places).
+    "eslint/no-shadow": "off",
+
+    // Declined, perf: every loop that awaits is ordered on purpose. In the app: paging by cursor
+    // (lib/sitemap/), reading a stream (lib/cache/webhook.ts), a retry and trying each key in turn
+    // (lib/magento/magento.ts, lib/session/seal.ts), batches (lib/warm-up/), the first match
+    // (lib/cms/slots.ts) and invalidations sent in order (app/api/revalidate/); in scripts and
+    // tests, steps run one after another (one worker, ordered logs). Magento's concurrency is
+    // limited by lib/magento/magento.ts's semaphore, not by loops.
+    "eslint/no-await-in-loop": "off",
+    // Declined, perf: the lists keyed by position have no id of their own and are replaced whole,
+    // never reordered or edited in place: CMS blocks' rows, links and cells, menu and footer links,
+    // a field's error messages, the JSON-LD scripts, pagination's gaps, a product's downloadable
+    // samples and the editor's list of problems.
+    "react/no-array-index-key": "off",
+    // Declined, perf: the arrays are a handful of names; a Set reads no faster (7 places).
+    "unicorn/prefer-set-has": "off",
+    // Declined, jsx-a11y: the ARIA patterns are chosen (the search palette's combobox and listbox,
+    // `role="status"` on a span, `role="group"` around controls); `<output>`, `<fieldset>` or
+    // `<select>` would change behaviour and styling, not only the tag.
+    "jsx-a11y/prefer-tag-over-role": "off",
+
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "next/image",
+            "importNames": ["default"],
+            "message": "D-110: images are components/ui/image.tsx (next/image's <img> props without its client component); next/image's default export is not imported."
+          },
+          {
+            "name": "next/headers",
+            "message": "Rule 2 (spec 00): next/headers is imported only in lib/session/."
+          },
+          {
+            "name": "next/cache",
+            "message": "Rule 3 (spec 00): next/cache is imported only in lib/*/server.ts, lib/cache/tags.ts, lib/cache/failure.ts, lib/platform/invalidation.ts and app/api/revalidate/."
+          },
+          {
+            "name": "next/link",
+            "message": "Rule 6 (spec 00): next/link is imported only by components/ui/link.tsx."
+          }
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      // Copying a record in a map callback is the readable way in tooling; the app keeps the rule.
+      "files": ["scripts/**", "tests/**", "design/**"],
+      "rules": { "oxc/no-map-spread": "off" }
+    },
+    {
+      // The unit tests' Link mocks pass their children through props.
+      "files": ["tests/**"],
+      "rules": { "jsx-a11y/anchor-has-content": "off" }
+    },
+    {
+      // Rule 2: lib/session/ is where next/headers lives.
+      "files": ["**/lib/session/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "next/image",
+                "importNames": ["default"],
+                "message": "D-110: images are components/ui/image.tsx (next/image's <img> props without its client component); next/image's default export is not imported."
+              },
+              {
+                "name": "next/cache",
+                "message": "Rule 3 (spec 00): next/cache is imported only in lib/*/server.ts, lib/cache/tags.ts, lib/cache/failure.ts, lib/platform/invalidation.ts and app/api/revalidate/."
+              },
+              {
+                "name": "next/link",
+                "message": "Rule 6 (spec 00): next/link is imported only by components/ui/link.tsx."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      // Rules 1 and 3: a domain's server.ts may use next/cache, and may not reach the session.
+      "files": ["**/lib/*/server.ts"],
+      "excludeFiles": ["**/lib/cart/**", "**/lib/customer/**", "**/lib/checkout/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "next/image",
+                "importNames": ["default"],
+                "message": "D-110: images are components/ui/image.tsx (next/image's <img> props without its client component); next/image's default export is not imported."
+              },
+              {
+                "name": "next/headers",
+                "message": "Rule 2 (spec 00): next/headers is imported only in lib/session/."
+              },
+              {
+                "name": "next/link",
+                "message": "Rule 6 (spec 00): next/link is imported only by components/ui/link.tsx."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^(@/lib/|(\\.\\.?/)+(lib/)?)session(/|$)",
+                "message": "Rule 1 (spec 00): a file with 'use cache' (a server.ts) may not import lib/session/."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      // Rules 1 and 3: cart, customer and checkout have no cached reads; a server.ts there is
+      // still kept away from the session and from next/cache.
+      "files": ["**/lib/cart/server.ts", "**/lib/customer/server.ts", "**/lib/checkout/server.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "next/image",
+                "importNames": ["default"],
+                "message": "D-110: images are components/ui/image.tsx (next/image's <img> props without its client component); next/image's default export is not imported."
+              },
+              {
+                "name": "next/headers",
+                "message": "Rule 2 (spec 00): next/headers is imported only in lib/session/."
+              },
+              {
+                "name": "next/cache",
+                "message": "Rule 3 (spec 00): next/cache is never imported in lib/cart/, lib/customer/ or lib/checkout/."
+              },
+              {
+                "name": "next/link",
+                "message": "Rule 6 (spec 00): next/link is imported only by components/ui/link.tsx."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^(@/lib/|(\\.\\.?/)+(lib/)?)session(/|$)",
+                "message": "Rule 1 (spec 00): a file with 'use cache' (a server.ts) may not import lib/session/."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      // Rule 3: the tag helpers, the failure helper, the invalidation wrapper and the revalidation
+      // routes call next/cache.
+      "files": [
+        "**/lib/cache/tags.ts",
+        "**/lib/cache/failure.ts",
+        "**/lib/platform/invalidation.ts",
+        "**/app/api/revalidate/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "next/image",
+                "importNames": ["default"],
+                "message": "D-110: images are components/ui/image.tsx (next/image's <img> props without its client component); next/image's default export is not imported."
+              },
+              {
+                "name": "next/headers",
+                "message": "Rule 2 (spec 00): next/headers is imported only in lib/session/."
+              },
+              {
+                "name": "next/link",
+                "message": "Rule 6 (spec 00): next/link is imported only by components/ui/link.tsx."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      // Rule 6: the Link wrapper.
+      "files": ["**/components/ui/link.tsx"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "next/image",
+                "importNames": ["default"],
+                "message": "D-110: images are components/ui/image.tsx (next/image's <img> props without its client component); next/image's default export is not imported."
+              },
+              {
+                "name": "next/headers",
+                "message": "Rule 2 (spec 00): next/headers is imported only in lib/session/."
+              },
+              {
+                "name": "next/cache",
+                "message": "Rule 3 (spec 00): next/cache is imported only in lib/*/server.ts, lib/cache/tags.ts, lib/cache/failure.ts, lib/platform/invalidation.ts and app/api/revalidate/."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      // Rule 12: browser code never reaches Magento. ('use client' files are checked by the script,
+      // which can see the directive.)
+      "files": ["**/browser.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "next/image",
+                "importNames": ["default"],
+                "message": "D-110: images are components/ui/image.tsx (next/image's <img> props without its client component); next/image's default export is not imported."
+              },
+              {
+                "name": "next/headers",
+                "message": "Rule 2 (spec 00): next/headers is imported only in lib/session/."
+              },
+              {
+                "name": "next/cache",
+                "message": "Rule 3 (spec 00): next/cache is imported only in lib/*/server.ts, lib/cache/tags.ts, lib/cache/failure.ts, lib/platform/invalidation.ts and app/api/revalidate/."
+              },
+              {
+                "name": "next/link",
+                "message": "Rule 6 (spec 00): next/link is imported only by components/ui/link.tsx."
+              }
+            ],
+            "patterns": [
+              {
+                "regex": "^(@/lib/|(\\.\\.?/)+(lib/)?)magento(/|$)",
+                "message": "Rule 12 (spec 00): browser code may not import lib/magento/."
+              },
+              {
+                "regex": "(^|/)operations(\\.tsx?)?$",
+                "message": "Rule 12 (spec 00): browser code may not import an operations.ts."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

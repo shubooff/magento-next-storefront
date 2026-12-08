@@ -1,0 +1,23 @@
+{
+  "operationName": "ProductRails",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "ACC-SCF-02"
+  },
+  "documentHash": "2e98a98debd65717",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "uid": "Mzc=",
+            "sku": "ACC-SCF-02",
+            "related_products": [],
+            "upsell_products": []
+          }
+        ]
+      }
+    }
+  }
+}

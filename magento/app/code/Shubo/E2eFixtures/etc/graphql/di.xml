@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!-- #234: the test-only GraphQL fault; touches only products(search: "e2e-graphql-fault"). -->
+    <type name="Magento\CatalogGraphQl\Model\Resolver\Products">
+        <plugin name="shubo_e2efixtures_faulty_product_search" type="Shubo\E2eFixtures\Plugin\FaultyProductSearch"/>
+    </type>
+</config>

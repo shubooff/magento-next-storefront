@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<!--
+Under Content, "Storefront content" with Pages and Blocks replaces "Elements › Pages" and "Elements › Blocks" (spec 04,
+section 3.6; D-114), on core's ACL resources, with Shop areas (the four global slots, on `Magento_Cms::block`). Widgets
+and the media gallery stay under Elements.
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="Shubo_Content::storefront_content" title="Storefront content" translate="title" module="Shubo_Content"
+             sortOrder="5" parent="Magento_Backend::content" resource="Magento_Backend::content_elements"/>
+        <update id="Magento_Cms::cms_page" parent="Shubo_Content::storefront_content" sortOrder="10"/>
+        <update id="Magento_Cms::cms_block" parent="Shubo_Content::storefront_content" sortOrder="20"/>
+        <add id="Shubo_Content::shop_areas" title="Shop areas" translate="title" module="Shubo_Content" sortOrder="30"
+             parent="Shubo_Content::storefront_content" action="shubo_content/shopareas" resource="Magento_Cms::block"/>
+    </menu>
+</config>

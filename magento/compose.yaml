@@ -1,0 +1,157 @@
+name: m2next
+
+x-php: &php
+  build:
+    context: docker/php
+    args:
+      HOST_UID: ${HOST_UID:-1000}
+      HOST_GID: ${HOST_GID:-1000}
+  image: m2next-php:dev
+  volumes:
+    - .:/var/www/html
+  extra_hosts:
+    - "shop.test:${STOREFRONT_HOST_IP:-host-gateway}"
+  depends_on:
+    db:
+      condition: service_healthy
+    search:
+      condition: service_healthy
+    cache:
+      condition: service_healthy
+
+services:
+  php:
+    <<: *php
+    networks:
+      default:
+        ipv4_address: 10.88.10.10
+
+  cron:
+    <<: *php
+    command: ["sh", "-c", "while true; do php bin/magento cron:run >> var/log/cron.log 2>&1; sleep 60; done"]
+
+  web:
+    image: nginx:1.28
+    volumes:
+      - .:/var/www/html:ro
+      - ./docker/web/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+    ports:
+      - "127.0.0.1:${ADMIN_PORT:-8181}:8081"
+    depends_on: [php]
+    networks:
+      default:
+        ipv4_address: 10.88.10.11
+
+  varnish:
+    image: varnish:7.7
+    volumes:
+      - ./docker/varnish/default.vcl:/etc/varnish/default.vcl:ro
+    environment:
+      VARNISH_SIZE: 256M
+    depends_on: [web, php]
+    networks:
+      default:
+        ipv4_address: 10.88.10.12
+      edge:
+        ipv4_address: 10.88.11.12
+
+  edge:
+    image: nginx:1.28
+    volumes:
+      - ./docker/edge/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./docker/edge/40-origin-secret.sh:/docker-entrypoint.d/40-origin-secret.sh:ro
+    environment:
+      ORIGIN_SECRET: ${ORIGIN_SECRET:-}
+      ORIGIN_SECRET_PREVIOUS: ${ORIGIN_SECRET_PREVIOUS:-}
+    ports:
+      - "127.0.0.1:${API_PORT:-8180}:8080"
+    depends_on: [varnish, img]
+    networks: [edge]
+
+  # The image resizer (spec 03, section 7; spec 08, section 1). Reachable only through edge at /img/,
+  # which builds every request, so its URLs need no signature.
+  img:
+    image: ghcr.io/imgproxy/imgproxy:v4.0.24
+    volumes:
+      - ./pub/media:/media:ro
+    environment:
+      IMGPROXY_LOCAL_FILESYSTEM_ROOT: /media
+      IMGPROXY_ALLOWED_SOURCES: local://
+      IMGPROXY_TTL: "2678400" # 31 days, like edge's cache
+      IMGPROXY_MAX_SRC_RESOLUTION: "50"
+    healthcheck:
+      test: ["CMD", "imgproxy", "health"]
+      interval: 5s
+      retries: 30
+    networks:
+      edge:
+        ipv4_address: 10.88.11.13
+
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?set by cli/setup}
+      MARIADB_DATABASE: ${DB_NAME:-magento}
+      MARIADB_USER: ${DB_USER:-magento}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?set by cli/setup}
+      TEST_DB_NAME: ${TEST_DB_NAME:-magento_integration_tests}
+    volumes:
+      - db:/var/lib/mysql
+      - ./docker/db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 30
+
+  search:
+    image: opensearchproject/opensearch:3
+    environment:
+      discovery.type: single-node
+      DISABLE_SECURITY_PLUGIN: "true"
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      OPENSEARCH_JAVA_OPTS: -Xms1g -Xmx1g
+      cluster.routing.allocation.disk.threshold_enabled: "false"
+    volumes:
+      - search:/usr/share/opensearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9200/_cluster/health || exit 1"]
+      interval: 5s
+      retries: 60
+
+  cache:
+    image: valkey/valkey:8
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      retries: 30
+
+  mail:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:${MAIL_UI_PORT:-8125}:8025"
+
+  # The storefront's Redis for local development; not used by Magento.
+  kv:
+    image: valkey/valkey:8
+    ports:
+      - "127.0.0.1:${KV_PORT:-6380}:6379"
+
+# Fixed subnets: Varnish's purge ACL (docker/varnish/default.vcl) admits the internal network
+# (php, cron) and never the edge network, so edge cannot purge whatever addresses containers get.
+# php, web, varnish and img have fixed addresses too: nginx (web's FastCGI upstream, edge's proxy_pass) and
+# Varnish (its backend) resolve those names once at start, so a recreated container must keep its address.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 10.88.10.0/24
+          ip_range: 10.88.10.128/25 # dynamic addresses; fixed ones are below .128
+  edge:
+    ipam:
+      config:
+        - subnet: 10.88.11.0/24
+          ip_range: 10.88.11.128/25 # dynamic addresses; fixed ones are below .128
+
+volumes:
+  db:
+  search:

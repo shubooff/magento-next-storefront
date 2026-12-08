@@ -1,0 +1,141 @@
+{
+  "operationName": "Product",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "urlKey": "sock-trio"
+  },
+  "documentHash": "9f31e2e399a33f45",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "GroupedProduct",
+            "uid": "OTIy",
+            "sku": "ACC-SCK-SET",
+            "name": "Sock Trio",
+            "url_key": "sock-trio",
+            "image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-sck-set-front-632d44b6.jpg",
+              "label": "Sock Trio, grey melange, front view"
+            },
+            "media_gallery": [
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-sck-set-front-632d44b6.jpg",
+                "label": "Sock Trio, grey melange, front view",
+                "position": 1,
+                "disabled": false
+              }
+            ],
+            "description": {
+              "html": "<p>Our three favourite socks as a set. Choose how many of each.</p>"
+            },
+            "short_description": {
+              "html": "Three pairs, chosen together."
+            },
+            "meta_title": "Sock Trio",
+            "meta_description": "Three pairs, chosen together.",
+            "stock_status": "IN_STOCK",
+            "content_block": null,
+            "categories": [
+              {
+                "uid": "MjA=",
+                "name": "Accessories",
+                "url_path": "accessories",
+                "level": 2,
+                "breadcrumbs": null
+              },
+              {
+                "uid": "MjQ=",
+                "name": "Socks",
+                "url_path": "accessories/socks",
+                "level": 3,
+                "breadcrumbs": [
+                  {
+                    "category_uid": "MjA=",
+                    "category_name": "Accessories",
+                    "category_url_path": "accessories"
+                  }
+                ]
+              }
+            ],
+            "custom_attributesV2": {
+              "items": [
+                {
+                  "code": "brand",
+                  "selected_options": [
+                    {
+                      "label": "Northlane"
+                    }
+                  ]
+                },
+                {
+                  "code": "season",
+                  "selected_options": [
+                    {
+                      "label": "Autumn"
+                    },
+                    {
+                      "label": "Winter"
+                    }
+                  ]
+                },
+                {
+                  "code": "sustainable",
+                  "value": "0"
+                },
+                {
+                  "code": "care",
+                  "value": "See each sock."
+                }
+              ]
+            },
+            "items": [
+              {
+                "position": 1,
+                "qty": 1,
+                "product": {
+                  "uid": "NA==",
+                  "sku": "ACC-SCK-01",
+                  "name": "Merino Hiking Socks",
+                  "thumbnail": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-sck-01-front-5f0594bd.jpg",
+                    "label": "Merino Hiking Socks, charcoal, front view"
+                  }
+                }
+              },
+              {
+                "position": 2,
+                "qty": 1,
+                "product": {
+                  "uid": "NQ==",
+                  "sku": "ACC-SCK-02",
+                  "name": "Cotton Ankle Socks",
+                  "thumbnail": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-sck-02-front-37b9f0f2.jpg",
+                    "label": "Cotton Ankle Socks, white, front view"
+                  }
+                }
+              },
+              {
+                "position": 3,
+                "qty": 1,
+                "product": {
+                  "uid": "Ng==",
+                  "sku": "ACC-SCK-03",
+                  "name": "Striped Crew Socks",
+                  "thumbnail": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-sck-03-front-c46a4ae7.jpg",
+                    "label": "Striped Crew Socks, breton stripe, front view"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

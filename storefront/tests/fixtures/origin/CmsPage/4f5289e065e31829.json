@@ -1,0 +1,23 @@
+{
+  "operationName": "CmsPage",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "identifier": "lookbook"
+  },
+  "documentHash": "05a8ffd4930b118c",
+  "response": {
+    "data": {
+      "cmsPage": {
+        "page_id": 8,
+        "identifier": "lookbook",
+        "title": "Lookbook",
+        "meta_title": null,
+        "content_heading": "",
+        "meta_description": null,
+        "blocks_json": "{\"root\":{\"props\":{}},\"content\":[{\"type\":\"RichText\",\"props\":{\"id\":\"lookbook-intro\",\"body\":\"<h2>Lookbook: the autumn edit</h2>\"}},{\"type\":\"Image\",\"props\":{\"id\":\"lookbook-1\",\"image\":{\"path\":\"wysiwyg/storefront/demo/cms-lookbook-1-95219fdd.png\",\"width\":1200,\"height\":1500,\"alt\":\"Wool wrap coat and fisherman jumper.\"},\"caption\":\"Wool wrap coat and fisherman jumper.\",\"link\":null}},{\"type\":\"Image\",\"props\":{\"id\":\"lookbook-2\",\"image\":{\"path\":\"wysiwyg/storefront/demo/cms-lookbook-2-5e8c3b49.png\",\"width\":1200,\"height\":1500,\"alt\":\"Layers in camel and charcoal.\"},\"caption\":\"Layers in camel and charcoal.\",\"link\":null}},{\"type\":\"Image\",\"props\":{\"id\":\"lookbook-3\",\"image\":{\"path\":\"wysiwyg/storefront/demo/cms-lookbook-3-512a064f.png\",\"width\":2400,\"height\":1200,\"alt\":\"Linen, last of the summer.\"},\"caption\":\"Linen, last of the summer.\",\"link\":null}},{\"type\":\"Image\",\"props\":{\"id\":\"lookbook-4\",\"image\":{\"path\":\"wysiwyg/storefront/demo/cms-lookbook-4-8c64d670.png\",\"width\":1200,\"height\":1500,\"alt\":\"Denim on denim.\"},\"caption\":\"Denim on denim.\",\"link\":null}},{\"type\":\"RichText\",\"props\":{\"id\":\"lookbook-links\",\"body\":\"<p><a target=\\\"\\\" rel=\\\"noopener noreferrer nofollow\\\" href=\\\"/women\\\">Shop women</a> · <a target=\\\"\\\" rel=\\\"noopener noreferrer nofollow\\\" href=\\\"/men\\\">Shop men</a></p>\"}}]}",
+        "blocks_version": 1
+      }
+    }
+  }
+}

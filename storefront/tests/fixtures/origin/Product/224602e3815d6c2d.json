@@ -1,0 +1,592 @@
+{
+  "operationName": "Product",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "urlKey": "satin-slip-skirt"
+  },
+  "documentHash": "9f31e2e399a33f45",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "ODQx",
+            "sku": "W-SKT-01",
+            "name": "Satin Slip Skirt",
+            "url_key": "satin-slip-skirt",
+            "image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-skt-01-ivory-front-30aa9232_5.jpg",
+              "label": "Satin Slip Skirt"
+            },
+            "media_gallery": [
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-skt-01-ivory-front-30aa9232_5.jpg",
+                "label": "Satin Slip Skirt, ivory, front view",
+                "position": 1,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-skt-01-ivory-back-92755835_5.png",
+                "label": "Satin Slip Skirt, ivory, back view",
+                "position": 2,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-skt-01-ivory-detail-9bbd3931_5.png",
+                "label": "Satin Slip Skirt, ivory, close-up of the fabric",
+                "position": 3,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-skt-01-ivory-model-ea021087_5.png",
+                "label": "Satin Slip Skirt, ivory, worn by a model",
+                "position": 4,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-skt-01-forest-front-d4eae94d_5.jpg",
+                "label": "Satin Slip Skirt, forest, front view",
+                "position": 5,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-skt-01-black-front-b4bc9313_5.jpg",
+                "label": "Satin Slip Skirt, black, front view",
+                "position": 6,
+                "disabled": false
+              }
+            ],
+            "description": {
+              "html": "<p>The Satin Slip Skirt by Atelier Vale, made in viscose with a slim fit. Designed to be worn often and kept for years.</p><ul><li>Viscose</li><li>Designed in-house</li><li>Fictional demo product</li></ul>"
+            },
+            "short_description": {
+              "html": "Satin Slip Skirt in viscose."
+            },
+            "meta_title": "Satin Slip Skirt",
+            "meta_description": "Satin Slip Skirt in viscose.",
+            "stock_status": "IN_STOCK",
+            "content_block": null,
+            "categories": [
+              {
+                "uid": "Mw==",
+                "name": "Women",
+                "url_path": "women",
+                "level": 2,
+                "breadcrumbs": null
+              },
+              {
+                "uid": "NA==",
+                "name": "Clothing",
+                "url_path": "women/clothing",
+                "level": 3,
+                "breadcrumbs": [
+                  {
+                    "category_uid": "Mw==",
+                    "category_name": "Women",
+                    "category_url_path": "women"
+                  }
+                ]
+              },
+              {
+                "uid": "MTA=",
+                "name": "Skirts",
+                "url_path": "women/clothing/skirts",
+                "level": 4,
+                "breadcrumbs": [
+                  {
+                    "category_uid": "Mw==",
+                    "category_name": "Women",
+                    "category_url_path": "women"
+                  },
+                  {
+                    "category_uid": "NA==",
+                    "category_name": "Clothing",
+                    "category_url_path": "women/clothing"
+                  }
+                ]
+              }
+            ],
+            "custom_attributesV2": {
+              "items": [
+                {
+                  "code": "brand",
+                  "selected_options": [
+                    {
+                      "label": "Atelier Vale"
+                    }
+                  ]
+                },
+                {
+                  "code": "material",
+                  "selected_options": [
+                    {
+                      "label": "Viscose"
+                    }
+                  ]
+                },
+                {
+                  "code": "season",
+                  "selected_options": [
+                    {
+                      "label": "Spring"
+                    },
+                    {
+                      "label": "Summer"
+                    },
+                    {
+                      "label": "Autumn"
+                    }
+                  ]
+                },
+                {
+                  "code": "fit",
+                  "selected_options": [
+                    {
+                      "label": "Slim"
+                    }
+                  ]
+                },
+                {
+                  "code": "pattern",
+                  "selected_options": [
+                    {
+                      "label": "Plain"
+                    }
+                  ]
+                },
+                {
+                  "code": "sustainable",
+                  "value": "0"
+                },
+                {
+                  "code": "care",
+                  "value": "Machine wash at 30 °C. Tumble dry low."
+                }
+              ]
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "label": "Black",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#1C1C1C"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzY=",
+                    "label": "Ivory",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#EFE8DA"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEy",
+                    "label": "Forest",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#2F4F3A"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "size",
+                "label": "Size",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                    "label": "XS",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XS"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "label": "S",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "S"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "label": "M",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "M"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "label": "L",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "L"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "label": "XL",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XL"
+                    }
+                  }
+                ]
+              }
+            ],
+            "variants": [
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzY=",
+                    "value_index": 6
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                    "value_index": 30
+                  }
+                ],
+                "product": {
+                  "uid": "ODI2",
+                  "sku": "W-SKT-01-IVORY-XS",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-skt-01-ivory-front-30aa9232.jpg",
+                    "label": "Satin Slip Skirt, ivory, front view"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzY=",
+                    "value_index": 6
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "value_index": 31
+                  }
+                ],
+                "product": {
+                  "uid": "ODI3",
+                  "sku": "W-SKT-01-IVORY-S",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-skt-01-ivory-front-30aa9232_1.jpg",
+                    "label": "Satin Slip Skirt - Ivory / S"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzY=",
+                    "value_index": 6
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "value_index": 32
+                  }
+                ],
+                "product": {
+                  "uid": "ODI4",
+                  "sku": "W-SKT-01-IVORY-M",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-skt-01-ivory-front-30aa9232_2.jpg",
+                    "label": "Satin Slip Skirt - Ivory / M"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzY=",
+                    "value_index": 6
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "value_index": 33
+                  }
+                ],
+                "product": {
+                  "uid": "ODI5",
+                  "sku": "W-SKT-01-IVORY-L",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-skt-01-ivory-front-30aa9232_3.jpg",
+                    "label": "Satin Slip Skirt - Ivory / L"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzY=",
+                    "value_index": 6
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "value_index": 34
+                  }
+                ],
+                "product": {
+                  "uid": "ODMw",
+                  "sku": "W-SKT-01-IVORY-XL",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-skt-01-ivory-front-30aa9232_4.jpg",
+                    "label": "Satin Slip Skirt - Ivory / XL"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEy",
+                    "value_index": 12
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                    "value_index": 30
+                  }
+                ],
+                "product": {
+                  "uid": "ODMx",
+                  "sku": "W-SKT-01-FOREST-XS",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-skt-01-forest-front-d4eae94d.jpg",
+                    "label": "Satin Slip Skirt, forest, front view"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEy",
+                    "value_index": 12
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "value_index": 31
+                  }
+                ],
+                "product": {
+                  "uid": "ODMy",
+                  "sku": "W-SKT-01-FOREST-S",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-skt-01-forest-front-d4eae94d_1.jpg",
+                    "label": "Satin Slip Skirt - Forest / S"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEy",
+                    "value_index": 12
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "value_index": 32
+                  }
+                ],
+                "product": {
+                  "uid": "ODMz",
+                  "sku": "W-SKT-01-FOREST-M",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-skt-01-forest-front-d4eae94d_2.jpg",
+                    "label": "Satin Slip Skirt - Forest / M"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEy",
+                    "value_index": 12
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "value_index": 33
+                  }
+                ],
+                "product": {
+                  "uid": "ODM0",
+                  "sku": "W-SKT-01-FOREST-L",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-skt-01-forest-front-d4eae94d_3.jpg",
+                    "label": "Satin Slip Skirt - Forest / L"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEy",
+                    "value_index": 12
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "value_index": 34
+                  }
+                ],
+                "product": {
+                  "uid": "ODM1",
+                  "sku": "W-SKT-01-FOREST-XL",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-skt-01-forest-front-d4eae94d_4.jpg",
+                    "label": "Satin Slip Skirt - Forest / XL"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                    "value_index": 30
+                  }
+                ],
+                "product": {
+                  "uid": "ODM2",
+                  "sku": "W-SKT-01-BLACK-XS",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-skt-01-black-front-b4bc9313.jpg",
+                    "label": "Satin Slip Skirt, black, front view"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "value_index": 31
+                  }
+                ],
+                "product": {
+                  "uid": "ODM3",
+                  "sku": "W-SKT-01-BLACK-S",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-skt-01-black-front-b4bc9313_1.jpg",
+                    "label": "Satin Slip Skirt - Black / S"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "value_index": 32
+                  }
+                ],
+                "product": {
+                  "uid": "ODM4",
+                  "sku": "W-SKT-01-BLACK-M",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-skt-01-black-front-b4bc9313_2.jpg",
+                    "label": "Satin Slip Skirt - Black / M"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "value_index": 33
+                  }
+                ],
+                "product": {
+                  "uid": "ODM5",
+                  "sku": "W-SKT-01-BLACK-L",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-skt-01-black-front-b4bc9313_3.jpg",
+                    "label": "Satin Slip Skirt - Black / L"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "value_index": 34
+                  }
+                ],
+                "product": {
+                  "uid": "ODQw",
+                  "sku": "W-SKT-01-BLACK-XL",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-skt-01-black-front-b4bc9313_4.jpg",
+                    "label": "Satin Slip Skirt - Black / XL"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

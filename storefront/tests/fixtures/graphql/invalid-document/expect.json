@@ -1,0 +1,4 @@
+{
+  "rule": "invalid",
+  "files": ["lib/catalog/operations.ts", "lib/store/operations.ts", "lib/catalog/fragments.ts"]
+}

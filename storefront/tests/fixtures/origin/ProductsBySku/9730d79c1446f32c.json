@@ -1,0 +1,70 @@
+{
+  "operationName": "ProductsBySku",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "skus": ["E2E-PAGE-01", "E2E-PAGE-02"],
+    "pageSize": 48
+  },
+  "documentHash": "18f5fd675c873fb6",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "uid": "OTM5",
+            "sku": "E2E-PAGE-02",
+            "name": "E2E Paging 02",
+            "url_key": "e2e-page-02",
+            "listing_attributes": [],
+            "small_image": {
+              "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "label": "E2E Paging 02"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 12
+                },
+                "final_price": {
+                  "value": 12
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 12
+                }
+              }
+            }
+          },
+          {
+            "uid": "OTM4",
+            "sku": "E2E-PAGE-01",
+            "name": "E2E Paging 01",
+            "url_key": "e2e-page-01",
+            "listing_attributes": [],
+            "small_image": {
+              "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "label": "E2E Paging 01"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 11
+                },
+                "final_price": {
+                  "value": 11
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 11
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

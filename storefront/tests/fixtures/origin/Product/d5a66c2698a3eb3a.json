@@ -1,0 +1,202 @@
+{
+  "operationName": "Product",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "urlKey": "woven-belt"
+  },
+  "documentHash": "9f31e2e399a33f45",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "MjU=",
+            "sku": "ACC-BLT-02",
+            "name": "Woven Belt",
+            "url_key": "woven-belt",
+            "image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-blt-02-navy-front-50ad2e61_3.jpg",
+              "label": "Woven Belt"
+            },
+            "media_gallery": [
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-blt-02-navy-front-50ad2e61_3.jpg",
+                "label": "Woven Belt, navy, front view",
+                "position": 1,
+                "disabled": false
+              }
+            ],
+            "description": {
+              "html": "<p>The Woven Belt by Common Thread, made in cotton with a comfortable fit. Designed to be worn often and kept for years.</p><ul><li>Cotton</li><li>Designed in-house</li><li>Fictional demo product</li></ul>"
+            },
+            "short_description": {
+              "html": "Woven Belt."
+            },
+            "meta_title": "Woven Belt",
+            "meta_description": "Woven Belt.",
+            "stock_status": "IN_STOCK",
+            "content_block": null,
+            "categories": [
+              {
+                "uid": "MjA=",
+                "name": "Accessories",
+                "url_path": "accessories",
+                "level": 2,
+                "breadcrumbs": null
+              },
+              {
+                "uid": "MjI=",
+                "name": "Belts",
+                "url_path": "accessories/belts",
+                "level": 3,
+                "breadcrumbs": [
+                  {
+                    "category_uid": "MjA=",
+                    "category_name": "Accessories",
+                    "category_url_path": "accessories"
+                  }
+                ]
+              }
+            ],
+            "custom_attributesV2": {
+              "items": [
+                {
+                  "code": "color",
+                  "selected_options": [
+                    {
+                      "label": "Navy"
+                    }
+                  ]
+                },
+                {
+                  "code": "brand",
+                  "selected_options": [
+                    {
+                      "label": "Common Thread"
+                    }
+                  ]
+                },
+                {
+                  "code": "material",
+                  "selected_options": [
+                    {
+                      "label": "Cotton"
+                    }
+                  ]
+                },
+                {
+                  "code": "season",
+                  "selected_options": [
+                    {
+                      "label": "Autumn"
+                    },
+                    {
+                      "label": "Winter"
+                    }
+                  ]
+                },
+                {
+                  "code": "sustainable",
+                  "value": "0"
+                },
+                {
+                  "code": "care",
+                  "value": "Machine wash at 30 °C. Tumble dry low."
+                }
+              ]
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "size",
+                "label": "Size",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "label": "S",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "S"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "label": "M",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "M"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "label": "L",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "L"
+                    }
+                  }
+                ]
+              }
+            ],
+            "variants": [
+              {
+                "attributes": [
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "value_index": 31
+                  }
+                ],
+                "product": {
+                  "uid": "MjI=",
+                  "sku": "ACC-BLT-02-S",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-blt-02-navy-front-50ad2e61.jpg",
+                    "label": "Woven Belt, navy, front view"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "value_index": 32
+                  }
+                ],
+                "product": {
+                  "uid": "MjM=",
+                  "sku": "ACC-BLT-02-M",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-blt-02-navy-front-50ad2e61_1.jpg",
+                    "label": "Woven Belt - M"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "value_index": 33
+                  }
+                ],
+                "product": {
+                  "uid": "MjQ=",
+                  "sku": "ACC-BLT-02-L",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-blt-02-navy-front-50ad2e61_2.jpg",
+                    "label": "Woven Belt - L"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,48 @@
+# OS and editors
+.DS_Store
+.idea/
+.vscode/
+
+# Secrets: never commit environment files
+.env
+.env.*
+!.env.example
+auth.json
+
+# Storefront (Next.js)
+node_modules/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+next-env.d.ts
+# Copied in and removed again by scripts/check-build-fixtures.mjs
+**/(build-fixture)/
+.next-build-fixtures/
+# Copied in and removed again by scripts/e2e.mjs
+**/(e2e-fixture)/
+.next-e2e/
+# The kept build and compile cache of `test:e2e --reuse-build` (scripts/e2e.mjs, #280)
+.next-e2e-reuse/
+# The logs and table of `pnpm check:local` (storefront/scripts/check-local.mjs)
+.local-checks/
+*.pem
+*.log
+.vercel/
+
+# Magento
+magento/vendor/
+magento/generated/
+magento/var/
+magento/pub/static/
+magento/pub/media/
+magento/app/etc/env.php
+
+# Python bytecode
+__pycache__/
+
+# Machine-local notes, never published: the owner's infrastructure, paths and accounts
+CLAUDE.local.md
+docs/local/

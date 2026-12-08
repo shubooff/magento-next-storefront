@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "e2e-bundle"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "BundleProduct",
+        "type": "PRODUCT",
+        "relative_url": "e2e-bundle",
+        "redirect_code": 0,
+        "uid": "OTM3",
+        "sku": "E2E-BUNDLE",
+        "url_key": "e2e-bundle"
+      }
+    }
+  }
+}

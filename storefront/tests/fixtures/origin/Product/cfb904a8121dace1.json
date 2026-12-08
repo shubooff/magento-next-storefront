@@ -1,0 +1,92 @@
+{
+  "operationName": "Product",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "urlKey": "e2e-grouped"
+  },
+  "documentHash": "9f31e2e399a33f45",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "GroupedProduct",
+            "uid": "OTM2",
+            "sku": "E2E-GROUPED",
+            "name": "E2E Grouped",
+            "url_key": "e2e-grouped",
+            "image": {
+              "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/image.jpg",
+              "label": "E2E Grouped"
+            },
+            "media_gallery": [],
+            "description": {
+              "html": "<p>E2E Grouped is browser-test data (Shubo_E2eFixtures).</p>"
+            },
+            "short_description": {
+              "html": "E2E Grouped is browser-test data."
+            },
+            "meta_title": null,
+            "meta_description": null,
+            "stock_status": "IN_STOCK",
+            "content_block": null,
+            "categories": [
+              {
+                "uid": "MzY=",
+                "name": "E2E fixtures",
+                "url_path": "e2e",
+                "level": 2,
+                "breadcrumbs": null
+              },
+              {
+                "uid": "Mzc=",
+                "name": "E2E product types",
+                "url_path": "e2e/types",
+                "level": 3,
+                "breadcrumbs": [
+                  {
+                    "category_uid": "MzY=",
+                    "category_name": "E2E fixtures",
+                    "category_url_path": "e2e"
+                  }
+                ]
+              }
+            ],
+            "custom_attributesV2": {
+              "items": []
+            },
+            "items": [
+              {
+                "position": 1,
+                "qty": 1,
+                "product": {
+                  "uid": "OTI5",
+                  "sku": "E2E-PART-A",
+                  "name": "E2E Part A",
+                  "thumbnail": {
+                    "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/thumbnail.jpg",
+                    "label": "E2E Part A"
+                  }
+                }
+              },
+              {
+                "position": 2,
+                "qty": 1,
+                "product": {
+                  "uid": "OTMw",
+                  "sku": "E2E-PART-B",
+                  "name": "E2E Part B",
+                  "thumbnail": {
+                    "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/thumbnail.jpg",
+                    "label": "E2E Part B"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

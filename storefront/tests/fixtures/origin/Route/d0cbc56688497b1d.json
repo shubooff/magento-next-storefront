@@ -1,0 +1,21 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "about-us"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "CmsPage",
+        "type": "CMS_PAGE",
+        "relative_url": "about-us",
+        "redirect_code": 0,
+        "identifier": "about-us",
+        "page_id": 5
+      }
+    }
+  }
+}

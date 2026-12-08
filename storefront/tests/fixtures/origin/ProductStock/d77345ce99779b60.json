@@ -1,0 +1,90 @@
+{
+  "operationName": "ProductStock",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "M-KNT-05"
+  },
+  "documentHash": "4ab7c3b9ce44f6a1",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "MTk1",
+            "sku": "M-KNT-05",
+            "stock_status": "IN_STOCK",
+            "only_x_left_in_stock": null,
+            "variants": [
+              {
+                "product": {
+                  "uid": "MTg3",
+                  "sku": "M-KNT-05-GREY-MELANGE-S",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MTg4",
+                  "sku": "M-KNT-05-GREY-MELANGE-M",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MTg5",
+                  "sku": "M-KNT-05-GREY-MELANGE-L",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MTkw",
+                  "sku": "M-KNT-05-GREY-MELANGE-XL",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MTkx",
+                  "sku": "M-KNT-05-NAVY-S",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MTky",
+                  "sku": "M-KNT-05-NAVY-M",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MTkz",
+                  "sku": "M-KNT-05-NAVY-L",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MTk0",
+                  "sku": "M-KNT-05-NAVY-XL",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

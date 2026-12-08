@@ -1,0 +1,25 @@
+{
+    "name": "shubo/module-next-cache",
+    "description": "Shubo_NextCache: forwards Magento's cache tags to the Next.js storefront as signed revalidation webhooks.",
+    "type": "magento2-module",
+    "license": "proprietary",
+    "require": {
+        "php": "~8.3.0 || ~8.4.0 || ~8.5.0",
+        "ext-curl": "*",
+        "ext-json": "*",
+        "magento/framework": "*",
+        "magento/module-backend": "*",
+        "magento/module-cache-invalidate": "*",
+        "magento/module-catalog": "*",
+        "magento/module-cms": "*",
+        "magento/module-config": "*",
+        "magento/module-page-cache": "*",
+        "magento/module-store": "*"
+    },
+    "autoload": {
+        "files": ["registration.php"],
+        "psr-4": {
+            "Shubo\\NextCache\\": ""
+        }
+    }
+}

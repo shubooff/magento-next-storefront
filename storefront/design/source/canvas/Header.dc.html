@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shop header</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="nl-tokens.css">
+<link rel="stylesheet" href="ds/northloom/components/bundle.css">
+<script src="ds/northloom/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400..700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wf {{notesClass}}" data-theme="{{theme}}" style="position: relative; width: 100%; height: {{rootH}}; overflow: hidden; background: var(--background); color: var(--foreground);">
+<sc-if value="{{shop}}" hint-placeholder-val="{{ true }}">
+<div style="background: var(--muted); border-bottom: 1px solid var(--border);">
+<div class="wf-page" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 8px; min-height: 36px; padding-block: 8px; font-size: 12px; line-height: 16px; text-align: center;">
+<span>Free shipping on orders over <span class="figure">$100</span></span>
+<span class="wf-tag">CMS block · storefront-announcement</span>
+</div>
+</div>
+<header style="border-bottom: 1px solid var(--border);">
+<div class="wf-page" style="display: flex; align-items: center; gap: 8px; min-height: 60px;">
+<button type="button" class="narrow nl-btn nl-btn--ghost nl-btn--size-icon" aria-label="Menu">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16"></path><path d="M4 12h16"></path><path d="M4 18h16"></path></svg>
+</button>
+<a href="#" aria-label="North Loom, home" style="text-decoration: none; padding-block: 8px; flex-shrink: 0;">
+<x-import component-from-global-scope="NorthLoom.Wordmark" size="sm"></x-import>
+</a>
+<nav class="wide" aria-label="Main" style="flex: 1; min-width: 0; margin-left: 24px;">
+<ul class="wf-list" style="display: flex; flex-wrap: wrap; gap: 0 4px; align-items: center;">
+<sc-for list="{{menu}}" as="m" hint-placeholder-count="6">
+<li><a href="#" class="nl-btn nl-btn--ghost nl-btn--size-sm" style="font-weight: 500;"><span class="nl-btn-label">{{m.label}}</span><sc-if value="{{m.sub}}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="NorthLoom.Icon" name="chevron-down" size="{{size14}}"></x-import></sc-if></a></li>
+</sc-for>
+</ul>
+</nav>
+<div style="margin-left: auto; display: flex; align-items: center; gap: 4px; flex-shrink: 0;">
+<a href="#" class="wide nl-btn nl-btn--outline" style="justify-content: flex-start; min-width: 240px; color: var(--muted-foreground); font-weight: 400;">
+<x-import component-from-global-scope="NorthLoom.Icon" name="search"></x-import>
+<span class="nl-btn-label" style="flex: 1; text-align: left;">Search</span>
+<span class="figure" style="font-size: 12px; line-height: 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0 4px;">⌘K</span>
+</a>
+<a href="#" class="narrow nl-btn nl-btn--ghost nl-btn--size-icon" aria-label="Search">
+<x-import component-from-global-scope="NorthLoom.Icon" name="search" size="{{size20}}"></x-import>
+</a>
+<a href="#" class="wide nl-btn nl-btn--ghost nl-btn--size-icon" aria-label="Account">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+</a>
+<a href="#" class="nl-btn nl-btn--ghost" aria-label="Cart, 3 items" style="gap: 6px; padding-inline: 8px;">
+<x-import component-from-global-scope="NorthLoom.Icon" name="shopping-bag" size="{{size20}}"></x-import>
+<span class="figure" style="font-size: 12px; line-height: 16px; min-width: 20px; padding: 1px 5px; border-radius: 9999px; background: var(--foreground); color: var(--background); text-align: center;">{{cartCount}}</span>
+</a>
+</div>
+</div>
+</header>
+</sc-if>
+<sc-if value="{{checkout}}" hint-placeholder-val="{{ false }}">
+<header style="border-bottom: 1px solid var(--border);">
+<div class="wf-page" style="display: flex; align-items: center; gap: 16px; min-height: 60px;">
+<a href="#" aria-label="North Loom, home" style="text-decoration: none; padding-block: 8px;">
+<x-import component-from-global-scope="NorthLoom.Wordmark" size="sm"></x-import>
+</a>
+<span class="wf-tag">Reduced checkout header: open question</span>
+<a href="#" class="nl-btn nl-btn--ghost nl-btn--size-sm" style="margin-left: auto;">
+<x-import component-from-global-scope="NorthLoom.Icon" name="chevron-left"></x-import>
+<span class="nl-btn-label">Back to cart</span>
+</a>
+</div>
+</header>
+</sc-if>
+<sc-if value="{{mega}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; right: 0; top: 97px; bottom: 0; background: var(--overlay);" aria-hidden="true"></div>
+<div style="position: absolute; left: 0; right: 0; top: 97px; background: var(--popover); border-bottom: 1px solid var(--border); box-shadow: var(--shadow-md);">
+<div class="wf-page" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; padding-block: 24px 32px;">
+<div style="display: flex; flex-direction: column; gap: 10px;">
+<a href="#" style="font-weight: 600; text-decoration: none;">All Women</a>
+<a href="#" style="text-decoration: none;">New In</a>
+<a href="#" style="text-decoration: none;">Sale</a>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px;">
+<a href="#" style="font-weight: 600; text-decoration: none;">Clothing</a>
+<sc-for list="{{clothing}}" as="c" hint-placeholder-count="6"><a href="#" style="text-decoration: none; color: var(--muted-foreground);">{{c}}</a></sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px;">
+<a href="#" style="font-weight: 600; text-decoration: none;">Shoes</a>
+<span class="wf-tag">Menu from Magento's category tree (D-058); extra links: CMS block storefront-nav-extra</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px;">
+<div class="wf-img" style="aspect-ratio: 4 / 3;"><span class="wf-img-label">Category image · DS-4</span></div>
+<a href="#" class="wf-link">The Linen Edit</a>
+<span class="wf-tag">Promo slot: not specified (open question)</span>
+</div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{drawer}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: var(--overlay);" aria-hidden="true"></div>
+<div role="dialog" aria-modal="true" aria-label="Menu" style="position: absolute; top: 0; bottom: 0; left: 0; width: 88%; max-width: 360px; display: flex; flex-direction: column; background: var(--popover); box-shadow: var(--shadow-lg);">
+<div style="display: flex; align-items: center; gap: 8px; padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--border);">
+<x-import component-from-global-scope="NorthLoom.Wordmark" size="sm"></x-import>
+<x-import component-from-global-scope="NorthLoom.Button" variant="ghost" size="icon" icon="x" aria-label="Close menu" style="margin-left: auto;"></x-import>
+</div>
+<nav aria-label="Main" style="flex: 1; overflow: hidden;">
+<ul class="wf-list">
+<li style="border-bottom: 1px solid var(--border);">
+<button type="button" aria-expanded="true" style="display: flex; width: 100%; align-items: center; justify-content: space-between; padding: 14px 16px; border: 0; background: none; font: inherit; font-weight: 600; color: inherit;">Women<x-import component-from-global-scope="NorthLoom.Icon" name="chevron-down"></x-import></button>
+<ul class="wf-list" style="padding: 0 16px 12px 28px; display: flex; flex-direction: column; gap: 10px;">
+<li><a href="#" style="text-decoration: none; font-weight: 500;">All Women</a></li>
+<sc-for list="{{clothing}}" as="c" hint-placeholder-count="6"><li><a href="#" style="text-decoration: none; color: var(--muted-foreground);">{{c}}</a></li></sc-for>
+<li><a href="#" style="text-decoration: none; color: var(--muted-foreground);">Shoes</a></li>
+</ul>
+</li>
+<sc-for list="{{rest}}" as="m" hint-placeholder-count="5">
+<li style="border-bottom: 1px solid var(--border);"><a href="#" style="display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; text-decoration: none; font-weight: 600;">{{m}}<x-import component-from-global-scope="NorthLoom.Icon" name="chevron-right"></x-import></a></li>
+</sc-for>
+</ul>
+</nav>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-top: 1px solid var(--border); background: var(--muted);">
+<sc-if value="{{signedIn}}" hint-placeholder-val="{{ false }}">
+<span style="font-weight: 600;">Anna Berg</span>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 16px;"><a href="#" class="wf-link">Account</a><a href="#" class="wf-link">Orders</a><a href="#" class="wf-link">Wishlist</a><a href="#" class="wf-link">Sign out</a></div>
+<span class="wf-tag">The name is read in a hole (customer data never cached)</span>
+</sc-if>
+<sc-if value="{{guest}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; gap: 8px;"><x-import component-from-global-scope="NorthLoom.Button" variant="secondary" style="flex: 1;">Sign in</x-import><x-import component-from-global-scope="NorthLoom.Button" variant="outline" style="flex: 1;">Create account</x-import></div>
+<a href="#" class="wf-link">Find a guest order</a>
+</sc-if>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["shop","checkout"],"default":"shop"},"cartCount":{"editor":"int","default":3,"min":0,"max":99},"menu":{"editor":"enum","options":["none","mega","drawer"],"default":"none"},"signedIn":{"editor":"boolean","default":false},"vh":{"editor":"int","default":0,"min":0,"max":1200,"unit":"px"},"theme":{"editor":null},"notes":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":110}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const variant = this.props.variant ?? 'shop';
+    const notes = this.props.notes ?? true;
+    const menu = this.props.menu ?? 'none';
+    const vh = this.props.vh ?? 0;
+    const signedIn = Boolean(this.props.signedIn);
+    return {
+      shop: variant !== 'checkout',
+      checkout: variant === 'checkout',
+      cartCount: String(this.props.cartCount ?? 3),
+      theme: this.props.theme,
+      notesClass: notes ? '' : 'wf-hide-notes',
+      mega: menu === 'mega', drawer: menu === 'drawer', signedIn, guest: !signedIn,
+      rootH: vh ? vh + 'px' : 'auto',
+      clothing: ['Dresses', 'Tops', 'Knitwear', 'Outerwear', 'Trousers & jeans', 'Skirts'],
+      rest: ['Men', 'Accessories', 'Studio', 'New In', 'Sale'],
+      size14: 14,
+      size20: 20,
+      menu: [
+        { label: 'Women', sub: true },
+        { label: 'Men', sub: true },
+        { label: 'Accessories', sub: true },
+        { label: 'Studio', sub: true },
+        { label: 'New In', sub: false },
+        { label: 'Sale', sub: false }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

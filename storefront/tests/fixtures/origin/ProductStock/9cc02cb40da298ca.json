@@ -1,0 +1,154 @@
+{
+  "operationName": "ProductStock",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "M-TRS-02"
+  },
+  "documentHash": "4ab7c3b9ce44f6a1",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "MjY1",
+            "sku": "M-TRS-02",
+            "stock_status": "IN_STOCK",
+            "only_x_left_in_stock": null,
+            "variants": [
+              {
+                "product": {
+                  "uid": "MjQ5",
+                  "sku": "M-TRS-02-DENIM-BLUE-30-32",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MjUw",
+                  "sku": "M-TRS-02-DENIM-BLUE-30-34",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MjUx",
+                  "sku": "M-TRS-02-DENIM-BLUE-32-32",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MjUy",
+                  "sku": "M-TRS-02-DENIM-BLUE-32-34",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MjUz",
+                  "sku": "M-TRS-02-DENIM-BLUE-34-32",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MjU0",
+                  "sku": "M-TRS-02-DENIM-BLUE-34-34",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MjU1",
+                  "sku": "M-TRS-02-DENIM-BLUE-36-32",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MjU2",
+                  "sku": "M-TRS-02-DENIM-BLUE-36-34",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MjU3",
+                  "sku": "M-TRS-02-CHARCOAL-30-32",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MjU4",
+                  "sku": "M-TRS-02-CHARCOAL-30-34",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MjU5",
+                  "sku": "M-TRS-02-CHARCOAL-32-32",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MjYw",
+                  "sku": "M-TRS-02-CHARCOAL-32-34",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MjYx",
+                  "sku": "M-TRS-02-CHARCOAL-34-32",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MjYy",
+                  "sku": "M-TRS-02-CHARCOAL-34-34",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MjYz",
+                  "sku": "M-TRS-02-CHARCOAL-36-32",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MjY0",
+                  "sku": "M-TRS-02-CHARCOAL-36-34",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

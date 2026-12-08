@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Category: Women, Clothing</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="nl-tokens.css">
+<link rel="stylesheet" href="ds/northloom/components/bundle.css">
+<script src="ds/northloom/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400..700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wf {{notesClass}}" data-theme="{{theme}}" style="position: relative; width: 100%; min-height: 100%; background: var(--background); color: var(--foreground);">
+<dc-import name="Header" notes="{{notes}}" hint-size="100%,100px"></dc-import>
+<main class="wf-page" style="display: flex; flex-direction: column; gap: 20px; padding-block: 20px 64px;">
+
+<x-import component-from-global-scope="NorthLoom.Breadcrumbs" label="Breadcrumb" items="{{crumbs}}"></x-import>
+<header style="display: flex; flex-direction: column; gap: 8px;">
+<h1 class="heading h-page" style="margin: 0; font-size: 44px; line-height: 48px;">Clothing</h1>
+<span class="wf-tag">Category CMS block slot (Magento's "CMS block" setting; empty for Clothing)</span>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-block: 8px; border-block: 1px solid var(--border);">
+<button type="button" class="narrow nl-btn nl-btn--outline nl-btn--size-sm">
+<x-import component-from-global-scope="NorthLoom.Icon" name="sliders-horizontal"></x-import>
+<span class="nl-btn-label">{{filtersLabel}}</span>
+</button>
+<p class="figure" style="margin: 0; font-size: 14px; line-height: 18px;">{{countLabel}}</p>
+<button type="button" class="nl-btn nl-btn--ghost nl-btn--size-sm" style="margin-left: auto;" aria-haspopup="true">
+<span class="nl-btn-label">Sort: Recommended</span>
+<x-import component-from-global-scope="NorthLoom.Icon" name="chevron-down"></x-import>
+</button>
+</div>
+
+<sc-if value="{{hasChips}}" hint-placeholder-val="{{ false }}">
+<div aria-label="Active filters" role="group" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+<sc-for list="{{chips}}" as="ch" hint-placeholder-count="1">
+<x-import component-from-global-scope="NorthLoom.FilterChip" name="{{ch.n}}" value="{{ch.v}}" remove-label="Remove filter {{ch.n}}: {{ch.v}}"></x-import>
+</sc-for>
+<a href="#" class="wf-link" style="font-size: 13px;">Clear all</a>
+</div>
+</sc-if>
+
+<div style="display: flex; gap: 32px; align-items: flex-start;">
+<aside class="wide" aria-label="Filters" style="flex: 0 0 264px; display: flex; flex-direction: column; gap: 0; border-top: 1px solid var(--border);">
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="8">
+<section style="display: flex; flex-direction: column; gap: 10px; padding-block: 14px; border-bottom: 1px solid var(--border);">
+<h2 style="margin: 0; display: flex; align-items: center; justify-content: space-between; font-size: 14px; line-height: 20px; font-weight: 600;">{{g.title}}<x-import component-from-global-scope="NorthLoom.Icon" name="{{g.chevron}}"></x-import></h2>
+<sc-if value="{{g.open}}" hint-placeholder-val="{{ true }}">
+<ul class="wf-list" style="display: flex; flex-direction: column; gap: 8px;">
+<sc-for list="{{g.options}}" as="o" hint-placeholder-count="4">
+<li>
+<a href="#" class="nl-check" aria-current="{{o.current}}" style="text-decoration: none; color: inherit;">
+<span class="nl-check-box" aria-hidden="true" style="{{o.boxStyle}}"><sc-if value="{{o.checked}}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="NorthLoom.Icon" name="check" size="{{size12}}"></x-import></sc-if></span>
+<span class="nl-check-text"><span class="wrap-label" style="display: inline-flex; align-items: center; gap: 8px;"><sc-if value="{{o.swatch}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="{{o.swatchStyle}}"></span></sc-if>{{o.label}}</span><span class="nl-count figure">{{o.count}}</span></span>
+</a>
+</li>
+</sc-for>
+</ul>
+<sc-if value="{{g.more}}" hint-placeholder-val="{{ false }}"><a href="#" class="wf-link" style="font-size: 13px;">{{g.more}}</a></sc-if>
+</sc-if>
+</section>
+</sc-for>
+<span class="wf-tag" style="margin-top: 12px;">Facets in Magento's order; counts from the listing response</span>
+</aside>
+
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 24px;">
+<sc-if value="{{hasCards}}" hint-placeholder-val="{{ true }}">
+<div class="nl-cards cols-4">
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="8">
+<x-import component-from-global-scope="NorthLoom.ProductCard" name="{{c.name}}" href="#" attributes="{{c.attrs}}" price="{{c.price}}" swatches="{{c.swatches}}" swatches-label="Colours" image-caption="4:5 · DS-4"></x-import>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{isEmpty}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px; align-items: flex-start; padding: 32px 24px; border: 1px solid var(--border); background: var(--card);">
+<x-import component-from-global-scope="NorthLoom.Icon" name="search" size="{{size24}}"></x-import>
+<h2 class="heading" style="margin: 0; font-size: 20px; line-height: 28px;">No products match these filters.</h2>
+<p class="wf-muted" style="margin: 0;">Remove a filter, or clear them all to see every product in Clothing.</p>
+<x-import component-from-global-scope="NorthLoom.Button" variant="outline">Clear all filters</x-import>
+<span class="wf-tag">Empty state: noindex, status 200 (spec 03 §3.2)</span>
+</div>
+</sc-if>
+<sc-if value="{{hasPages}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
+<x-import component-from-global-scope="NorthLoom.Pagination" label="Pages" pages="{{pages}}" current="{{one}}" previous="{{prev}}" next="{{next}}"></x-import>
+<p class="wf-muted figure" style="margin: 0; font-size: 12px; line-height: 14px;">1–24 of 46</p>
+</div>
+</sc-if>
+</div>
+</div>
+</main>
+<dc-import name="Footer" notes="{{notes}}" hint-size="100%,400px"></dc-import>
+
+<sc-if value="{{drawer}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 0; top: 0; right: 0; height: {{vh}}; display: flex; justify-content: flex-start;">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: var(--overlay);"></div>
+<div role="dialog" aria-modal="true" aria-labelledby="filters-title" style="position: relative; width: 92%; max-width: 360px; height: 100%; display: flex; flex-direction: column; background: var(--popover); color: var(--popover-foreground); box-shadow: var(--shadow-lg);">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border);">
+<h2 id="filters-title" class="heading" style="margin: 0; font-size: 20px; line-height: 28px;">Filters</h2>
+<x-import component-from-global-scope="NorthLoom.Button" variant="ghost" size="icon" icon="x" aria-label="Close filters"></x-import>
+</div>
+<div style="flex: 1; overflow: hidden; padding: 0 16px;">
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="6">
+<section style="display: flex; flex-direction: column; gap: 10px; padding-block: 14px; border-bottom: 1px solid var(--border);">
+<h3 style="margin: 0; display: flex; align-items: center; justify-content: space-between; font-size: 14px; line-height: 20px; font-weight: 600;">{{g.title}}<x-import component-from-global-scope="NorthLoom.Icon" name="{{g.chevron}}"></x-import></h3>
+<sc-if value="{{g.open}}" hint-placeholder-val="{{ true }}">
+<ul class="wf-list" style="display: flex; flex-direction: column; gap: 10px;">
+<sc-for list="{{g.options}}" as="o" hint-placeholder-count="4">
+<li>
+<a href="#" class="nl-check" aria-current="{{o.current}}" style="text-decoration: none; color: inherit; min-height: 24px;">
+<span class="nl-check-box" aria-hidden="true" style="{{o.boxStyle}}"><sc-if value="{{o.checked}}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="NorthLoom.Icon" name="check" size="{{size12}}"></x-import></sc-if></span>
+<span class="nl-check-text"><span class="wrap-label" style="display: inline-flex; align-items: center; gap: 8px;"><sc-if value="{{o.swatch}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="{{o.swatchStyle}}"></span></sc-if>{{o.label}}</span><span class="nl-count figure">{{o.count}}</span></span>
+</a>
+</li>
+</sc-for>
+</ul>
+</sc-if>
+</section>
+</sc-for>
+</div>
+<div style="display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border);">
+<x-import component-from-global-scope="NorthLoom.Button" variant="outline" style="flex: 1;">Clear all</x-import>
+<x-import component-from-global-scope="NorthLoom.Button" variant="secondary" style="flex: 1;">Show 16 products</x-import>
+</div>
+<span class="wf-tag" style="margin: 0 16px 12px;">The built drawer has no footer; filters apply as you tap (open question)</span>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"view":{"editor":"enum","options":["default","refine","empty"],"default":"default"},"drawer":{"editor":"boolean","default":false},"vh":{"editor":"int","default":844,"min":500,"max":1200,"unit":"px"},"notes":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":3650}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const notes = this.props.notes ?? true;
+    const view = this.props.view ?? 'default';
+    const pat = 'repeating-conic-gradient(var(--foreground) 0 25%, var(--background) 0 50%) 0 0 / 6px 6px';
+    const C = {
+      Black: '#1C1C1C', White: '#F7F7F5', Ivory: '#EFE8DA', Sand: '#D8C3A0', Camel: '#B58A5A', Olive: '#6B6B3A',
+      Sage: '#A3B18A', Forest: '#2F4F3A', Navy: '#1F2A44', 'Denim blue': '#4A6FA5', Sky: '#9EC5E8', 'Grey melange': '#9A9A9A',
+      Charcoal: '#3A3A3A', Mustard: '#D4A62A', Blush: '#E8C4C0', Lilac: '#B9A6D3', Rust: '#B5502A', Burgundy: '#6D1F2F',
+      Houndstooth: pat, Tartan: pat
+    };
+    const sw = (names) => names.map((n) => ({ name: n, colour: C[n] }));
+    const from = (p) => ({ prefix: 'From', price: p });
+    const one = (p) => ({ price: p });
+    const sale = (p, r, d) => ({ price: p, regular: r, regularLabel: 'Regular price', discount: d });
+    const P = {
+      'W-SKT-04': ['Wool Mini Skirt', ['Wool', 'Slim fit'], one('$79.00'), ['Charcoal', 'Houndstooth']],
+      'W-SKT-03': ['Pleated Maxi Skirt', ['Recycled polyester', 'Regular fit'], from('$95.00'), ['Navy', 'Mustard']],
+      'W-SKT-02': ['Denim Midi Skirt', ['Denim', 'Regular fit'], one('$69.00'), ['Denim blue']],
+      'W-SKT-01': ['Satin Slip Skirt', ['Viscose', 'Slim fit'], from('$89.00'), ['Black', 'Ivory', 'Forest']],
+      'W-TRS-08': ['Jersey Joggers', ['Organic cotton', 'Relaxed fit'], one('$49.00'), ['Black', 'Grey melange']],
+      'W-TRS-07': ['Tartan Trousers', ['Wool', 'Regular fit'], from('$139.00'), ['Tartan']],
+      'W-TRS-06': ['Cargo Trousers', ['Organic cotton', 'Relaxed fit'], sale('$47.40', '$79.00', '−40 %'), ['Sand', 'Olive']],
+      'W-TRS-05': ['Cigarette Trousers', ['Viscose', 'Slim fit'], from('$89.00'), ['Black', 'Navy']],
+      'W-TRS-04': ['Linen Drawstring Trousers', [], one('$69.00'), ['White', 'Sand', 'Olive']],
+      'W-TRS-03': ['Pleated Wide Trousers', [], from('$129.00'), ['Camel', 'Charcoal']],
+      'W-TRS-02': ['High-rise Wide Jeans', [], one('$99.00'), ['Ivory', 'Denim blue']],
+      'W-TRS-01': ['Straight-leg Jeans', ['Denim', 'Regular fit'], one('$89.00'), ['Black', 'Denim blue']],
+      'W-OUT-07': ['Linen Chore Jacket', ['Linen', 'Relaxed fit'], from('$111.20'), ['Sand', 'Sage']],
+      'W-OUT-06': ['Puffer Jacket', ['Recycled polyester', 'Oversized fit'], from('$159.20'), ['Black', 'Ivory', 'Forest']],
+      'W-OUT-05': ['Houndstooth Blazer', ['Wool', 'Slim fit'], from('$191.20'), ['Houndstooth']],
+      'W-OUT-04': ['Denim Jacket', ['Denim', 'Regular fit'], from('$79.20'), ['Black', 'Denim blue']],
+      'W-OUT-03': ['Quilted Liner Jacket', ['Recycled polyester', 'Regular fit'], from('$103.20'), ['Olive', 'Navy']],
+      'W-OUT-02': ['Classic Trench', [], from('$207.20'), ['Black', 'Sand']],
+      'W-OUT-01': ['Wool Wrap Coat', [], from('$279.20'), ['Camel', 'Charcoal']],
+      'W-KNT-07': ['Mohair-blend Cardigan', ['Wool', 'Oversized fit'], from('$179.00'), ['Blush', 'Lilac']],
+      'W-KNT-06': ['Fine-knit Polo', ['Merino', 'Slim fit'], from('$109.00'), ['Black', 'Rust']],
+      'W-KNT-05': ['Fisherman Jumper', ['Wool', 'Relaxed fit'], from('$149.00'), ['Ivory', 'Navy']],
+      'W-KNT-04': ['Cotton Knit Vest', ['Cotton', 'Relaxed fit'], sale('$47.20', '$59.00', '−20 %'), ['Sand', 'Lilac']],
+      'W-KNT-03': ['Chunky Roll-neck', [], from('$139.00'), ['Ivory', 'Forest']],
+      'W-DRS-02': ['Slip Midi Dress', [], from('$149.00'), ['Black', 'Ivory']],
+      'W-DRS-01': ['Linen Wrap Dress', ['Linen', 'Relaxed fit'], from('$129.00'), ['Black', 'Sand', 'Olive']],
+      'W-DRS-07': ['Pinafore Dress', ['Denim', 'Relaxed fit'], from('$85.00'), ['Black', 'Denim blue']],
+      'W-DRS-10': ['Jersey T-shirt Dress', ['Organic cotton', 'Relaxed fit'], one('$49.00'), ['Black', 'Sage', 'Grey melange']],
+      'W-TOP-10': ['Mock-neck Jersey Top', ['Viscose', 'Slim fit'], one('$39.00'), ['Black', 'Burgundy']],
+      'W-TOP-06': ['Ribbed Tank', [], one('$25.00'), ['Black', 'White', 'Mustard']],
+      'W-TOP-03': ['Silk Camisole', [], one('$79.00'), ['Black', 'Ivory', 'Blush']],
+      'W-TOP-01': ['Organic Cotton Tee', [], one('$29.00'), ['Black', 'White', 'Sage']]
+    };
+    const card = (sku) => { const p = P[sku]; return { name: p[0], attrs: p[1], price: p[2], swatches: sw(p[3]) }; };
+    const pageOne = ['W-SKT-04','W-SKT-03','W-SKT-02','W-SKT-01','W-TRS-08','W-TRS-07','W-TRS-06','W-TRS-05','W-TRS-04','W-TRS-03','W-TRS-02','W-TRS-01','W-OUT-07','W-OUT-06','W-OUT-05','W-OUT-04','W-OUT-03','W-OUT-02','W-OUT-01','W-KNT-07','W-KNT-06','W-KNT-05','W-KNT-04','W-KNT-03'];
+    const black = ['W-DRS-01','W-DRS-02','W-DRS-07','W-DRS-10','W-TOP-01','W-TOP-03','W-TOP-06','W-TOP-10','W-KNT-06','W-SKT-01','W-TRS-01','W-TRS-05','W-TRS-08','W-OUT-02','W-OUT-04','W-OUT-06'];
+    const checked = (view === 'refine') ? ['Black'] : (view === 'empty' ? ['Lilac', 'Trousers & jeans'] : []);
+    const box = (on) => on ? 'background: var(--foreground); border-color: var(--foreground); color: var(--background);' : '';
+    const opt = (label, count, colour) => {
+      const on = checked.indexOf(label) >= 0;
+      return { label, count: String(count), checked: on, current: on ? 'true' : undefined, boxStyle: box(on),
+        swatch: Boolean(colour), swatchStyle: colour ? 'display: inline-block; width: 14px; height: 14px; border-radius: 9999px; border: 1px solid var(--input); background: ' + colour + ';' : '' };
+    };
+    const groups = [
+      { title: 'Category', open: true, options: [opt('Dresses', 10), opt('Tops', 10), opt('Trousers & jeans', 8), opt('Knitwear', 7), opt('Outerwear', 7), opt('Skirts', 4)] },
+      { title: 'Price', open: true, options: [opt('$0.00 – $100.00', 28), opt('$100.00 – $200.00', 15), opt('$200.00 – $300.00', 3)] },
+      { title: 'Colour', open: true, more: 'Show 9 more', options: [opt('Black', 16, C.Black), opt('White', 6, C.White), opt('Ivory', 8, C.Ivory), opt('Sand', 7, C.Sand), opt('Camel', 4, C.Camel), opt('Olive', 4, C.Olive), opt('Navy', 7, C.Navy), opt('Lilac', 2, C.Lilac)] },
+      { title: 'Size', open: true, options: [opt('XS', 44), opt('S', 44), opt('M', 44), opt('L', 44), opt('XL', 44)] },
+      { title: 'Brand', open: true, options: [opt('Northlane', 16), opt('Atelier Vale', 15), opt('Common Thread', 15)] },
+      { title: 'Material', open: false, options: [] },
+      { title: 'Fit', open: false, options: [] },
+      { title: 'Season', open: false, options: [] },
+      { title: 'Pattern', open: false, options: [] },
+      { title: 'Sleeve length', open: false, options: [] },
+      { title: 'Neckline', open: false, options: [] },
+      { title: 'Waist', open: false, options: [] },
+      { title: 'Sustainable', open: false, options: [] }
+    ].map((g) => Object.assign({ chevron: g.open ? 'chevron-down' : 'chevron-right', more: g.more || '' }, g));
+    const list = view === 'refine' ? black : (view === 'empty' ? [] : pageOne);
+    const chips = view === 'refine' ? [{ n: 'Colour', v: 'Black' }] : (view === 'empty' ? [{ n: 'Category', v: 'Trousers & jeans' }, { n: 'Colour', v: 'Lilac' }] : []);
+    const count = view === 'refine' ? '16 products' : (view === 'empty' ? '0 products' : '46 products');
+    return {
+      theme: this.props.theme ?? 'light',
+      notes, notesClass: notes ? '' : 'wf-hide-notes',
+      drawer: Boolean(this.props.drawer),
+      vh: (this.props.vh ?? 844) + 'px',
+      crumbs: [{ label: 'Home' }, { label: 'Women' }, { label: 'Clothing' }],
+      countLabel: count,
+      filtersLabel: chips.length ? 'Filters (' + chips.length + ')' : 'Filters',
+      chips, hasChips: chips.length > 0,
+      groups,
+      cards: list.map(card),
+      hasCards: list.length > 0,
+      isEmpty: view === 'empty',
+      hasPages: view === 'default',
+      pages: [1, 2], one: 1,
+      prev: { text: 'Previous', label: 'Go to the previous page' },
+      next: { text: 'Next', label: 'Go to the next page' },
+      size12: 12, size24: 24
+    };
+  }
+}
+</script>
+</body>
+</html>

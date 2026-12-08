@@ -1,0 +1,467 @@
+{
+  "operationName": "Product",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "urlKey": "cotton-ankle-socks"
+  },
+  "documentHash": "9f31e2e399a33f45",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "BundleProduct",
+            "uid": "OTI0",
+            "sku": "W-BND-01",
+            "name": "Weekend Capsule Set",
+            "url_key": "weekend-capsule-set",
+            "image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-bnd-01-front-d785d75d.jpg",
+              "label": "Weekend Capsule Set, sand, front view"
+            },
+            "media_gallery": [
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-bnd-01-front-d785d75d.jpg",
+                "label": "Weekend Capsule Set, sand, front view",
+                "position": 1,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-bnd-01-detail-07570111.png",
+                "label": "Weekend Capsule Set, sand, close-up of the fabric",
+                "position": 2,
+                "disabled": false
+              }
+            ],
+            "description": {
+              "html": "<p>Pick a bag, a tee, socks and jewellery. The price follows what you choose.</p>"
+            },
+            "short_description": {
+              "html": "Build your own weekend set."
+            },
+            "meta_title": "Weekend Capsule Set",
+            "meta_description": "Build your own weekend set.",
+            "stock_status": "IN_STOCK",
+            "content_block": null,
+            "categories": [
+              {
+                "uid": "Mw==",
+                "name": "Women",
+                "url_path": "women",
+                "level": 2,
+                "breadcrumbs": null
+              },
+              {
+                "uid": "MjA=",
+                "name": "Accessories",
+                "url_path": "accessories",
+                "level": 2,
+                "breadcrumbs": null
+              }
+            ],
+            "custom_attributesV2": {
+              "items": [
+                {
+                  "code": "brand",
+                  "selected_options": [
+                    {
+                      "label": "Common Thread"
+                    }
+                  ]
+                },
+                {
+                  "code": "season",
+                  "selected_options": [
+                    {
+                      "label": "Spring"
+                    },
+                    {
+                      "label": "Summer"
+                    }
+                  ]
+                },
+                {
+                  "code": "sustainable",
+                  "value": "1"
+                },
+                {
+                  "code": "care",
+                  "value": "See each item."
+                }
+              ]
+            },
+            "items": [
+              {
+                "uid": "YnVuZGxlLzEw",
+                "title": "Bag",
+                "required": true,
+                "type": "select",
+                "position": 1,
+                "options": [
+                  {
+                    "uid": "YnVuZGxlLzEwLzIwLzE=",
+                    "label": "Leather Tote",
+                    "quantity": 1,
+                    "can_change_quantity": false,
+                    "is_default": true,
+                    "position": 1,
+                    "product": {
+                      "sku": "ACC-BAG-01"
+                    }
+                  },
+                  {
+                    "uid": "YnVuZGxlLzEwLzIxLzE=",
+                    "label": "Canvas Weekender",
+                    "quantity": 1,
+                    "can_change_quantity": false,
+                    "is_default": false,
+                    "position": 2,
+                    "product": {
+                      "sku": "ACC-BAG-02"
+                    }
+                  },
+                  {
+                    "uid": "YnVuZGxlLzEwLzIyLzE=",
+                    "label": "Mini Crossbody Bag",
+                    "quantity": 1,
+                    "can_change_quantity": false,
+                    "is_default": false,
+                    "position": 3,
+                    "product": {
+                      "sku": "ACC-BAG-03"
+                    }
+                  }
+                ]
+              },
+              {
+                "uid": "YnVuZGxlLzEx",
+                "title": "Tee",
+                "required": true,
+                "type": "radio",
+                "position": 2,
+                "options": [
+                  {
+                    "uid": "YnVuZGxlLzExLzIzLzE=",
+                    "label": "Capsule Tee, white",
+                    "quantity": 1,
+                    "can_change_quantity": false,
+                    "is_default": true,
+                    "position": 1,
+                    "product": {
+                      "sku": "CMP-TEE-WHT"
+                    }
+                  },
+                  {
+                    "uid": "YnVuZGxlLzExLzI0LzE=",
+                    "label": "Capsule Tee, black",
+                    "quantity": 1,
+                    "can_change_quantity": false,
+                    "is_default": false,
+                    "position": 2,
+                    "product": {
+                      "sku": "CMP-TEE-BLK"
+                    }
+                  }
+                ]
+              },
+              {
+                "uid": "YnVuZGxlLzEy",
+                "title": "Socks",
+                "required": false,
+                "type": "checkbox",
+                "position": 3,
+                "options": [
+                  {
+                    "uid": "YnVuZGxlLzEyLzI1LzI=",
+                    "label": "Merino Hiking Socks",
+                    "quantity": 2,
+                    "can_change_quantity": true,
+                    "is_default": false,
+                    "position": 1,
+                    "product": {
+                      "sku": "ACC-SCK-01"
+                    }
+                  },
+                  {
+                    "uid": "YnVuZGxlLzEyLzI2LzI=",
+                    "label": "Cotton Ankle Socks",
+                    "quantity": 2,
+                    "can_change_quantity": true,
+                    "is_default": false,
+                    "position": 2,
+                    "product": {
+                      "sku": "ACC-SCK-02"
+                    }
+                  }
+                ]
+              },
+              {
+                "uid": "YnVuZGxlLzEz",
+                "title": "Jewellery",
+                "required": false,
+                "type": "multi",
+                "position": 4,
+                "options": [
+                  {
+                    "uid": "YnVuZGxlLzEzLzI3LzE=",
+                    "label": "Arc Earrings",
+                    "quantity": 1,
+                    "can_change_quantity": false,
+                    "is_default": false,
+                    "position": 1,
+                    "product": {
+                      "sku": "ACC-JWL-01"
+                    }
+                  },
+                  {
+                    "uid": "YnVuZGxlLzEzLzI4LzE=",
+                    "label": "Signet Ring",
+                    "quantity": 1,
+                    "can_change_quantity": false,
+                    "is_default": false,
+                    "position": 2,
+                    "product": {
+                      "sku": "ACC-JWL-02"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "__typename": "GroupedProduct",
+            "uid": "OTIy",
+            "sku": "ACC-SCK-SET",
+            "name": "Sock Trio",
+            "url_key": "sock-trio",
+            "image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-sck-set-front-632d44b6.jpg",
+              "label": "Sock Trio, grey melange, front view"
+            },
+            "media_gallery": [
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-sck-set-front-632d44b6.jpg",
+                "label": "Sock Trio, grey melange, front view",
+                "position": 1,
+                "disabled": false
+              }
+            ],
+            "description": {
+              "html": "<p>Our three favourite socks as a set. Choose how many of each.</p>"
+            },
+            "short_description": {
+              "html": "Three pairs, chosen together."
+            },
+            "meta_title": "Sock Trio",
+            "meta_description": "Three pairs, chosen together.",
+            "stock_status": "IN_STOCK",
+            "content_block": null,
+            "categories": [
+              {
+                "uid": "MjA=",
+                "name": "Accessories",
+                "url_path": "accessories",
+                "level": 2,
+                "breadcrumbs": null
+              },
+              {
+                "uid": "MjQ=",
+                "name": "Socks",
+                "url_path": "accessories/socks",
+                "level": 3,
+                "breadcrumbs": [
+                  {
+                    "category_uid": "MjA=",
+                    "category_name": "Accessories",
+                    "category_url_path": "accessories"
+                  }
+                ]
+              }
+            ],
+            "custom_attributesV2": {
+              "items": [
+                {
+                  "code": "brand",
+                  "selected_options": [
+                    {
+                      "label": "Northlane"
+                    }
+                  ]
+                },
+                {
+                  "code": "season",
+                  "selected_options": [
+                    {
+                      "label": "Autumn"
+                    },
+                    {
+                      "label": "Winter"
+                    }
+                  ]
+                },
+                {
+                  "code": "sustainable",
+                  "value": "0"
+                },
+                {
+                  "code": "care",
+                  "value": "See each sock."
+                }
+              ]
+            },
+            "items": [
+              {
+                "position": 1,
+                "qty": 1,
+                "product": {
+                  "uid": "NA==",
+                  "sku": "ACC-SCK-01",
+                  "name": "Merino Hiking Socks",
+                  "thumbnail": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-sck-01-front-5f0594bd.jpg",
+                    "label": "Merino Hiking Socks, charcoal, front view"
+                  }
+                }
+              },
+              {
+                "position": 2,
+                "qty": 1,
+                "product": {
+                  "uid": "NQ==",
+                  "sku": "ACC-SCK-02",
+                  "name": "Cotton Ankle Socks",
+                  "thumbnail": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-sck-02-front-37b9f0f2.jpg",
+                    "label": "Cotton Ankle Socks, white, front view"
+                  }
+                }
+              },
+              {
+                "position": 3,
+                "qty": 1,
+                "product": {
+                  "uid": "Ng==",
+                  "sku": "ACC-SCK-03",
+                  "name": "Striped Crew Socks",
+                  "thumbnail": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-sck-03-front-c46a4ae7.jpg",
+                    "label": "Striped Crew Socks, breton stripe, front view"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "__typename": "SimpleProduct",
+            "uid": "NQ==",
+            "sku": "ACC-SCK-02",
+            "name": "Cotton Ankle Socks",
+            "url_key": "cotton-ankle-socks",
+            "image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-sck-02-front-37b9f0f2.jpg",
+              "label": "Cotton Ankle Socks, white, front view"
+            },
+            "media_gallery": [
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-sck-02-front-37b9f0f2.jpg",
+                "label": "Cotton Ankle Socks, white, front view",
+                "position": 1,
+                "disabled": false
+              }
+            ],
+            "description": {
+              "html": "<p>The Cotton Ankle Socks by Northlane, made in organic cotton with a comfortable fit. Designed to be worn often and kept for years.</p><ul><li>Organic cotton</li><li>Designed in-house</li><li>Fictional demo product</li></ul>"
+            },
+            "short_description": {
+              "html": "Cotton Ankle Socks."
+            },
+            "meta_title": "Cotton Ankle Socks",
+            "meta_description": "Cotton Ankle Socks.",
+            "stock_status": "IN_STOCK",
+            "content_block": null,
+            "categories": [
+              {
+                "uid": "MjA=",
+                "name": "Accessories",
+                "url_path": "accessories",
+                "level": 2,
+                "breadcrumbs": null
+              },
+              {
+                "uid": "MjQ=",
+                "name": "Socks",
+                "url_path": "accessories/socks",
+                "level": 3,
+                "breadcrumbs": [
+                  {
+                    "category_uid": "MjA=",
+                    "category_name": "Accessories",
+                    "category_url_path": "accessories"
+                  }
+                ]
+              }
+            ],
+            "custom_attributesV2": {
+              "items": [
+                {
+                  "code": "color",
+                  "selected_options": [
+                    {
+                      "label": "White"
+                    }
+                  ]
+                },
+                {
+                  "code": "brand",
+                  "selected_options": [
+                    {
+                      "label": "Northlane"
+                    }
+                  ]
+                },
+                {
+                  "code": "material",
+                  "selected_options": [
+                    {
+                      "label": "Organic cotton"
+                    }
+                  ]
+                },
+                {
+                  "code": "season",
+                  "selected_options": [
+                    {
+                      "label": "Spring"
+                    },
+                    {
+                      "label": "Summer"
+                    },
+                    {
+                      "label": "Autumn"
+                    },
+                    {
+                      "label": "Winter"
+                    }
+                  ]
+                },
+                {
+                  "code": "sustainable",
+                  "value": "0"
+                },
+                {
+                  "code": "care",
+                  "value": "Machine wash at 30 °C. Tumble dry low."
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

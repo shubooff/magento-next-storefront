@@ -1,0 +1,70 @@
+{
+  "operationName": "ProductsBySku",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "skus": ["STU-SRV-01", "STU-SRV-02"],
+    "pageSize": 48
+  },
+  "documentHash": "18f5fd675c873fb6",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "uid": "MTY=",
+            "sku": "STU-SRV-02",
+            "name": "Personal Styling Session",
+            "url_key": "personal-styling-session",
+            "listing_attributes": [],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-stu-srv-02-front-c5766738.jpg",
+              "label": "Personal Styling Session, ivory, front view"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 90
+                },
+                "final_price": {
+                  "value": 90
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 90
+                }
+              }
+            }
+          },
+          {
+            "uid": "MTU=",
+            "sku": "STU-SRV-01",
+            "name": "Alterations Service",
+            "url_key": "alterations-service",
+            "listing_attributes": [],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-stu-srv-01-front-d425f97a.jpg",
+              "label": "Alterations Service, ivory, front view"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 35
+                },
+                "final_price": {
+                  "value": 35
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 35
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

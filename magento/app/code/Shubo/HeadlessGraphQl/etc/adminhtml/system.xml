@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="shubo_headless" translate="label" type="text" sortOrder="905" showInDefault="1" showInWebsite="1" showInStore="1">
+            <class>separator-top</class>
+            <label>Headless Storefront</label>
+            <tab>catalog</tab>
+            <resource>Magento_Catalog::config_catalog</resource>
+            <group id="listing" translate="label" type="text" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Product Listings</label>
+                <field id="attributes" translate="label comment" type="text" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Attributes on product cards</label>
+                    <comment>Product attribute codes, comma-separated, in the order the card shows them (for example material,fit). GraphQL answers them as listing_attributes. Empty: none.</comment>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

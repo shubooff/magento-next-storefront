@@ -1,0 +1,200 @@
+{
+  "operationName": "ProductPrices",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "W-KNT-05"
+  },
+  "documentHash": "cc47a3f685d2a51e",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "NjI2",
+            "sku": "W-KNT-05",
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 149
+                },
+                "final_price": {
+                  "value": 149
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 159
+                }
+              }
+            },
+            "price_tiers": [],
+            "variants": [
+              {
+                "product": {
+                  "sku": "W-KNT-05-IVORY-XS",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 149
+                      },
+                      "final_price": {
+                        "value": 149
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-KNT-05-IVORY-S",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 149
+                      },
+                      "final_price": {
+                        "value": 149
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-KNT-05-IVORY-M",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 149
+                      },
+                      "final_price": {
+                        "value": 149
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-KNT-05-IVORY-L",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 149
+                      },
+                      "final_price": {
+                        "value": 149
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-KNT-05-IVORY-XL",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 159
+                      },
+                      "final_price": {
+                        "value": 159
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-KNT-05-NAVY-XS",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 149
+                      },
+                      "final_price": {
+                        "value": 149
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-KNT-05-NAVY-S",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 149
+                      },
+                      "final_price": {
+                        "value": 149
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-KNT-05-NAVY-M",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 149
+                      },
+                      "final_price": {
+                        "value": 149
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-KNT-05-NAVY-L",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 149
+                      },
+                      "final_price": {
+                        "value": 149
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-KNT-05-NAVY-XL",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 159
+                      },
+                      "final_price": {
+                        "value": 159
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "operationName": "ProductPrices",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "M-SHT-04"
+  },
+  "documentHash": "cc47a3f685d2a51e",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "MTMy",
+            "sku": "M-SHT-04",
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 79
+                },
+                "final_price": {
+                  "value": 79
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 79
+                }
+              }
+            },
+            "price_tiers": [],
+            "variants": [
+              {
+                "product": {
+                  "sku": "M-SHT-04-DENIM-BLUE-S",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 79
+                      },
+                      "final_price": {
+                        "value": 79
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-SHT-04-DENIM-BLUE-M",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 79
+                      },
+                      "final_price": {
+                        "value": 79
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-SHT-04-DENIM-BLUE-L",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 79
+                      },
+                      "final_price": {
+                        "value": 79
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-SHT-04-DENIM-BLUE-XL",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 79
+                      },
+                      "final_price": {
+                        "value": 79
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

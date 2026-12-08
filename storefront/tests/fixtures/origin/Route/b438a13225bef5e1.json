@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "linen-trousers"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "ConfigurableProduct",
+        "type": "PRODUCT",
+        "relative_url": "linen-trousers",
+        "redirect_code": 0,
+        "uid": "Mjk2",
+        "sku": "M-TRS-05",
+        "url_key": "linen-trousers"
+      }
+    }
+  }
+}

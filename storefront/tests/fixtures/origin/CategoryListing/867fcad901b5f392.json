@@ -1,0 +1,2005 @@
+{
+  "operationName": "CategoryListing",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "uid": "MzE=",
+    "pageSize": 24
+  },
+  "documentHash": "bbe1adf062b5bab1",
+  "response": {
+    "data": {
+      "categories": {
+        "items": [
+          {
+            "uid": "MzE=",
+            "name": "Sale",
+            "url_path": "sale",
+            "description": null,
+            "meta_title": null,
+            "meta_description": null,
+            "display_mode": "PRODUCTS_AND_PAGE",
+            "landing_page": 2,
+            "breadcrumbs": null
+          }
+        ]
+      },
+      "products": {
+        "total_count": 15,
+        "page_info": {
+          "current_page": 1,
+          "page_size": 24,
+          "total_pages": 1
+        },
+        "sort_fields": {
+          "default": "position",
+          "options": [
+            {
+              "label": "Position",
+              "value": "position"
+            },
+            {
+              "label": "Product Name",
+              "value": "name"
+            },
+            {
+              "label": "Price",
+              "value": "price"
+            },
+            {
+              "label": "Brand",
+              "value": "brand"
+            }
+          ]
+        },
+        "aggregations": [
+          {
+            "attribute_code": "price",
+            "label": "Price",
+            "options": [
+              {
+                "label": "0-100",
+                "value": "0_100",
+                "count": 13,
+                "swatch_data": null
+              },
+              {
+                "label": "100-200",
+                "value": "100_200",
+                "count": 2,
+                "swatch_data": null
+              }
+            ]
+          },
+          {
+            "attribute_code": "color",
+            "label": "Colour",
+            "options": [
+              {
+                "label": "Black",
+                "value": "4",
+                "count": 2,
+                "swatch_data": {
+                  "__typename": "ColorSwatchData",
+                  "value": "#1C1C1C"
+                }
+              },
+              {
+                "label": "White",
+                "value": "5",
+                "count": 1,
+                "swatch_data": {
+                  "__typename": "ColorSwatchData",
+                  "value": "#F7F7F5"
+                }
+              },
+              {
+                "label": "Ivory",
+                "value": "6",
+                "count": 2,
+                "swatch_data": {
+                  "__typename": "ColorSwatchData",
+                  "value": "#EFE8DA"
+                }
+              },
+              {
+                "label": "Sand",
+                "value": "7",
+                "count": 4,
+                "swatch_data": {
+                  "__typename": "ColorSwatchData",
+                  "value": "#D8C3A0"
+                }
+              },
+              {
+                "label": "Olive",
+                "value": "10",
+                "count": 3,
+                "swatch_data": {
+                  "__typename": "ColorSwatchData",
+                  "value": "#6B6B3A"
+                }
+              },
+              {
+                "label": "Forest",
+                "value": "12",
+                "count": 2,
+                "swatch_data": {
+                  "__typename": "ColorSwatchData",
+                  "value": "#2F4F3A"
+                }
+              },
+              {
+                "label": "Navy",
+                "value": "13",
+                "count": 7,
+                "swatch_data": {
+                  "__typename": "ColorSwatchData",
+                  "value": "#1F2A44"
+                }
+              },
+              {
+                "label": "Sky",
+                "value": "15",
+                "count": 1,
+                "swatch_data": {
+                  "__typename": "ColorSwatchData",
+                  "value": "#9EC5E8"
+                }
+              },
+              {
+                "label": "Grey melange",
+                "value": "16",
+                "count": 1,
+                "swatch_data": {
+                  "__typename": "ColorSwatchData",
+                  "value": "#9A9A9A"
+                }
+              },
+              {
+                "label": "Rust",
+                "value": "19",
+                "count": 1,
+                "swatch_data": {
+                  "__typename": "ColorSwatchData",
+                  "value": "#B5502A"
+                }
+              },
+              {
+                "label": "Terracotta",
+                "value": "20",
+                "count": 1,
+                "swatch_data": {
+                  "__typename": "ColorSwatchData",
+                  "value": "#C96F4A"
+                }
+              },
+              {
+                "label": "Lilac",
+                "value": "22",
+                "count": 1,
+                "swatch_data": {
+                  "__typename": "ColorSwatchData",
+                  "value": "#B9A6D3"
+                }
+              },
+              {
+                "label": "Mustard",
+                "value": "23",
+                "count": 1,
+                "swatch_data": {
+                  "__typename": "ColorSwatchData",
+                  "value": "#D4A62A"
+                }
+              },
+              {
+                "label": "Breton stripe",
+                "value": "25",
+                "count": 1,
+                "swatch_data": {
+                  "__typename": "ImageSwatchData",
+                  "value": "/s/w/sw-color-breton-stripe-806651e2.png",
+                  "thumbnail": "http://api.shop.test:8180/media/attribute/swatch/swatch_thumb/110x90/s/w/sw-color-breton-stripe-806651e2.png"
+                }
+              },
+              {
+                "label": "Floral",
+                "value": "27",
+                "count": 2,
+                "swatch_data": {
+                  "__typename": "ImageSwatchData",
+                  "value": "/s/w/sw-color-floral-2ec08a27.png",
+                  "thumbnail": "http://api.shop.test:8180/media/attribute/swatch/swatch_thumb/110x90/s/w/sw-color-floral-2ec08a27.png"
+                }
+              },
+              {
+                "label": "Gingham",
+                "value": "28",
+                "count": 1,
+                "swatch_data": {
+                  "__typename": "ImageSwatchData",
+                  "value": "/s/w/sw-color-gingham-07c97440.png",
+                  "thumbnail": "http://api.shop.test:8180/media/attribute/swatch/swatch_thumb/110x90/s/w/sw-color-gingham-07c97440.png"
+                }
+              },
+              {
+                "label": "Tartan",
+                "value": "29",
+                "count": 1,
+                "swatch_data": {
+                  "__typename": "ImageSwatchData",
+                  "value": "/s/w/sw-color-tartan-c3e388e5.png",
+                  "thumbnail": "http://api.shop.test:8180/media/attribute/swatch/swatch_thumb/110x90/s/w/sw-color-tartan-c3e388e5.png"
+                }
+              }
+            ]
+          },
+          {
+            "attribute_code": "size",
+            "label": "Size",
+            "options": [
+              {
+                "label": "XS",
+                "value": "30",
+                "count": 8,
+                "swatch_data": {
+                  "__typename": "TextSwatchData",
+                  "value": "XS"
+                }
+              },
+              {
+                "label": "S",
+                "value": "31",
+                "count": 13,
+                "swatch_data": {
+                  "__typename": "TextSwatchData",
+                  "value": "S"
+                }
+              },
+              {
+                "label": "M",
+                "value": "32",
+                "count": 13,
+                "swatch_data": {
+                  "__typename": "TextSwatchData",
+                  "value": "M"
+                }
+              },
+              {
+                "label": "L",
+                "value": "33",
+                "count": 13,
+                "swatch_data": {
+                  "__typename": "TextSwatchData",
+                  "value": "L"
+                }
+              },
+              {
+                "label": "XL",
+                "value": "34",
+                "count": 13,
+                "swatch_data": {
+                  "__typename": "TextSwatchData",
+                  "value": "XL"
+                }
+              }
+            ]
+          },
+          {
+            "attribute_code": "brand",
+            "label": "Brand",
+            "options": [
+              {
+                "label": "Northlane",
+                "value": "56",
+                "count": 6,
+                "swatch_data": null
+              },
+              {
+                "label": "Common Thread",
+                "value": "58",
+                "count": 9,
+                "swatch_data": null
+              }
+            ]
+          },
+          {
+            "attribute_code": "material",
+            "label": "Material",
+            "options": [
+              {
+                "label": "Cotton",
+                "value": "59",
+                "count": 5,
+                "swatch_data": null
+              },
+              {
+                "label": "Organic cotton",
+                "value": "60",
+                "count": 3,
+                "swatch_data": null
+              },
+              {
+                "label": "Wool",
+                "value": "62",
+                "count": 1,
+                "swatch_data": null
+              },
+              {
+                "label": "Silk",
+                "value": "65",
+                "count": 1,
+                "swatch_data": null
+              },
+              {
+                "label": "Viscose",
+                "value": "66",
+                "count": 1,
+                "swatch_data": null
+              },
+              {
+                "label": "Leather",
+                "value": "67",
+                "count": 1,
+                "swatch_data": null
+              },
+              {
+                "label": "Recycled polyester",
+                "value": "69",
+                "count": 3,
+                "swatch_data": null
+              }
+            ]
+          },
+          {
+            "attribute_code": "season",
+            "label": "Season",
+            "options": [
+              {
+                "label": "Spring",
+                "value": "70",
+                "count": 9,
+                "swatch_data": null
+              },
+              {
+                "label": "Summer",
+                "value": "71",
+                "count": 5,
+                "swatch_data": null
+              },
+              {
+                "label": "Autumn",
+                "value": "72",
+                "count": 9,
+                "swatch_data": null
+              },
+              {
+                "label": "Winter",
+                "value": "73",
+                "count": 5,
+                "swatch_data": null
+              }
+            ]
+          },
+          {
+            "attribute_code": "fit",
+            "label": "Fit",
+            "options": [
+              {
+                "label": "Regular",
+                "value": "75",
+                "count": 8,
+                "swatch_data": null
+              },
+              {
+                "label": "Relaxed",
+                "value": "76",
+                "count": 3,
+                "swatch_data": null
+              },
+              {
+                "label": "Oversized",
+                "value": "77",
+                "count": 2,
+                "swatch_data": null
+              }
+            ]
+          },
+          {
+            "attribute_code": "pattern",
+            "label": "Pattern",
+            "options": [
+              {
+                "label": "Plain",
+                "value": "78",
+                "count": 10,
+                "swatch_data": null
+              },
+              {
+                "label": "Striped",
+                "value": "79",
+                "count": 1,
+                "swatch_data": null
+              },
+              {
+                "label": "Checked",
+                "value": "80",
+                "count": 1,
+                "swatch_data": null
+              },
+              {
+                "label": "Floral",
+                "value": "81",
+                "count": 1,
+                "swatch_data": null
+              }
+            ]
+          },
+          {
+            "attribute_code": "sleeve_length",
+            "label": "Sleeve length",
+            "options": [
+              {
+                "label": "Sleeveless",
+                "value": "83",
+                "count": 2,
+                "swatch_data": null
+              },
+              {
+                "label": "Short",
+                "value": "84",
+                "count": 2,
+                "swatch_data": null
+              },
+              {
+                "label": "Long",
+                "value": "86",
+                "count": 6,
+                "swatch_data": null
+              }
+            ]
+          },
+          {
+            "attribute_code": "neckline",
+            "label": "Neckline",
+            "options": [
+              {
+                "label": "Crew",
+                "value": "87",
+                "count": 1,
+                "swatch_data": null
+              },
+              {
+                "label": "V-neck",
+                "value": "88",
+                "count": 3,
+                "swatch_data": null
+              },
+              {
+                "label": "Collar",
+                "value": "89",
+                "count": 6,
+                "swatch_data": null
+              }
+            ]
+          },
+          {
+            "attribute_code": "sustainable",
+            "label": "Sustainable",
+            "options": [
+              {
+                "label": "No",
+                "value": "0",
+                "count": 9,
+                "swatch_data": null
+              },
+              {
+                "label": "Yes",
+                "value": "1",
+                "count": 6,
+                "swatch_data": null
+              }
+            ]
+          }
+        ],
+        "items": [
+          {
+            "uid": "ODU4",
+            "sku": "W-SKT-03",
+            "name": "Pleated Maxi Skirt",
+            "url_key": "pleated-maxi-skirt",
+            "listing_attributes": [
+              {
+                "code": "material",
+                "label": "Material",
+                "value": "Recycled polyester"
+              },
+              {
+                "code": "fit",
+                "label": "Fit",
+                "value": "Regular"
+              }
+            ],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-skt-03-mustard-front-c9ea55b6_5.jpg",
+              "label": "Pleated Maxi Skirt"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 95
+                },
+                "final_price": {
+                  "value": 95
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 105
+                }
+              }
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "size",
+                "label": "Size",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                    "label": "XS",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XS"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "label": "S",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "S"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "label": "M",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "M"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "label": "L",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "L"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "label": "XL",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XL"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "label": "Navy",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#1F2A44"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzIz",
+                    "label": "Mustard",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#D4A62A"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uid": "ODA4",
+            "sku": "W-TRS-06",
+            "name": "Cargo Trousers",
+            "url_key": "cargo-trousers",
+            "listing_attributes": [
+              {
+                "code": "material",
+                "label": "Material",
+                "value": "Organic cotton"
+              },
+              {
+                "code": "fit",
+                "label": "Fit",
+                "value": "Relaxed"
+              }
+            ],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-06-olive-front-6cf6ba9f_5.jpg",
+              "label": "Cargo Trousers"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 79
+                },
+                "final_price": {
+                  "value": 47.4
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 47.4
+                }
+              }
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "size",
+                "label": "Size",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                    "label": "XS",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XS"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "label": "S",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "S"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "label": "M",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "M"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "label": "L",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "L"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "label": "XL",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XL"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzc=",
+                    "label": "Sand",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#D8C3A0"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEw",
+                    "label": "Olive",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#6B6B3A"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uid": "NzE0",
+            "sku": "W-OUT-06",
+            "name": "Puffer Jacket",
+            "url_key": "puffer-jacket",
+            "listing_attributes": [
+              {
+                "code": "material",
+                "label": "Material",
+                "value": "Recycled polyester"
+              },
+              {
+                "code": "fit",
+                "label": "Fit",
+                "value": "Oversized"
+              }
+            ],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-out-06-black-front-544a119e_5.jpg",
+              "label": "Puffer Jacket"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 199
+                },
+                "final_price": {
+                  "value": 159.2
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 167.2
+                }
+              }
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "size",
+                "label": "Size",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                    "label": "XS",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XS"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "label": "S",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "S"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "label": "M",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "M"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "label": "L",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "L"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "label": "XL",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XL"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "label": "Black",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#1C1C1C"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzY=",
+                    "label": "Ivory",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#EFE8DA"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEy",
+                    "label": "Forest",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#2F4F3A"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uid": "Njgx",
+            "sku": "W-OUT-03",
+            "name": "Quilted Liner Jacket",
+            "url_key": "quilted-liner-jacket",
+            "listing_attributes": [
+              {
+                "code": "material",
+                "label": "Material",
+                "value": "Recycled polyester"
+              },
+              {
+                "code": "fit",
+                "label": "Fit",
+                "value": "Regular"
+              }
+            ],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-out-03-olive-front-a057ed35_5.jpg",
+              "label": "Quilted Liner Jacket"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 129
+                },
+                "final_price": {
+                  "value": 103.2
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 111.2
+                }
+              }
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "size",
+                "label": "Size",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                    "label": "XS",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XS"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "label": "S",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "S"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "label": "M",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "M"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "label": "L",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "L"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "label": "XL",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XL"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEw",
+                    "label": "Olive",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#6B6B3A"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "label": "Navy",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#1F2A44"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uid": "NjE1",
+            "sku": "W-KNT-04",
+            "name": "Cotton Knit Vest",
+            "url_key": "cotton-knit-vest",
+            "listing_attributes": [
+              {
+                "code": "material",
+                "label": "Material",
+                "value": "Cotton"
+              },
+              {
+                "code": "fit",
+                "label": "Fit",
+                "value": "Relaxed"
+              }
+            ],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-knt-04-sand-front-cfa4efb1_5.jpg",
+              "label": "Cotton Knit Vest"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 59
+                },
+                "final_price": {
+                  "value": 47.2
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 47.2
+                }
+              }
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "size",
+                "label": "Size",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                    "label": "XS",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XS"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "label": "S",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "S"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "label": "M",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "M"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "label": "L",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "L"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "label": "XL",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XL"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzc=",
+                    "label": "Sand",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#D8C3A0"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzIy",
+                    "label": "Lilac",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#B9A6D3"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uid": "NTQz",
+            "sku": "W-TOP-07",
+            "name": "Boxy Pocket Tee",
+            "url_key": "boxy-pocket-tee",
+            "listing_attributes": [
+              {
+                "code": "material",
+                "label": "Material",
+                "value": "Organic cotton"
+              },
+              {
+                "code": "fit",
+                "label": "Fit",
+                "value": "Oversized"
+              }
+            ],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-top-07-rust-front-6d516cbb_5.jpg",
+              "label": "Boxy Pocket Tee"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 35
+                },
+                "final_price": {
+                  "value": 21
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 21
+                }
+              }
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "size",
+                "label": "Size",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                    "label": "XS",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XS"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "label": "S",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "S"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "label": "M",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "M"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "label": "L",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "L"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "label": "XL",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XL"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "label": "Navy",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#1F2A44"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE5",
+                    "label": "Rust",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#B5502A"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uid": "NDAx",
+            "sku": "W-DRS-05",
+            "name": "Tiered Maxi Dress",
+            "url_key": "tiered-maxi-dress",
+            "listing_attributes": [
+              {
+                "code": "material",
+                "label": "Material",
+                "value": "Viscose"
+              },
+              {
+                "code": "fit",
+                "label": "Fit",
+                "value": "Relaxed"
+              }
+            ],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-drs-05-floral-front-1729043e_5.jpg",
+              "label": "Tiered Maxi Dress"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 89
+                },
+                "final_price": {
+                  "value": 66.75
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 74.25
+                }
+              }
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "size",
+                "label": "Size",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                    "label": "XS",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XS"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "label": "S",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "S"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "label": "M",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "M"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "label": "L",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "L"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "label": "XL",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XL"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzIw",
+                    "label": "Terracotta",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#C96F4A"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzI3",
+                    "label": "Floral",
+                    "swatch_data": {
+                      "__typename": "ImageSwatchData",
+                      "value": "/s/w/sw-color-floral-2ec08a27.png",
+                      "thumbnail": "http://api.shop.test:8180/media/attribute/swatch/swatch_thumb/110x90/s/w/sw-color-floral-2ec08a27.png"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uid": "Mzc5",
+            "sku": "W-DRS-03",
+            "name": "Shirt Dress",
+            "url_key": "shirt-dress",
+            "listing_attributes": [
+              {
+                "code": "material",
+                "label": "Material",
+                "value": "Organic cotton"
+              },
+              {
+                "code": "fit",
+                "label": "Fit",
+                "value": "Regular"
+              }
+            ],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-drs-03-breton-stripe-front-a2d8a48b_5.jpg",
+              "label": "Shirt Dress"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 98
+                },
+                "final_price": {
+                  "value": 58.8
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 64.8
+                }
+              }
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "size",
+                "label": "Size",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                    "label": "XS",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XS"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "label": "S",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "S"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "label": "M",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "M"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "label": "L",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "L"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "label": "XL",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XL"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE1",
+                    "label": "Sky",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#9EC5E8"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzI1",
+                    "label": "Breton stripe",
+                    "swatch_data": {
+                      "__typename": "ImageSwatchData",
+                      "value": "/s/w/sw-color-breton-stripe-806651e2.png",
+                      "thumbnail": "http://api.shop.test:8180/media/attribute/swatch/swatch_thumb/110x90/s/w/sw-color-breton-stripe-806651e2.png"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uid": "Mjc4",
+            "sku": "M-TRS-03",
+            "name": "Pleated Chinos",
+            "url_key": "pleated-chinos",
+            "listing_attributes": [
+              {
+                "code": "material",
+                "label": "Material",
+                "value": "Cotton"
+              },
+              {
+                "code": "fit",
+                "label": "Fit",
+                "value": "Regular"
+              }
+            ],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-trs-03-sand-front-a6577470_4.jpg",
+              "label": "Pleated Chinos"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 79
+                },
+                "final_price": {
+                  "value": 63.2
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 63.2
+                }
+              }
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "size",
+                "label": "Size",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "label": "S",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "S"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "label": "M",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "M"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "label": "L",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "L"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "label": "XL",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XL"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzc=",
+                    "label": "Sand",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#D8C3A0"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEw",
+                    "label": "Olive",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#6B6B3A"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "label": "Navy",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#1F2A44"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uid": "MjIy",
+            "sku": "M-OUT-03",
+            "name": "Harrington Jacket",
+            "url_key": "harrington-jacket",
+            "listing_attributes": [
+              {
+                "code": "material",
+                "label": "Material",
+                "value": "Cotton"
+              },
+              {
+                "code": "fit",
+                "label": "Fit",
+                "value": "Regular"
+              }
+            ],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-out-03-sand-front-16c94463_4.jpg",
+              "label": "Harrington Jacket"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 119
+                },
+                "final_price": {
+                  "value": 95.2
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 103.2
+                }
+              }
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "size",
+                "label": "Size",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "label": "S",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "S"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "label": "M",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "M"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "label": "L",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "L"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "label": "XL",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XL"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzc=",
+                    "label": "Sand",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#D8C3A0"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "label": "Navy",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#1F2A44"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uid": "MTY4",
+            "sku": "M-KNT-02",
+            "name": "Lambswool V-neck",
+            "url_key": "lambswool-v-neck",
+            "listing_attributes": [
+              {
+                "code": "material",
+                "label": "Material",
+                "value": "Wool"
+              },
+              {
+                "code": "fit",
+                "label": "Fit",
+                "value": "Regular"
+              }
+            ],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-knt-02-grey-melange-front-0b428d01_4.jpg",
+              "label": "Lambswool V-neck"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 79
+                },
+                "final_price": {
+                  "value": 59.25
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 59.25
+                }
+              }
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "size",
+                "label": "Size",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "label": "S",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "S"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "label": "M",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "M"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "label": "L",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "L"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "label": "XL",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XL"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEy",
+                    "label": "Forest",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#2F4F3A"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE2",
+                    "label": "Grey melange",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#9A9A9A"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uid": "MTI3",
+            "sku": "M-SHT-03",
+            "name": "Flannel Check Shirt",
+            "url_key": "flannel-check-shirt",
+            "listing_attributes": [
+              {
+                "code": "material",
+                "label": "Material",
+                "value": "Cotton"
+              },
+              {
+                "code": "fit",
+                "label": "Fit",
+                "value": "Regular"
+              }
+            ],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-sht-03-tartan-front-2519f021_4.jpg",
+              "label": "Flannel Check Shirt"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 65
+                },
+                "final_price": {
+                  "value": 52
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 52
+                }
+              }
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "size",
+                "label": "Size",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "label": "S",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "S"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "label": "M",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "M"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "label": "L",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "L"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "label": "XL",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XL"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzI4",
+                    "label": "Gingham",
+                    "swatch_data": {
+                      "__typename": "ImageSwatchData",
+                      "value": "/s/w/sw-color-gingham-07c97440.png",
+                      "thumbnail": "http://api.shop.test:8180/media/attribute/swatch/swatch_thumb/110x90/s/w/sw-color-gingham-07c97440.png"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzI5",
+                    "label": "Tartan",
+                    "swatch_data": {
+                      "__typename": "ImageSwatchData",
+                      "value": "/s/w/sw-color-tartan-c3e388e5.png",
+                      "thumbnail": "http://api.shop.test:8180/media/attribute/swatch/swatch_thumb/110x90/s/w/sw-color-tartan-c3e388e5.png"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uid": "NTk=",
+            "sku": "M-TEE-02",
+            "name": "Piqué Polo",
+            "url_key": "piqu-polo",
+            "listing_attributes": [
+              {
+                "code": "material",
+                "label": "Material",
+                "value": "Cotton"
+              },
+              {
+                "code": "fit",
+                "label": "Fit",
+                "value": "Regular"
+              }
+            ],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-tee-02-navy-front-d69a6643_4.jpg",
+              "label": "Piqué Polo"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 55
+                },
+                "final_price": {
+                  "value": 44
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 44
+                }
+              }
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "size",
+                "label": "Size",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "label": "S",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "S"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "label": "M",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "M"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "label": "L",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "L"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "label": "XL",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XL"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzU=",
+                    "label": "White",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#F7F7F5"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "label": "Navy",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#1F2A44"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uid": "Mzc=",
+            "sku": "ACC-SCF-02",
+            "name": "Silk Square Scarf",
+            "url_key": "silk-square-scarf",
+            "listing_attributes": [
+              {
+                "code": "material",
+                "label": "Material",
+                "value": "Silk"
+              }
+            ],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-scf-02-floral-front-3bd11116_1.jpg",
+              "label": "Silk Square Scarf"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 79
+                },
+                "final_price": {
+                  "value": 47.4
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 47.4
+                }
+              }
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzY=",
+                    "label": "Ivory",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#EFE8DA"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "label": "Navy",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#1F2A44"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzI3",
+                    "label": "Floral",
+                    "swatch_data": {
+                      "__typename": "ImageSwatchData",
+                      "value": "/s/w/sw-color-floral-2ec08a27.png",
+                      "thumbnail": "http://api.shop.test:8180/media/attribute/swatch/swatch_thumb/110x90/s/w/sw-color-floral-2ec08a27.png"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uid": "Mw==",
+            "sku": "ACC-BAG-03",
+            "name": "Mini Crossbody Bag",
+            "url_key": "mini-crossbody-bag",
+            "listing_attributes": [
+              {
+                "code": "material",
+                "label": "Material",
+                "value": "Leather"
+              }
+            ],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-bag-03-front-c9344f1a.jpg",
+              "label": "Mini Crossbody Bag, black, front view"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 99
+                },
+                "final_price": {
+                  "value": 59.4
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 59.4
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

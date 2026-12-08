@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "gentleman-s-gift-box"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "BundleProduct",
+        "type": "PRODUCT",
+        "relative_url": "gentleman-s-gift-box",
+        "redirect_code": 0,
+        "uid": "OTIz",
+        "sku": "M-BND-01",
+        "url_key": "gentleman-s-gift-box"
+      }
+    }
+  }
+}

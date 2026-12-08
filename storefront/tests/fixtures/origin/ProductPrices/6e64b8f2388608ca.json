@@ -1,0 +1,38 @@
+{
+  "operationName": "ProductPrices",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "ACC-BAG-02"
+  },
+  "documentHash": "cc47a3f685d2a51e",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "SimpleProduct",
+            "uid": "Mg==",
+            "sku": "ACC-BAG-02",
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 129
+                },
+                "final_price": {
+                  "value": 129
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 129
+                }
+              }
+            },
+            "price_tiers": []
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<!--
+Spec 04, section 3.4. Nested under core's CMS resources, so the role editor shows them there. Magento 2.4.9 denies
+resources that a role has no rule for, so a restricted role saved before this module was installed gets none of
+these until it is saved again with them ticked; the Administrators role (Magento_Backend::all) has them all.
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Acl/etc/acl.xsd">
+    <acl>
+        <resources>
+            <resource id="Magento_Backend::admin">
+                <resource id="Magento_Backend::content">
+                    <resource id="Magento_Backend::content_elements">
+                        <resource id="Magento_Cms::page">
+                            <resource id="Magento_Cms::save">
+                                <resource id="Shubo_Content::page_edit" title="Edit Pages Visually" sortOrder="100">
+                                    <resource id="Shubo_Content::page_publish" title="Publish Visual Pages" sortOrder="10"/>
+                                    <resource id="Shubo_Content::page_restore" title="Restore Page Revisions" sortOrder="20"/>
+                                </resource>
+                            </resource>
+                        </resource>
+                        <resource id="Magento_Cms::block">
+                            <resource id="Shubo_Content::block_edit" title="Edit Blocks Visually" sortOrder="100">
+                                <resource id="Shubo_Content::block_publish" title="Publish Visual Blocks" sortOrder="10"/>
+                                <resource id="Shubo_Content::block_restore" title="Restore Block Revisions" sortOrder="20"/>
+                            </resource>
+                        </resource>
+                    </resource>
+                </resource>
+                <resource id="Magento_Backend::stores">
+                    <resource id="Magento_Backend::stores_settings">
+                        <resource id="Magento_Config::config">
+                            <resource id="Shubo_Content::config" title="Visual Content Editor" sortOrder="910"/>
+                        </resource>
+                    </resource>
+                </resource>
+            </resource>
+        </resources>
+    </acl>
+</config>

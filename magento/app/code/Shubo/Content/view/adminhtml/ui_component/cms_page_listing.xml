@@ -1,0 +1,100 @@
+<?xml version="1.0"?>
+<!--
+The Pages list, visual first (spec 04, section 3.6; D-114): the content status (filterable), last published and last
+edited, read in the same query as the page of rows (Plugin/Adminhtml/ListingStatusColumns.php); the row actions Edit
+visually, Settings, View on shop, Convert to visual and Delete; and the mass action Convert to visual. Columns the
+storefront does not read are removed.
+-->
+<listing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    <listingToolbar name="listing_top">
+        <massaction name="listing_massaction">
+            <action name="shubo_convert">
+                <settings>
+                    <confirm>
+                        <message translate="true">Each ticked HTML page gets an unpublished draft of blocks; the others are skipped. The shop shows each once its draft is published.</message>
+                        <title translate="true">Convert to visual</title>
+                    </confirm>
+                    <url path="shubo_content/convert/massPage"/>
+                    <type>shubo_convert</type>
+                    <label translate="true">Convert to visual</label>
+                </settings>
+            </action>
+        </massaction>
+    </listingToolbar>
+    <columns name="cms_page_columns">
+        <selectionsColumn name="ids" sortOrder="0"/>
+        <column name="page_id" sortOrder="10"/>
+        <column name="title" sortOrder="20"/>
+        <column name="identifier" sortOrder="30"/>
+        <column name="store_id" sortOrder="50"/>
+        <column name="is_active" sortOrder="60"/>
+        <column name="creation_time" sortOrder="70"/>
+        <column name="update_time" sortOrder="80"/>
+        <column name="meta_title" sortOrder="90"/>
+        <column name="meta_description" sortOrder="100"/>
+        <column name="content_status" component="Magento_Ui/js/grid/columns/select" sortOrder="35">
+            <settings>
+                <options class="Shubo\Content\Model\Source\ContentStatusOptions"/>
+                <filter>select</filter>
+                <dataType>select</dataType>
+                <sortable>true</sortable>
+                <label translate="true">Content status</label>
+            </settings>
+        </column>
+        <column name="last_published_at" class="Shubo\Content\Ui\Component\Listing\Column\LastChange" sortOrder="36">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="by" xsi:type="string">last_published_by</item>
+                </item>
+            </argument>
+            <settings>
+                <label translate="true">Last published</label>
+            </settings>
+        </column>
+        <column name="last_edited_at" class="Shubo\Content\Ui\Component\Listing\Column\LastChange" sortOrder="37">
+            <argument name="data" xsi:type="array">
+                <item name="config" xsi:type="array">
+                    <item name="by" xsi:type="string">last_edited_by</item>
+                </item>
+            </argument>
+            <settings>
+                <label translate="true">Last edited</label>
+            </settings>
+        </column>
+        <column name="page_layout">
+            <argument name="data" xsi:type="array">
+                <item name="disabled" xsi:type="boolean">true</item>
+            </argument>
+        </column>
+        <column name="custom_theme_from">
+            <argument name="data" xsi:type="array">
+                <item name="disabled" xsi:type="boolean">true</item>
+            </argument>
+        </column>
+        <column name="custom_theme_to">
+            <argument name="data" xsi:type="array">
+                <item name="disabled" xsi:type="boolean">true</item>
+            </argument>
+        </column>
+        <column name="custom_theme">
+            <argument name="data" xsi:type="array">
+                <item name="disabled" xsi:type="boolean">true</item>
+            </argument>
+        </column>
+        <column name="custom_root_template">
+            <argument name="data" xsi:type="array">
+                <item name="disabled" xsi:type="boolean">true</item>
+            </argument>
+        </column>
+        <column name="meta_keywords">
+            <argument name="data" xsi:type="array">
+                <item name="disabled" xsi:type="boolean">true</item>
+            </argument>
+        </column>
+        <actionsColumn name="actions" class="Shubo\Content\Ui\Component\Listing\Column\PageActions" sortOrder="200">
+            <settings>
+                <resizeDefaultWidth>160</resizeDefaultWidth>
+            </settings>
+        </actionsColumn>
+    </columns>
+</listing>

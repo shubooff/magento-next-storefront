@@ -1,0 +1,701 @@
+{
+  "operationName": "Product",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "urlKey": "straight-leg-jeans"
+  },
+  "documentHash": "9f31e2e399a33f45",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "NzQy",
+            "sku": "W-TRS-01",
+            "name": "Straight-leg Jeans",
+            "url_key": "straight-leg-jeans",
+            "image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-01-denim-blue-front-d1570411_8.jpg",
+              "label": "Straight-leg Jeans"
+            },
+            "media_gallery": [
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-01-denim-blue-front-d1570411_8.jpg",
+                "label": "Straight-leg Jeans, denim blue, front view",
+                "position": 1,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-01-denim-blue-back-e6d25b8f_8.png",
+                "label": "Straight-leg Jeans, denim blue, back view",
+                "position": 2,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-01-denim-blue-detail-4547ffc9_8.png",
+                "label": "Straight-leg Jeans, denim blue, close-up of the fabric",
+                "position": 3,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-01-denim-blue-model-0d2f9f61_8.png",
+                "label": "Straight-leg Jeans, denim blue, worn by a model",
+                "position": 4,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-01-black-front-a9fd7e86_8.jpg",
+                "label": "Straight-leg Jeans, black, front view",
+                "position": 5,
+                "disabled": false
+              }
+            ],
+            "description": {
+              "html": "<p>The Straight-leg Jeans by Common Thread, made in denim with a regular fit. Designed to be worn often and kept for years.</p><ul><li>Denim</li><li>Designed in-house</li><li>Fictional demo product</li></ul>"
+            },
+            "short_description": {
+              "html": "Straight-leg Jeans in denim."
+            },
+            "meta_title": "Straight-leg Jeans",
+            "meta_description": "Straight-leg Jeans in denim.",
+            "stock_status": "IN_STOCK",
+            "content_block": null,
+            "categories": [
+              {
+                "uid": "Mw==",
+                "name": "Women",
+                "url_path": "women",
+                "level": 2,
+                "breadcrumbs": null
+              },
+              {
+                "uid": "NA==",
+                "name": "Clothing",
+                "url_path": "women/clothing",
+                "level": 3,
+                "breadcrumbs": [
+                  {
+                    "category_uid": "Mw==",
+                    "category_name": "Women",
+                    "category_url_path": "women"
+                  }
+                ]
+              },
+              {
+                "uid": "OQ==",
+                "name": "Trousers & jeans",
+                "url_path": "women/clothing/trousers-jeans",
+                "level": 4,
+                "breadcrumbs": [
+                  {
+                    "category_uid": "Mw==",
+                    "category_name": "Women",
+                    "category_url_path": "women"
+                  },
+                  {
+                    "category_uid": "NA==",
+                    "category_name": "Clothing",
+                    "category_url_path": "women/clothing"
+                  }
+                ]
+              },
+              {
+                "uid": "MzA=",
+                "name": "New In",
+                "url_path": "new-in",
+                "level": 2,
+                "breadcrumbs": null
+              }
+            ],
+            "custom_attributesV2": {
+              "items": [
+                {
+                  "code": "brand",
+                  "selected_options": [
+                    {
+                      "label": "Common Thread"
+                    }
+                  ]
+                },
+                {
+                  "code": "material",
+                  "selected_options": [
+                    {
+                      "label": "Denim"
+                    }
+                  ]
+                },
+                {
+                  "code": "season",
+                  "selected_options": [
+                    {
+                      "label": "Spring"
+                    },
+                    {
+                      "label": "Autumn"
+                    },
+                    {
+                      "label": "Winter"
+                    }
+                  ]
+                },
+                {
+                  "code": "fit",
+                  "selected_options": [
+                    {
+                      "label": "Regular"
+                    }
+                  ]
+                },
+                {
+                  "code": "pattern",
+                  "selected_options": [
+                    {
+                      "label": "Plain"
+                    }
+                  ]
+                },
+                {
+                  "code": "sustainable",
+                  "value": "0"
+                },
+                {
+                  "code": "care",
+                  "value": "Wash inside out at 30 °C. Line dry."
+                }
+              ]
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 2,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "label": "Black",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#1C1C1C"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE0",
+                    "label": "Denim blue",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#4A6FA5"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "waist",
+                "label": "Waist",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS80Nw==",
+                    "label": "26",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "26"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS80OA==",
+                    "label": "28",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "28"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS80OQ==",
+                    "label": "30",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "30"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS81MA==",
+                    "label": "32",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "32"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "length",
+                "label": "Length",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81Mw==",
+                    "label": "30",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "30"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81NA==",
+                    "label": "32",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "32"
+                    }
+                  }
+                ]
+              }
+            ],
+            "variants": [
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE0",
+                    "value_index": 14
+                  },
+                  {
+                    "code": "waist",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS80Nw==",
+                    "value_index": 47
+                  },
+                  {
+                    "code": "length",
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81Mw==",
+                    "value_index": 53
+                  }
+                ],
+                "product": {
+                  "uid": "NzI2",
+                  "sku": "W-TRS-01-DENIM-BLUE-26-30",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-01-denim-blue-front-d1570411.jpg",
+                    "label": "Straight-leg Jeans, denim blue, front view"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE0",
+                    "value_index": 14
+                  },
+                  {
+                    "code": "waist",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS80Nw==",
+                    "value_index": 47
+                  },
+                  {
+                    "code": "length",
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81NA==",
+                    "value_index": 54
+                  }
+                ],
+                "product": {
+                  "uid": "NzI3",
+                  "sku": "W-TRS-01-DENIM-BLUE-26-32",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-01-denim-blue-front-d1570411_1.jpg",
+                    "label": "Straight-leg Jeans - Denim blue / 26 / 32"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE0",
+                    "value_index": 14
+                  },
+                  {
+                    "code": "waist",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS80OA==",
+                    "value_index": 48
+                  },
+                  {
+                    "code": "length",
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81Mw==",
+                    "value_index": 53
+                  }
+                ],
+                "product": {
+                  "uid": "NzI4",
+                  "sku": "W-TRS-01-DENIM-BLUE-28-30",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-01-denim-blue-front-d1570411_2.jpg",
+                    "label": "Straight-leg Jeans - Denim blue / 28 / 30"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE0",
+                    "value_index": 14
+                  },
+                  {
+                    "code": "waist",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS80OA==",
+                    "value_index": 48
+                  },
+                  {
+                    "code": "length",
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81NA==",
+                    "value_index": 54
+                  }
+                ],
+                "product": {
+                  "uid": "NzI5",
+                  "sku": "W-TRS-01-DENIM-BLUE-28-32",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-01-denim-blue-front-d1570411_3.jpg",
+                    "label": "Straight-leg Jeans - Denim blue / 28 / 32"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE0",
+                    "value_index": 14
+                  },
+                  {
+                    "code": "waist",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS80OQ==",
+                    "value_index": 49
+                  },
+                  {
+                    "code": "length",
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81Mw==",
+                    "value_index": 53
+                  }
+                ],
+                "product": {
+                  "uid": "NzMw",
+                  "sku": "W-TRS-01-DENIM-BLUE-30-30",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-01-denim-blue-front-d1570411_4.jpg",
+                    "label": "Straight-leg Jeans - Denim blue / 30 / 30"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE0",
+                    "value_index": 14
+                  },
+                  {
+                    "code": "waist",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS80OQ==",
+                    "value_index": 49
+                  },
+                  {
+                    "code": "length",
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81NA==",
+                    "value_index": 54
+                  }
+                ],
+                "product": {
+                  "uid": "NzMx",
+                  "sku": "W-TRS-01-DENIM-BLUE-30-32",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-01-denim-blue-front-d1570411_5.jpg",
+                    "label": "Straight-leg Jeans - Denim blue / 30 / 32"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE0",
+                    "value_index": 14
+                  },
+                  {
+                    "code": "waist",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS81MA==",
+                    "value_index": 50
+                  },
+                  {
+                    "code": "length",
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81Mw==",
+                    "value_index": 53
+                  }
+                ],
+                "product": {
+                  "uid": "NzMy",
+                  "sku": "W-TRS-01-DENIM-BLUE-32-30",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-01-denim-blue-front-d1570411_6.jpg",
+                    "label": "Straight-leg Jeans - Denim blue / 32 / 30"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE0",
+                    "value_index": 14
+                  },
+                  {
+                    "code": "waist",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS81MA==",
+                    "value_index": 50
+                  },
+                  {
+                    "code": "length",
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81NA==",
+                    "value_index": 54
+                  }
+                ],
+                "product": {
+                  "uid": "NzMz",
+                  "sku": "W-TRS-01-DENIM-BLUE-32-32",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-01-denim-blue-front-d1570411_7.jpg",
+                    "label": "Straight-leg Jeans - Denim blue / 32 / 32"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "waist",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS80Nw==",
+                    "value_index": 47
+                  },
+                  {
+                    "code": "length",
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81Mw==",
+                    "value_index": 53
+                  }
+                ],
+                "product": {
+                  "uid": "NzM0",
+                  "sku": "W-TRS-01-BLACK-26-30",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-01-black-front-a9fd7e86.jpg",
+                    "label": "Straight-leg Jeans, black, front view"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "waist",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS80Nw==",
+                    "value_index": 47
+                  },
+                  {
+                    "code": "length",
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81NA==",
+                    "value_index": 54
+                  }
+                ],
+                "product": {
+                  "uid": "NzM1",
+                  "sku": "W-TRS-01-BLACK-26-32",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-01-black-front-a9fd7e86_1.jpg",
+                    "label": "Straight-leg Jeans - Black / 26 / 32"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "waist",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS80OA==",
+                    "value_index": 48
+                  },
+                  {
+                    "code": "length",
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81Mw==",
+                    "value_index": 53
+                  }
+                ],
+                "product": {
+                  "uid": "NzM2",
+                  "sku": "W-TRS-01-BLACK-28-30",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-01-black-front-a9fd7e86_2.jpg",
+                    "label": "Straight-leg Jeans - Black / 28 / 30"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "waist",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS80OA==",
+                    "value_index": 48
+                  },
+                  {
+                    "code": "length",
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81NA==",
+                    "value_index": 54
+                  }
+                ],
+                "product": {
+                  "uid": "NzM3",
+                  "sku": "W-TRS-01-BLACK-28-32",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-01-black-front-a9fd7e86_3.jpg",
+                    "label": "Straight-leg Jeans - Black / 28 / 32"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "waist",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS80OQ==",
+                    "value_index": 49
+                  },
+                  {
+                    "code": "length",
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81Mw==",
+                    "value_index": 53
+                  }
+                ],
+                "product": {
+                  "uid": "NzM4",
+                  "sku": "W-TRS-01-BLACK-30-30",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-01-black-front-a9fd7e86_4.jpg",
+                    "label": "Straight-leg Jeans - Black / 30 / 30"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "waist",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS80OQ==",
+                    "value_index": 49
+                  },
+                  {
+                    "code": "length",
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81NA==",
+                    "value_index": 54
+                  }
+                ],
+                "product": {
+                  "uid": "NzM5",
+                  "sku": "W-TRS-01-BLACK-30-32",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-01-black-front-a9fd7e86_5.jpg",
+                    "label": "Straight-leg Jeans - Black / 30 / 32"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "waist",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS81MA==",
+                    "value_index": 50
+                  },
+                  {
+                    "code": "length",
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81Mw==",
+                    "value_index": 53
+                  }
+                ],
+                "product": {
+                  "uid": "NzQw",
+                  "sku": "W-TRS-01-BLACK-32-30",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-01-black-front-a9fd7e86_6.jpg",
+                    "label": "Straight-leg Jeans - Black / 32 / 30"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "waist",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOS81MA==",
+                    "value_index": 50
+                  },
+                  {
+                    "code": "length",
+                    "uid": "Y29uZmlndXJhYmxlLzE0MC81NA==",
+                    "value_index": 54
+                  }
+                ],
+                "product": {
+                  "uid": "NzQx",
+                  "sku": "W-TRS-01-BLACK-32-32",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-01-black-front-a9fd7e86_7.jpg",
+                    "label": "Straight-leg Jeans - Black / 32 / 32"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

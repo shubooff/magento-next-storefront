@@ -1,0 +1,216 @@
+{
+  "operationName": "Product",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "urlKey": "silk-square-scarf"
+  },
+  "documentHash": "9f31e2e399a33f45",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "Mzc=",
+            "sku": "ACC-SCF-02",
+            "name": "Silk Square Scarf",
+            "url_key": "silk-square-scarf",
+            "image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-scf-02-floral-front-3bd11116_1.jpg",
+              "label": "Silk Square Scarf"
+            },
+            "media_gallery": [
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-scf-02-floral-front-3bd11116_1.jpg",
+                "label": "Silk Square Scarf, floral, front view",
+                "position": 1,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-scf-02-navy-front-6f9ca17d_1.jpg",
+                "label": "Silk Square Scarf, navy, front view",
+                "position": 2,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-scf-02-ivory-front-256817bd_1.jpg",
+                "label": "Silk Square Scarf, ivory, front view",
+                "position": 3,
+                "disabled": false
+              }
+            ],
+            "description": {
+              "html": "<p>The Silk Square Scarf by Common Thread, made in silk with a comfortable fit. Designed to be worn often and kept for years.</p><ul><li>Silk</li><li>Designed in-house</li><li>Fictional demo product</li></ul>"
+            },
+            "short_description": {
+              "html": "Silk Square Scarf."
+            },
+            "meta_title": "Silk Square Scarf",
+            "meta_description": "Silk Square Scarf.",
+            "stock_status": "IN_STOCK",
+            "content_block": null,
+            "categories": [
+              {
+                "uid": "MjA=",
+                "name": "Accessories",
+                "url_path": "accessories",
+                "level": 2,
+                "breadcrumbs": null
+              },
+              {
+                "uid": "MjM=",
+                "name": "Scarves & hats",
+                "url_path": "accessories/scarves-hats",
+                "level": 3,
+                "breadcrumbs": [
+                  {
+                    "category_uid": "MjA=",
+                    "category_name": "Accessories",
+                    "category_url_path": "accessories"
+                  }
+                ]
+              },
+              {
+                "uid": "MzE=",
+                "name": "Sale",
+                "url_path": "sale",
+                "level": 2,
+                "breadcrumbs": null
+              }
+            ],
+            "custom_attributesV2": {
+              "items": [
+                {
+                  "code": "brand",
+                  "selected_options": [
+                    {
+                      "label": "Common Thread"
+                    }
+                  ]
+                },
+                {
+                  "code": "material",
+                  "selected_options": [
+                    {
+                      "label": "Silk"
+                    }
+                  ]
+                },
+                {
+                  "code": "season",
+                  "selected_options": [
+                    {
+                      "label": "Autumn"
+                    },
+                    {
+                      "label": "Winter"
+                    }
+                  ]
+                },
+                {
+                  "code": "sustainable",
+                  "value": "0"
+                },
+                {
+                  "code": "care",
+                  "value": "Hand wash cold or dry clean."
+                }
+              ]
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzY=",
+                    "label": "Ivory",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#EFE8DA"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "label": "Navy",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#1F2A44"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzI3",
+                    "label": "Floral",
+                    "swatch_data": {
+                      "__typename": "ImageSwatchData",
+                      "value": "/s/w/sw-color-floral-2ec08a27.png",
+                      "thumbnail": "http://api.shop.test:8180/media/attribute/swatch/swatch_thumb/110x90/s/w/sw-color-floral-2ec08a27.png"
+                    }
+                  }
+                ]
+              }
+            ],
+            "variants": [
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzI3",
+                    "value_index": 27
+                  }
+                ],
+                "product": {
+                  "uid": "MzQ=",
+                  "sku": "ACC-SCF-02-FLORAL",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-scf-02-floral-front-3bd11116.jpg",
+                    "label": "Silk Square Scarf, floral, front view"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "value_index": 13
+                  }
+                ],
+                "product": {
+                  "uid": "MzU=",
+                  "sku": "ACC-SCF-02-NAVY",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-scf-02-navy-front-6f9ca17d.jpg",
+                    "label": "Silk Square Scarf, navy, front view"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzY=",
+                    "value_index": 6
+                  }
+                ],
+                "product": {
+                  "uid": "MzY=",
+                  "sku": "ACC-SCF-02-IVORY",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-scf-02-ivory-front-256817bd.jpg",
+                    "label": "Silk Square Scarf, ivory, front view"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

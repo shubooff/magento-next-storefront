@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "pleated-wide-trousers"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "ConfigurableProduct",
+        "type": "PRODUCT",
+        "relative_url": "pleated-wide-trousers",
+        "redirect_code": 0,
+        "uid": "Nzcw",
+        "sku": "W-TRS-03",
+        "url_key": "pleated-wide-trousers"
+      }
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{ "tool": "lint", "rule": 6, "files": ["components/product/card.tsx", "components/product/next-link.tsx"] }

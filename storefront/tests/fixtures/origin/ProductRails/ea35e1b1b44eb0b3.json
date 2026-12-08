@@ -1,0 +1,23 @@
+{
+  "operationName": "ProductRails",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "M-TRS-05"
+  },
+  "documentHash": "2e98a98debd65717",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "uid": "Mjk2",
+            "sku": "M-TRS-05",
+            "related_products": [],
+            "upsell_products": []
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="nl-tokens.css">
+<link rel="stylesheet" href="ds/northloom/components/bundle.css">
+<script src="ds/northloom/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400..700&amp;display=swap">
+<style>body{margin:0}
+.nl-marquee{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 64px,#000 calc(100% - 64px),transparent)}
+.nl-marquee-track{display:flex;width:max-content;animation:nl-marquee 40s linear infinite}
+.nl-marquee:hover .nl-marquee-track,.nl-marquee:focus-within .nl-marquee-track,.nl-marquee.is-paused .nl-marquee-track{animation-play-state:paused}
+@keyframes nl-marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion: reduce){.nl-marquee-track{animation:none}}
+</style>
+</helmet>
+<div class="wf {{notesClass}}" data-theme="{{theme}}" style="width: 100%; min-height: 100%; background: var(--background); color: var(--foreground);">
+<dc-import name="Header" notes="{{notes}}" hint-size="100%,100px"></dc-import>
+<main>
+
+<section aria-label="Shop promises" style="border-bottom: 1px solid var(--border);">
+<div class="wf-page">
+<ul class="wf-list cols-3" style="border-left: 1px solid var(--border);">
+<sc-for list="{{usps}}" as="u" hint-placeholder-count="3">
+<li style="display: flex; gap: 8px; align-items: center; padding: 12px 16px; border-right: 1px solid var(--border); font-size: 13px; line-height: 18px;">
+<x-import component-from-global-scope="NorthLoom.Icon" name="{{u.icon}}"></x-import>
+<span>{{u.text}}</span>
+</li>
+</sc-for>
+</ul>
+</div>
+</section>
+
+<section aria-labelledby="hero-title" style="border-bottom: 1px solid var(--border);">
+<div class="wf-page" style="display: flex; flex-wrap: wrap-reverse; align-items: stretch;">
+<div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 20px; padding-block: 40px;" class="pr-wide">
+<span class="wf-tag">Block · Hero (CMS page, P3-9)</span>
+<p class="wf-muted" style="margin: 0; font-size: 12px; line-height: 16px;">Collection</p>
+<h1 id="hero-title" class="heading h-page" style="margin: 0; font-size: 44px; line-height: 48px;">The Linen Edit</h1>
+<p style="margin: 0; max-width: 46ch; font-size: 16px; line-height: 24px;">Dresses, shirts and trousers in linen, cut for warm days.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px;">
+<x-import component-from-global-scope="NorthLoom.Button" size="lg">Shop the collection</x-import>
+<x-import component-from-global-scope="NorthLoom.Button" size="lg" variant="outline">New In</x-import>
+</div>
+</div>
+<div style="flex: 1 1 640px; min-width: 0; border-left: 1px solid var(--border);" class="bl-wide">
+<div class="wf-img" style="position: relative; aspect-ratio: 4 / 3; height: 100%;">
+<span class="wf-img-label">Hero video loop · 6–10 s, muted · poster image first · DS-4</span>
+<button type="button" aria-label="Pause background video" class="nl-btn nl-btn--outline nl-btn--size-icon-sm" style="position: absolute; left: 12px; bottom: 12px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 5v14"></path><path d="M16 5v14"></path></svg></button>
+<span class="wf-tag" style="position: absolute; left: 52px; right: 12px; bottom: 14px; background: var(--background);">Hero with a background video: the poster is the LCP image; still under reduced motion</span>
+</div>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="cats-title" class="pad-section">
+<div class="wf-page" style="display: flex; flex-direction: column; gap: 20px;">
+<div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between;">
+<h2 id="cats-title" class="heading" style="margin: 0; font-size: 24px; line-height: 30px;">Shop by category</h2>
+<span class="wf-tag">Block · CategoryTiles</span>
+</div>
+<ul class="wf-list cols-6" style="border-left: 1px solid var(--border); border-top: 1px solid var(--border);">
+<sc-for list="{{categories}}" as="c" hint-placeholder-count="6">
+<li style="border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--card);">
+<a href="#" style="display: flex; flex-direction: column; text-decoration: none; color: inherit;">
+<div class="wf-img" style="aspect-ratio: 4 / 5;"><span class="wf-img-label">4:5</span></div>
+<span style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; font-weight: 500;">{{c.name}}<x-import component-from-global-scope="NorthLoom.Icon" name="chevron-right"></x-import></span>
+</a>
+</li>
+</sc-for>
+</ul>
+</div>
+</section>
+
+<section aria-labelledby="brands-title" style="border-block: 1px solid var(--border); background: var(--card);">
+<div class="wf-page" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding-block: 12px 0;">
+<h2 id="brands-title" class="wf-muted" style="margin: 0; font-size: 12px; line-height: 16px; font-weight: 500;">Our brands</h2>
+<span class="wf-tag">New block · BrandStrip (not in spec 04's first set): brands from the brand attribute; conflicts with spec 07 §6, see note</span>
+<button type="button" aria-pressed="{{paused}}" onClick="{{togglePause}}" class="nl-btn nl-btn--ghost nl-btn--size-sm" style="margin-left: auto;">
+<span class="nl-btn-label">{{pauseLabel}}</span>
+</button>
+</div>
+<div class="nl-marquee {{pausedClass}}">
+<ul class="wf-list nl-marquee-track" aria-label="Brands">
+<sc-for list="{{brands}}" as="b" hint-placeholder-count="12">
+<li aria-hidden="{{b.hidden}}" style="display: flex; align-items: center;">
+<a href="#" tabindex="{{b.tab}}" class="heading" style="display: block; padding: 20px 40px; font-size: 24px; line-height: 30px; letter-spacing: -0.01em; text-decoration: none; color: var(--foreground); white-space: nowrap;">{{b.name}}</a>
+<span aria-hidden="true" style="width: 6px; height: 6px; border-radius: 9999px; background: var(--input);"></span>
+</li>
+</sc-for>
+</ul>
+</div>
+</section>
+
+<section aria-labelledby="new-title" class="pad-section" style="padding-top: 0;">
+<div class="wf-page" style="display: flex; flex-direction: column; gap: 20px;">
+<div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between;">
+<div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline;">
+<h2 id="new-title" class="heading" style="margin: 0; font-size: 24px; line-height: 30px;">New in</h2>
+<span class="wf-tag">Block · ProductCarousel, category New In</span>
+</div>
+<a href="#" class="wf-link">View all</a>
+</div>
+<div class="nl-cards cols-4">
+<sc-for list="{{newIn}}" as="c" hint-placeholder-count="4">
+<x-import component-from-global-scope="NorthLoom.ProductCard" name="{{c.name}}" href="#" attributes="{{c.attrs}}" price="{{c.price}}" swatches="{{c.swatches}}" swatches-label="Colours" image-caption="4:5 · DS-4"></x-import>
+</sc-for>
+</div>
+<p class="wf-muted" style="margin: 0; font-size: 12px; line-height: 16px;">A carousel scrolls sideways with the native scroll and arrow buttons; it never rotates by itself (spec 07 §6).</p>
+</div>
+</section>
+
+<section aria-labelledby="sale-title" style="border-block: 1px solid var(--border); background: var(--muted);">
+<div class="wf-page stack-narrow" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; padding-block: 40px;">
+<div style="display: flex; flex-direction: column; gap: 8px; min-width: 0;">
+<span class="wf-tag">Block · Banner</span>
+<h2 id="sale-title" class="heading" style="margin: 0; font-size: 32px; line-height: 38px;">Sale</h2>
+<p style="margin: 0; font-size: 16px; line-height: 24px;">Up to <span class="figure">40 %</span> off selected styles, while stock lasts.</p>
+</div>
+<x-import component-from-global-scope="NorthLoom.Button" size="lg" variant="outline" icon-end="chevron-right">Shop the sale</x-import>
+</div>
+</section>
+
+<section aria-labelledby="studio-title" class="pad-section">
+<div class="wf-page" style="display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: center;">
+<div style="flex: 1 1 480px; min-width: 0;">
+<div class="wf-img" style="aspect-ratio: 3 / 2;"><span class="wf-img-label">Image · DS-4</span></div>
+</div>
+<div style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 16px;">
+<span class="wf-tag">Block · MediaText</span>
+<h2 id="studio-title" class="heading" style="margin: 0; font-size: 24px; line-height: 30px;">Studio: alterations and styling</h2>
+<p style="margin: 0; max-width: 52ch;">Have a hem taken up, or book an hour with a stylist. Both are booked like any product and need no delivery address.</p>
+<x-import component-from-global-scope="NorthLoom.SpecTable" rows="{{studioRows}}"></x-import>
+<div><x-import component-from-global-scope="NorthLoom.Button" variant="outline">Visit Studio</x-import></div>
+</div>
+</div>
+</section>
+
+</main>
+<dc-import name="Footer" notes="{{notes}}" hint-size="100%,400px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"notes":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":3280}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const notes = this.props.notes ?? true;
+    const paused = Boolean(this.state && this.state.paused);
+    const names = ['Northlane', 'Atelier Vale', 'Common Thread'];
+    const set = [].concat(names, names, names, names);
+    const brands = set.concat(set).map((n, i) => ({ name: n, hidden: i >= set.length ? 'true' : undefined, tab: i >= set.length ? '-1' : undefined }));
+    const pattern = 'repeating-conic-gradient(var(--foreground) 0 25%, var(--background) 0 50%) 0 0 / 6px 6px';
+    return {
+      theme: this.props.theme ?? 'light',
+      notes: notes,
+      notesClass: notes ? '' : 'wf-hide-notes',
+      usps: [
+        { icon: 'check', text: 'Free shipping on orders over $100' },
+        { icon: 'check', text: 'Pay by bank transfer, cash on delivery or card' },
+        { icon: 'check', text: '[Returns promise from the CMS]' }
+      ],
+      brands, paused: paused ? 'true' : 'false', pausedClass: paused ? 'is-paused' : '',
+      pauseLabel: paused ? 'Play' : 'Pause',
+      togglePause: () => this.setState({ paused: !paused }),
+      categories: [
+        { name: 'Women' }, { name: 'Men' }, { name: 'Accessories' },
+        { name: 'Studio' }, { name: 'New In' }, { name: 'Sale' }
+      ],
+      newIn: [
+        { name: 'Linen Chore Jacket', attrs: ['Linen', 'Relaxed fit'], price: { prefix: 'From', price: '$111.20' },
+          swatches: [{ name: 'Sand', colour: '#D8C3A0' }, { name: 'Sage', colour: '#A3B18A' }] },
+        { name: 'Wool Mini Skirt', attrs: ['Wool', 'Slim fit'], price: { price: '$79.00' },
+          swatches: [{ name: 'Charcoal', colour: '#3A3A3A' }, { name: 'Houndstooth', colour: pattern }] },
+        { name: 'Strappy Sandals', attrs: ['Leather'], price: { price: '$119.00' },
+          swatches: [{ name: 'Black', colour: '#1C1C1C' }, { name: 'Sand', colour: '#D8C3A0' }] },
+        { name: 'Smock Mini Dress', attrs: ['Cotton', 'Oversized fit'], price: { price: '$59.00' },
+          swatches: [{ name: 'White', colour: '#F7F7F5' }, { name: 'Blush', colour: '#E8C4C0' }] }
+      ],
+      studioRows: [
+        { label: 'Alterations Service', value: '$35.00', figure: true },
+        { label: 'Personal Styling Session', value: '$90.00', figure: true }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

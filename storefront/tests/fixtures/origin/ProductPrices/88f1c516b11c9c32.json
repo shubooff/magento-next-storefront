@@ -1,0 +1,44 @@
+{
+  "operationName": "ProductPrices",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "E2E-DOWNLOAD"
+  },
+  "documentHash": "cc47a3f685d2a51e",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "DownloadableProduct",
+            "uid": "OTI4",
+            "sku": "E2E-DOWNLOAD",
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 15
+                },
+                "final_price": {
+                  "value": 15
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 15
+                }
+              }
+            },
+            "price_tiers": [],
+            "downloadable_product_links": [
+              {
+                "uid": "ZG93bmxvYWRhYmxlLzU=",
+                "price": 0
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

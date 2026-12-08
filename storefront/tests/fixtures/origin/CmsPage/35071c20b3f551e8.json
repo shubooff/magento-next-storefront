@@ -1,0 +1,23 @@
+{
+  "operationName": "CmsPage",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "identifier": "terms-and-conditions"
+  },
+  "documentHash": "05a8ffd4930b118c",
+  "response": {
+    "data": {
+      "cmsPage": {
+        "page_id": 26,
+        "identifier": "terms-and-conditions",
+        "title": "Terms and conditions",
+        "meta_title": null,
+        "content_heading": "",
+        "meta_description": null,
+        "blocks_json": "{\"root\":{\"props\":{}},\"content\":[{\"type\":\"RichText\",\"props\":{\"id\":\"terms-text\",\"body\":\"<h2>Terms and conditions</h2><p>This is a demonstration shop: nothing is sold and no order is delivered. A shop that uses this storefront writes its own terms here.</p>\"}}]}",
+        "blocks_version": 1
+      }
+    }
+  }
+}

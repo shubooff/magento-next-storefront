@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "straight-leg-jeans"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "ConfigurableProduct",
+        "type": "PRODUCT",
+        "relative_url": "straight-leg-jeans",
+        "redirect_code": 0,
+        "uid": "NzQy",
+        "sku": "W-TRS-01",
+        "url_key": "straight-leg-jeans"
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "e2e-cms-blocks"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "CmsPage",
+        "type": "CMS_PAGE",
+        "relative_url": "e2e-cms-blocks",
+        "redirect_code": 0,
+        "identifier": "e2e-cms-blocks",
+        "page_id": 11
+      }
+    }
+  }
+}

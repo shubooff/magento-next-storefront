@@ -1,0 +1,25 @@
+{
+  "operationName": "SearchSuggestions",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "search": "qqzzxx",
+    "skus": ["qqzzxx", "QQZZXX"],
+    "productCount": 6,
+    "categoryCount": 4
+  },
+  "documentHash": "6d553b5db216cc88",
+  "response": {
+    "data": {
+      "products": {
+        "items": []
+      },
+      "skuMatch": {
+        "items": []
+      },
+      "categories": {
+        "items": []
+      }
+    }
+  }
+}

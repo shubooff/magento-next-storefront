@@ -1,0 +1,164 @@
+/* North Loom on the DS-2 canvas.
+   The colour, type, radius, shadow and motion values are copied from ds/northloom/tokens.json (DS-1, D-084, spec 07 section 3.1);
+   nothing here is a new value. The second half is wireframe layout help: the container queries that switch an artboard
+   between its desktop (1440) and mobile (390) layout, and the annotation tags. */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --background: oklch(0.985 0.002 255);
+  --foreground: oklch(0.2 0.012 255);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.012 255);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.012 255);
+  --primary: oklch(0.57 0.19 33);
+  --primary-foreground: oklch(0.99 0.004 35);
+  --secondary: oklch(0.955 0.004 255);
+  --secondary-foreground: oklch(0.2 0.012 255);
+  --muted: oklch(0.955 0.004 255);
+  --muted-foreground: oklch(0.47 0.014 255);
+  --accent: oklch(0.945 0.005 255);
+  --accent-foreground: oklch(0.2 0.012 255);
+  --destructive: oklch(0.48 0.175 8);
+  --success: oklch(0.5 0.1 165);
+  --warning: oklch(0.51 0.105 78);
+  --border: oklch(0.9 0.005 255);
+  --input: oklch(0.6 0.012 255);
+  --ring: oklch(0.2 0.012 255);
+  --overlay: oklch(0.2 0.012 255 / 0.45);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: oklch(0.165 0.008 255);
+  --foreground: oklch(0.955 0.004 255);
+  --card: oklch(0.205 0.009 255);
+  --card-foreground: oklch(0.955 0.004 255);
+  --popover: oklch(0.205 0.009 255);
+  --popover-foreground: oklch(0.955 0.004 255);
+  --primary: oklch(0.71 0.17 36);
+  --primary-foreground: oklch(0.17 0.03 35);
+  --secondary: oklch(0.255 0.01 255);
+  --secondary-foreground: oklch(0.955 0.004 255);
+  --muted: oklch(0.255 0.01 255);
+  --muted-foreground: oklch(0.74 0.012 255);
+  --accent: oklch(0.275 0.011 255);
+  --accent-foreground: oklch(0.955 0.004 255);
+  --destructive: oklch(0.78 0.12 0);
+  --success: oklch(0.78 0.12 165);
+  --warning: oklch(0.82 0.13 82);
+  --border: oklch(0.29 0.01 255);
+  --input: oklch(0.55 0.012 255);
+  --ring: oklch(0.955 0.004 255);
+  --overlay: oklch(0 0 0 / 0.6);
+}
+
+:root {
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --heading-stretch: 82%;
+  --heading-weight: 700;
+  --radius: 4px;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --shadow-xs: 0 1px 2px 0 #0000000d;
+  --shadow-sm: 0 1px 3px 0 #0000001a, 0 1px 2px -1px #0000001a;
+  --shadow-md: 0 4px 6px -1px #0000001a, 0 2px 4px -2px #0000001a;
+  --shadow-lg: 0 10px 15px -3px #0000001a, 0 4px 6px -4px #0000001a;
+  --duration-fast: 120ms;
+  --duration-slow: 240ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* ---- Wireframe layout help ---- */
+
+/* Every screen's root: the container its desktop and mobile layouts query. */
+.wf {
+  container-type: inline-size;
+  box-sizing: border-box;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  background: var(--background);
+  color: var(--foreground);
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+.wf *,
+.wf *::before,
+.wf *::after { box-sizing: border-box; }
+
+/* Two classes, so the grids win over the design system's own .nl-cards columns. */
+.wf .wf-page { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: 32px; }
+.wf .cols-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.wf .cols-6 { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.wf .cols-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.wf .cols-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wf .cols-4 > *, .wf .cols-6 > *, .wf .cols-3 > *, .wf .cols-2 > * { min-width: 0; }
+
+@container (max-width: 767px) {
+  .wide { display: none !important; }
+  .wf-page { padding-inline: 16px !important; }
+  .cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .cols-6 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .cols-3 { grid-template-columns: repeat(1, minmax(0, 1fr)) !important; }
+  .cols-2 { grid-template-columns: repeat(1, minmax(0, 1fr)) !important; }
+  .stack-narrow { flex-direction: column !important; align-items: stretch !important; }
+  .h-page { font-size: 32px !important; line-height: 38px !important; }
+  .pad-section { padding-block: 32px !important; }
+  .pr-wide { padding-right: 0 !important; }
+  .bl-wide { border-left: 0 !important; }
+}
+@container (min-width: 768px) {
+  .narrow { display: none !important; }
+}
+.pad-section { padding-block: 48px; }
+.pr-wide { padding-right: 48px; }
+
+/* A placeholder image slot of any ratio, drawn like the design system's 4:5 slot (DS-4 supplies photography). */
+.wf-img {
+  position: relative;
+  width: 100%;
+  background-color: var(--muted);
+  background-image: repeating-linear-gradient(135deg, transparent 0 11px, var(--border) 11px 12px);
+}
+.wf-img-label {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--muted-foreground);
+}
+
+/* Annotation tags: where a region's content comes from, or what a wireframe leaves open. Hidden with the "notes" tweak. */
+.wf-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 1px 6px;
+  border: 1px dashed var(--input);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  color: var(--muted-foreground);
+  overflow-wrap: anywhere;
+}
+.wf-region {
+  border: 1px dashed var(--input);
+  border-radius: var(--radius);
+}
+.wf-hide-notes .wf-tag { display: none !important; }
+
+.wf a { color: inherit; }
+.wf-link { color: var(--foreground); text-decoration: underline; text-underline-offset: 3px; }
+.wf-muted { color: var(--muted-foreground); }
+.wf-rule { border: 0; border-top: 1px solid var(--border); margin: 0; }
+.wf-list { list-style: none; margin: 0; padding: 0; }

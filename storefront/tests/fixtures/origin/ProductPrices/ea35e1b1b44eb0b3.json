@@ -1,0 +1,168 @@
+{
+  "operationName": "ProductPrices",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "M-TRS-05"
+  },
+  "documentHash": "cc47a3f685d2a51e",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "Mjk2",
+            "sku": "M-TRS-05",
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 69
+                },
+                "final_price": {
+                  "value": 69
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 69
+                }
+              }
+            },
+            "price_tiers": [],
+            "variants": [
+              {
+                "product": {
+                  "sku": "M-TRS-05-SAND-S",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 69
+                      },
+                      "final_price": {
+                        "value": 69
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-TRS-05-SAND-M",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 69
+                      },
+                      "final_price": {
+                        "value": 69
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-TRS-05-SAND-L",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 69
+                      },
+                      "final_price": {
+                        "value": 69
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-TRS-05-SAND-XL",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 69
+                      },
+                      "final_price": {
+                        "value": 69
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-TRS-05-WHITE-S",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 69
+                      },
+                      "final_price": {
+                        "value": 69
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-TRS-05-WHITE-M",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 69
+                      },
+                      "final_price": {
+                        "value": 69
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-TRS-05-WHITE-L",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 69
+                      },
+                      "final_price": {
+                        "value": 69
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-TRS-05-WHITE-XL",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 69
+                      },
+                      "final_price": {
+                        "value": 69
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

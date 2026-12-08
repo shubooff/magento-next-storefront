@@ -1,0 +1,124 @@
+{
+  "operationName": "EditorProductsBySku",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "skus": ["E2E-SIMPLE", "E2E-PART-A", "E2E-CONFIG"],
+    "pageSize": 3
+  },
+  "documentHash": "4a7ef874acb15202",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "uid": "OTM1",
+            "sku": "E2E-CONFIG",
+            "name": "E2E Configurable",
+            "url_key": "e2e-config",
+            "listing_attributes": [
+              {
+                "code": "fit",
+                "label": "Fit",
+                "value": "Regular"
+              }
+            ],
+            "small_image": {
+              "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "label": "E2E Configurable"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 50
+                },
+                "final_price": {
+                  "value": 50
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 55
+                }
+              }
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "label": "Black",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#1C1C1C"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "label": "Navy",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#1F2A44"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "size",
+                "label": "Size",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "label": "S",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "S"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "label": "M",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "M"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uid": "OTI1",
+            "sku": "E2E-SIMPLE",
+            "name": "E2E Simple",
+            "url_key": "e2e-simple",
+            "listing_attributes": [],
+            "small_image": {
+              "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "label": "E2E Simple"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 25
+                },
+                "final_price": {
+                  "value": 25
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 25
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

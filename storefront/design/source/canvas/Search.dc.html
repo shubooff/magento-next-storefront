@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Search</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="nl-tokens.css">
+<link rel="stylesheet" href="ds/northloom/components/bundle.css">
+<script src="ds/northloom/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400..700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wf {{notesClass}}" data-theme="{{theme}}" style="position: relative; width: 100%; min-height: 100%; height: {{rootH}}; overflow: hidden; background: var(--background); color: var(--foreground);">
+
+<sc-if value="{{isPage}}" hint-placeholder-val="{{ true }}">
+<dc-import name="Header" notes="{{notes}}" hint-size="100%,100px"></dc-import>
+<main class="wf-page" style="display: flex; flex-direction: column; gap: 20px; padding-block: 24px 64px;">
+<h1 class="heading h-page" style="margin: 0; font-size: 44px; line-height: 48px;">Search</h1>
+<form role="search" style="display: flex; gap: 8px; max-width: 640px;">
+<label for="q" class="nl-visually-hidden">Search products</label>
+<input id="q" class="nl-input" value="{{query}}" style="flex: 1; max-width: none;">
+<x-import component-from-global-scope="NorthLoom.Button" variant="secondary" icon="search">Search</x-import>
+</form>
+<span class="wf-tag">Static shell: heading and box. Results are the one request-time hole.</span>
+
+<sc-if value="{{hasResults}}" hint-placeholder-val="{{ true }}">
+<h2 style="margin: 0; font-size: 20px; line-height: 28px; font-weight: 500;">Results for “{{query}}”</h2>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-block: 8px; border-block: 1px solid var(--border);">
+<button type="button" class="narrow nl-btn nl-btn--outline nl-btn--size-sm"><x-import component-from-global-scope="NorthLoom.Icon" name="sliders-horizontal"></x-import><span class="nl-btn-label">Filters</span></button>
+<p class="figure" style="margin: 0;">6 products</p>
+<button type="button" class="nl-btn nl-btn--ghost nl-btn--size-sm" style="margin-left: auto;"><span class="nl-btn-label">Sort: Relevance</span><x-import component-from-global-scope="NorthLoom.Icon" name="chevron-down"></x-import></button>
+</div>
+<div style="display: flex; gap: 32px; align-items: flex-start;">
+<aside class="wide" aria-label="Filters" style="flex: 0 0 264px; border-top: 1px solid var(--border);">
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+<section style="display: flex; flex-direction: column; gap: 10px; padding-block: 14px; border-bottom: 1px solid var(--border);">
+<h3 style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 600;">{{g.title}}</h3>
+<ul class="wf-list" style="display: flex; flex-direction: column; gap: 8px;">
+<sc-for list="{{g.options}}" as="o" hint-placeholder-count="3">
+<li><a href="#" class="nl-check" style="text-decoration: none; color: inherit;"><span class="nl-check-box" aria-hidden="true"></span><span class="nl-check-text"><span class="wrap-label">{{o.l}}</span><span class="nl-count figure">{{o.c}}</span></span></a></li>
+</sc-for>
+</ul>
+</section>
+</sc-for>
+<span class="wf-tag" style="margin-top: 12px;">Facets of the search response; counts illustrative</span>
+</aside>
+<div style="flex: 1; min-width: 0;">
+<div class="nl-cards cols-4">
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="6">
+<x-import component-from-global-scope="NorthLoom.ProductCard" name="{{c.name}}" href="#" attributes="{{c.attrs}}" price="{{c.price}}" swatches="{{c.swatches}}" swatches-label="Colours" image-caption="4:5 · DS-4"></x-import>
+</sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{noResults}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px; align-items: flex-start; padding: 32px 24px; border: 1px solid var(--border); background: var(--card);">
+<x-import component-from-global-scope="NorthLoom.Icon" name="search" size="{{s24}}"></x-import>
+<h2 class="heading" style="margin: 0; font-size: 20px; line-height: 28px; overflow-wrap: anywhere;">No products match “{{query}}”.</h2>
+<p class="wf-muted" style="margin: 0;">Check the spelling, try a more general word, or browse a category.</p>
+<p style="margin: 0; font-weight: 500;">Or browse a category</p>
+<ul class="wf-list" style="display: flex; flex-wrap: wrap; gap: 8px;">
+<sc-for list="{{tops}}" as="t" hint-placeholder-count="6"><li><a href="#" class="nl-btn nl-btn--outline nl-btn--size-sm"><span class="nl-btn-label">{{t}}</span></a></li></sc-for>
+</ul>
+<span class="wf-tag">The menu's top categories (getNavigation); noindex</span>
+</div>
+</sc-if>
+</main>
+<dc-import name="Footer" notes="{{notes}}" hint-size="100%,400px"></dc-import>
+</sc-if>
+
+<sc-if value="{{isPalette}}" hint-placeholder-val="{{ false }}">
+<div aria-hidden="true" style="position: absolute; inset: 0; overflow: hidden;">
+<dc-import name="Main" theme="{{theme}}" notes="{{no}}" hint-size="100%,2900px"></dc-import>
+</div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: var(--overlay);"></div>
+<div style="position: absolute; inset: 0; display: flex; justify-content: center; align-items: flex-start; padding: {{palPad}};">
+<div role="dialog" aria-modal="true" aria-label="Search" style="width: 100%; max-width: 640px; display: flex; flex-direction: column; background: var(--popover); color: var(--popover-foreground); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); overflow: hidden;">
+<div style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--border);">
+<x-import component-from-global-scope="NorthLoom.Icon" name="search" size="{{s20}}"></x-import>
+<label for="pal" class="nl-visually-hidden">Search products</label>
+<input id="pal" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-activedescendant="opt-1" value="linen" style="flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; font-size: 16px; line-height: 24px;">
+<span class="figure wide" style="font-size: 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0 4px;">Esc</span>
+<x-import component-from-global-scope="NorthLoom.Button" variant="ghost" size="icon-sm" icon="x" aria-label="Close search"></x-import>
+</div>
+<div id="pal-list" role="listbox" aria-label="Suggestions" style="display: flex; flex-direction: column; padding: 6px 0;">
+<p class="wf-muted" style="margin: 0; padding: 6px 14px; font-size: 12px; line-height: 16px; font-weight: 500;">Products</p>
+<sc-for list="{{sugg}}" as="s" hint-placeholder-count="6">
+<a id="{{s.id}}" role="option" aria-selected="{{s.sel}}" href="#" style="display: flex; align-items: center; gap: 10px; padding: 8px 14px; text-decoration: none; color: inherit; background: {{s.bg}};">
+<span class="wf-img" style="width: 32px; height: 40px; flex: none;"></span>
+<span style="flex: 1; min-width: 0;">{{s.name}}</span>
+<span class="figure wf-muted" style="font-size: 12px;">{{s.sku}}</span>
+</a>
+</sc-for>
+<p class="wf-muted" style="margin: 0; padding: 10px 14px 6px; font-size: 12px; line-height: 16px; font-weight: 500; border-top: 1px solid var(--border);">Categories</p>
+<a role="option" aria-selected="false" href="#" style="display: flex; align-items: center; gap: 10px; padding: 8px 14px; text-decoration: none; color: inherit;">
+<x-import component-from-global-scope="NorthLoom.Icon" name="chevron-right"></x-import><span>The Linen Edit</span><span class="wf-muted" style="font-size: 12px;">Collections</span>
+</a>
+<a role="option" aria-selected="false" href="#" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; margin-top: 4px; border-top: 1px solid var(--border); text-decoration: none; color: inherit; font-weight: 500;">
+<x-import component-from-global-scope="NorthLoom.Icon" name="search"></x-import><span>See all results for “linen”</span>
+</a>
+</div>
+<div class="wide" style="display: flex; gap: 16px; padding: 8px 14px; border-top: 1px solid var(--border); font-size: 12px; line-height: 16px; color: var(--muted-foreground);">
+<span><span class="figure">↑ ↓</span> to move</span><span><span class="figure">↵</span> to open</span><span>An exact SKU is listed first</span>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"mode":{"editor":"enum","options":["results","noresults","palette"],"default":"results"},"vh":{"editor":"int","default":900,"min":600,"max":1200,"unit":"px"},"notes":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const notes = this.props.notes ?? true;
+    const mode = this.props.mode ?? 'results';
+    const pal = mode === 'palette';
+    const sw = (a) => a.map((n) => ({ name: n[0], colour: n[1] }));
+    const cards = [
+      { name: 'Linen Wrap Dress', attrs: ['Linen', 'Relaxed fit'], price: { prefix: 'From', price: '$129.00' }, swatches: sw([['Black', '#1C1C1C'], ['Sand', '#D8C3A0'], ['Olive', '#6B6B3A']]) },
+      { name: 'Linen Blouse', attrs: [], price: { prefix: 'From', price: '$89.00' }, swatches: sw([['White', '#F7F7F5'], ['Sand', '#D8C3A0']]) },
+      { name: 'Linen Chore Jacket', attrs: ['Linen', 'Relaxed fit'], price: { prefix: 'From', price: '$111.20' }, swatches: sw([['Sand', '#D8C3A0'], ['Sage', '#A3B18A']]) },
+      { name: 'Linen Drawstring Trousers', attrs: [], price: { price: '$69.00' }, swatches: sw([['White', '#F7F7F5'], ['Sand', '#D8C3A0'], ['Olive', '#6B6B3A']]) },
+      { name: 'Linen Trousers', attrs: ['Linen', 'Relaxed fit'], price: { price: '$69.00' }, swatches: sw([['White', '#F7F7F5'], ['Sand', '#D8C3A0']]) },
+      { name: 'Linen Camp Shirt', attrs: [], price: { prefix: 'From', price: '$85.00' }, swatches: sw([['Sand', '#D8C3A0'], ['Sage', '#A3B18A']]) }
+    ];
+    const sugg = [['Linen Wrap Dress', 'W-DRS-01'], ['Linen Blouse', 'W-TOP-05'], ['Linen Chore Jacket', 'W-OUT-07'], ['Linen Drawstring Trousers', 'W-TRS-04'], ['Linen Trousers', 'M-TRS-05'], ['Linen Camp Shirt', 'M-SHT-02']]
+      .map((s, i) => ({ id: 'opt-' + (i + 1), name: s[0], sku: s[1], sel: i === 0 ? 'true' : 'false', bg: i === 0 ? 'var(--accent)' : 'transparent' }));
+    return {
+      theme: this.props.theme ?? 'light', notes, notesClass: notes ? '' : 'wf-hide-notes', no: false,
+      isPage: !pal, isPalette: pal,
+      rootH: pal ? (this.props.vh ?? 900) + 'px' : 'auto',
+      palPad: '64px 16px',
+      query: mode === 'noresults' ? 'qqzzxx' : 'linen',
+      hasResults: mode === 'results', noResults: mode === 'noresults',
+      groups: [
+        { title: 'Category', options: [{ l: 'Dresses', c: '1' }, { l: 'Tops', c: '1' }, { l: 'Outerwear', c: '1' }, { l: 'Trousers & jeans', c: '2' }, { l: 'Shirts', c: '1' }] },
+        { title: 'Colour', options: [{ l: 'Sand', c: '6' }, { l: 'White', c: '3' }, { l: 'Olive', c: '2' }, { l: 'Sage', c: '2' }] },
+        { title: 'Size', options: [{ l: 'S', c: '6' }, { l: 'M', c: '6' }, { l: 'L', c: '6' }] },
+        { title: 'Brand', options: [{ l: 'Atelier Vale', c: '1' }, { l: 'Common Thread', c: '2' }, { l: 'Northlane', c: '1' }] }
+      ],
+      cards, sugg,
+      tops: ['Women', 'Men', 'Accessories', 'Studio', 'New In', 'Sale'],
+      s20: 20, s24: 24
+    };
+  }
+}
+</script>
+</body>
+</html>

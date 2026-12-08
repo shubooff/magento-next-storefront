@@ -1,0 +1,30 @@
+{
+    "name": "shubo/module-e2e-fixtures",
+    "description": "Shubo_E2eFixtures: fixed test data and token-guarded control routes for the storefront's browser tests. Never enabled in production.",
+    "type": "magento2-module",
+    "license": "proprietary",
+    "require": {
+        "php": "~8.3.0 || ~8.4.0 || ~8.5.0",
+        "magento/framework": "*",
+        "magento/module-bundle": "*",
+        "magento/module-catalog": "*",
+        "magento/module-catalog-graph-ql": "*",
+        "magento/module-catalog-inventory": "*",
+        "magento/module-cms": "*",
+        "magento/module-configurable-product": "*",
+        "magento/module-customer": "*",
+        "magento/module-downloadable": "*",
+        "magento/module-grouped-product": "*",
+        "magento/module-newsletter": "*",
+        "magento/module-store": "*",
+        "magento/module-url-rewrite": "*",
+        "magento/module-webapi": "*",
+        "shubo/module-sample-catalog": "*"
+    },
+    "autoload": {
+        "files": ["registration.php"],
+        "psr-4": {
+            "Shubo\\E2eFixtures\\": ""
+        }
+    }
+}

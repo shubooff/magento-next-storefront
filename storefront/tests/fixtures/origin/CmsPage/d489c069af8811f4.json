@@ -1,0 +1,23 @@
+{
+  "operationName": "CmsPage",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "identifier": "about-us"
+  },
+  "documentHash": "05a8ffd4930b118c",
+  "response": {
+    "data": {
+      "cmsPage": {
+        "page_id": 5,
+        "identifier": "about-us",
+        "title": "About us",
+        "meta_title": null,
+        "content_heading": "",
+        "meta_description": null,
+        "blocks_json": "{\"root\":{\"props\":{}},\"content\":[{\"type\":\"RichText\",\"props\":{\"id\":\"about-us-text\",\"body\":\"<h2>About us</h2><p>We are a fictional fashion house that exists to demonstrate this storefront. Our three labels, Northlane, Atelier Vale and Common Thread, make everyday clothes in natural and recycled fibres.</p><p><a target=\\\"\\\" rel=\\\"noopener noreferrer nofollow\\\" href=\\\"/customer-service\\\">Questions? Visit customer service.</a></p>\"}}]}",
+        "blocks_version": 1
+      }
+    }
+  }
+}

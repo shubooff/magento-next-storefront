@@ -1,0 +1,74 @@
+{
+  "operationName": "ProductPrices",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "E2E-GROUPED"
+  },
+  "documentHash": "cc47a3f685d2a51e",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "GroupedProduct",
+            "uid": "OTM2",
+            "sku": "E2E-GROUPED",
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 10
+                },
+                "final_price": {
+                  "value": 10
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 10
+                }
+              }
+            },
+            "price_tiers": [],
+            "items": [
+              {
+                "product": {
+                  "uid": "OTI5",
+                  "sku": "E2E-PART-A",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 10
+                      },
+                      "final_price": {
+                        "value": 10
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "uid": "OTMw",
+                  "sku": "E2E-PART-B",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 12
+                      },
+                      "final_price": {
+                        "value": 12
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

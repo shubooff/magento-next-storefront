@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Module/etc/module.xsd">
+    <module name="Shubo_HeadlessGraphQl">
+        <sequence>
+            <module name="Magento_Store"/>
+            <module name="Magento_Eav"/>
+            <module name="Magento_Catalog"/>
+            <module name="Magento_CatalogGraphQl"/>
+            <module name="Magento_GraphQlCache"/>
+            <module name="Magento_Swatches"/>
+            <module name="Magento_SwatchesGraphQl"/>
+            <module name="Magento_Cms"/>
+            <module name="Magento_UrlRewrite"/>
+            <module name="Magento_UrlRewriteGraphQl"/>
+            <module name="Magento_CmsUrlRewriteGraphQl"/>
+            <module name="Magento_Newsletter"/>
+            <module name="Magento_NewsletterGraphQl"/>
+        </sequence>
+    </module>
+</config>

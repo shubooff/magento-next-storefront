@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <preference for="Shubo\Content\Api\EditorDocumentInterface" type="Shubo\Content\Model\Rest\EditorDocument"/>
+    <preference for="Shubo\Content\Api\EditorSessionInterface" type="Shubo\Content\Model\Rest\EditorSession"/>
+    <preference for="Shubo\Content\Api\EditorMediaInterface" type="Shubo\Content\Model\Rest\EditorMedia"/>
+    <preference for="Shubo\Content\Api\Data\DocumentInterface" type="Shubo\Content\Model\Data\Document"/>
+    <preference for="Shubo\Content\Api\Data\DraftSavedInterface" type="Shubo\Content\Model\Data\DraftSaved"/>
+    <preference for="Shubo\Content\Api\Data\PublishedInterface" type="Shubo\Content\Model\Data\Published"/>
+    <preference for="Shubo\Content\Api\Data\RevisionInterface" type="Shubo\Content\Model\Data\Revision"/>
+    <preference for="Shubo\Content\Api\Data\RevisionListInterface" type="Shubo\Content\Model\Data\RevisionList"/>
+    <preference for="Shubo\Content\Api\Data\EditorSessionStartedInterface" type="Shubo\Content\Model\Data\EditorSessionStarted"/>
+    <preference for="Shubo\Content\Api\Data\UploadedMediaInterface" type="Shubo\Content\Model\Data\UploadedMedia"/>
+</config>

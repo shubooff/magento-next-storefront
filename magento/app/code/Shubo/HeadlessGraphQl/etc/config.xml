@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <shubo_headless>
+            <listing>
+                <!-- Comma-separated product attribute codes for listing_attributes (D-091). Empty: none. -->
+                <attributes/>
+            </listing>
+        </shubo_headless>
+    </default>
+</config>

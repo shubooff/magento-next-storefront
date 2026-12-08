@@ -1,0 +1,89 @@
+{
+  "operationName": "Product",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "urlKey": "alterations-service"
+  },
+  "documentHash": "9f31e2e399a33f45",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "VirtualProduct",
+            "uid": "MTU=",
+            "sku": "STU-SRV-01",
+            "name": "Alterations Service",
+            "url_key": "alterations-service",
+            "image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-stu-srv-01-front-d425f97a.jpg",
+              "label": "Alterations Service, ivory, front view"
+            },
+            "media_gallery": [
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-stu-srv-01-front-d425f97a.jpg",
+                "label": "Alterations Service, ivory, front view",
+                "position": 1,
+                "disabled": false
+              }
+            ],
+            "description": {
+              "html": "<p>Alterations Service. A fictional demo product.</p>"
+            },
+            "short_description": {
+              "html": "Alterations Service."
+            },
+            "meta_title": "Alterations Service",
+            "meta_description": "Alterations Service.",
+            "stock_status": "IN_STOCK",
+            "content_block": null,
+            "categories": [
+              {
+                "uid": "Mjc=",
+                "name": "Studio",
+                "url_path": "studio",
+                "level": 2,
+                "breadcrumbs": null
+              },
+              {
+                "uid": "Mjk=",
+                "name": "Services",
+                "url_path": "studio/services",
+                "level": 3,
+                "breadcrumbs": [
+                  {
+                    "category_uid": "Mjc=",
+                    "category_name": "Studio",
+                    "category_url_path": "studio"
+                  }
+                ]
+              }
+            ],
+            "custom_attributesV2": {
+              "items": [
+                {
+                  "code": "brand",
+                  "selected_options": [
+                    {
+                      "label": "Atelier Vale"
+                    }
+                  ]
+                },
+                {
+                  "code": "format",
+                  "selected_options": [
+                    {
+                      "label": "Appointment"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

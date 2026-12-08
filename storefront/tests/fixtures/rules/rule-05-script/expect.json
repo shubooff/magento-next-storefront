@@ -1,0 +1,1 @@
+{ "tool": "script", "rule": 5, "files": ["lib/catalog/server.ts", "lib/catalog/operations.ts"] }

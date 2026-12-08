@@ -1,0 +1,46 @@
+{
+  "operationName": "ProductStock",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "E2E-BUNDLE"
+  },
+  "documentHash": "4ab7c3b9ce44f6a1",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "BundleProduct",
+            "uid": "OTM3",
+            "sku": "E2E-BUNDLE",
+            "stock_status": "IN_STOCK",
+            "only_x_left_in_stock": null,
+            "items": [
+              {
+                "options": [
+                  {
+                    "product": {
+                      "uid": "OTI5",
+                      "sku": "E2E-PART-A",
+                      "stock_status": "IN_STOCK",
+                      "only_x_left_in_stock": null
+                    }
+                  },
+                  {
+                    "product": {
+                      "uid": "OTMw",
+                      "sku": "E2E-PART-B",
+                      "stock_status": "IN_STOCK",
+                      "only_x_left_in_stock": null
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

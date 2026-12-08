@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+# Prepares a fresh Ubuntu 24.04 or 26.04 server for the staging Magento stack (magento/README.md, "Staging server").
+# Run as root, or through sudo from the provider's first user (OVHcloud: ubuntu), from the Mac:
+#   ssh root@<server> 'bash -s' < magento/cli/staging/bootstrap
+#   ssh ubuntu@<server> 'sudo bash -s' < magento/cli/staging/bootstrap
+# Afterwards log in as "deploy" (root login and passwords are switched off): a user in the docker
+# group with the SSH keys of the user who ran it, and sudo without a password. Safe to run again,
+# as deploy: ssh deploy@<server> 'sudo bash -s' < magento/cli/staging/bootstrap
+set -euo pipefail
+
+DEPLOY_USER=deploy
+export DEBIAN_FRONTEND=noninteractive
+
+# shellcheck source=/dev/null
+. /etc/os-release
+# 26.04 brings sudo-rs, which reads /etc/sudoers.d and has visudo -c too.
+if [ "${ID:-}" != ubuntu ] || { [ "${VERSION_ID:-}" != 24.04 ] && [ "${VERSION_ID:-}" != 26.04 ]; }; then
+    echo "bootstrap: expects Ubuntu 24.04 or 26.04, found ${PRETTY_NAME:-unknown}" >&2
+    exit 1
+fi
+[ "$(id -u)" = 0 ] || {
+    echo "bootstrap: run as root" >&2
+    exit 1
+}
+# The keys deploy gets: those of the user who ran sudo, else root's.
+keys_from=/root/.ssh/authorized_keys
+if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != root ]; then
+    keys_from="$(getent passwd "$SUDO_USER" | cut -d: -f6)/.ssh/authorized_keys"
+fi
+[ -s "$keys_from" ] || {
+    echo "bootstrap: $keys_from is empty; the deploy user would have no way in" >&2
+    exit 1
+}
+
+echo "==> Packages"
+apt-get update -q
+apt-get upgrade -yq
+apt-get install -yq ca-certificates curl git openssl python3 ufw unattended-upgrades
+
+echo "==> Docker Engine and the compose plugin (Docker's apt repository)"
+install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+chmod a+r /etc/apt/keyrings/docker.asc
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu ${VERSION_CODENAME} stable" \
+    >/etc/apt/sources.list.d/docker.list
+apt-get update -q
+apt-get install -yq docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+systemctl enable --now docker
+
+echo "==> Kernel settings and swap"
+# OpenSearch refuses to start below this. A low swappiness keeps the running services in memory and
+# leaves the swap file for the peaks (setup:di:compile on a 4 GB server).
+echo 'vm.max_map_count=262144' >/etc/sysctl.d/90-opensearch.conf
+echo 'vm.swappiness=10' >/etc/sysctl.d/90-swap.conf
+sysctl --system >/dev/null
+if ! swapon --show=NAME --noheadings | grep -qx /swapfile; then
+    fallocate -l 4G /swapfile
+    chmod 600 /swapfile
+    mkswap /swapfile >/dev/null
+    swapon /swapfile
+    grep -q '^/swapfile ' /etc/fstab || echo '/swapfile none swap sw 0 0' >>/etc/fstab
+fi
+
+echo "==> The $DEPLOY_USER user"
+id "$DEPLOY_USER" >/dev/null 2>&1 || adduser --disabled-password --gecos "" "$DEPLOY_USER"
+usermod -aG docker "$DEPLOY_USER"
+install -d -m 700 -o "$DEPLOY_USER" -g "$DEPLOY_USER" "/home/$DEPLOY_USER/.ssh"
+if [ "$keys_from" != "/home/$DEPLOY_USER/.ssh/authorized_keys" ]; then
+    install -m 600 -o "$DEPLOY_USER" -g "$DEPLOY_USER" "$keys_from" "/home/$DEPLOY_USER/.ssh/authorized_keys"
+fi
+echo "$DEPLOY_USER ALL=(ALL) NOPASSWD:ALL" >"/etc/sudoers.d/90-$DEPLOY_USER"
+chmod 440 "/etc/sudoers.d/90-$DEPLOY_USER"
+visudo -cq
+
+echo "==> Firewall: SSH, HTTP, HTTPS"
+# Docker's published ports bypass ufw; compose.staging.yaml publishes only 80 and 443 publicly.
+ufw default deny incoming >/dev/null
+ufw default allow outgoing >/dev/null
+ufw allow OpenSSH >/dev/null
+ufw allow 80/tcp >/dev/null
+ufw allow 443/tcp >/dev/null
+ufw allow 443/udp >/dev/null
+ufw --force enable >/dev/null
+
+echo "==> SSH: keys only, no root login"
+# sshd keeps the first value it reads, and sshd_config includes sshd_config.d/*.conf in name order,
+# so this file must sort before cloud-init's 50-cloud-init.conf and any provider file.
+rm -f /etc/ssh/sshd_config.d/90-staging.conf
+cat >/etc/ssh/sshd_config.d/00-staging.conf <<'EOF'
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+EOF
+sshd -t
+# ssh.socket starts ssh.service on demand; reload it only if it runs, else the next login reads the file.
+systemctl try-reload-or-restart ssh
+effective="$(sshd -T | grep -Ei '^(passwordauthentication|kbdinteractiveauthentication|permitrootlogin) ')"
+if [ "$(printf '%s\n' "$effective" | grep -civ ' no$')" != 0 ] || [ "$(printf '%s\n' "$effective" | wc -l)" != 3 ]; then
+    echo "bootstrap: sshd did not take the settings; effective values:" >&2
+    printf '%s\n' "$effective" >&2
+    exit 1
+fi
+
+echo "==> Done. Log in as $DEPLOY_USER@$(hostname -I | awk '{ print $1 }') from now on."

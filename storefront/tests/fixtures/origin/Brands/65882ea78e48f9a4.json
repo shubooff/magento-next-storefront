@@ -1,0 +1,39 @@
+{
+  "operationName": "Brands",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "attributes": [
+      {
+        "attribute_code": "brand",
+        "entity_type": "catalog_product"
+      }
+    ]
+  },
+  "documentHash": "a1cf8971a40323c7",
+  "response": {
+    "data": {
+      "customAttributeMetadataV2": {
+        "items": [
+          {
+            "code": "brand",
+            "options": [
+              {
+                "label": "Northlane",
+                "value": "56"
+              },
+              {
+                "label": "Atelier Vale",
+                "value": "57"
+              },
+              {
+                "label": "Common Thread",
+                "value": "58"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

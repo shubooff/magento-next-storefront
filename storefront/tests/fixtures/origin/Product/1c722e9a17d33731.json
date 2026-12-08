@@ -1,0 +1,357 @@
+{
+  "operationName": "Product",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "urlKey": "leather-tote"
+  },
+  "documentHash": "9f31e2e399a33f45",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "BundleProduct",
+            "uid": "OTI0",
+            "sku": "W-BND-01",
+            "name": "Weekend Capsule Set",
+            "url_key": "weekend-capsule-set",
+            "image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-bnd-01-front-d785d75d.jpg",
+              "label": "Weekend Capsule Set, sand, front view"
+            },
+            "media_gallery": [
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-bnd-01-front-d785d75d.jpg",
+                "label": "Weekend Capsule Set, sand, front view",
+                "position": 1,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-bnd-01-detail-07570111.png",
+                "label": "Weekend Capsule Set, sand, close-up of the fabric",
+                "position": 2,
+                "disabled": false
+              }
+            ],
+            "description": {
+              "html": "<p>Pick a bag, a tee, socks and jewellery. The price follows what you choose.</p>"
+            },
+            "short_description": {
+              "html": "Build your own weekend set."
+            },
+            "meta_title": "Weekend Capsule Set",
+            "meta_description": "Build your own weekend set.",
+            "stock_status": "IN_STOCK",
+            "content_block": null,
+            "categories": [
+              {
+                "uid": "Mw==",
+                "name": "Women",
+                "url_path": "women",
+                "level": 2,
+                "breadcrumbs": null
+              },
+              {
+                "uid": "MjA=",
+                "name": "Accessories",
+                "url_path": "accessories",
+                "level": 2,
+                "breadcrumbs": null
+              }
+            ],
+            "custom_attributesV2": {
+              "items": [
+                {
+                  "code": "brand",
+                  "selected_options": [
+                    {
+                      "label": "Common Thread"
+                    }
+                  ]
+                },
+                {
+                  "code": "season",
+                  "selected_options": [
+                    {
+                      "label": "Spring"
+                    },
+                    {
+                      "label": "Summer"
+                    }
+                  ]
+                },
+                {
+                  "code": "sustainable",
+                  "value": "1"
+                },
+                {
+                  "code": "care",
+                  "value": "See each item."
+                }
+              ]
+            },
+            "items": [
+              {
+                "uid": "YnVuZGxlLzEw",
+                "title": "Bag",
+                "required": true,
+                "type": "select",
+                "position": 1,
+                "options": [
+                  {
+                    "uid": "YnVuZGxlLzEwLzIwLzE=",
+                    "label": "Leather Tote",
+                    "quantity": 1,
+                    "can_change_quantity": false,
+                    "is_default": true,
+                    "position": 1,
+                    "product": {
+                      "sku": "ACC-BAG-01"
+                    }
+                  },
+                  {
+                    "uid": "YnVuZGxlLzEwLzIxLzE=",
+                    "label": "Canvas Weekender",
+                    "quantity": 1,
+                    "can_change_quantity": false,
+                    "is_default": false,
+                    "position": 2,
+                    "product": {
+                      "sku": "ACC-BAG-02"
+                    }
+                  },
+                  {
+                    "uid": "YnVuZGxlLzEwLzIyLzE=",
+                    "label": "Mini Crossbody Bag",
+                    "quantity": 1,
+                    "can_change_quantity": false,
+                    "is_default": false,
+                    "position": 3,
+                    "product": {
+                      "sku": "ACC-BAG-03"
+                    }
+                  }
+                ]
+              },
+              {
+                "uid": "YnVuZGxlLzEx",
+                "title": "Tee",
+                "required": true,
+                "type": "radio",
+                "position": 2,
+                "options": [
+                  {
+                    "uid": "YnVuZGxlLzExLzIzLzE=",
+                    "label": "Capsule Tee, white",
+                    "quantity": 1,
+                    "can_change_quantity": false,
+                    "is_default": true,
+                    "position": 1,
+                    "product": {
+                      "sku": "CMP-TEE-WHT"
+                    }
+                  },
+                  {
+                    "uid": "YnVuZGxlLzExLzI0LzE=",
+                    "label": "Capsule Tee, black",
+                    "quantity": 1,
+                    "can_change_quantity": false,
+                    "is_default": false,
+                    "position": 2,
+                    "product": {
+                      "sku": "CMP-TEE-BLK"
+                    }
+                  }
+                ]
+              },
+              {
+                "uid": "YnVuZGxlLzEy",
+                "title": "Socks",
+                "required": false,
+                "type": "checkbox",
+                "position": 3,
+                "options": [
+                  {
+                    "uid": "YnVuZGxlLzEyLzI1LzI=",
+                    "label": "Merino Hiking Socks",
+                    "quantity": 2,
+                    "can_change_quantity": true,
+                    "is_default": false,
+                    "position": 1,
+                    "product": {
+                      "sku": "ACC-SCK-01"
+                    }
+                  },
+                  {
+                    "uid": "YnVuZGxlLzEyLzI2LzI=",
+                    "label": "Cotton Ankle Socks",
+                    "quantity": 2,
+                    "can_change_quantity": true,
+                    "is_default": false,
+                    "position": 2,
+                    "product": {
+                      "sku": "ACC-SCK-02"
+                    }
+                  }
+                ]
+              },
+              {
+                "uid": "YnVuZGxlLzEz",
+                "title": "Jewellery",
+                "required": false,
+                "type": "multi",
+                "position": 4,
+                "options": [
+                  {
+                    "uid": "YnVuZGxlLzEzLzI3LzE=",
+                    "label": "Arc Earrings",
+                    "quantity": 1,
+                    "can_change_quantity": false,
+                    "is_default": false,
+                    "position": 1,
+                    "product": {
+                      "sku": "ACC-JWL-01"
+                    }
+                  },
+                  {
+                    "uid": "YnVuZGxlLzEzLzI4LzE=",
+                    "label": "Signet Ring",
+                    "quantity": 1,
+                    "can_change_quantity": false,
+                    "is_default": false,
+                    "position": 2,
+                    "product": {
+                      "sku": "ACC-JWL-02"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "__typename": "SimpleProduct",
+            "uid": "MQ==",
+            "sku": "ACC-BAG-01",
+            "name": "Leather Tote",
+            "url_key": "leather-tote",
+            "image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-bag-01-front-0645e300.jpg",
+              "label": "Leather Tote, brown, front view"
+            },
+            "media_gallery": [
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-bag-01-front-0645e300.jpg",
+                "label": "Leather Tote, brown, front view",
+                "position": 1,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-bag-01-back-f4907877.png",
+                "label": "Leather Tote, brown, back view",
+                "position": 2,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-bag-01-detail-42f277f9.png",
+                "label": "Leather Tote, brown, close-up of the fabric",
+                "position": 3,
+                "disabled": false
+              }
+            ],
+            "description": {
+              "html": "<p>The Leather Tote by Northlane, made in leather with a comfortable fit. Designed to be worn often and kept for years.</p><ul><li>Leather</li><li>Designed in-house</li><li>Fictional demo product</li></ul>"
+            },
+            "short_description": {
+              "html": "Leather Tote."
+            },
+            "meta_title": "Leather Tote",
+            "meta_description": "Leather Tote.",
+            "stock_status": "IN_STOCK",
+            "content_block": null,
+            "categories": [
+              {
+                "uid": "MjA=",
+                "name": "Accessories",
+                "url_path": "accessories",
+                "level": 2,
+                "breadcrumbs": null
+              },
+              {
+                "uid": "MjE=",
+                "name": "Bags",
+                "url_path": "accessories/bags",
+                "level": 3,
+                "breadcrumbs": [
+                  {
+                    "category_uid": "MjA=",
+                    "category_name": "Accessories",
+                    "category_url_path": "accessories"
+                  }
+                ]
+              }
+            ],
+            "custom_attributesV2": {
+              "items": [
+                {
+                  "code": "color",
+                  "selected_options": [
+                    {
+                      "label": "Brown"
+                    }
+                  ]
+                },
+                {
+                  "code": "brand",
+                  "selected_options": [
+                    {
+                      "label": "Northlane"
+                    }
+                  ]
+                },
+                {
+                  "code": "material",
+                  "selected_options": [
+                    {
+                      "label": "Leather"
+                    }
+                  ]
+                },
+                {
+                  "code": "season",
+                  "selected_options": [
+                    {
+                      "label": "Spring"
+                    },
+                    {
+                      "label": "Summer"
+                    },
+                    {
+                      "label": "Autumn"
+                    },
+                    {
+                      "label": "Winter"
+                    }
+                  ]
+                },
+                {
+                  "code": "sustainable",
+                  "value": "0"
+                },
+                {
+                  "code": "care",
+                  "value": "Wipe clean. Use a leather conditioner."
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

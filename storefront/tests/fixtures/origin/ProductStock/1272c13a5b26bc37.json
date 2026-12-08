@@ -1,0 +1,146 @@
+{
+  "operationName": "ProductStock",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "W-DRS-01"
+  },
+  "documentHash": "4ab7c3b9ce44f6a1",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "MzU3",
+            "sku": "W-DRS-01",
+            "stock_status": "IN_STOCK",
+            "only_x_left_in_stock": null,
+            "variants": [
+              {
+                "product": {
+                  "uid": "MzQy",
+                  "sku": "W-DRS-01-SAND-XS",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MzQz",
+                  "sku": "W-DRS-01-SAND-S",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MzQ0",
+                  "sku": "W-DRS-01-SAND-M",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MzQ1",
+                  "sku": "W-DRS-01-SAND-L",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MzQ2",
+                  "sku": "W-DRS-01-SAND-XL",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MzQ3",
+                  "sku": "W-DRS-01-OLIVE-XS",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MzQ4",
+                  "sku": "W-DRS-01-OLIVE-S",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": 2
+                }
+              },
+              {
+                "product": {
+                  "uid": "MzQ5",
+                  "sku": "W-DRS-01-OLIVE-M",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MzUw",
+                  "sku": "W-DRS-01-OLIVE-L",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MzUx",
+                  "sku": "W-DRS-01-OLIVE-XL",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MzUy",
+                  "sku": "W-DRS-01-BLACK-XS",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MzUz",
+                  "sku": "W-DRS-01-BLACK-S",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MzU0",
+                  "sku": "W-DRS-01-BLACK-M",
+                  "stock_status": "OUT_OF_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MzU1",
+                  "sku": "W-DRS-01-BLACK-L",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "MzU2",
+                  "sku": "W-DRS-01-BLACK-XL",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

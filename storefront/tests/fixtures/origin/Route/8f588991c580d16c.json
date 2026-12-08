@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "tiered-maxi-dress"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "ConfigurableProduct",
+        "type": "PRODUCT",
+        "relative_url": "tiered-maxi-dress",
+        "redirect_code": 0,
+        "uid": "NDAx",
+        "sku": "W-DRS-05",
+        "url_key": "tiered-maxi-dress"
+      }
+    }
+  }
+}

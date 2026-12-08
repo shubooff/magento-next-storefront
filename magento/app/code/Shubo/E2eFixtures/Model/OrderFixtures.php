@@ -1,0 +1,194 @@
+<?php
+declare(strict_types=1);
+
+namespace Shubo\E2eFixtures\Model;
+
+use Magento\Catalog\Api\ProductRepositoryInterface;
+use Magento\Customer\Api\CustomerRepositoryInterface;
+use Magento\Directory\Model\RegionFactory;
+use Magento\Framework\Api\SearchCriteriaBuilder;
+use Magento\Framework\DataObject;
+use Magento\Framework\Exception\LocalizedException;
+use Magento\Framework\Exception\NoSuchEntityException;
+use Magento\Quote\Api\CartManagementInterface;
+use Magento\Quote\Api\CartRepositoryInterface;
+use Magento\Quote\Api\Data\CartInterface;
+use Magento\Quote\Model\Quote;
+use Magento\Quote\Model\QuoteFactory;
+use Magento\Sales\Api\Data\OrderInterface;
+use Magento\Sales\Api\Data\ShipmentTrackCreationInterfaceFactory;
+use Magento\Sales\Api\InvoiceOrderInterface;
+use Magento\Sales\Api\OrderRepositoryInterface;
+use Magento\Sales\Api\ShipOrderInterface;
+use Magento\Store\Model\StoreManagerInterface;
+
+/**
+ * The account's orders (P5-4, spec 05 section 5): a placed, invoiced and shipped order with a tracking number. The
+ * first fixture customer has one from the install; a test places one for a customer it registered through the
+ * control route, so a test that reorders or reads an order never shares it. Every such order carries the marker in
+ * `ext_order_id`, which is how the install finds it and how `--remove` deletes them. Payment is Check / Money order
+ * and shipping Flat rate, both on in a fresh Magento; placing an order sends Magento's own e-mails to the mail catcher.
+ */
+class OrderFixtures
+{
+    public const MARKER = 'e2e-order';
+
+    /** The fixture customer whose order the install places. */
+    public const CUSTOMER = 'e2e-customer-1@example.com';
+
+    /** SKU => quantity. */
+    public const LINES = ['E2E-SIMPLE' => 1, 'E2E-PART-A' => 2];
+
+    public const TRACK = ['carrier' => 'custom', 'title' => 'E2E Carrier', 'number' => '1Z999AA10123456784'];
+
+    private const ADDRESS = [
+        'street' => '24 Harbour Street',
+        'city' => 'Portland',
+        'region' => 'OR',
+        'postcode' => '97204',
+        'country_id' => 'US',
+        'telephone' => '5035550100',
+    ];
+
+    /** The quote this request is placing an order from, while it does (FixtureOrderQuoteAccess). */
+    private ?int $placing = null;
+
+    public function __construct(
+        private readonly StoreManagerInterface $storeManager,
+        private readonly CustomerRepositoryInterface $customerRepository,
+        private readonly ProductRepositoryInterface $productRepository,
+        private readonly QuoteFactory $quoteFactory,
+        private readonly CartRepositoryInterface $cartRepository,
+        private readonly CartManagementInterface $cartManagement,
+        private readonly OrderRepositoryInterface $orderRepository,
+        private readonly SearchCriteriaBuilder $searchCriteria,
+        private readonly InvoiceOrderInterface $invoiceOrder,
+        private readonly ShipOrderInterface $shipOrder,
+        private readonly ShipmentTrackCreationInterfaceFactory $trackFactory,
+        private readonly RegionFactory $regionFactory
+    ) {
+    }
+
+    /**
+     * @param array<string, array<string, int>> $counts
+     * @return array<string, array<string, int>>
+     */
+    public function install(array $counts): array
+    {
+        $outcome = $this->orders(self::CUSTOMER) === [] ? 'created' : 'unchanged';
+        if ($outcome === 'created') {
+            $this->place(self::CUSTOMER);
+        }
+        $counts['order'][$outcome] = ($counts['order'][$outcome] ?? 0) + 1;
+        return $counts;
+    }
+
+    /**
+     * Places, invoices and ships an order for a test customer (an address `e2e-…@example.com`). Answers its number.
+     *
+     * @throws NoSuchEntityException for an address that is not a test customer's, or has no account
+     */
+    public function place(string $email): string
+    {
+        if (!CartLifecycle::isTestAddress($email)) {
+            throw new NoSuchEntityException(__('Not a test customer.'));
+        }
+        $store = $this->storeManager->getStore('default');
+        $storeId = (int) $store->getId();
+        $customer = $this->customerRepository->get($email, (int) $store->getWebsiteId());
+        /** @var Quote $quote */
+        $quote = $this->quoteFactory->create();
+        $quote->setStore($store);
+        $quote->setStoreId($storeId);
+        $quote->assignCustomer($customer);
+        foreach (self::LINES as $sku => $qty) {
+            $product = $this->productRepository->get($sku, false, $storeId, true);
+            $item = $quote->addProduct($product, new DataObject(['qty' => $qty]));
+            if (is_string($item)) {
+                throw new LocalizedException(__('Order fixture: %1', $item));
+            }
+        }
+        $address = self::ADDRESS;
+        $region = $this->regionFactory->create()->loadByCode($address['region'], $address['country_id']);
+        $address = [
+            'firstname' => $customer->getFirstname(),
+            'lastname' => $customer->getLastname(),
+            'street' => [$address['street']],
+            'city' => $address['city'],
+            'region_id' => (int) $region->getId(),
+            'region' => (string) $region->getName(),
+            'postcode' => $address['postcode'],
+            'country_id' => $address['country_id'],
+            'telephone' => $address['telephone'],
+        ];
+        $quote->getBillingAddress()->addData($address);
+        $shipping = $quote->getShippingAddress()->addData($address);
+        $shipping->setCollectShippingRates(true)->collectShippingRates()->setShippingMethod('flatrate_flatrate');
+        $quote->setPaymentMethod('checkmo');
+        $quote->setInventoryProcessed(false);
+        $quote->collectTotals();
+        try {
+            return $this->submit($quote);
+        } finally {
+            $this->placing = null;
+        }
+    }
+
+    /** Whether this request is placing a fixture order from that quote. */
+    public function isPlacing(CartInterface $quote): bool
+    {
+        return $this->placing !== null && (int) $quote->getId() === $this->placing;
+    }
+
+    private function submit(Quote $quote): string
+    {
+        // The quote has no ID before its first save: the access check lets a new quote through.
+        $this->placing = 0;
+        // The payment reads the quote's store, which it has only once the quote is saved.
+        $this->cartRepository->save($quote);
+        $this->placing = (int) $quote->getId();
+        $quote = $this->cartRepository->get((int) $quote->getId());
+        $quote->getPayment()->importData(['method' => 'checkmo']);
+        $quote->collectTotals();
+        $this->cartRepository->save($quote);
+        $order = $this->cartManagement->submit($quote);
+        if (!$order instanceof OrderInterface) {
+            throw new LocalizedException(__('Order fixture: Magento placed no order.'));
+        }
+        $order->setExtOrderId(self::MARKER);
+        $this->orderRepository->save($order);
+        $orderId = (int) $order->getEntityId();
+        $this->invoiceOrder->execute($orderId, true);
+        $track = $this->trackFactory->create()
+            ->setCarrierCode(self::TRACK['carrier'])
+            ->setTitle(self::TRACK['title'])
+            ->setTrackNumber(self::TRACK['number']);
+        $this->shipOrder->execute($orderId, [], false, false, null, [$track]);
+        return (string) $order->getIncrementId();
+    }
+
+    /** Deletes every order the fixtures or the tests placed. Answers how many. */
+    public function remove(): int
+    {
+        $orders = $this->orderRepository->getList(
+            $this->searchCriteria->addFilter('ext_order_id', self::MARKER)->create()
+        )->getItems();
+        foreach ($orders as $order) {
+            $this->orderRepository->delete($order);
+        }
+        return count($orders);
+    }
+
+    /**
+     * @return OrderInterface[] the marked orders of a customer
+     */
+    private function orders(string $email): array
+    {
+        return array_values($this->orderRepository->getList(
+            $this->searchCriteria
+                ->addFilter('ext_order_id', self::MARKER)
+                ->addFilter('customer_email', $email)
+                ->create()
+        )->getItems());
+    }
+}

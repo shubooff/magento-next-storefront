@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cart page</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="nl-tokens.css">
+<link rel="stylesheet" href="ds/northloom/components/bundle.css">
+<script src="ds/northloom/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400..700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wf {{notesClass}}" data-theme="{{theme}}" style="width: 100%; min-height: 100%; background: var(--background); color: var(--foreground);">
+<dc-import name="Header" notes="{{notes}}" cart-count="{{count}}" hint-size="100%,100px"></dc-import>
+<main class="wf-page" style="display: flex; flex-direction: column; gap: 24px; padding-block: 32px 64px;">
+<h1 class="heading h-page" style="margin: 0; font-size: 44px; line-height: 48px;">Cart</h1>
+
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px; align-items: flex-start; padding: 40px 24px; border: 1px solid var(--border); background: var(--card);">
+<x-import component-from-global-scope="NorthLoom.Icon" name="shopping-bag" size="{{s24}}"></x-import>
+<h2 class="heading" style="margin: 0; font-size: 24px; line-height: 30px;">Your cart is empty.</h2>
+<p class="wf-muted" style="margin: 0;">Have an account? <a href="#" class="wf-link">Sign in</a> to see items you added before.</p>
+<ul class="wf-list" style="display: flex; flex-wrap: wrap; gap: 8px;">
+<sc-for list="{{tops}}" as="t" hint-placeholder-count="4"><li><a href="#" class="nl-btn nl-btn--outline nl-btn--size-sm"><span class="nl-btn-label">{{t}}</span></a></li></sc-for>
+</ul>
+<span class="wf-tag">Also where /checkout sends a visitor without a cart (spec 06 §2)</span>
+</div>
+<section style="display: flex; flex-direction: column; gap: 16px;">
+<h2 class="heading" style="margin: 0; font-size: 24px; line-height: 30px;">New in</h2>
+<div class="nl-cards cols-4">
+<sc-for list="{{rail}}" as="c" hint-placeholder-count="4">
+<x-import component-from-global-scope="NorthLoom.ProductCard" name="{{c.name}}" href="#" attributes="{{c.attrs}}" price="{{c.price}}" image-caption="4:5 · DS-4"></x-import>
+</sc-for>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{filled}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; gap: 32px 48px; align-items: flex-start;">
+<div style="flex: 1 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 0;">
+<div role="alert" style="display: flex; gap: 8px; align-items: flex-start; margin-bottom: 12px; padding: 10px 12px; border-radius: var(--radius); background: color-mix(in oklab, var(--warning) 10%, var(--background)); color: var(--warning); font-size: 13px; line-height: 18px;">
+<x-import component-from-global-scope="NorthLoom.Icon" name="triangle-alert"></x-import><span>Some items changed since you added them. Check the marked line before checkout.</span>
+</div>
+<ul class="wf-list" style="border-top: 1px solid var(--border);">
+<sc-for list="{{lines}}" as="l" hint-placeholder-count="3">
+<li style="display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; padding-block: 18px; border-bottom: 1px solid var(--border);">
+<div class="wf-img" style="aspect-ratio: 4 / 5;"></div>
+<div style="display: flex; flex-direction: column; gap: 8px; min-width: 0;">
+<div style="display: flex; gap: 12px; align-items: flex-start;">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;">
+<a href="#" style="font-weight: 500; text-decoration: none; overflow-wrap: anywhere;">{{l.name}}</a>
+<span class="wf-muted" style="font-size: 12px; line-height: 16px;">{{l.options}} · <span class="figure">{{l.unit}}</span> each</span>
+</div>
+<span class="figure" style="font-weight: 500; white-space: nowrap;">{{l.total}}</span>
+</div>
+<sc-if value="{{l.warn}}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin: 0; display: flex; gap: 6px; align-items: flex-start; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--destructive);"><x-import component-from-global-scope="NorthLoom.Icon" name="circle-alert" size="{{s14}}"></x-import><span>{{l.warn}}</span></p>
+</sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center;">
+<x-import component-from-global-scope="NorthLoom.QuantityStepper" label="Quantity of {{l.name}}" decrease-label="Decrease quantity" increase-label="Increase quantity" default-value="{{l.qty}}"></x-import>
+<sc-if value="{{l.edit}}" hint-placeholder-val="{{ false }}"><a href="#" class="wf-link" style="font-size: 13px;">Change colour or size</a></sc-if>
+<a href="#" class="wf-link" style="font-size: 13px; margin-left: auto;">Remove</a>
+</div>
+</div>
+</li>
+</sc-for>
+</ul>
+<span class="wf-tag" style="margin-top: 12px;">"Change colour or size" goes back to the product page with the line's choice; editing it in place is not specified (open question)</span>
+</div>
+
+<aside aria-labelledby="sum-title" style="flex: 0 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 20px; border: 1px solid var(--border); background: var(--card);">
+<h2 id="sum-title" class="heading" style="margin: 0; font-size: 20px; line-height: 28px;">Summary</h2>
+<div style="display: flex; flex-direction: column; gap: 8px;">
+<label for="coupon" style="font-weight: 500;">Discount code</label>
+<div style="display: flex; gap: 8px;">
+<input id="coupon" class="nl-input" value="{{couponValue}}" aria-invalid="{{couponInvalid}}" aria-describedby="coupon-msg" style="flex: 1; max-width: none;">
+<x-import component-from-global-scope="NorthLoom.Button" variant="secondary">Apply</x-import>
+</div>
+<sc-if value="{{couponError}}" hint-placeholder-val="{{ false }}">
+<p id="coupon-msg" style="margin: 0; display: flex; gap: 6px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--destructive);"><x-import component-from-global-scope="NorthLoom.Icon" name="circle-alert" size="{{s14}}"></x-import><span>The coupon code "[EXPIRED CODE]" is not valid.</span></p>
+</sc-if>
+<sc-if value="{{couponApplied}}" hint-placeholder-val="{{ true }}">
+<div id="coupon-msg" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;"><x-import component-from-global-scope="NorthLoom.FilterChip" name="Code" value="WELCOME10" remove-label="Remove discount code WELCOME10"></x-import><span class="wf-muted" style="font-size: 12px;">10 % off applied</span></div>
+</sc-if>
+</div>
+<dl style="margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 6px 16px;">
+<dt>Subtotal</dt><dd class="figure" style="margin: 0; text-align: right;">$244.00</dd>
+<sc-if value="{{couponApplied}}" hint-placeholder-val="{{ true }}"><dt>Discount (WELCOME10)</dt><dd class="figure" style="margin: 0; text-align: right;">−$24.40</dd></sc-if>
+<dt class="wf-muted">Shipping</dt><dd class="wf-muted" style="margin: 0; text-align: right;">Calculated at checkout</dd>
+<dt style="font-weight: 600; padding-top: 8px; border-top: 1px solid var(--border);">Total</dt><dd class="figure" style="margin: 0; padding-top: 8px; border-top: 1px solid var(--border); text-align: right; font-size: 20px; line-height: 24px; font-weight: 500;">{{total}}</dd>
+</dl>
+<div style="display: flex; gap: 8px; align-items: center; color: var(--success); font-size: 13px; line-height: 18px;"><x-import component-from-global-scope="NorthLoom.Icon" name="circle-check"></x-import><span>Your order ships free.</span></div>
+<x-import component-from-global-scope="NorthLoom.Button" size="lg" disabled="{{yes}}">Checkout</x-import>
+<p class="wf-muted" style="margin: 0; font-size: 12px; line-height: 16px;">Checkout is available once the marked line is fixed.</p>
+<span class="wf-tag">"Ships free" is Magento's free-shipping rule, shown only when the cart reports it; the storefront never compares totals itself (open question)</span>
+</aside>
+</div>
+</sc-if>
+</main>
+<dc-import name="Footer" notes="{{notes}}" hint-size="100%,400px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"state":{"editor":"enum","options":["filled","coupon-error","empty"],"default":"filled"},"notes":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const notes = this.props.notes ?? true;
+    const st = this.props.state ?? 'filled';
+    const err = st === 'coupon-error';
+    return {
+      theme: this.props.theme ?? 'light', notes, notesClass: notes ? '' : 'wf-hide-notes', yes: true, s14: 14, s24: 24,
+      empty: st === 'empty', filled: st !== 'empty', count: st === 'empty' ? 0 : 4,
+      couponError: err, couponApplied: !err, couponInvalid: err ? 'true' : undefined, couponValue: err ? '[EXPIRED CODE]' : '',
+      total: err ? '$244.00' : '$219.60',
+      lines: [
+        { name: 'Linen Wrap Dress', options: 'Colour: Olive · Size: S', unit: '$129.00', qty: 1, total: '$129.00', edit: true, warn: '' },
+        { name: 'Wool Mini Skirt', options: 'Colour: Charcoal · Size: M', unit: '$79.00', qty: 1, total: '$79.00', edit: true, warn: '' },
+        { name: 'Merino Hiking Socks', options: 'One size', unit: '$18.00', qty: 2, total: '$36.00', edit: false, warn: 'Only 1 left. Lower the quantity to 1 to check out.' }
+      ],
+      tops: ['Women', 'Men', 'Accessories', 'New In'],
+      rail: [
+        { name: 'Linen Chore Jacket', attrs: ['Linen', 'Relaxed fit'], price: { prefix: 'From', price: '$111.20' } },
+        { name: 'Wool Mini Skirt', attrs: ['Wool', 'Slim fit'], price: { price: '$79.00' } },
+        { name: 'Strappy Sandals', attrs: ['Leather'], price: { price: '$119.00' } },
+        { name: 'Smock Mini Dress', attrs: ['Cotton', 'Oversized fit'], price: { price: '$59.00' } }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

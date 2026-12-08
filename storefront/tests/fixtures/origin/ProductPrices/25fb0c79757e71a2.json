@@ -1,0 +1,101 @@
+{
+  "operationName": "ProductPrices",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "ACC-SCK-SET"
+  },
+  "documentHash": "cc47a3f685d2a51e",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "GroupedProduct",
+            "uid": "OTIy",
+            "sku": "ACC-SCK-SET",
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 12
+                },
+                "final_price": {
+                  "value": 12
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 12
+                }
+              }
+            },
+            "price_tiers": [],
+            "items": [
+              {
+                "product": {
+                  "uid": "NA==",
+                  "sku": "ACC-SCK-01",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 18
+                      },
+                      "final_price": {
+                        "value": 18
+                      }
+                    }
+                  },
+                  "price_tiers": [
+                    {
+                      "quantity": 3,
+                      "final_price": {
+                        "value": 15.3
+                      },
+                      "discount": {
+                        "percent_off": 15
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "product": {
+                  "uid": "NQ==",
+                  "sku": "ACC-SCK-02",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 12
+                      },
+                      "final_price": {
+                        "value": 12
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "uid": "Ng==",
+                  "sku": "ACC-SCK-03",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 14
+                      },
+                      "final_price": {
+                        "value": 14
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

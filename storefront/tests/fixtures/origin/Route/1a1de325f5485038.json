@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "accessories/socks"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "CategoryTree",
+        "type": "CATEGORY",
+        "relative_url": "accessories/socks",
+        "redirect_code": 0,
+        "uid": "MjQ=",
+        "url_key": "socks",
+        "url_path": "accessories/socks"
+      }
+    }
+  }
+}

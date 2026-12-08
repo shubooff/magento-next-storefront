@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "e2e-download"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "DownloadableProduct",
+        "type": "PRODUCT",
+        "relative_url": "e2e-download",
+        "redirect_code": 0,
+        "uid": "OTI4",
+        "sku": "E2E-DOWNLOAD",
+        "url_key": "e2e-download"
+      }
+    }
+  }
+}

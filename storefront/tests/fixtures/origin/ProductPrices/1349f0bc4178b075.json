@@ -1,0 +1,120 @@
+{
+  "operationName": "ProductPrices",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "W-SKT-02"
+  },
+  "documentHash": "cc47a3f685d2a51e",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "ODQ3",
+            "sku": "W-SKT-02",
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 69
+                },
+                "final_price": {
+                  "value": 69
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 69
+                }
+              }
+            },
+            "price_tiers": [],
+            "variants": [
+              {
+                "product": {
+                  "sku": "W-SKT-02-DENIM-BLUE-XS",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 69
+                      },
+                      "final_price": {
+                        "value": 69
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-SKT-02-DENIM-BLUE-S",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 69
+                      },
+                      "final_price": {
+                        "value": 69
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-SKT-02-DENIM-BLUE-M",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 69
+                      },
+                      "final_price": {
+                        "value": 69
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-SKT-02-DENIM-BLUE-L",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 69
+                      },
+                      "final_price": {
+                        "value": 69
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-SKT-02-DENIM-BLUE-XL",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 69
+                      },
+                      "final_price": {
+                        "value": 69
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

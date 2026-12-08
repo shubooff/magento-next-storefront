@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Customer e-mail</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="nl-tokens.css">
+<link rel="stylesheet" href="ds/northloom/components/bundle.css">
+<script src="ds/northloom/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400..700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wf {{notesClass}}" data-theme="light" style="width: 100%; min-height: 100%; padding: {{outerPad}}; background: var(--muted); color: var(--foreground);">
+<div style="max-width: 600px; margin-inline: auto; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--border);">
+<div style="display: flex; align-items: center; justify-content: center; padding: 24px; border-bottom: 1px solid var(--border);">
+<x-import component-from-global-scope="NorthLoom.Wordmark" size="sm"></x-import>
+</div>
+<p class="wf-muted" style="margin: 0; padding: 8px 24px 0; font-size: 12px; line-height: 16px;">Subject: {{subject}}</p>
+<div style="display: flex; flex-direction: column; gap: 16px; padding: 20px 24px 28px;">
+<h1 class="heading" style="margin: 0; font-size: 28px; line-height: 34px;">{{title}}</h1>
+<p style="margin: 0; font-size: 15px; line-height: 22px;">{{intro}}</p>
+<sc-if value="{{hasNumber}}" hint-placeholder-val="{{ true }}">
+<p style="margin: 0;">Order <span class="figure" style="font-weight: 500;">[000000042]</span> · <span class="figure">[22 Nov 2026]</span></p>
+</sc-if>
+<sc-if value="{{hasTracking}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 14px; border: 1px solid var(--border);">
+<span class="wf-muted" style="font-size: 12px;">[Carrier title]</span>
+<span class="figure" style="font-size: 16px; font-weight: 500;">[1Z 999 AA1 01 2345 6784]</span>
+</div>
+</sc-if>
+<sc-if value="{{hasCta}}" hint-placeholder-val="{{ true }}">
+<a href="#" class="nl-btn nl-btn--default nl-btn--size-lg" style="align-self: flex-start;"><span class="nl-btn-label">{{cta}}</span></a>
+<p class="wf-muted" style="margin: 0; font-size: 12px; line-height: 16px;">Button not working? Copy this link: <span class="figure" style="overflow-wrap: anywhere;">{{link}}</span></p>
+</sc-if>
+<sc-if value="{{hasBank}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 14px; border: 1px solid var(--border); background: var(--muted);">
+<span style="font-weight: 600;">Pay by bank transfer</span>
+<span class="wf-muted">[Bank transfer instructions from Magento's payment settings: account holder, IBAN, reference = the order number]</span>
+</div>
+</sc-if>
+<sc-if value="{{hasItems}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column;">
+<sc-for list="{{lines}}" as="l" hint-placeholder-count="3">
+<div style="display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; padding-block: 12px; border-bottom: 1px solid var(--border);">
+<div class="wf-img" style="aspect-ratio: 4 / 5;"></div>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;"><span style="font-weight: 500;">{{l.name}}</span><span class="wf-muted" style="font-size: 12px; line-height: 16px;">{{l.options}} · Qty <span class="figure">{{l.qty}}</span></span></div>
+<span class="figure">{{l.total}}</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{hasTotals}}" hint-placeholder-val="{{ true }}">
+<dl style="margin: 0; margin-left: auto; width: 100%; max-width: 280px; display: grid; grid-template-columns: 1fr auto; gap: 4px 16px;">
+<sc-for list="{{totals}}" as="t" hint-placeholder-count="4"><dt style="{{t.style}}">{{t.l}}</dt><dd class="figure" style="margin: 0; text-align: right; {{t.style}}">{{t.v}}</dd></sc-for>
+</dl>
+</sc-if>
+<sc-if value="{{hasAddresses}}" hint-placeholder-val="{{ true }}">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; padding-top: 8px; border-top: 1px solid var(--border);">
+<div><p style="margin: 0 0 4px; font-weight: 600; font-size: 13px;">Shipping to</p><p class="wf-muted" style="margin: 0; font-size: 13px; line-height: 18px;">Anna Berg<br>24 Harbour Street<br>Portland, OR 97204<br>United States</p></div>
+<div><p style="margin: 0 0 4px; font-weight: 600; font-size: 13px;">Delivery and payment</p><p class="wf-muted" style="margin: 0; font-size: 13px; line-height: 18px;">Free shipping<br>{{payment}}</p></div>
+</div>
+</sc-if>
+<sc-if value="{{hasOutro}}" hint-placeholder-val="{{ true }}"><p class="wf-muted" style="margin: 0; font-size: 13px; line-height: 18px;">{{outro}}</p></sc-if>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 20px 24px; border-top: 1px solid var(--border); background: var(--background); font-size: 12px; line-height: 16px;">
+<div style="display: flex; flex-wrap: wrap; gap: 4px 16px;"><a href="#" class="wf-link">Your account</a><a href="#" class="wf-link">Customer service</a><a href="#" class="wf-link">Find a guest order</a></div>
+<p class="wf-muted" style="margin: 0;">North Loom · [Shop address] · [Shop email]</p>
+<p class="wf-muted" style="margin: 0;">{{why}}</p>
+<sc-if value="{{hasUnsub}}" hint-placeholder-val="{{ false }}"><a href="#" class="wf-link">Unsubscribe</a></sc-if>
+</div>
+</div>
+<span class="wf-tag" style="display: flex; margin: 12px auto 0; max-width: 600px;">{{tag}}</span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"kind":{"editor":"enum","options":["order","shipment","welcome","confirm","reset","refund","newsletter"],"default":"order"},"pad":{"editor":"int","default":24,"min":0,"max":48,"unit":"px"},"notes":{"editor":"boolean","default":true},"$preview":{"width":648,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const notes = this.props.notes ?? true;
+    const k = this.props.kind ?? 'order';
+    const lines = [
+      { name: 'Linen Wrap Dress', options: 'Olive · S', qty: '1', total: '$129.00' },
+      { name: 'Wool Mini Skirt', options: 'Charcoal · M', qty: '1', total: '$79.00' },
+      { name: 'Merino Hiking Socks', options: 'One size', qty: '2', total: '$36.00' }
+    ];
+    const strong = 'font-weight: 600; padding-top: 6px; border-top: 1px solid var(--border);';
+    const T = {
+      order: { subject: 'Your North Loom order [000000042]', title: 'Thanks for your order, Anna.', intro: 'We have your order and will let you know when it ships.', cta: 'View your order', link: 'https://[shop]/sales/guest/view?…', payment: 'Bank transfer', bank: true, items: true, totals: true, addresses: true, number: true, outro: 'Questions? Reply to this email or write to [shop email].', why: 'You get this email because you placed an order at North Loom.', tag: 'Magento\'s "New order" email, restyled (sent by Magento, not the storefront). Links point to the storefront paths of spec 05 §3; a guest\'s link opens the guest order lookup',
+        totalRows: [['Subtotal', '$244.00'], ['Discount (WELCOME10)', '−$24.40'], ['Shipping', '$0.00'], ['Total', '$219.60', true]] },
+      shipment: { subject: 'Your order [000000042] is on its way', title: 'Your order is on its way.', intro: 'These items have shipped. Track the parcel with the number below.', cta: 'Track your parcel', link: 'https://[shop]/shipping/tracking/popup?hash=…', payment: 'Bank transfer', tracking: true, items: true, number: true, outro: 'Items not listed here ship separately.', why: 'You get this email because you placed an order at North Loom.', tag: 'Magento\'s "Shipment" email. The tracking link opens /shipping/tracking/popup (shipmentTrackingByHash, P5-11)' },
+      welcome: { subject: 'Welcome to North Loom', title: 'Welcome, Anna.', intro: 'Your account is ready. Sign in to follow your orders, save addresses and check out faster.', cta: 'Sign in', link: 'https://[shop]/sign-in', outro: 'If you did not create this account, write to [shop email].', why: 'You get this email because an account was created with this address.', tag: 'Magento\'s "New account" email. When an admin creates the account, the button sets a password instead (/customer/account/createPassword)' },
+      confirm: { subject: 'Confirm your email for North Loom', title: 'Confirm your email.', intro: 'One step left: confirm this address to finish creating your account.', cta: 'Confirm email', link: 'https://[shop]/customer/account/confirm?…', outro: 'The link works once. If it expired, register again or ask us for a new one.', why: 'You get this email because someone registered with this address.', tag: 'Only when Magento\'s account confirmation is on. The link calls confirmEmail, then goes to sign-in (spec 05 §3)' },
+      reset: { subject: 'Reset your North Loom password', title: 'Reset your password.', intro: 'We received a request to reset the password for this account.', cta: 'Set a new password', link: 'https://[shop]/customer/account/createPassword?…', outro: 'Didn\'t ask for this? Ignore this email; your password stays the same. The link expires in [1 day].', why: 'You get this email because a password reset was requested for this address.', tag: 'Magento\'s "Forgot password" email; the link opens the storefront\'s new-password page' },
+      refund: { subject: 'Refund for order [000000027]', title: 'We have refunded your payment.', intro: 'A refund was issued for the items below. It reaches your account in [3–5 working days], depending on your bank.', cta: 'View your order', link: 'https://[shop]/account/orders/…', payment: 'Card', items: true, totals: true, number: true, outro: '', why: 'You get this email because you placed an order at North Loom.', tag: 'Magento\'s "Credit memo" email. Order updates and cancellations use the same simple layout',
+        totalRows: [['Refunded subtotal', '[$89.00]'], ['Refunded shipping', '[$0.00]'], ['Total refunded', '[$89.00]', true]] },
+      newsletter: { subject: 'Confirm your newsletter subscription', title: 'Confirm your subscription.', intro: 'Tap the button to start getting news about new arrivals and offers.', cta: 'Confirm subscription', link: 'https://[shop]/newsletter/subscriber/confirm?…', outro: '', why: 'You get this email because this address was entered in our newsletter form.', unsub: true, tag: 'Magento\'s newsletter confirmation; confirm and unsubscribe links use the mutations P4-5 adds (spec 05 §3)' }
+    }[k];
+    const isOrderLines = k === 'refund' ? [{ name: 'Fine-knit Polo', options: 'Rust · M', qty: '1', total: '[$89.00]' }] : (k === 'shipment' ? lines.slice(0, 2) : lines);
+    return {
+      notes, notesClass: notes ? '' : 'wf-hide-notes',
+      outerPad: (this.props.pad ?? 24) + 'px',
+      subject: T.subject, title: T.title, intro: T.intro, cta: T.cta, link: T.link, payment: T.payment || '', why: T.why, tag: T.tag,
+      outro: T.outro, hasOutro: Boolean(T.outro),
+      hasCta: Boolean(T.cta), hasBank: Boolean(T.bank), hasItems: Boolean(T.items), hasTotals: Boolean(T.totals), hasAddresses: Boolean(T.addresses),
+      hasNumber: Boolean(T.number), hasTracking: Boolean(T.tracking), hasUnsub: Boolean(T.unsub),
+      lines: isOrderLines,
+      totals: (T.totalRows || []).map((r) => ({ l: r[0], v: r[1], style: r[2] ? strong : '' }))
+    };
+  }
+}
+</script>
+</body>
+</html>

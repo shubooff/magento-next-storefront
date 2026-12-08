@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cart drawer</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="nl-tokens.css">
+<link rel="stylesheet" href="ds/northloom/components/bundle.css">
+<script src="ds/northloom/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400..700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wf {{notesClass}}" data-theme="{{theme}}" style="position: relative; width: 100%; height: {{vh}}; overflow: hidden; background: var(--background); color: var(--foreground);">
+<div aria-hidden="true" style="position: absolute; inset: 0; overflow: hidden;">
+<dc-import name="Product" theme="{{theme}}" notes="{{no}}" hint-size="100%,2800px"></dc-import>
+</div>
+<div aria-hidden="true" style="position: absolute; inset: 0; background: var(--overlay);"></div>
+
+<div role="dialog" aria-modal="true" aria-labelledby="cart-title" style="position: absolute; top: 0; right: 0; bottom: 0; width: 100%; max-width: 440px; display: flex; flex-direction: column; background: var(--popover); color: var(--popover-foreground); box-shadow: var(--shadow-lg);">
+<div style="display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--border);">
+<h2 id="cart-title" class="heading" style="margin: 0; font-size: 20px; line-height: 28px;">Your cart</h2>
+<span class="wf-muted figure" style="font-size: 13px;">{{countLabel}}</span>
+<x-import component-from-global-scope="NorthLoom.Button" variant="ghost" size="icon" icon="x" aria-label="Close cart" style="margin-left: auto;"></x-import>
+</div>
+
+<sc-if value="{{hasLines}}" hint-placeholder-val="{{ true }}">
+<div style="flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column;">
+<sc-if value="{{added}}" hint-placeholder-val="{{ true }}">
+<div role="status" style="display: flex; gap: 8px; align-items: center; margin: 12px 16px 0; padding: 8px 10px; border-radius: var(--radius); background: color-mix(in oklab, var(--success) 10%, var(--popover)); color: var(--success); font-size: 13px; line-height: 18px;">
+<x-import component-from-global-scope="NorthLoom.Icon" name="circle-check"></x-import><span>Added to cart: Linen Wrap Dress, Olive, S</span>
+</div>
+</sc-if>
+<ul class="wf-list" style="padding: 0 16px;">
+<sc-for list="{{lines}}" as="l" hint-placeholder-count="3">
+<li style="display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding-block: 16px; border-bottom: 1px solid var(--border); opacity: {{l.opacity}}; background: {{l.bg}}; margin-inline: -16px; padding-inline: 16px;">
+<div class="wf-img" style="aspect-ratio: 4 / 5;"></div>
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0;">
+<div style="display: flex; gap: 8px; align-items: flex-start;">
+<a href="#" style="flex: 1; min-width: 0; font-weight: 500; text-decoration: none; overflow-wrap: anywhere;">{{l.name}}</a>
+<span class="figure" style="font-size: 14px; line-height: 20px; font-weight: 500; white-space: nowrap;">{{l.total}}</span>
+</div>
+<p class="wf-muted" style="margin: 0; font-size: 12px; line-height: 16px;">{{l.options}} · <span class="figure">{{l.unit}}</span> each</p>
+<sc-if value="{{l.error}}" hint-placeholder-val="{{ false }}">
+<p role="alert" style="margin: 0; display: flex; gap: 6px; align-items: flex-start; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--destructive);"><x-import component-from-global-scope="NorthLoom.Icon" name="circle-alert" size="{{s14}}"></x-import><span>{{l.error}}</span></p>
+</sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;">
+<x-import component-from-global-scope="NorthLoom.QuantityStepper" label="Quantity of {{l.name}}" decrease-label="Decrease quantity" increase-label="Increase quantity" default-value="{{l.qty}}"></x-import>
+<sc-if value="{{l.pending}}" hint-placeholder-val="{{ false }}"><x-import component-from-global-scope="NorthLoom.Spinner" label="Updating"></x-import></sc-if>
+<x-import component-from-global-scope="NorthLoom.Button" variant="ghost" size="sm" aria-label="Remove {{l.name}}">Remove</x-import>
+</div>
+</div>
+</li>
+</sc-for>
+</ul>
+<details style="margin: 12px 16px 0;">
+<summary style="cursor: pointer; font-weight: 500; padding-block: 4px;">Discount code</summary>
+</details>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 16px 0;">
+<x-import component-from-global-scope="NorthLoom.FilterChip" name="Code" value="WELCOME10" remove-label="Remove discount code WELCOME10"></x-import>
+<span class="wf-tag">Coupon field opens on click</span>
+<span class="wf-tag">The added line is highlighted for a moment; the drawer opened optimistically (useOptimistic)</span>
+</div>
+</div>
+
+<div style="border-top: 1px solid var(--border); padding: 16px; display: flex; flex-direction: column; gap: 12px; background: var(--popover);">
+<dl style="margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 6px 16px;">
+<dt>Subtotal</dt><dd class="figure" style="margin: 0; text-align: right;">{{subtotal}}</dd>
+<dt>Discount (WELCOME10)</dt><dd class="figure" style="margin: 0; text-align: right;">{{discount}}</dd>
+<dt class="wf-muted">Shipping</dt><dd class="wf-muted" style="margin: 0; text-align: right;">Calculated at checkout</dd>
+<dt style="font-weight: 600; padding-top: 6px; border-top: 1px solid var(--border);">Total</dt><dd class="figure" style="margin: 0; text-align: right; font-size: 20px; line-height: 24px; font-weight: 500; padding-top: 6px; border-top: 1px solid var(--border);">{{total}}</dd>
+</dl>
+<p class="wf-muted" style="margin: 0; font-size: 12px; line-height: 16px;">Tax included where it applies.</p>
+<x-import component-from-global-scope="NorthLoom.Button" size="lg" disabled="{{pending}}">Checkout</x-import>
+<a href="#" class="wf-link" style="text-align: center;">View cart</a>
+<span class="wf-tag">Totals from Magento's cart (illustrative here)</span>
+</div>
+</sc-if>
+
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 32px 16px;">
+<x-import component-from-global-scope="NorthLoom.Icon" name="shopping-bag" size="{{s24}}"></x-import>
+<h3 class="heading" style="margin: 0; font-size: 20px; line-height: 28px;">Your cart is empty.</h3>
+<p class="wf-muted" style="margin: 0;">Browse a category to find something you like.</p>
+<ul class="wf-list" style="display: flex; flex-wrap: wrap; gap: 8px;">
+<sc-for list="{{tops}}" as="t" hint-placeholder-count="4"><li><a href="#" class="nl-btn nl-btn--outline nl-btn--size-sm"><span class="nl-btn-label">{{t}}</span></a></li></sc-for>
+</ul>
+<span class="wf-tag">Also shown when the cart is missing or inactive (spec 05 §4.3)</span>
+</div>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"state":{"editor":"enum","options":["filled","updating","empty"],"default":"filled"},"vh":{"editor":"int","default":900,"min":600,"max":1200,"unit":"px"},"notes":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const notes = this.props.notes ?? true;
+    const st = this.props.state ?? 'filled';
+    const upd = st === 'updating';
+    const lines = [
+      { name: 'Linen Wrap Dress', options: 'Colour: Olive · Size: S', qty: 1, total: '$129.00', unit: '$129.00', bg: st === 'filled' ? 'var(--accent)' : 'transparent' },
+      { name: 'Wool Mini Skirt', options: 'Colour: Charcoal · Size: M', qty: upd ? 3 : 1, total: upd ? 'Updating…' : '$79.00', unit: '$79.00', pending: upd, opacity: upd ? '0.6' : '1' },
+      { name: 'Merino Hiking Socks', options: 'One size', qty: 2, total: '$36.00', unit: '$18.00', error: upd ? 'The requested qty is not available' : '' }
+    ].map((l) => Object.assign({ pending: false, error: '', opacity: '1', bg: 'transparent' }, l));
+    return {
+      theme: this.props.theme ?? 'light', notes, notesClass: notes ? '' : 'wf-hide-notes', no: false,
+      vh: (this.props.vh ?? 900) + 'px',
+      hasLines: st !== 'empty', empty: st === 'empty', added: st === 'filled',
+      countLabel: st === 'empty' ? '0 items' : '4 items',
+      lines, pending: upd,
+      subtotal: upd ? 'Updating…' : '$244.00',
+      discount: upd ? 'Updating…' : '−$24.40',
+      total: upd ? 'Updating…' : '$219.60',
+      tops: ['Women', 'Men', 'Accessories', 'New In'],
+      s14: 14, s24: 24
+    };
+  }
+}
+</script>
+</body>
+</html>

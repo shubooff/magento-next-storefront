@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "e2e-page-05"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "SimpleProduct",
+        "type": "PRODUCT",
+        "relative_url": "e2e-page-05",
+        "redirect_code": 0,
+        "uid": "OTQy",
+        "sku": "E2E-PAGE-05",
+        "url_key": "e2e-page-05"
+      }
+    }
+  }
+}

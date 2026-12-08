@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Adobe's security patches (magento/patches, D-125), on their own. cli/setup applies them on every run;
+# this is for checking, for applying without the rest of setup (local only), and for the rollback.
+#   cli/patches status   the patch level, and whether vendor/ has the whole series
+#   cli/patches apply    apply what vendor/ lacks (then: cli/setup, or at least setup:upgrade,
+#                        cache:flush and `docker compose exec web nginx -s reload`)
+#   cli/patches remove   put back Composer's code in every patched package and drop the record
+#                        (the rollback in magento/README.md; the next cli/setup applies the series again)
+# On staging use cli/setup, or `remove` as the rollback says. `remove` and `apply` stop cron before they
+# change code, and on staging also put the store in maintenance (a reinstall briefly removes files such as
+# pub/health_check.php); cli/setup starts cron again and ends maintenance.
+set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/lib/patches.sh"
+cd "$MAGENTO_DIR"
+
+patch_require_php
+# Before code changes: cron stops (its jobs would run against half-copied code and the old generated/),
+# and on staging the store goes into maintenance. cli/setup starts cron and ends maintenance.
+before_code_changes() {
+    compose stop cron >/dev/null 2>&1 || true
+    echo "cron is stopped; cli/setup starts it again."
+    if [ "$(stack)" = staging ] && [ -f app/etc/env.php ]; then
+        php_exec php bin/magento maintenance:enable >/dev/null
+        echo "Maintenance is on; cli/setup ends it."
+    fi
+}
+
+case "${1:-status}" in
+    status)
+        security_patches_level
+        if security_patches_current; then
+            echo "vendor/ has every patch in magento/patches/series."
+        else
+            echo "vendor/ differs from magento/patches/series: run cli/setup."
+            exit 1
+        fi
+        ;;
+    apply)
+        load_composer_auth
+        security_patches_current || before_code_changes
+        security_patches_apply
+        if [ "$PATCHES_CHANGED" = 1 ]; then
+            echo "vendor/ changed. Run cli/setup, or setup:upgrade, cache:flush and reload web's nginx."
+        else
+            echo "Nothing to apply."
+        fi
+        security_patches_level
+        ;;
+    remove)
+        load_composer_auth
+        [ -z "$(patch_record_raw)" ] || before_code_changes
+        security_patches_remove
+        echo "Composer's code is back in every patched package. Run cli/setup to apply the series again,"
+        echo "or follow the rollback in magento/README.md to keep them out."
+        ;;
+    *) die "Usage: cli/patches [status|apply|remove]" ;;
+esac

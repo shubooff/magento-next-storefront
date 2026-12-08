@@ -1,0 +1,257 @@
+import type { Page } from "@playwright/test";
+
+import { injectCouponRefusal, injectData, injectErrors } from "../../e2e/support/fixture-origin";
+import { setSessionCookie } from "../../e2e/support/session";
+
+import { DRAWERS } from "./drawers";
+import { MENUS } from "./menus";
+
+// The named steps a board's `setup` lists (spec 11, section 4): each brings the page into the
+// board's state. Steps use the pointer, never the keyboard, so no focus ring is in the picture,
+// and leave the pointer where it shows no hover state.
+
+/** The cart drawer, opened by Add to cart, once Magento's answer is in it (P5-1). */
+async function addToCart(page: Page) {
+  await page.locator('[data-slot="add-to-cart"]:visible').click();
+  const drawer = page.locator('[data-slot="cart-drawer"]');
+  await drawer.waitFor({ state: "visible" });
+  await drawer.locator('[data-slot="cart-announcement"]').waitFor();
+  await drawer.locator('[data-slot="cart-line"][data-pending]').waitFor({ state: "detached" });
+  await page.mouse.move(0, 0);
+}
+
+/** The address the account boards draw. */
+const BOARD_EMAIL = "anna.berg@example.com";
+
+/** Magento's refusal of an address and password, as a 200 answer (the action reads it as a 401). */
+const SIGN_IN_REFUSAL = [
+  {
+    message: "The account sign-in was incorrect or your account is disabled temporarily.",
+    extensions: { category: "graphql-authentication" },
+  },
+];
+
+/** The menu drawer opened, once its foot knows who is signed in (P5-2). */
+async function openMenuDrawer(page: Page) {
+  const drawer = DRAWERS["menu-drawer"]!;
+  await drawer.trigger(page).click();
+  await drawer.dialog(page).waitFor({ state: "visible" });
+  await page.locator('[data-slot="drawer-foot"]:not([aria-busy])').waitFor();
+  await page.mouse.move(0, 0);
+}
+
+/**
+ * Leaves no element focused and moves the keyboard's starting point to the page's top (a click on
+ * the announcement bar), as on a fresh load: a form's submit keeps the focus after the answer.
+ */
+async function blur(page: Page) {
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.mouse.click(1, 1);
+  await page.mouse.move(0, 0);
+}
+
+export const SETUP: Record<string, (page: Page) => Promise<void>> = {
+  /** "Cart drawer": the buy box's Add to cart pressed, the drawer open with Magento's answer. */
+  "add-to-cart": addToCart,
+  /**
+   * "Cart drawer · mobile · updating, line error": the second line's quantity raised twice while
+   * its change is on its way (the request held, never answered), so it and the totals read
+   * "Updating…"; the third line is the fixture cart's line over stock, with Magento's message.
+   */
+  "raise-second-line-held": async (page) => {
+    await page.route("**/*", (route) =>
+      route.request().method() === "POST" && route.request().headers()["next-action"]
+        ? new Promise(() => {})
+        : route.fallback(),
+    );
+    const increase = page
+      .locator('[data-slot="cart-drawer"] [data-slot="cart-line"]')
+      .nth(1)
+      .getByRole("button", { name: "Increase quantity" });
+    await increase.click();
+    await increase.click();
+    await page.mouse.move(0, 0);
+  },
+  /** "Cart drawer · mobile · empty": the drawer's only line removed. */
+  "remove-only-line": async (page) => {
+    const drawer = page.locator('[data-slot="cart-drawer"]');
+    await drawer.getByRole("button", { name: /^Remove / }).click();
+    await drawer.locator('[data-slot="cart-drawer-empty"]').waitFor();
+    await page.mouse.move(0, 0);
+  },
+  /**
+   * "Cart page · mobile · coupon error": the demo's expired coupon entered and refused. The
+   * fixture origin answers it with Magento's refusal (a refusal is never recorded).
+   */
+  "apply-expired-coupon": async (page) => {
+    await injectCouponRefusal("e2e-board-cart-nocoupon", "SUMMER15");
+    const form = page.locator('[data-slot="coupon-form"]');
+    await form.getByRole("textbox").fill("SUMMER15");
+    await form.getByRole("button").click();
+    await form.getByRole("alert").waitFor();
+    await page.mouse.move(0, 0);
+  },
+  /** "Menu drawer · mobile · guest": the drawer open. */
+  "open-menu-drawer": openMenuDrawer,
+  /**
+   * "Menu drawer · mobile · signed in": a session cookie, the customer's name answered by the
+   * fixture origin, and the drawer open (P5-2).
+   */
+  "open-menu-drawer-signed-in": async (page) => {
+    await setSessionCookie(page.context());
+    await injectData(
+      "CustomerProfile",
+      {},
+      { customer: { firstname: "Anna", lastname: "Berg", email: BOARD_EMAIL } },
+    );
+    await openMenuDrawer(page);
+  },
+  /** "Account · sign in or register": the board's address and a wrong password, refused (P5-2). */
+  "sign-in-refused": async (page) => {
+    const password = "xxxxxxxxxx";
+    await injectErrors("GenerateCustomerToken", { email: BOARD_EMAIL, password }, SIGN_IN_REFUSAL);
+    const card = page.locator('[data-slot="sign-in"]');
+    await card.getByLabel("Email", { exact: true }).fill(BOARD_EMAIL);
+    await card.getByLabel("Password", { exact: true }).fill(password);
+    await card.getByRole("button", { name: "Sign in" }).click();
+    await card.getByRole("alert").waitFor();
+    await blur(page);
+  },
+  /** "Password · forgot password, sent": the board's address sent (P5-2). */
+  "send-reset-link": async (page) => {
+    await injectData(
+      "RequestPasswordReset",
+      { email: BOARD_EMAIL },
+      {
+        requestPasswordResetEmail: true,
+      },
+    );
+    const form = page.locator('[data-slot="forgot-password"]');
+    await form.getByLabel("Email", { exact: true }).fill(BOARD_EMAIL);
+    await form.getByRole("button", { name: "Send the link" }).click();
+    await form.getByRole("status").waitFor();
+    await blur(page);
+  },
+  /**
+   * "Register · check your email": an account created while Magento asks for the address to be
+   * confirmed, so its sign-in is refused (P5-2).
+   */
+  "register-check-email": async (page) => {
+    const customer = { firstName: "Anna", lastName: "Berg", password: "E2e-Board-1234" };
+    await injectData(
+      "CreateCustomer",
+      {
+        input: {
+          firstname: customer.firstName,
+          lastname: customer.lastName,
+          email: BOARD_EMAIL,
+          password: customer.password,
+          is_subscribed: false,
+        },
+      },
+      { createCustomerV2: { customer: { email: BOARD_EMAIL } } },
+    );
+    await injectErrors(
+      "GenerateCustomerToken",
+      { email: BOARD_EMAIL, password: customer.password },
+      SIGN_IN_REFUSAL,
+    );
+    const card = page.locator('[data-slot="register"]');
+    await card.getByLabel("First name", { exact: true }).fill(customer.firstName);
+    await card.getByLabel("Last name", { exact: true }).fill(customer.lastName);
+    await card.getByLabel("Email", { exact: true }).fill(BOARD_EMAIL);
+    await card.getByLabel("Password", { exact: true }).fill(customer.password);
+    await card.getByRole("button", { name: "Create account" }).click();
+    await page.locator('[data-slot="check-email"]').waitFor();
+    await blur(page);
+  },
+  /**
+   * "Account · profile and password" (P5-4): the details saved as they are, then the password form
+   * sent with a current password Magento refuses (its new password is cleared, to be typed again).
+   */
+  "profile-saved-and-refused": async (page) => {
+    const details = page.locator('section[data-slot="profile-details"]:visible');
+    await details.getByRole("button", { name: "Save details" }).click();
+    await details.getByRole("status").waitFor();
+    const current = "xxxxxxxx";
+    const next = "E2e-Board-5678";
+    await injectErrors("ChangeAccountPassword", { currentPassword: current, newPassword: next }, [
+      { message: "Invalid login or password.", extensions: { category: "graphql-authentication" } },
+    ]);
+    const password = page.locator('section[data-slot="profile-password"]:visible');
+    await password.getByLabel("Current password", { exact: true }).fill(current);
+    await password.getByLabel("New password", { exact: true }).fill(next);
+    await password.getByRole("button", { name: "Change password" }).click();
+    await password.locator('[data-slot="field-error"]').waitFor();
+    await blur(page);
+  },
+  /**
+   * "Contact · desktop": a message sent through the real form, the fixture origin answering Magento's
+   * `contactUs` (P5-9), so the form is empty again and its status shows under the button.
+   */
+  "send-contact-message": async (page) => {
+    const message = { name: "Anna Berg", email: BOARD_EMAIL, comment: "Is the linen shirt lined?" };
+    await injectData(
+      "ContactUs",
+      { input: { ...message, telephone: null } },
+      { contactUs: { status: true } },
+    );
+    const form = page.locator('[data-slot="contact-form"]');
+    await form.getByLabel("Name", { exact: true }).fill(message.name);
+    await form.getByLabel("Email", { exact: true }).fill(message.email);
+    await form.getByLabel("Message", { exact: true }).fill(message.comment);
+    await form.getByRole("button", { name: "Send message" }).click();
+    await form.locator('[data-slot="contact-sent"]').getByText(/./).waitFor();
+    await blur(page);
+  },
+  /** "Category · mobile · filter drawer open": the filter drawer open. */
+  "open-filter-drawer": async (page) => {
+    const drawer = DRAWERS["filter-drawer"]!;
+    await drawer.trigger(page).click();
+    await drawer.dialog(page).waitFor({ state: "visible" });
+    await page.mouse.move(0, 0);
+  },
+  /** "Product · desktop · full-screen gallery": the gallery open at its first image. */
+  "open-gallery": async (page) => {
+    const gallery = DRAWERS["full-screen-gallery"]!;
+    await gallery.trigger(page).click();
+    await gallery.dialog(page).waitFor({ state: "visible" });
+    await page.mouse.move(0, 0);
+  },
+  /**
+   * "Search · command palette": the palette opened from the header's box, "linen" typed and its
+   * suggestions shown (the first one active).
+   */
+  "open-search-palette": async (page) => {
+    const palette = DRAWERS["search-palette"]!;
+    await palette.trigger(page).click();
+    const dialog = palette.dialog(page);
+    await dialog.waitFor({ state: "visible" });
+    await dialog.getByRole("combobox").fill("linen");
+    await dialog.locator('[role="option"][aria-selected="true"]').first().waitFor();
+    await dialog.locator('[data-slot="spinner"]').waitFor({ state: "detached" });
+    await page.mouse.move(0, 0);
+  },
+  /** The drawer's first top category ("Women") open. */
+  "expand-first-category": async (page) => {
+    await DRAWERS["menu-drawer"]!.dialog(page).locator("button[aria-expanded]").first().click();
+    await page.mouse.move(0, 0);
+  },
+  /**
+   * "Header · desktop · mega menu open": the first top category's panel, opened by hovering its
+   * entry; the pointer then rests on an empty part of the panel, which keeps it open.
+   */
+  "open-mega-menu": async (page) => {
+    const menu = MENUS["mega-menu"]!;
+    await menu.trigger(page).hover();
+    const panel = menu.panel(page);
+    await panel.waitFor({ state: "visible" });
+    const box = (await panel.boundingBox())!;
+    const point = { x: box.x + box.width - 8, y: box.y + box.height - 8 };
+    await page.mouse.move(point.x, point.y);
+    // The interaction checks rest the pointer here between hovers, so the panel stays open.
+    await page.evaluate((rest) => {
+      (window as unknown as { __designRest: typeof rest }).__designRest = rest;
+    }, point);
+  },
+};

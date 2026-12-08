@@ -1,0 +1,523 @@
+{
+  "operationName": "Product",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "urlKey": "leather-derbies"
+  },
+  "documentHash": "9f31e2e399a33f45",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "MzEx",
+            "sku": "M-SHO-01",
+            "name": "Leather Derbies",
+            "url_key": "leather-derbies",
+            "image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-sho-01-black-front-a97ac934_7.jpg",
+              "label": "Leather Derbies"
+            },
+            "media_gallery": [
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-sho-01-black-front-a97ac934_7.jpg",
+                "label": "Leather Derbies, black, front view",
+                "position": 1,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-sho-01-black-model-f29e8ba8_7.png",
+                "label": "Leather Derbies, black, worn by a model",
+                "position": 2,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-sho-01-brown-front-1f3a1d0a_7.jpg",
+                "label": "Leather Derbies, brown, front view",
+                "position": 3,
+                "disabled": false
+              }
+            ],
+            "description": {
+              "html": "<p>The Leather Derbies by Atelier Vale, made in leather with a comfortable fit. Designed to be worn often and kept for years.</p><ul><li>Leather</li><li>Designed in-house</li><li>Fictional demo product</li></ul>"
+            },
+            "short_description": {
+              "html": "Leather Derbies in leather."
+            },
+            "meta_title": "Leather Derbies",
+            "meta_description": "Leather Derbies in leather.",
+            "stock_status": "IN_STOCK",
+            "content_block": null,
+            "categories": [
+              {
+                "uid": "MTI=",
+                "name": "Men",
+                "url_path": "men",
+                "level": 2,
+                "breadcrumbs": null
+              },
+              {
+                "uid": "MTk=",
+                "name": "Shoes",
+                "url_path": "men/shoes",
+                "level": 3,
+                "breadcrumbs": [
+                  {
+                    "category_uid": "MTI=",
+                    "category_name": "Men",
+                    "category_url_path": "men"
+                  }
+                ]
+              }
+            ],
+            "custom_attributesV2": {
+              "items": [
+                {
+                  "code": "brand",
+                  "selected_options": [
+                    {
+                      "label": "Atelier Vale"
+                    }
+                  ]
+                },
+                {
+                  "code": "material",
+                  "selected_options": [
+                    {
+                      "label": "Leather"
+                    }
+                  ]
+                },
+                {
+                  "code": "season",
+                  "selected_options": [
+                    {
+                      "label": "Spring"
+                    },
+                    {
+                      "label": "Autumn"
+                    },
+                    {
+                      "label": "Winter"
+                    }
+                  ]
+                },
+                {
+                  "code": "sustainable",
+                  "value": "0"
+                },
+                {
+                  "code": "care",
+                  "value": "Wipe clean. Use a leather conditioner."
+                }
+              ]
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "label": "Black",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#1C1C1C"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzk=",
+                    "label": "Brown",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#6B4A32"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "shoe_size",
+                "label": "Shoe size (EU)",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80MA==",
+                    "label": "40",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "40"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80MQ==",
+                    "label": "41",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "41"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80Mg==",
+                    "label": "42",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "42"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80Mw==",
+                    "label": "43",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "43"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80NA==",
+                    "label": "44",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "44"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80NQ==",
+                    "label": "45",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "45"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80Ng==",
+                    "label": "46",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "46"
+                    }
+                  }
+                ]
+              }
+            ],
+            "variants": [
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80MA==",
+                    "value_index": 40
+                  }
+                ],
+                "product": {
+                  "uid": "Mjk3",
+                  "sku": "M-SHO-01-BLACK-40",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-sho-01-black-front-a97ac934.jpg",
+                    "label": "Leather Derbies, black, front view"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80MQ==",
+                    "value_index": 41
+                  }
+                ],
+                "product": {
+                  "uid": "Mjk4",
+                  "sku": "M-SHO-01-BLACK-41",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-sho-01-black-front-a97ac934_1.jpg",
+                    "label": "Leather Derbies - Black / 41"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80Mg==",
+                    "value_index": 42
+                  }
+                ],
+                "product": {
+                  "uid": "Mjk5",
+                  "sku": "M-SHO-01-BLACK-42",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-sho-01-black-front-a97ac934_2.jpg",
+                    "label": "Leather Derbies - Black / 42"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80Mw==",
+                    "value_index": 43
+                  }
+                ],
+                "product": {
+                  "uid": "MzAw",
+                  "sku": "M-SHO-01-BLACK-43",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-sho-01-black-front-a97ac934_3.jpg",
+                    "label": "Leather Derbies - Black / 43"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80NA==",
+                    "value_index": 44
+                  }
+                ],
+                "product": {
+                  "uid": "MzAx",
+                  "sku": "M-SHO-01-BLACK-44",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-sho-01-black-front-a97ac934_4.jpg",
+                    "label": "Leather Derbies - Black / 44"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80NQ==",
+                    "value_index": 45
+                  }
+                ],
+                "product": {
+                  "uid": "MzAy",
+                  "sku": "M-SHO-01-BLACK-45",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-sho-01-black-front-a97ac934_5.jpg",
+                    "label": "Leather Derbies - Black / 45"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80Ng==",
+                    "value_index": 46
+                  }
+                ],
+                "product": {
+                  "uid": "MzAz",
+                  "sku": "M-SHO-01-BLACK-46",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-sho-01-black-front-a97ac934_6.jpg",
+                    "label": "Leather Derbies - Black / 46"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzk=",
+                    "value_index": 9
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80MA==",
+                    "value_index": 40
+                  }
+                ],
+                "product": {
+                  "uid": "MzA0",
+                  "sku": "M-SHO-01-BROWN-40",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-sho-01-brown-front-1f3a1d0a.jpg",
+                    "label": "Leather Derbies, brown, front view"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzk=",
+                    "value_index": 9
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80MQ==",
+                    "value_index": 41
+                  }
+                ],
+                "product": {
+                  "uid": "MzA1",
+                  "sku": "M-SHO-01-BROWN-41",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-sho-01-brown-front-1f3a1d0a_1.jpg",
+                    "label": "Leather Derbies - Brown / 41"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzk=",
+                    "value_index": 9
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80Mg==",
+                    "value_index": 42
+                  }
+                ],
+                "product": {
+                  "uid": "MzA2",
+                  "sku": "M-SHO-01-BROWN-42",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-sho-01-brown-front-1f3a1d0a_2.jpg",
+                    "label": "Leather Derbies - Brown / 42"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzk=",
+                    "value_index": 9
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80Mw==",
+                    "value_index": 43
+                  }
+                ],
+                "product": {
+                  "uid": "MzA3",
+                  "sku": "M-SHO-01-BROWN-43",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-sho-01-brown-front-1f3a1d0a_3.jpg",
+                    "label": "Leather Derbies - Brown / 43"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzk=",
+                    "value_index": 9
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80NA==",
+                    "value_index": 44
+                  }
+                ],
+                "product": {
+                  "uid": "MzA4",
+                  "sku": "M-SHO-01-BROWN-44",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-sho-01-brown-front-1f3a1d0a_4.jpg",
+                    "label": "Leather Derbies - Brown / 44"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzk=",
+                    "value_index": 9
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80NQ==",
+                    "value_index": 45
+                  }
+                ],
+                "product": {
+                  "uid": "MzA5",
+                  "sku": "M-SHO-01-BROWN-45",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-sho-01-brown-front-1f3a1d0a_5.jpg",
+                    "label": "Leather Derbies - Brown / 45"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzk=",
+                    "value_index": 9
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80Ng==",
+                    "value_index": 46
+                  }
+                ],
+                "product": {
+                  "uid": "MzEw",
+                  "sku": "M-SHO-01-BROWN-46",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-sho-01-brown-front-1f3a1d0a_6.jpg",
+                    "label": "Leather Derbies - Brown / 46"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

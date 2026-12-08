@@ -1,0 +1,102 @@
+import type { PuckContext } from "@puckeditor/core";
+import { cn } from "cn";
+import type { ReactNode } from "react";
+
+import { editorMetadata, editorTranslate } from "@/blocks/shared/preview.editor";
+import {
+  BLOCK_FRAME,
+  CMS_PAGE_MAIN,
+  CMS_PAGE_WIDE,
+  HOME_COLUMN,
+  HOME_HEADING,
+  HOME_MAIN,
+  PAGE_ARTICLE,
+  PAGE_HEADER,
+  PAGE_HEADING,
+  PAGE_INSET,
+} from "@/components/cms/layout";
+import { BreadcrumbTrail } from "@/components/ui/breadcrumb";
+import { en } from "@/messages/en";
+
+// The page around the blocks on the editor canvas (#329; spec 04, section 6): the editor config's
+// `root.render`, so a block sits where it will on the shop. A CMS page and the store's home page are
+// full width, each block by its width (`data-bleed` on the root zone, D-108, D-133), a CMS page's
+// breadcrumb and Magento's content heading in the page column; a CMS block in the full-page
+// preview's neutral frame. The column's class names are the live pages' own (`components/cms/layout.ts`).
+// What Magento sets (the breadcrumb, the heading) is read-only here and marked so, without taking
+// space: the blocks keep the live page's positions. `<Render>` (the revision preview) draws the
+// same frame.
+
+const ZONE = "default-zone";
+
+/** A part of the page that Magento sets, not the editor: inert, outlined, labelled. */
+function SetInMagento({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div
+      data-set-in-magento=""
+      inert
+      className={cn("relative outline-1 outline-offset-4 outline-border outline-dashed", className)}
+    >
+      {children}
+      <span className="absolute -top-5 right-0 text-xs text-muted-foreground">
+        {en.editor.setInMagento}
+      </span>
+    </div>
+  );
+}
+
+export function CanvasFrame({ puck }: { children?: ReactNode; puck: PuckContext }) {
+  const metadata = editorMetadata(puck);
+  const frame = metadata.frame;
+  // Puck's root drop zone with our attributes; `children` is the same zone without them.
+  const Zone = puck.renderDropZone;
+
+  if (frame.kind === "home") {
+    return (
+      <div data-frame="home" className={HOME_MAIN}>
+        {frame.heading ? (
+          <div className={HOME_COLUMN}>
+            <SetInMagento>
+              <h1 className={HOME_HEADING}>{frame.heading}</h1>
+            </SetInMagento>
+          </div>
+        ) : null}
+        <Zone zone={ZONE} data-bleed="" className={HOME_MAIN} />
+      </div>
+    );
+  }
+
+  if (frame.kind === "page") {
+    const t = editorTranslate();
+    return (
+      <div data-frame="page" className={CMS_PAGE_WIDE}>
+        <SetInMagento className={PAGE_INSET}>
+          <BreadcrumbTrail
+            label={t("cms.breadcrumb")}
+            home={t("header.home")}
+            crumbs={[]}
+            current={frame.heading ?? frame.title}
+          />
+        </SetInMagento>
+        <article className={PAGE_ARTICLE}>
+          {frame.heading ? (
+            <SetInMagento className={PAGE_INSET}>
+              <header className={PAGE_HEADER}>
+                <h1 className={PAGE_HEADING}>{frame.heading}</h1>
+              </header>
+            </SetInMagento>
+          ) : null}
+          <Zone zone={ZONE} data-bleed="" className={PAGE_ARTICLE} />
+        </article>
+      </div>
+    );
+  }
+
+  return (
+    <div data-frame="block" className={CMS_PAGE_MAIN}>
+      <div className={BLOCK_FRAME}>
+        <Zone zone={ZONE} />
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Cms\Model\Page\DataProvider">
+        <plugin name="shubo_content_visual_content_field" type="Shubo\Content\Plugin\Adminhtml\VisualContentField"/>
+    </type>
+    <type name="Magento\Cms\Model\Block\DataProvider">
+        <plugin name="shubo_content_visual_content_field" type="Shubo\Content\Plugin\Adminhtml\VisualContentField"/>
+    </type>
+    <type name="Magento\Framework\View\Element\UiComponent\DataProvider\CollectionFactory">
+        <plugin name="shubo_content_listing_status" type="Shubo\Content\Plugin\Adminhtml\ListingStatusColumns"/>
+    </type>
+    <type name="Magento\Cms\Controller\Adminhtml\Page\Save">
+        <plugin name="shubo_content_save_and_edit_visually" type="Shubo\Content\Plugin\Adminhtml\SaveAndEditVisually"/>
+    </type>
+    <type name="Magento\Cms\Controller\Adminhtml\Block\Save">
+        <plugin name="shubo_content_save_and_edit_visually" type="Shubo\Content\Plugin\Adminhtml\SaveAndEditVisually"/>
+    </type>
+    <type name="Magento\Cms\Controller\Adminhtml\Block\MassDelete">
+        <plugin name="shubo_content_protect_slot_blocks" type="Shubo\Content\Plugin\Adminhtml\ProtectSlotBlocksOnMassDelete"/>
+    </type>
+</config>

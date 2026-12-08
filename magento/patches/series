@@ -1,0 +1,8 @@
+# Adobe's security patches for Magento Open Source 2.4.9, applied in this order by cli/setup
+# (cli/lib/patches.sh, D-125). One file name per line; "#" starts a comment. Where each file
+# came from, and how to add next month's: README.md in this folder.
+249-2026-07-001-CE.patch
+249-2026-08-001-CE.patch
+249-2026-09-001-CE.patch
+249-2026-10-001-CE.patch
+VULN-39341_249.patch

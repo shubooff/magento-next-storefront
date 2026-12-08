@@ -1,0 +1,42 @@
+{
+  "operationName": "ProductStock",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "E2E-GROUPED"
+  },
+  "documentHash": "4ab7c3b9ce44f6a1",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "GroupedProduct",
+            "uid": "OTM2",
+            "sku": "E2E-GROUPED",
+            "stock_status": "IN_STOCK",
+            "only_x_left_in_stock": null,
+            "items": [
+              {
+                "product": {
+                  "uid": "OTI5",
+                  "sku": "E2E-PART-A",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "OTMw",
+                  "sku": "E2E-PART-B",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

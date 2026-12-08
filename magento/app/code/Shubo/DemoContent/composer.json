@@ -1,0 +1,19 @@
+{
+    "name": "shubo/module-demo-content",
+    "description": "Shubo_DemoContent: the demo shop's CMS content (the home page's block tree, the storefront's global slots, a terms page). Installed only with the demo catalogue; never in a shop's own setup.",
+    "type": "magento2-module",
+    "license": "proprietary",
+    "require": {
+        "php": "~8.3.0 || ~8.4.0 || ~8.5.0",
+        "magento/framework": "*",
+        "magento/module-catalog": "*",
+        "magento/module-cms": "*",
+        "magento/module-store": "*"
+    },
+    "autoload": {
+        "files": ["registration.php"],
+        "psr-4": {
+            "Shubo\\DemoContent\\": ""
+        }
+    }
+}

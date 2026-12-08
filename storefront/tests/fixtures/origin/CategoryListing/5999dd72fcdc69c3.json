@@ -1,0 +1,66 @@
+{
+  "operationName": "CategoryListing",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "uid": "MjY=",
+    "pageSize": 24
+  },
+  "documentHash": "bbe1adf062b5bab1",
+  "response": {
+    "data": {
+      "categories": {
+        "items": [
+          {
+            "uid": "MjY=",
+            "name": "Sunglasses",
+            "url_path": "accessories/sunglasses",
+            "description": "Coming soon.",
+            "meta_title": null,
+            "meta_description": null,
+            "display_mode": "PRODUCTS",
+            "landing_page": null,
+            "breadcrumbs": [
+              {
+                "category_uid": "MjA=",
+                "category_name": "Accessories",
+                "category_url_path": "accessories"
+              }
+            ]
+          }
+        ]
+      },
+      "products": {
+        "total_count": 0,
+        "page_info": {
+          "current_page": 1,
+          "page_size": 24,
+          "total_pages": 0
+        },
+        "sort_fields": {
+          "default": "position",
+          "options": [
+            {
+              "label": "Position",
+              "value": "position"
+            },
+            {
+              "label": "Product Name",
+              "value": "name"
+            },
+            {
+              "label": "Price",
+              "value": "price"
+            },
+            {
+              "label": "Brand",
+              "value": "brand"
+            }
+          ]
+        },
+        "aggregations": [],
+        "items": []
+      }
+    }
+  }
+}

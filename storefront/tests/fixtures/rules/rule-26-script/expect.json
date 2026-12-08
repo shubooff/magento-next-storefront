@@ -1,0 +1,30 @@
+{
+  "tool": "script",
+  "rule": 26,
+  "files": [
+    "app/[store]/(shop)/x-search/raw-number.tsx",
+    "blocks/Hero/far-comment.tsx",
+    "components/account/destructured-constant.tsx",
+    "components/account/imported-constant.tsx",
+    "components/account/kept-joined.ts",
+    "components/account/local-constant.tsx",
+    "components/account/own-constant.tsx",
+    "components/account/padded-reason.tsx",
+    "components/account/short-reason.tsx",
+    "components/cart/raw-button.tsx",
+    "components/cart/raw-checkbox.tsx",
+    "components/cart/raw-label.tsx",
+    "components/cart/raw-radio.tsx",
+    "components/cart/raw-select.tsx",
+    "components/listing/kept-property.ts",
+    "components/listing/kept-string.ts",
+    "components/listing/kept-variants-memo.tsx",
+    "components/listing/kept-variants-property.ts",
+    "components/listing/kept-variants.ts",
+    "components/product/base-ui-import.tsx",
+    "components/product/cva-import.ts",
+    "components/ui/badge.tsx",
+    "components/ui/dot-map.ts",
+    "components/ui/size-map.tsx"
+  ]
+}

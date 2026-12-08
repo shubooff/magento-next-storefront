@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "linen-drawstring-trousers"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "ConfigurableProduct",
+        "type": "PRODUCT",
+        "relative_url": "linen-drawstring-trousers",
+        "redirect_code": 0,
+        "uid": "Nzg2",
+        "sku": "W-TRS-04",
+        "url_key": "linen-drawstring-trousers"
+      }
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{ "tool": "lint", "rule": 3, "files": ["lib/catalog/render.tsx", "lib/cart/server.ts", "lib/cart/action.ts", "components/cart/drawer.tsx"] }

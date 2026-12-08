@@ -1,0 +1,1017 @@
+{
+  "operationName": "CategoryListing",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "uid": "MTU=",
+    "pageSize": 24
+  },
+  "documentHash": "bbe1adf062b5bab1",
+  "response": {
+    "data": {
+      "categories": {
+        "items": [
+          {
+            "uid": "MTU=",
+            "name": "Shirts",
+            "url_path": "men/clothing/shirts",
+            "description": null,
+            "meta_title": null,
+            "meta_description": null,
+            "display_mode": "PRODUCTS",
+            "landing_page": null,
+            "breadcrumbs": [
+              {
+                "category_uid": "MTI=",
+                "category_name": "Men",
+                "category_url_path": "men"
+              },
+              {
+                "category_uid": "MTM=",
+                "category_name": "Clothing",
+                "category_url_path": "men/clothing"
+              }
+            ]
+          }
+        ]
+      },
+      "products": {
+        "total_count": 6,
+        "page_info": {
+          "current_page": 1,
+          "page_size": 24,
+          "total_pages": 1
+        },
+        "sort_fields": {
+          "default": "position",
+          "options": [
+            {
+              "label": "Position",
+              "value": "position"
+            },
+            {
+              "label": "Product Name",
+              "value": "name"
+            },
+            {
+              "label": "Price",
+              "value": "price"
+            },
+            {
+              "label": "Brand",
+              "value": "brand"
+            }
+          ]
+        },
+        "aggregations": [
+          {
+            "attribute_code": "price",
+            "label": "Price",
+            "options": [
+              {
+                "label": "50-60",
+                "value": "50_60",
+                "count": 1,
+                "swatch_data": null
+              },
+              {
+                "label": "60-70",
+                "value": "60_70",
+                "count": 1,
+                "swatch_data": null
+              },
+              {
+                "label": "70-80",
+                "value": "70_80",
+                "count": 1,
+                "swatch_data": null
+              },
+              {
+                "label": "80-90",
+                "value": "80_90",
+                "count": 2,
+                "swatch_data": null
+              },
+              {
+                "label": "90-100",
+                "value": "90_100",
+                "count": 1,
+                "swatch_data": null
+              }
+            ]
+          },
+          {
+            "attribute_code": "color",
+            "label": "Colour",
+            "options": [
+              {
+                "label": "White",
+                "value": "5",
+                "count": 1,
+                "swatch_data": {
+                  "__typename": "ColorSwatchData",
+                  "value": "#F7F7F5"
+                }
+              },
+              {
+                "label": "Sand",
+                "value": "7",
+                "count": 1,
+                "swatch_data": {
+                  "__typename": "ColorSwatchData",
+                  "value": "#D8C3A0"
+                }
+              },
+              {
+                "label": "Brown",
+                "value": "9",
+                "count": 1,
+                "swatch_data": {
+                  "__typename": "ColorSwatchData",
+                  "value": "#6B4A32"
+                }
+              },
+              {
+                "label": "Olive",
+                "value": "10",
+                "count": 1,
+                "swatch_data": {
+                  "__typename": "ColorSwatchData",
+                  "value": "#6B6B3A"
+                }
+              },
+              {
+                "label": "Sage",
+                "value": "11",
+                "count": 1,
+                "swatch_data": {
+                  "__typename": "ColorSwatchData",
+                  "value": "#A3B18A"
+                }
+              },
+              {
+                "label": "Denim blue",
+                "value": "14",
+                "count": 1,
+                "swatch_data": {
+                  "__typename": "ColorSwatchData",
+                  "value": "#4A6FA5"
+                }
+              },
+              {
+                "label": "Sky",
+                "value": "15",
+                "count": 1,
+                "swatch_data": {
+                  "__typename": "ColorSwatchData",
+                  "value": "#9EC5E8"
+                }
+              },
+              {
+                "label": "Pinstripe",
+                "value": "26",
+                "count": 1,
+                "swatch_data": {
+                  "__typename": "ImageSwatchData",
+                  "value": "/s/w/sw-color-pinstripe-0615a82f.png",
+                  "thumbnail": "http://api.shop.test:8180/media/attribute/swatch/swatch_thumb/110x90/s/w/sw-color-pinstripe-0615a82f.png"
+                }
+              },
+              {
+                "label": "Gingham",
+                "value": "28",
+                "count": 1,
+                "swatch_data": {
+                  "__typename": "ImageSwatchData",
+                  "value": "/s/w/sw-color-gingham-07c97440.png",
+                  "thumbnail": "http://api.shop.test:8180/media/attribute/swatch/swatch_thumb/110x90/s/w/sw-color-gingham-07c97440.png"
+                }
+              },
+              {
+                "label": "Tartan",
+                "value": "29",
+                "count": 1,
+                "swatch_data": {
+                  "__typename": "ImageSwatchData",
+                  "value": "/s/w/sw-color-tartan-c3e388e5.png",
+                  "thumbnail": "http://api.shop.test:8180/media/attribute/swatch/swatch_thumb/110x90/s/w/sw-color-tartan-c3e388e5.png"
+                }
+              }
+            ]
+          },
+          {
+            "attribute_code": "size",
+            "label": "Size",
+            "options": [
+              {
+                "label": "S",
+                "value": "31",
+                "count": 6,
+                "swatch_data": {
+                  "__typename": "TextSwatchData",
+                  "value": "S"
+                }
+              },
+              {
+                "label": "M",
+                "value": "32",
+                "count": 6,
+                "swatch_data": {
+                  "__typename": "TextSwatchData",
+                  "value": "M"
+                }
+              },
+              {
+                "label": "L",
+                "value": "33",
+                "count": 6,
+                "swatch_data": {
+                  "__typename": "TextSwatchData",
+                  "value": "L"
+                }
+              },
+              {
+                "label": "XL",
+                "value": "34",
+                "count": 6,
+                "swatch_data": {
+                  "__typename": "TextSwatchData",
+                  "value": "XL"
+                }
+              }
+            ]
+          },
+          {
+            "attribute_code": "brand",
+            "label": "Brand",
+            "options": [
+              {
+                "label": "Northlane",
+                "value": "56",
+                "count": 3,
+                "swatch_data": null
+              },
+              {
+                "label": "Atelier Vale",
+                "value": "57",
+                "count": 2,
+                "swatch_data": null
+              },
+              {
+                "label": "Common Thread",
+                "value": "58",
+                "count": 1,
+                "swatch_data": null
+              }
+            ]
+          },
+          {
+            "attribute_code": "material",
+            "label": "Material",
+            "options": [
+              {
+                "label": "Cotton",
+                "value": "59",
+                "count": 4,
+                "swatch_data": null
+              },
+              {
+                "label": "Linen",
+                "value": "61",
+                "count": 1,
+                "swatch_data": null
+              },
+              {
+                "label": "Denim",
+                "value": "68",
+                "count": 1,
+                "swatch_data": null
+              }
+            ]
+          },
+          {
+            "attribute_code": "season",
+            "label": "Season",
+            "options": [
+              {
+                "label": "Spring",
+                "value": "70",
+                "count": 3,
+                "swatch_data": null
+              },
+              {
+                "label": "Summer",
+                "value": "71",
+                "count": 1,
+                "swatch_data": null
+              },
+              {
+                "label": "Autumn",
+                "value": "72",
+                "count": 5,
+                "swatch_data": null
+              },
+              {
+                "label": "Winter",
+                "value": "73",
+                "count": 2,
+                "swatch_data": null
+              }
+            ]
+          },
+          {
+            "attribute_code": "fit",
+            "label": "Fit",
+            "options": [
+              {
+                "label": "Slim",
+                "value": "74",
+                "count": 2,
+                "swatch_data": null
+              },
+              {
+                "label": "Regular",
+                "value": "75",
+                "count": 2,
+                "swatch_data": null
+              },
+              {
+                "label": "Relaxed",
+                "value": "76",
+                "count": 2,
+                "swatch_data": null
+              }
+            ]
+          },
+          {
+            "attribute_code": "pattern",
+            "label": "Pattern",
+            "options": [
+              {
+                "label": "Plain",
+                "value": "78",
+                "count": 4,
+                "swatch_data": null
+              },
+              {
+                "label": "Striped",
+                "value": "79",
+                "count": 1,
+                "swatch_data": null
+              },
+              {
+                "label": "Checked",
+                "value": "80",
+                "count": 1,
+                "swatch_data": null
+              }
+            ]
+          },
+          {
+            "attribute_code": "sleeve_length",
+            "label": "Sleeve length",
+            "options": [
+              {
+                "label": "Short",
+                "value": "84",
+                "count": 1,
+                "swatch_data": null
+              },
+              {
+                "label": "Long",
+                "value": "86",
+                "count": 5,
+                "swatch_data": null
+              }
+            ]
+          },
+          {
+            "attribute_code": "neckline",
+            "label": "Neckline",
+            "options": [
+              {
+                "label": "Collar",
+                "value": "89",
+                "count": 6,
+                "swatch_data": null
+              }
+            ]
+          },
+          {
+            "attribute_code": "sustainable",
+            "label": "Sustainable",
+            "options": [
+              {
+                "label": "No",
+                "value": "0",
+                "count": 5,
+                "swatch_data": null
+              },
+              {
+                "label": "Yes",
+                "value": "1",
+                "count": 1,
+                "swatch_data": null
+              }
+            ]
+          }
+        ],
+        "items": [
+          {
+            "uid": "MTQ2",
+            "sku": "M-SHT-06",
+            "name": "Corduroy Overshirt",
+            "url_key": "corduroy-overshirt",
+            "listing_attributes": [
+              {
+                "code": "material",
+                "label": "Material",
+                "value": "Cotton"
+              },
+              {
+                "code": "fit",
+                "label": "Fit",
+                "value": "Relaxed"
+              }
+            ],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-sht-06-brown-front-cc6e70e6_4.jpg",
+              "label": "Corduroy Overshirt"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 99
+                },
+                "final_price": {
+                  "value": 99
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 109
+                }
+              }
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzk=",
+                    "label": "Brown",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#6B4A32"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEw",
+                    "label": "Olive",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#6B6B3A"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "size",
+                "label": "Size",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "label": "S",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "S"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "label": "M",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "M"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "label": "L",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "L"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "label": "XL",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XL"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uid": "MTM3",
+            "sku": "M-SHT-05",
+            "name": "Pinstripe Shirt",
+            "url_key": "pinstripe-shirt",
+            "listing_attributes": [
+              {
+                "code": "material",
+                "label": "Material",
+                "value": "Cotton"
+              },
+              {
+                "code": "fit",
+                "label": "Fit",
+                "value": "Slim"
+              }
+            ],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-sht-05-pinstripe-front-8ce10d12_4.jpg",
+              "label": "Pinstripe Shirt"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 89
+                },
+                "final_price": {
+                  "value": 89
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 99
+                }
+              }
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzI2",
+                    "label": "Pinstripe",
+                    "swatch_data": {
+                      "__typename": "ImageSwatchData",
+                      "value": "/s/w/sw-color-pinstripe-0615a82f.png",
+                      "thumbnail": "http://api.shop.test:8180/media/attribute/swatch/swatch_thumb/110x90/s/w/sw-color-pinstripe-0615a82f.png"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "size",
+                "label": "Size",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "label": "S",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "S"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "label": "M",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "M"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "label": "L",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "L"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "label": "XL",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XL"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uid": "MTMy",
+            "sku": "M-SHT-04",
+            "name": "Denim Western Shirt",
+            "url_key": "denim-western-shirt",
+            "listing_attributes": [
+              {
+                "code": "material",
+                "label": "Material",
+                "value": "Denim"
+              },
+              {
+                "code": "fit",
+                "label": "Fit",
+                "value": "Slim"
+              }
+            ],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-sht-04-denim-blue-front-5e9d011b_4.jpg",
+              "label": "Denim Western Shirt"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 79
+                },
+                "final_price": {
+                  "value": 79
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 79
+                }
+              }
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE0",
+                    "label": "Denim blue",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#4A6FA5"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "size",
+                "label": "Size",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "label": "S",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "S"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "label": "M",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "M"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "label": "L",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "L"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "label": "XL",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XL"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uid": "MTI3",
+            "sku": "M-SHT-03",
+            "name": "Flannel Check Shirt",
+            "url_key": "flannel-check-shirt",
+            "listing_attributes": [
+              {
+                "code": "material",
+                "label": "Material",
+                "value": "Cotton"
+              },
+              {
+                "code": "fit",
+                "label": "Fit",
+                "value": "Regular"
+              }
+            ],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-sht-03-tartan-front-2519f021_4.jpg",
+              "label": "Flannel Check Shirt"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 65
+                },
+                "final_price": {
+                  "value": 52
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 52
+                }
+              }
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzI4",
+                    "label": "Gingham",
+                    "swatch_data": {
+                      "__typename": "ImageSwatchData",
+                      "value": "/s/w/sw-color-gingham-07c97440.png",
+                      "thumbnail": "http://api.shop.test:8180/media/attribute/swatch/swatch_thumb/110x90/s/w/sw-color-gingham-07c97440.png"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzI5",
+                    "label": "Tartan",
+                    "swatch_data": {
+                      "__typename": "ImageSwatchData",
+                      "value": "/s/w/sw-color-tartan-c3e388e5.png",
+                      "thumbnail": "http://api.shop.test:8180/media/attribute/swatch/swatch_thumb/110x90/s/w/sw-color-tartan-c3e388e5.png"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "size",
+                "label": "Size",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "label": "S",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "S"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "label": "M",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "M"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "label": "L",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "L"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "label": "XL",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XL"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uid": "MTE4",
+            "sku": "M-SHT-02",
+            "name": "Linen Camp Shirt",
+            "url_key": "linen-camp-shirt",
+            "listing_attributes": [
+              {
+                "code": "material",
+                "label": "Material",
+                "value": "Linen"
+              },
+              {
+                "code": "fit",
+                "label": "Fit",
+                "value": "Relaxed"
+              }
+            ],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-sht-02-sand-front-5c2c4d5a_4.jpg",
+              "label": "Linen Camp Shirt"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 85
+                },
+                "final_price": {
+                  "value": 85
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 95
+                }
+              }
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzc=",
+                    "label": "Sand",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#D8C3A0"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEx",
+                    "label": "Sage",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#A3B18A"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "size",
+                "label": "Size",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "label": "S",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "S"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "label": "M",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "M"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "label": "L",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "L"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "label": "XL",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XL"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uid": "MTA5",
+            "sku": "M-SHT-01",
+            "name": "Oxford Shirt",
+            "url_key": "oxford-shirt",
+            "listing_attributes": [
+              {
+                "code": "material",
+                "label": "Material",
+                "value": "Cotton"
+              },
+              {
+                "code": "fit",
+                "label": "Fit",
+                "value": "Regular"
+              }
+            ],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-sht-01-white-front-e4253045_4.jpg",
+              "label": "Oxford Shirt"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 69
+                },
+                "final_price": {
+                  "value": 69
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 69
+                }
+              }
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzU=",
+                    "label": "White",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#F7F7F5"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE1",
+                    "label": "Sky",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#9EC5E8"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "size",
+                "label": "Size",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "label": "S",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "S"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "label": "M",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "M"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "label": "L",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "L"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "label": "XL",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XL"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

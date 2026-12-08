@@ -1,0 +1,50 @@
+{
+  "operationName": "ProductStock",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "ACC-SCK-SET"
+  },
+  "documentHash": "4ab7c3b9ce44f6a1",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "GroupedProduct",
+            "uid": "OTIy",
+            "sku": "ACC-SCK-SET",
+            "stock_status": "IN_STOCK",
+            "only_x_left_in_stock": null,
+            "items": [
+              {
+                "product": {
+                  "uid": "NA==",
+                  "sku": "ACC-SCK-01",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "NQ==",
+                  "sku": "ACC-SCK-02",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              },
+              {
+                "product": {
+                  "uid": "Ng==",
+                  "sku": "ACC-SCK-03",
+                  "stock_status": "IN_STOCK",
+                  "only_x_left_in_stock": null
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

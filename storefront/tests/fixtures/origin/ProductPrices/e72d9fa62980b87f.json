@@ -1,0 +1,168 @@
+{
+  "operationName": "ProductPrices",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "M-KNT-02"
+  },
+  "documentHash": "cc47a3f685d2a51e",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "MTY4",
+            "sku": "M-KNT-02",
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 79
+                },
+                "final_price": {
+                  "value": 59.25
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 59.25
+                }
+              }
+            },
+            "price_tiers": [],
+            "variants": [
+              {
+                "product": {
+                  "sku": "M-KNT-02-GREY-MELANGE-S",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 79
+                      },
+                      "final_price": {
+                        "value": 59.25
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-KNT-02-GREY-MELANGE-M",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 79
+                      },
+                      "final_price": {
+                        "value": 59.25
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-KNT-02-GREY-MELANGE-L",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 79
+                      },
+                      "final_price": {
+                        "value": 59.25
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-KNT-02-GREY-MELANGE-XL",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 79
+                      },
+                      "final_price": {
+                        "value": 59.25
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-KNT-02-FOREST-S",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 79
+                      },
+                      "final_price": {
+                        "value": 59.25
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-KNT-02-FOREST-M",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 79
+                      },
+                      "final_price": {
+                        "value": 59.25
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-KNT-02-FOREST-L",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 79
+                      },
+                      "final_price": {
+                        "value": 59.25
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-KNT-02-FOREST-XL",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 79
+                      },
+                      "final_price": {
+                        "value": 59.25
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

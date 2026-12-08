@@ -1,0 +1,88 @@
+{
+  "operationName": "ProductPrices",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "ACC-HAT-01"
+  },
+  "documentHash": "cc47a3f685d2a51e",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "Mjk=",
+            "sku": "ACC-HAT-01",
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 29
+                },
+                "final_price": {
+                  "value": 29
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 29
+                }
+              }
+            },
+            "price_tiers": [],
+            "variants": [
+              {
+                "product": {
+                  "sku": "ACC-HAT-01-S",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 29
+                      },
+                      "final_price": {
+                        "value": 29
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "ACC-HAT-01-M",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 29
+                      },
+                      "final_price": {
+                        "value": 29
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "ACC-HAT-01-L",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 29
+                      },
+                      "final_price": {
+                        "value": 29
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

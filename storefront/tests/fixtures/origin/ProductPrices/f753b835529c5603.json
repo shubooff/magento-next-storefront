@@ -1,0 +1,200 @@
+{
+  "operationName": "ProductPrices",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "W-OUT-04"
+  },
+  "documentHash": "cc47a3f685d2a51e",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "Njky",
+            "sku": "W-OUT-04",
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 99
+                },
+                "final_price": {
+                  "value": 79.2
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 87.2
+                }
+              }
+            },
+            "price_tiers": [],
+            "variants": [
+              {
+                "product": {
+                  "sku": "W-OUT-04-DENIM-BLUE-XS",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 99
+                      },
+                      "final_price": {
+                        "value": 79.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-OUT-04-DENIM-BLUE-S",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 99
+                      },
+                      "final_price": {
+                        "value": 79.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-OUT-04-DENIM-BLUE-M",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 99
+                      },
+                      "final_price": {
+                        "value": 79.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-OUT-04-DENIM-BLUE-L",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 99
+                      },
+                      "final_price": {
+                        "value": 79.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-OUT-04-DENIM-BLUE-XL",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 109
+                      },
+                      "final_price": {
+                        "value": 87.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-OUT-04-BLACK-XS",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 99
+                      },
+                      "final_price": {
+                        "value": 79.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-OUT-04-BLACK-S",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 99
+                      },
+                      "final_price": {
+                        "value": 79.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-OUT-04-BLACK-M",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 99
+                      },
+                      "final_price": {
+                        "value": 79.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-OUT-04-BLACK-L",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 99
+                      },
+                      "final_price": {
+                        "value": 79.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-OUT-04-BLACK-XL",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 109
+                      },
+                      "final_price": {
+                        "value": 87.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

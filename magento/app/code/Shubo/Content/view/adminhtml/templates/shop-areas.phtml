@@ -1,0 +1,83 @@
+<?php
+/**
+ * Shop areas (spec 04, section 3.6): for each active store view, the five global slots by purpose, the blocks that
+ * can serve each (assigned to the store view or to All Store Views, active or disabled) and the one the shop serves.
+ *
+ * @var \Shubo\Content\Block\Adminhtml\ShopAreas $block
+ * @var \Magento\Framework\Escaper $escaper
+ */
+$areas = $block->getAreas();
+$formKey = $block->getFormKey();
+$canEdit = $block->canEditVisually();
+?>
+<p class="shubo-shop-areas-intro"><?= $escaper->escapeHtml(__(
+    'The shop shows these areas from their blocks\' published content. Disabling a block hides its area in a store view only when no other enabled block of the area serves it. To hide an area in one store view while a block for All Store Views serves it, publish an empty tree on a block for that store view.'
+)) ?></p>
+<?php foreach ($block->getStoreViews() as $storeId => $store): ?>
+    <section class="admin__page-section shubo-shop-areas" data-store="<?= (int) $storeId ?>">
+        <div class="admin__page-section-title"><strong class="title"><?= $escaper->escapeHtml($store->getName()) ?></strong></div>
+        <table class="data-grid">
+            <thead>
+            <tr>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Area')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Block')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Content status')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Actions')) ?></th>
+            </tr>
+            </thead>
+            <tbody>
+            <?php foreach ($block->getSlots() as $identifier => $purpose):
+                $area = $areas[$storeId][$identifier];
+                $preview = $block->previewUrl($identifier, (int) $storeId);
+                ?>
+                <?php if ($area['blocks'] === []): ?>
+                    <tr data-slot="<?= $escaper->escapeHtmlAttr($identifier) ?>">
+                        <td><strong><?= $escaper->escapeHtml(__($purpose)) ?></strong><br><code><?= $escaper->escapeHtml($identifier) ?></code></td>
+                        <td><em><?= $escaper->escapeHtml(__('No block: the area is empty.')) ?></em></td>
+                        <td></td>
+                        <td>
+                            <form method="post" action="<?= $escaper->escapeUrl($block->postUrl('create')) ?>">
+                                <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($formKey) ?>">
+                                <input type="hidden" name="identifier" value="<?= $escaper->escapeHtmlAttr($identifier) ?>">
+                                <input type="hidden" name="store" value="<?= (int) $storeId ?>">
+                                <button type="submit" class="action-secondary"><?= $escaper->escapeHtml(__('Create')) ?></button>
+                            </form>
+                        </td>
+                    </tr>
+                <?php endif; ?>
+                <?php foreach ($area['blocks'] as $index => $slotBlock):
+                    $serves = $area['served'] === $slotBlock['id'];
+                    ?>
+                    <tr data-slot="<?= $escaper->escapeHtmlAttr($identifier) ?>" data-block="<?= (int) $slotBlock['id'] ?>"<?= $serves ? ' data-serves=""' : '' ?>>
+                        <td><?php if ($index === 0): ?><strong><?= $escaper->escapeHtml(__($purpose)) ?></strong><br><code><?= $escaper->escapeHtml($identifier) ?></code><?php endif; ?></td>
+                        <td>
+                            <a href="<?= $escaper->escapeUrl($block->settingsUrl($slotBlock['id'])) ?>"><?= $escaper->escapeHtml($slotBlock['title']) ?></a>
+                            (<?= $escaper->escapeHtml(in_array(0, $slotBlock['stores'], true) ? __('All Store Views') : __('this store view')) ?>)
+                            <br><?= $escaper->escapeHtml(match (true) {
+                                !$slotBlock['is_active'] => __('Disabled'),
+                                $serves => __('Serves this store view'),
+                                default => __('Enabled, not served: another block of the area serves this store view'),
+                            }) ?>
+                        </td>
+                        <td><?= $escaper->escapeHtml($block->statusLabel($slotBlock['status'])) ?></td>
+                        <td>
+                            <?php if ($canEdit): ?>
+                                <a href="<?= $escaper->escapeUrl($block->editVisuallyUrl($slotBlock['id'], (int) $storeId)) ?>" target="_blank" rel="noopener"><?= $escaper->escapeHtml(__('Edit visually')) ?></a>
+                            <?php endif; ?>
+                            <?php if (!$slotBlock['is_active']): ?>
+                                <form method="post" action="<?= $escaper->escapeUrl($block->postUrl('enable')) ?>" style="display:inline">
+                                    <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($formKey) ?>">
+                                    <input type="hidden" name="block" value="<?= (int) $slotBlock['id'] ?>">
+                                    <button type="submit" class="action-secondary"><?= $escaper->escapeHtml(__('Enable')) ?></button>
+                                </form>
+                            <?php elseif ($serves && $preview !== null): ?>
+                                · <a href="<?= $escaper->escapeUrl($preview) ?>" target="_blank" rel="noopener"><?= $escaper->escapeHtml(__('Preview')) ?></a>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    </section>
+<?php endforeach; ?>

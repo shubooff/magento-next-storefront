@@ -1,0 +1,116 @@
+{
+  "operationName": "SearchResults",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "search": "downloadable",
+    "pageSize": 24,
+    "currentPage": 1
+  },
+  "documentHash": "727c5a36a469bc9f",
+  "response": {
+    "data": {
+      "products": {
+        "total_count": 1,
+        "page_info": {
+          "current_page": 1,
+          "page_size": 24,
+          "total_pages": 1
+        },
+        "sort_fields": {
+          "default": "position",
+          "options": [
+            {
+              "label": "Position",
+              "value": "position"
+            },
+            {
+              "label": "Product Name",
+              "value": "name"
+            },
+            {
+              "label": "Price",
+              "value": "price"
+            },
+            {
+              "label": "Brand",
+              "value": "brand"
+            }
+          ]
+        },
+        "aggregations": [
+          {
+            "attribute_code": "price",
+            "label": "Price",
+            "options": [
+              {
+                "label": "10-20",
+                "value": "10_20",
+                "count": 1,
+                "swatch_data": null
+              }
+            ]
+          },
+          {
+            "attribute_code": "category_uid",
+            "label": "Category",
+            "options": [
+              {
+                "label": "E2E fixtures",
+                "value": "MzY=",
+                "count": 1,
+                "swatch_data": null
+              },
+              {
+                "label": "E2E product types",
+                "value": "Mzc=",
+                "count": 1,
+                "swatch_data": null
+              }
+            ]
+          },
+          {
+            "attribute_code": "format",
+            "label": "Format",
+            "options": [
+              {
+                "label": "PDF pattern",
+                "value": "92",
+                "count": 1,
+                "swatch_data": null
+              }
+            ]
+          }
+        ],
+        "items": [
+          {
+            "uid": "OTI4",
+            "sku": "E2E-DOWNLOAD",
+            "name": "E2E Downloadable",
+            "url_key": "e2e-download",
+            "listing_attributes": [],
+            "small_image": {
+              "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "label": "E2E Downloadable"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 15
+                },
+                "final_price": {
+                  "value": 15
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 15
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "operationName": "SearchSuggestions",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "search": "linen",
+    "skus": ["linen", "LINEN"],
+    "productCount": 6,
+    "categoryCount": 4
+  },
+  "documentHash": "6d553b5db216cc88",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "uid": "Mjk2",
+            "sku": "M-TRS-05",
+            "name": "Linen Trousers",
+            "url_key": "linen-trousers",
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-trs-05-sand-front-a4762b34_4.jpg",
+              "label": "Linen Trousers"
+            }
+          },
+          {
+            "uid": "NTE2",
+            "sku": "W-TOP-05",
+            "name": "Linen Blouse",
+            "url_key": "linen-blouse",
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-top-05-sand-front-67e00e5c_5.jpg",
+              "label": "Linen Blouse"
+            }
+          },
+          {
+            "uid": "MTE4",
+            "sku": "M-SHT-02",
+            "name": "Linen Camp Shirt",
+            "url_key": "linen-camp-shirt",
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-sht-02-sand-front-5c2c4d5a_4.jpg",
+              "label": "Linen Camp Shirt"
+            }
+          },
+          {
+            "uid": "NzI1",
+            "sku": "W-OUT-07",
+            "name": "Linen Chore Jacket",
+            "url_key": "linen-chore-jacket",
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-out-07-sage-front-f5ee5f00_5.jpg",
+              "label": "Linen Chore Jacket"
+            }
+          },
+          {
+            "uid": "Nzg2",
+            "sku": "W-TRS-04",
+            "name": "Linen Drawstring Trousers",
+            "url_key": "linen-drawstring-trousers",
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-trs-04-sand-front-0ed03278_5.jpg",
+              "label": "Linen Drawstring Trousers"
+            }
+          },
+          {
+            "uid": "MzU3",
+            "sku": "W-DRS-01",
+            "name": "Linen Wrap Dress",
+            "url_key": "linen-wrap-dress",
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-drs-01-sand-front-0ad3f56f_5.jpg",
+              "label": "Linen Wrap Dress"
+            }
+          }
+        ]
+      },
+      "skuMatch": {
+        "items": []
+      },
+      "categories": {
+        "items": [
+          {
+            "uid": "MzM=",
+            "name": "The Linen Edit",
+            "url_path": "collections/the-linen-edit",
+            "breadcrumbs": [
+              {
+                "category_name": "Collections"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

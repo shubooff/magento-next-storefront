@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Opens a shell in the php container (or runs `bash <args>` there).
+set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"
+php_exec bash "$@"

@@ -1,0 +1,168 @@
+{
+  "operationName": "ProductPrices",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "M-SHT-03"
+  },
+  "documentHash": "cc47a3f685d2a51e",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "MTI3",
+            "sku": "M-SHT-03",
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 65
+                },
+                "final_price": {
+                  "value": 52
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 52
+                }
+              }
+            },
+            "price_tiers": [],
+            "variants": [
+              {
+                "product": {
+                  "sku": "M-SHT-03-TARTAN-S",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 65
+                      },
+                      "final_price": {
+                        "value": 52
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-SHT-03-TARTAN-M",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 65
+                      },
+                      "final_price": {
+                        "value": 52
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-SHT-03-TARTAN-L",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 65
+                      },
+                      "final_price": {
+                        "value": 52
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-SHT-03-TARTAN-XL",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 65
+                      },
+                      "final_price": {
+                        "value": 52
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-SHT-03-GINGHAM-S",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 65
+                      },
+                      "final_price": {
+                        "value": 52
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-SHT-03-GINGHAM-M",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 65
+                      },
+                      "final_price": {
+                        "value": 52
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-SHT-03-GINGHAM-L",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 65
+                      },
+                      "final_price": {
+                        "value": 52
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-SHT-03-GINGHAM-XL",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 65
+                      },
+                      "final_price": {
+                        "value": 52
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

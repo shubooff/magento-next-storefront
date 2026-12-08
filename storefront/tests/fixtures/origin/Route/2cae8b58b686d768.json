@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "canvas-trainers"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "ConfigurableProduct",
+        "type": "PRODUCT",
+        "relative_url": "canvas-trainers",
+        "redirect_code": 0,
+        "uid": "ODk1",
+        "sku": "W-SHO-02",
+        "url_key": "canvas-trainers"
+      }
+    }
+  }
+}

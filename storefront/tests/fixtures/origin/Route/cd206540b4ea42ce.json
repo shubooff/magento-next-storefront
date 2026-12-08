@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "studio/services"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "CategoryTree",
+        "type": "CATEGORY",
+        "relative_url": "studio/services",
+        "redirect_code": 0,
+        "uid": "Mjk=",
+        "url_key": "services",
+        "url_path": "studio/services"
+      }
+    }
+  }
+}

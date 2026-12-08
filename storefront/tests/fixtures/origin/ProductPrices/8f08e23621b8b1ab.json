@@ -1,0 +1,200 @@
+{
+  "operationName": "ProductPrices",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "W-OUT-03"
+  },
+  "documentHash": "cc47a3f685d2a51e",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "Njgx",
+            "sku": "W-OUT-03",
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 129
+                },
+                "final_price": {
+                  "value": 103.2
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 111.2
+                }
+              }
+            },
+            "price_tiers": [],
+            "variants": [
+              {
+                "product": {
+                  "sku": "W-OUT-03-OLIVE-XS",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 129
+                      },
+                      "final_price": {
+                        "value": 103.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-OUT-03-OLIVE-S",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 129
+                      },
+                      "final_price": {
+                        "value": 103.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-OUT-03-OLIVE-M",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 129
+                      },
+                      "final_price": {
+                        "value": 103.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-OUT-03-OLIVE-L",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 129
+                      },
+                      "final_price": {
+                        "value": 103.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-OUT-03-OLIVE-XL",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 139
+                      },
+                      "final_price": {
+                        "value": 111.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-OUT-03-NAVY-XS",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 129
+                      },
+                      "final_price": {
+                        "value": 103.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-OUT-03-NAVY-S",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 129
+                      },
+                      "final_price": {
+                        "value": 103.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-OUT-03-NAVY-M",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 129
+                      },
+                      "final_price": {
+                        "value": 103.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-OUT-03-NAVY-L",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 129
+                      },
+                      "final_price": {
+                        "value": 103.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-OUT-03-NAVY-XL",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 139
+                      },
+                      "final_price": {
+                        "value": 111.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

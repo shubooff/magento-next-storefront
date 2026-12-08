@@ -1,0 +1,36 @@
+{
+  "operationName": "SearchSuggestions",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "search": "downloadable",
+    "skus": ["downloadable", "DOWNLOADABLE"],
+    "productCount": 6,
+    "categoryCount": 4
+  },
+  "documentHash": "6d553b5db216cc88",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "uid": "OTI4",
+            "sku": "E2E-DOWNLOAD",
+            "name": "E2E Downloadable",
+            "url_key": "e2e-download",
+            "small_image": {
+              "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "label": "E2E Downloadable"
+            }
+          }
+        ]
+      },
+      "skuMatch": {
+        "items": []
+      },
+      "categories": {
+        "items": []
+      }
+    }
+  }
+}

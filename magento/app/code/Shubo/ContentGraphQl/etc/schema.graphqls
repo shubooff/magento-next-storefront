@@ -1,0 +1,22 @@
+# Spec 04, section 3.2: the published block tree of a CMS page or block, never a draft. The fields answer through
+# cmsPage, cmsBlocks and route. page_id and block_id let the storefront build the cms_p_<id> and cms_b_<id> tags.
+
+type CmsPage {
+    page_id: Int @doc(description: "The ID of the CMS page, for the storefront's cms_p_<id> cache tag.") @resolver(class: "Shubo\\ContentGraphQl\\Model\\Resolver\\EntityId")
+    blocks_json: String @doc(description: "The published block tree (Puck JSON), or null when the page has none. Never a draft.") @resolver(class: "Shubo\\ContentGraphQl\\Model\\Resolver\\PublishedTreeField")
+    blocks_version: Int @doc(description: "The block schema version of the published tree, or null.") @resolver(class: "Shubo\\ContentGraphQl\\Model\\Resolver\\PublishedTreeField")
+    blocks_revision: Int @doc(description: "The revision number of the published tree, or null.") @resolver(class: "Shubo\\ContentGraphQl\\Model\\Resolver\\PublishedTreeField")
+    updated_at: String @doc(description: "When the published tree was published (ISO 8601, UTC), or null.") @resolver(class: "Shubo\\ContentGraphQl\\Model\\Resolver\\PublishedTreeField")
+}
+
+type CmsBlock {
+    block_id: Int @doc(description: "The ID of the CMS block, for the storefront's cms_b_<id> cache tag.") @resolver(class: "Shubo\\ContentGraphQl\\Model\\Resolver\\EntityId")
+    blocks_json: String @doc(description: "The published block tree (Puck JSON), or null when the block has none. Never a draft.") @resolver(class: "Shubo\\ContentGraphQl\\Model\\Resolver\\PublishedTreeField")
+    blocks_version: Int @doc(description: "The block schema version of the published tree, or null.") @resolver(class: "Shubo\\ContentGraphQl\\Model\\Resolver\\PublishedTreeField")
+    blocks_revision: Int @doc(description: "The revision number of the published tree, or null.") @resolver(class: "Shubo\\ContentGraphQl\\Model\\Resolver\\PublishedTreeField")
+    updated_at: String @doc(description: "When the published tree was published (ISO 8601, UTC), or null.") @resolver(class: "Shubo\\ContentGraphQl\\Model\\Resolver\\PublishedTreeField")
+}
+
+interface ProductInterface {
+    content_block: CmsBlock @doc(description: "The CMS block chosen in the product's content_block attribute, when it is active in this store. The response carries the block's cache tags.") @resolver(class: "Shubo\\ContentGraphQl\\Model\\Resolver\\ContentBlock") @cache(cacheIdentity: "Shubo\\ContentGraphQl\\Model\\Resolver\\ContentBlockIdentity")
+}

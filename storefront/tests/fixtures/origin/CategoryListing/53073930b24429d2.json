@@ -1,0 +1,453 @@
+{
+  "operationName": "CategoryListing",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "uid": "MjM=",
+    "pageSize": 24
+  },
+  "documentHash": "bbe1adf062b5bab1",
+  "response": {
+    "data": {
+      "categories": {
+        "items": [
+          {
+            "uid": "MjM=",
+            "name": "Scarves & hats",
+            "url_path": "accessories/scarves-hats",
+            "description": null,
+            "meta_title": null,
+            "meta_description": null,
+            "display_mode": "PRODUCTS",
+            "landing_page": null,
+            "breadcrumbs": [
+              {
+                "category_uid": "MjA=",
+                "category_name": "Accessories",
+                "category_url_path": "accessories"
+              }
+            ]
+          }
+        ]
+      },
+      "products": {
+        "total_count": 3,
+        "page_info": {
+          "current_page": 1,
+          "page_size": 24,
+          "total_pages": 1
+        },
+        "sort_fields": {
+          "default": "position",
+          "options": [
+            {
+              "label": "Position",
+              "value": "position"
+            },
+            {
+              "label": "Product Name",
+              "value": "name"
+            },
+            {
+              "label": "Price",
+              "value": "price"
+            },
+            {
+              "label": "Brand",
+              "value": "brand"
+            }
+          ]
+        },
+        "aggregations": [
+          {
+            "attribute_code": "price",
+            "label": "Price",
+            "options": [
+              {
+                "label": "0-100",
+                "value": "0_100",
+                "count": 2,
+                "swatch_data": null
+              },
+              {
+                "label": "100-200",
+                "value": "100_200",
+                "count": 1,
+                "swatch_data": null
+              }
+            ]
+          },
+          {
+            "attribute_code": "color",
+            "label": "Colour",
+            "options": [
+              {
+                "label": "Ivory",
+                "value": "6",
+                "count": 1,
+                "swatch_data": {
+                  "__typename": "ColorSwatchData",
+                  "value": "#EFE8DA"
+                }
+              },
+              {
+                "label": "Camel",
+                "value": "8",
+                "count": 1,
+                "swatch_data": {
+                  "__typename": "ColorSwatchData",
+                  "value": "#B58A5A"
+                }
+              },
+              {
+                "label": "Navy",
+                "value": "13",
+                "count": 1,
+                "swatch_data": {
+                  "__typename": "ColorSwatchData",
+                  "value": "#1F2A44"
+                }
+              },
+              {
+                "label": "Grey melange",
+                "value": "16",
+                "count": 1,
+                "swatch_data": {
+                  "__typename": "ColorSwatchData",
+                  "value": "#9A9A9A"
+                }
+              },
+              {
+                "label": "Charcoal",
+                "value": "17",
+                "count": 1,
+                "swatch_data": {
+                  "__typename": "ColorSwatchData",
+                  "value": "#3A3A3A"
+                }
+              },
+              {
+                "label": "Floral",
+                "value": "27",
+                "count": 1,
+                "swatch_data": {
+                  "__typename": "ImageSwatchData",
+                  "value": "/s/w/sw-color-floral-2ec08a27.png",
+                  "thumbnail": "http://api.shop.test:8180/media/attribute/swatch/swatch_thumb/110x90/s/w/sw-color-floral-2ec08a27.png"
+                }
+              },
+              {
+                "label": "Tartan",
+                "value": "29",
+                "count": 1,
+                "swatch_data": {
+                  "__typename": "ImageSwatchData",
+                  "value": "/s/w/sw-color-tartan-c3e388e5.png",
+                  "thumbnail": "http://api.shop.test:8180/media/attribute/swatch/swatch_thumb/110x90/s/w/sw-color-tartan-c3e388e5.png"
+                }
+              }
+            ]
+          },
+          {
+            "attribute_code": "size",
+            "label": "Size",
+            "options": [
+              {
+                "label": "S",
+                "value": "31",
+                "count": 1,
+                "swatch_data": {
+                  "__typename": "TextSwatchData",
+                  "value": "S"
+                }
+              },
+              {
+                "label": "M",
+                "value": "32",
+                "count": 1,
+                "swatch_data": {
+                  "__typename": "TextSwatchData",
+                  "value": "M"
+                }
+              },
+              {
+                "label": "L",
+                "value": "33",
+                "count": 1,
+                "swatch_data": {
+                  "__typename": "TextSwatchData",
+                  "value": "L"
+                }
+              }
+            ]
+          },
+          {
+            "attribute_code": "brand",
+            "label": "Brand",
+            "options": [
+              {
+                "label": "Common Thread",
+                "value": "58",
+                "count": 3,
+                "swatch_data": null
+              }
+            ]
+          },
+          {
+            "attribute_code": "material",
+            "label": "Material",
+            "options": [
+              {
+                "label": "Wool",
+                "value": "62",
+                "count": 1,
+                "swatch_data": null
+              },
+              {
+                "label": "Cashmere",
+                "value": "64",
+                "count": 1,
+                "swatch_data": null
+              },
+              {
+                "label": "Silk",
+                "value": "65",
+                "count": 1,
+                "swatch_data": null
+              }
+            ]
+          },
+          {
+            "attribute_code": "season",
+            "label": "Season",
+            "options": [
+              {
+                "label": "Autumn",
+                "value": "72",
+                "count": 3,
+                "swatch_data": null
+              },
+              {
+                "label": "Winter",
+                "value": "73",
+                "count": 3,
+                "swatch_data": null
+              }
+            ]
+          },
+          {
+            "attribute_code": "sustainable",
+            "label": "Sustainable",
+            "options": [
+              {
+                "label": "No",
+                "value": "0",
+                "count": 3,
+                "swatch_data": null
+              }
+            ]
+          }
+        ],
+        "items": [
+          {
+            "uid": "Mzc=",
+            "sku": "ACC-SCF-02",
+            "name": "Silk Square Scarf",
+            "url_key": "silk-square-scarf",
+            "listing_attributes": [
+              {
+                "code": "material",
+                "label": "Material",
+                "value": "Silk"
+              }
+            ],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-scf-02-floral-front-3bd11116_1.jpg",
+              "label": "Silk Square Scarf"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 79
+                },
+                "final_price": {
+                  "value": 47.4
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 47.4
+                }
+              }
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzY=",
+                    "label": "Ivory",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#EFE8DA"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "label": "Navy",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#1F2A44"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzI3",
+                    "label": "Floral",
+                    "swatch_data": {
+                      "__typename": "ImageSwatchData",
+                      "value": "/s/w/sw-color-floral-2ec08a27.png",
+                      "thumbnail": "http://api.shop.test:8180/media/attribute/swatch/swatch_thumb/110x90/s/w/sw-color-floral-2ec08a27.png"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uid": "MzM=",
+            "sku": "ACC-SCF-01",
+            "name": "Cashmere Scarf",
+            "url_key": "cashmere-scarf",
+            "listing_attributes": [
+              {
+                "code": "material",
+                "label": "Material",
+                "value": "Cashmere"
+              }
+            ],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-scf-01-camel-front-cea8efcc_1.jpg",
+              "label": "Cashmere Scarf"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 149
+                },
+                "final_price": {
+                  "value": 149
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 149
+                }
+              }
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzg=",
+                    "label": "Camel",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#B58A5A"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE2",
+                    "label": "Grey melange",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#9A9A9A"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzI5",
+                    "label": "Tartan",
+                    "swatch_data": {
+                      "__typename": "ImageSwatchData",
+                      "value": "/s/w/sw-color-tartan-c3e388e5.png",
+                      "thumbnail": "http://api.shop.test:8180/media/attribute/swatch/swatch_thumb/110x90/s/w/sw-color-tartan-c3e388e5.png"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uid": "Mjk=",
+            "sku": "ACC-HAT-01",
+            "name": "Wool Beanie",
+            "url_key": "wool-beanie",
+            "listing_attributes": [
+              {
+                "code": "material",
+                "label": "Material",
+                "value": "Wool"
+              }
+            ],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-hat-01-charcoal-front-5e258575_3.jpg",
+              "label": "Wool Beanie"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 29
+                },
+                "final_price": {
+                  "value": 29
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 29
+                }
+              }
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "size",
+                "label": "Size",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "label": "S",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "S"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "label": "M",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "M"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "label": "L",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "L"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

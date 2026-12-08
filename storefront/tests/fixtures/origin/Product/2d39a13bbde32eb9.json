@@ -1,0 +1,99 @@
+{
+  "operationName": "Product",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "urlKey": "wrap-dress-sewing-pattern"
+  },
+  "documentHash": "9f31e2e399a33f45",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "DownloadableProduct",
+            "uid": "MTM=",
+            "sku": "STU-PAT-01",
+            "name": "Wrap Dress Sewing Pattern",
+            "url_key": "wrap-dress-sewing-pattern",
+            "image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-stu-pat-01-front-88e2fe27.jpg",
+              "label": "Wrap Dress Sewing Pattern, ivory, front view"
+            },
+            "media_gallery": [
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-stu-pat-01-front-88e2fe27.jpg",
+                "label": "Wrap Dress Sewing Pattern, ivory, front view",
+                "position": 1,
+                "disabled": false
+              }
+            ],
+            "description": {
+              "html": "<p>Wrap Dress Sewing Pattern. A fictional demo product.</p>"
+            },
+            "short_description": {
+              "html": "Wrap Dress Sewing Pattern."
+            },
+            "meta_title": "Wrap Dress Sewing Pattern",
+            "meta_description": "Wrap Dress Sewing Pattern.",
+            "stock_status": "IN_STOCK",
+            "content_block": null,
+            "categories": [
+              {
+                "uid": "Mjc=",
+                "name": "Studio",
+                "url_path": "studio",
+                "level": 2,
+                "breadcrumbs": null
+              },
+              {
+                "uid": "Mjg=",
+                "name": "Sewing patterns",
+                "url_path": "studio/sewing-patterns",
+                "level": 3,
+                "breadcrumbs": [
+                  {
+                    "category_uid": "Mjc=",
+                    "category_name": "Studio",
+                    "category_url_path": "studio"
+                  }
+                ]
+              }
+            ],
+            "custom_attributesV2": {
+              "items": [
+                {
+                  "code": "brand",
+                  "selected_options": [
+                    {
+                      "label": "Atelier Vale"
+                    }
+                  ]
+                },
+                {
+                  "code": "format",
+                  "selected_options": [
+                    {
+                      "label": "PDF pattern"
+                    }
+                  ]
+                }
+              ]
+            },
+            "links_title": "Pattern",
+            "links_purchased_separately": 0,
+            "downloadable_product_links": [
+              {
+                "uid": "ZG93bmxvYWRhYmxlLzY=",
+                "title": "Pattern, all sizes",
+                "sort_order": 1
+              }
+            ],
+            "downloadable_product_samples": []
+          }
+        ]
+      }
+    }
+  }
+}

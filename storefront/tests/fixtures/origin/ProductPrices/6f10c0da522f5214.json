@@ -1,0 +1,280 @@
+{
+  "operationName": "ProductPrices",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "W-OUT-06"
+  },
+  "documentHash": "cc47a3f685d2a51e",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "NzE0",
+            "sku": "W-OUT-06",
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 199
+                },
+                "final_price": {
+                  "value": 159.2
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 167.2
+                }
+              }
+            },
+            "price_tiers": [],
+            "variants": [
+              {
+                "product": {
+                  "sku": "W-OUT-06-BLACK-XS",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 199
+                      },
+                      "final_price": {
+                        "value": 159.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-OUT-06-BLACK-S",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 199
+                      },
+                      "final_price": {
+                        "value": 159.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-OUT-06-BLACK-M",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 199
+                      },
+                      "final_price": {
+                        "value": 159.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-OUT-06-BLACK-L",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 199
+                      },
+                      "final_price": {
+                        "value": 159.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-OUT-06-BLACK-XL",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 209
+                      },
+                      "final_price": {
+                        "value": 167.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-OUT-06-FOREST-XS",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 199
+                      },
+                      "final_price": {
+                        "value": 159.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-OUT-06-FOREST-S",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 199
+                      },
+                      "final_price": {
+                        "value": 159.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-OUT-06-FOREST-M",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 199
+                      },
+                      "final_price": {
+                        "value": 159.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-OUT-06-FOREST-L",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 199
+                      },
+                      "final_price": {
+                        "value": 159.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-OUT-06-FOREST-XL",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 209
+                      },
+                      "final_price": {
+                        "value": 167.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-OUT-06-IVORY-XS",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 199
+                      },
+                      "final_price": {
+                        "value": 159.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-OUT-06-IVORY-S",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 199
+                      },
+                      "final_price": {
+                        "value": 159.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-OUT-06-IVORY-M",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 199
+                      },
+                      "final_price": {
+                        "value": 159.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-OUT-06-IVORY-L",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 199
+                      },
+                      "final_price": {
+                        "value": 159.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-OUT-06-IVORY-XL",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 209
+                      },
+                      "final_price": {
+                        "value": 167.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

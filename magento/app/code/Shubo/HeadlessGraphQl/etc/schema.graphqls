@@ -1,0 +1,68 @@
+type Query {
+    storefrontUrls(
+        type: StorefrontUrlTypeEnum @doc(description: "Only URLs of this type. Omit for all types.")
+        after_id: Int = 0 @doc(description: "Keyset cursor: only URLs whose id is greater than this. Pass the previous page's last_id.")
+        page_size: Int = 500 @doc(description: "How many URLs to return, 1 to 1000.")
+    ): StorefrontUrls!
+        @resolver(class: "Shubo\\HeadlessGraphQl\\Model\\Resolver\\StorefrontUrls")
+        @doc(description: "The store's canonical product, category and CMS page URLs, for the storefront's sitemap and warm-up: no redirects, no category paths in product URLs, live entities only, never the store's 404 page. Ordered by id.")
+        @cache(cacheable: false)
+}
+
+enum StorefrontUrlTypeEnum {
+    PRODUCT
+    CATEGORY
+    CMS_PAGE
+}
+
+type StorefrontUrls {
+    items: [StorefrontUrl!]!
+    last_id: Int @doc(description: "The id of the last item: pass it as after_id for the next page. Null when items is empty.")
+    has_more: Boolean! @doc(description: "Whether URLs after last_id remain.")
+}
+
+type StorefrontUrl {
+    id: Int! @doc(description: "The URL rewrite's ID, the keyset cursor.")
+    type: StorefrontUrlTypeEnum!
+    relative_url: String! @doc(description: "The path without a leading slash, as route() takes it.")
+    entity_id: Int!
+    entity_uid: ID! @doc(description: "The entity's uid, as route() and products() return it.")
+    updated_at: String @doc(description: "When the entity was last updated, UTC, ISO 8601 (for the sitemap's lastmod).")
+    is_home: Boolean! @doc(description: "The store's home CMS page, which the storefront serves at its root.")
+}
+
+interface ProductInterface {
+    listing_attributes: [ListingAttribute!]!
+        @resolver(class: "Shubo\\HeadlessGraphQl\\Model\\Resolver\\ListingAttributes")
+        @doc(description: "The attributes a product card shows, in the order of the store's shubo_headless/listing/attributes (a comma-separated list of codes; empty by default). An attribute without a value for the product is left out. Read for every product of the answer with one collection load.")
+}
+
+type ListingAttribute @doc(description: "One attribute of a product card.") {
+    code: String! @doc(description: "The attribute code.")
+    label: String! @doc(description: "The attribute's label in the store.")
+    value: String! @doc(description: "The value as the store shows it: an option's label, a multi-select's labels joined by a comma, or the text.")
+}
+
+type AggregationOption {
+    swatch_data: SwatchDataInterface
+        @resolver(class: "Shubo\\HeadlessGraphQl\\Model\\Resolver\\AggregationOptionSwatch")
+        @doc(description: "The option's swatch (colour, image with its thumbnail, or text) when its attribute is a swatch attribute; null otherwise. Read for every option of the answer with one query.")
+}
+
+type Mutation {
+    confirmNewsletterSubscription(input: NewsletterCodeInput! @doc(description: "The ID and code of the confirmation e-mail's link.")): NewsletterSubscriptionOutput!
+        @resolver(class: "Shubo\\HeadlessGraphQl\\Model\\Resolver\\ConfirmNewsletterSubscription")
+        @doc(description: "The link in the newsletter confirmation e-mail: confirms a subscription that waits for it. An already confirmed one answers SUBSCRIBED unchanged; a link that is wrong, of another website, or of a subscriber who has unsubscribed since answers graphql-input.")
+    unsubscribeNewsletterByCode(input: NewsletterCodeInput! @doc(description: "The ID and code of the newsletter's unsubscribe link.")): NewsletterSubscriptionOutput!
+        @resolver(class: "Shubo\\HeadlessGraphQl\\Model\\Resolver\\UnsubscribeNewsletterByCode")
+        @doc(description: "The unsubscribe link in Magento's newsletters: unsubscribes the subscriber (Magento sends its unsubscription e-mail when the status changes). A link that is wrong or of another website answers graphql-input.")
+}
+
+input NewsletterCodeInput @doc(description: "The subscriber ID and code a newsletter e-mail's link carries.") {
+    id: Int! @doc(description: "The subscriber ID from the link.")
+    code: String! @doc(description: "The subscriber's confirmation code from the link.")
+}
+
+type NewsletterSubscriptionOutput @doc(description: "The outcome of a newsletter e-mail's link.") {
+    status: SubscriptionStatusesEnum! @doc(description: "The subscriber's status afterwards.")
+}

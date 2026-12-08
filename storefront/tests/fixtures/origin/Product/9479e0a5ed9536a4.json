@@ -1,0 +1,209 @@
+{
+  "operationName": "Product",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "urlKey": "cashmere-scarf"
+  },
+  "documentHash": "9f31e2e399a33f45",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "MzM=",
+            "sku": "ACC-SCF-01",
+            "name": "Cashmere Scarf",
+            "url_key": "cashmere-scarf",
+            "image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-scf-01-camel-front-cea8efcc_1.jpg",
+              "label": "Cashmere Scarf"
+            },
+            "media_gallery": [
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-scf-01-camel-front-cea8efcc_1.jpg",
+                "label": "Cashmere Scarf, camel, front view",
+                "position": 1,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-scf-01-grey-melange-front-93aacb55_1.jpg",
+                "label": "Cashmere Scarf, grey melange, front view",
+                "position": 2,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-scf-01-tartan-front-105b20a5_1.jpg",
+                "label": "Cashmere Scarf, tartan, front view",
+                "position": 3,
+                "disabled": false
+              }
+            ],
+            "description": {
+              "html": "<p>The Cashmere Scarf by Common Thread, made in cashmere with a comfortable fit. Designed to be worn often and kept for years.</p><ul><li>Cashmere</li><li>Designed in-house</li><li>Fictional demo product</li></ul>"
+            },
+            "short_description": {
+              "html": "Cashmere Scarf."
+            },
+            "meta_title": "Cashmere Scarf",
+            "meta_description": "Cashmere Scarf.",
+            "stock_status": "IN_STOCK",
+            "content_block": null,
+            "categories": [
+              {
+                "uid": "MjA=",
+                "name": "Accessories",
+                "url_path": "accessories",
+                "level": 2,
+                "breadcrumbs": null
+              },
+              {
+                "uid": "MjM=",
+                "name": "Scarves & hats",
+                "url_path": "accessories/scarves-hats",
+                "level": 3,
+                "breadcrumbs": [
+                  {
+                    "category_uid": "MjA=",
+                    "category_name": "Accessories",
+                    "category_url_path": "accessories"
+                  }
+                ]
+              }
+            ],
+            "custom_attributesV2": {
+              "items": [
+                {
+                  "code": "brand",
+                  "selected_options": [
+                    {
+                      "label": "Common Thread"
+                    }
+                  ]
+                },
+                {
+                  "code": "material",
+                  "selected_options": [
+                    {
+                      "label": "Cashmere"
+                    }
+                  ]
+                },
+                {
+                  "code": "season",
+                  "selected_options": [
+                    {
+                      "label": "Autumn"
+                    },
+                    {
+                      "label": "Winter"
+                    }
+                  ]
+                },
+                {
+                  "code": "sustainable",
+                  "value": "0"
+                },
+                {
+                  "code": "care",
+                  "value": "Hand wash cold. Dry flat."
+                }
+              ]
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzg=",
+                    "label": "Camel",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#B58A5A"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE2",
+                    "label": "Grey melange",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#9A9A9A"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzI5",
+                    "label": "Tartan",
+                    "swatch_data": {
+                      "__typename": "ImageSwatchData",
+                      "value": "/s/w/sw-color-tartan-c3e388e5.png",
+                      "thumbnail": "http://api.shop.test:8180/media/attribute/swatch/swatch_thumb/110x90/s/w/sw-color-tartan-c3e388e5.png"
+                    }
+                  }
+                ]
+              }
+            ],
+            "variants": [
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzg=",
+                    "value_index": 8
+                  }
+                ],
+                "product": {
+                  "uid": "MzA=",
+                  "sku": "ACC-SCF-01-CAMEL",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-scf-01-camel-front-cea8efcc.jpg",
+                    "label": "Cashmere Scarf, camel, front view"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE2",
+                    "value_index": 16
+                  }
+                ],
+                "product": {
+                  "uid": "MzE=",
+                  "sku": "ACC-SCF-01-GREY-MELANGE",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-scf-01-grey-melange-front-93aacb55.jpg",
+                    "label": "Cashmere Scarf, grey melange, front view"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzI5",
+                    "value_index": 29
+                  }
+                ],
+                "product": {
+                  "uid": "MzI=",
+                  "sku": "ACC-SCF-01-TARTAN",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-scf-01-tartan-front-105b20a5.jpg",
+                    "label": "Cashmere Scarf, tartan, front view"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

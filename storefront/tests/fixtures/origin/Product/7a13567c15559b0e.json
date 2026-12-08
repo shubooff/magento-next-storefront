@@ -1,0 +1,482 @@
+{
+  "operationName": "Product",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "urlKey": "canvas-trainers"
+  },
+  "documentHash": "9f31e2e399a33f45",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "ODk1",
+            "sku": "W-SHO-02",
+            "name": "Canvas Trainers",
+            "url_key": "canvas-trainers",
+            "image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-02-white-front-ec7be1c7_6.jpg",
+              "label": "Canvas Trainers"
+            },
+            "media_gallery": [
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-02-white-front-ec7be1c7_6.jpg",
+                "label": "Canvas Trainers, white, front view",
+                "position": 1,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-02-white-back-2ff9f856_6.png",
+                "label": "Canvas Trainers, white, back view",
+                "position": 2,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-02-white-detail-4a106928_6.png",
+                "label": "Canvas Trainers, white, close-up of the fabric",
+                "position": 3,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-02-white-model-3ed5242f_6.png",
+                "label": "Canvas Trainers, white, worn by a model",
+                "position": 4,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-02-navy-front-05143fee_6.jpg",
+                "label": "Canvas Trainers, navy, front view",
+                "position": 5,
+                "disabled": false
+              }
+            ],
+            "description": {
+              "html": "<p>The Canvas Trainers by Common Thread, made in organic cotton with a comfortable fit. Designed to be worn often and kept for years.</p><ul><li>Organic cotton</li><li>Designed in-house</li><li>Fictional demo product</li></ul>"
+            },
+            "short_description": {
+              "html": "Canvas Trainers in organic cotton."
+            },
+            "meta_title": "Canvas Trainers",
+            "meta_description": "Canvas Trainers in organic cotton.",
+            "stock_status": "IN_STOCK",
+            "content_block": null,
+            "categories": [
+              {
+                "uid": "Mw==",
+                "name": "Women",
+                "url_path": "women",
+                "level": 2,
+                "breadcrumbs": null
+              },
+              {
+                "uid": "MTE=",
+                "name": "Shoes",
+                "url_path": "women/shoes",
+                "level": 3,
+                "breadcrumbs": [
+                  {
+                    "category_uid": "Mw==",
+                    "category_name": "Women",
+                    "category_url_path": "women"
+                  }
+                ]
+              }
+            ],
+            "custom_attributesV2": {
+              "items": [
+                {
+                  "code": "brand",
+                  "selected_options": [
+                    {
+                      "label": "Common Thread"
+                    }
+                  ]
+                },
+                {
+                  "code": "material",
+                  "selected_options": [
+                    {
+                      "label": "Organic cotton"
+                    }
+                  ]
+                },
+                {
+                  "code": "season",
+                  "selected_options": [
+                    {
+                      "label": "Spring"
+                    },
+                    {
+                      "label": "Summer"
+                    }
+                  ]
+                },
+                {
+                  "code": "sustainable",
+                  "value": "1"
+                },
+                {
+                  "code": "care",
+                  "value": "Machine wash at 30 °C. Tumble dry low."
+                }
+              ]
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzU=",
+                    "label": "White",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#F7F7F5"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "label": "Navy",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#1F2A44"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "shoe_size",
+                "label": "Shoe size (EU)",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zNg==",
+                    "label": "36",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "36"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zNw==",
+                    "label": "37",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "37"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zOA==",
+                    "label": "38",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "38"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zOQ==",
+                    "label": "39",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "39"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80MA==",
+                    "label": "40",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "40"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80MQ==",
+                    "label": "41",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "41"
+                    }
+                  }
+                ]
+              }
+            ],
+            "variants": [
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzU=",
+                    "value_index": 5
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zNg==",
+                    "value_index": 36
+                  }
+                ],
+                "product": {
+                  "uid": "ODgz",
+                  "sku": "W-SHO-02-WHITE-36",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-02-white-front-ec7be1c7.jpg",
+                    "label": "Canvas Trainers, white, front view"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzU=",
+                    "value_index": 5
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zNw==",
+                    "value_index": 37
+                  }
+                ],
+                "product": {
+                  "uid": "ODg0",
+                  "sku": "W-SHO-02-WHITE-37",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-02-white-front-ec7be1c7_1.jpg",
+                    "label": "Canvas Trainers - White / 37"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzU=",
+                    "value_index": 5
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zOA==",
+                    "value_index": 38
+                  }
+                ],
+                "product": {
+                  "uid": "ODg1",
+                  "sku": "W-SHO-02-WHITE-38",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-02-white-front-ec7be1c7_2.jpg",
+                    "label": "Canvas Trainers - White / 38"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzU=",
+                    "value_index": 5
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zOQ==",
+                    "value_index": 39
+                  }
+                ],
+                "product": {
+                  "uid": "ODg2",
+                  "sku": "W-SHO-02-WHITE-39",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-02-white-front-ec7be1c7_3.jpg",
+                    "label": "Canvas Trainers - White / 39"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzU=",
+                    "value_index": 5
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80MA==",
+                    "value_index": 40
+                  }
+                ],
+                "product": {
+                  "uid": "ODg3",
+                  "sku": "W-SHO-02-WHITE-40",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-02-white-front-ec7be1c7_4.jpg",
+                    "label": "Canvas Trainers - White / 40"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzU=",
+                    "value_index": 5
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80MQ==",
+                    "value_index": 41
+                  }
+                ],
+                "product": {
+                  "uid": "ODg4",
+                  "sku": "W-SHO-02-WHITE-41",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-02-white-front-ec7be1c7_5.jpg",
+                    "label": "Canvas Trainers - White / 41"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "value_index": 13
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zNg==",
+                    "value_index": 36
+                  }
+                ],
+                "product": {
+                  "uid": "ODg5",
+                  "sku": "W-SHO-02-NAVY-36",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-02-navy-front-05143fee.jpg",
+                    "label": "Canvas Trainers, navy, front view"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "value_index": 13
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zNw==",
+                    "value_index": 37
+                  }
+                ],
+                "product": {
+                  "uid": "ODkw",
+                  "sku": "W-SHO-02-NAVY-37",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-02-navy-front-05143fee_1.jpg",
+                    "label": "Canvas Trainers - Navy / 37"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "value_index": 13
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zOA==",
+                    "value_index": 38
+                  }
+                ],
+                "product": {
+                  "uid": "ODkx",
+                  "sku": "W-SHO-02-NAVY-38",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-02-navy-front-05143fee_2.jpg",
+                    "label": "Canvas Trainers - Navy / 38"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "value_index": 13
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zOQ==",
+                    "value_index": 39
+                  }
+                ],
+                "product": {
+                  "uid": "ODky",
+                  "sku": "W-SHO-02-NAVY-39",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-02-navy-front-05143fee_3.jpg",
+                    "label": "Canvas Trainers - Navy / 39"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "value_index": 13
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80MA==",
+                    "value_index": 40
+                  }
+                ],
+                "product": {
+                  "uid": "ODkz",
+                  "sku": "W-SHO-02-NAVY-40",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-02-navy-front-05143fee_4.jpg",
+                    "label": "Canvas Trainers - Navy / 40"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "value_index": 13
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80MQ==",
+                    "value_index": 41
+                  }
+                ],
+                "product": {
+                  "uid": "ODk0",
+                  "sku": "W-SHO-02-NAVY-41",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-02-navy-front-05143fee_5.jpg",
+                    "label": "Canvas Trainers - Navy / 41"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

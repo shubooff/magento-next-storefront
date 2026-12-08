@@ -1,0 +1,125 @@
+{
+  "operationName": "CategoryBlockProducts",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "uid": "Mzg=",
+    "sort": {
+      "price": "DESC"
+    },
+    "pageSize": 4
+  },
+  "documentHash": "acc21df97e1faaf5",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "uid": "OTg3",
+            "sku": "E2E-PAGE-50",
+            "name": "E2E Paging 50",
+            "url_key": "e2e-page-50",
+            "listing_attributes": [],
+            "small_image": {
+              "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "label": "E2E Paging 50"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 60
+                },
+                "final_price": {
+                  "value": 60
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 60
+                }
+              }
+            }
+          },
+          {
+            "uid": "OTg2",
+            "sku": "E2E-PAGE-49",
+            "name": "E2E Paging 49",
+            "url_key": "e2e-page-49",
+            "listing_attributes": [],
+            "small_image": {
+              "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "label": "E2E Paging 49"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 59
+                },
+                "final_price": {
+                  "value": 59
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 59
+                }
+              }
+            }
+          },
+          {
+            "uid": "OTg1",
+            "sku": "E2E-PAGE-48",
+            "name": "E2E Paging 48",
+            "url_key": "e2e-page-48",
+            "listing_attributes": [],
+            "small_image": {
+              "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "label": "E2E Paging 48"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 58
+                },
+                "final_price": {
+                  "value": 58
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 58
+                }
+              }
+            }
+          },
+          {
+            "uid": "OTg0",
+            "sku": "E2E-PAGE-47",
+            "name": "E2E Paging 47",
+            "url_key": "e2e-page-47",
+            "listing_attributes": [],
+            "small_image": {
+              "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "label": "E2E Paging 47"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 57
+                },
+                "final_price": {
+                  "value": 57
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 57
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

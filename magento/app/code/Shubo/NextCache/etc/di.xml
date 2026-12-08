@@ -1,0 +1,66 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <preference for="Shubo\NextCache\Api\TagQueueInterface" type="Shubo\NextCache\Model\Buffer"/>
+    <preference for="Shubo\NextCache\Model\SenderInterface" type="Shubo\NextCache\Model\CurlSender"/>
+
+    <!-- One Buffer per process: the observers, the plugin and TagQueueInterface share it. -->
+    <type name="Shubo\NextCache\Model\Buffer" shared="true"/>
+
+    <type name="Magento\PageCache\Model\Cache\Type">
+        <plugin name="shubo_nextcache_flush_all" type="Shubo\NextCache\Plugin\PageCacheTypeClean"/>
+    </type>
+
+    <virtualType name="Shubo\NextCache\Logger\Handler" type="Magento\Framework\Logger\Handler\Base">
+        <arguments>
+            <argument name="fileName" xsi:type="string">/var/log/shubo_nextcache.log</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Shubo\NextCache\Logger" type="Magento\Framework\Logger\Monolog">
+        <arguments>
+            <argument name="name" xsi:type="string">shubo_nextcache</argument>
+            <argument name="handlers" xsi:type="array">
+                <item name="file" xsi:type="object">Shubo\NextCache\Logger\Handler</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <type name="Shubo\NextCache\Model\Buffer">
+        <arguments>
+            <argument name="logger" xsi:type="object">Shubo\NextCache\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Shubo\NextCache\Model\Worker">
+        <arguments>
+            <argument name="logger" xsi:type="object">Shubo\NextCache\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Shubo\NextCache\Observer\CollectNavigation">
+        <arguments>
+            <argument name="logger" xsi:type="object">Shubo\NextCache\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Shubo\NextCache\Observer\CollectTags">
+        <arguments>
+            <argument name="logger" xsi:type="object">Shubo\NextCache\Logger</argument>
+        </arguments>
+    </type>
+
+    <type name="Magento\Framework\Console\CommandList">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="shubo_nextcache_drain" xsi:type="object">Shubo\NextCache\Console\Command\DrainCommand</item>
+                <item name="shubo_nextcache_send" xsi:type="object">Shubo\NextCache\Console\Command\SendCommand</item>
+                <item name="shubo_nextcache_status" xsi:type="object">Shubo\NextCache\Console\Command\StatusCommand</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Shubo\NextCache\Console\Command\DrainCommand">
+        <arguments>
+            <argument name="worker" xsi:type="object">Shubo\NextCache\Model\Worker\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Shubo\NextCache\Console\Command\StatusCommand">
+        <arguments>
+            <argument name="status" xsi:type="object">Shubo\NextCache\Model\Status\Proxy</argument>
+        </arguments>
+    </type>
+</config>

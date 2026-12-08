@@ -1,0 +1,200 @@
+{
+  "operationName": "ProductPrices",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "W-TRS-03"
+  },
+  "documentHash": "cc47a3f685d2a51e",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "Nzcw",
+            "sku": "W-TRS-03",
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 129
+                },
+                "final_price": {
+                  "value": 129
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 139
+                }
+              }
+            },
+            "price_tiers": [],
+            "variants": [
+              {
+                "product": {
+                  "sku": "W-TRS-03-CHARCOAL-XS",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 129
+                      },
+                      "final_price": {
+                        "value": 129
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-TRS-03-CHARCOAL-S",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 129
+                      },
+                      "final_price": {
+                        "value": 129
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-TRS-03-CHARCOAL-M",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 129
+                      },
+                      "final_price": {
+                        "value": 129
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-TRS-03-CHARCOAL-L",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 129
+                      },
+                      "final_price": {
+                        "value": 129
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-TRS-03-CHARCOAL-XL",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 139
+                      },
+                      "final_price": {
+                        "value": 139
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-TRS-03-CAMEL-XS",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 129
+                      },
+                      "final_price": {
+                        "value": 129
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-TRS-03-CAMEL-S",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 129
+                      },
+                      "final_price": {
+                        "value": 129
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-TRS-03-CAMEL-M",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 129
+                      },
+                      "final_price": {
+                        "value": 129
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-TRS-03-CAMEL-L",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 129
+                      },
+                      "final_price": {
+                        "value": 129
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-TRS-03-CAMEL-XL",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 139
+                      },
+                      "final_price": {
+                        "value": 139
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

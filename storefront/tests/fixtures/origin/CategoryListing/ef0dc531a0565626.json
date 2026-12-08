@@ -1,0 +1,162 @@
+{
+  "operationName": "CategoryListing",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "uid": "Mjk=",
+    "pageSize": 24
+  },
+  "documentHash": "bbe1adf062b5bab1",
+  "response": {
+    "data": {
+      "categories": {
+        "items": [
+          {
+            "uid": "Mjk=",
+            "name": "Services",
+            "url_path": "studio/services",
+            "description": null,
+            "meta_title": null,
+            "meta_description": null,
+            "display_mode": "PRODUCTS",
+            "landing_page": null,
+            "breadcrumbs": [
+              {
+                "category_uid": "Mjc=",
+                "category_name": "Studio",
+                "category_url_path": "studio"
+              }
+            ]
+          }
+        ]
+      },
+      "products": {
+        "total_count": 2,
+        "page_info": {
+          "current_page": 1,
+          "page_size": 24,
+          "total_pages": 1
+        },
+        "sort_fields": {
+          "default": "position",
+          "options": [
+            {
+              "label": "Position",
+              "value": "position"
+            },
+            {
+              "label": "Product Name",
+              "value": "name"
+            },
+            {
+              "label": "Price",
+              "value": "price"
+            },
+            {
+              "label": "Brand",
+              "value": "brand"
+            }
+          ]
+        },
+        "aggregations": [
+          {
+            "attribute_code": "price",
+            "label": "Price",
+            "options": [
+              {
+                "label": "30-40",
+                "value": "30_40",
+                "count": 1,
+                "swatch_data": null
+              },
+              {
+                "label": "90-100",
+                "value": "90_100",
+                "count": 1,
+                "swatch_data": null
+              }
+            ]
+          },
+          {
+            "attribute_code": "brand",
+            "label": "Brand",
+            "options": [
+              {
+                "label": "Atelier Vale",
+                "value": "57",
+                "count": 2,
+                "swatch_data": null
+              }
+            ]
+          },
+          {
+            "attribute_code": "format",
+            "label": "Format",
+            "options": [
+              {
+                "label": "Appointment",
+                "value": "93",
+                "count": 2,
+                "swatch_data": null
+              }
+            ]
+          }
+        ],
+        "items": [
+          {
+            "uid": "MTY=",
+            "sku": "STU-SRV-02",
+            "name": "Personal Styling Session",
+            "url_key": "personal-styling-session",
+            "listing_attributes": [],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-stu-srv-02-front-c5766738.jpg",
+              "label": "Personal Styling Session, ivory, front view"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 90
+                },
+                "final_price": {
+                  "value": 90
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 90
+                }
+              }
+            }
+          },
+          {
+            "uid": "MTU=",
+            "sku": "STU-SRV-01",
+            "name": "Alterations Service",
+            "url_key": "alterations-service",
+            "listing_attributes": [],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-stu-srv-01-front-d425f97a.jpg",
+              "label": "Alterations Service, ivory, front view"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 35
+                },
+                "final_price": {
+                  "value": 35
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 35
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

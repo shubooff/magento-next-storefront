@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "cotton-knit-vest"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "ConfigurableProduct",
+        "type": "PRODUCT",
+        "relative_url": "cotton-knit-vest",
+        "redirect_code": 0,
+        "uid": "NjE1",
+        "sku": "W-KNT-04",
+        "url_key": "cotton-knit-vest"
+      }
+    }
+  }
+}

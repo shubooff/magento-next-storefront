@@ -1,0 +1,450 @@
+{
+  "operationName": "CategoryProducts",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "filter": {
+      "category_uid": {
+        "eq": "Mzc="
+      }
+    },
+    "sort": {
+      "name": "ASC"
+    },
+    "pageSize": 24,
+    "currentPage": 1
+  },
+  "documentHash": "ccce7a0e1572e6e4",
+  "response": {
+    "data": {
+      "products": {
+        "total_count": 7,
+        "page_info": {
+          "current_page": 1,
+          "page_size": 24,
+          "total_pages": 1
+        },
+        "sort_fields": {
+          "default": "position",
+          "options": [
+            {
+              "label": "Position",
+              "value": "position"
+            },
+            {
+              "label": "Product Name",
+              "value": "name"
+            },
+            {
+              "label": "Price",
+              "value": "price"
+            },
+            {
+              "label": "Brand",
+              "value": "brand"
+            }
+          ]
+        },
+        "aggregations": [
+          {
+            "attribute_code": "price",
+            "label": "Price",
+            "options": [
+              {
+                "label": "10-20",
+                "value": "10_20",
+                "count": 3,
+                "swatch_data": null
+              },
+              {
+                "label": "20-30",
+                "value": "20_30",
+                "count": 1,
+                "swatch_data": null
+              },
+              {
+                "label": "30-40",
+                "value": "30_40",
+                "count": 1,
+                "swatch_data": null
+              },
+              {
+                "label": "40-50",
+                "value": "40_50",
+                "count": 1,
+                "swatch_data": null
+              },
+              {
+                "label": "50-60",
+                "value": "50_60",
+                "count": 1,
+                "swatch_data": null
+              }
+            ]
+          },
+          {
+            "attribute_code": "color",
+            "label": "Colour",
+            "options": [
+              {
+                "label": "Black",
+                "value": "4",
+                "count": 2,
+                "swatch_data": {
+                  "__typename": "ColorSwatchData",
+                  "value": "#1C1C1C"
+                }
+              },
+              {
+                "label": "White",
+                "value": "5",
+                "count": 2,
+                "swatch_data": {
+                  "__typename": "ColorSwatchData",
+                  "value": "#F7F7F5"
+                }
+              },
+              {
+                "label": "Sand",
+                "value": "7",
+                "count": 2,
+                "swatch_data": {
+                  "__typename": "ColorSwatchData",
+                  "value": "#D8C3A0"
+                }
+              },
+              {
+                "label": "Navy",
+                "value": "13",
+                "count": 2,
+                "swatch_data": {
+                  "__typename": "ColorSwatchData",
+                  "value": "#1F2A44"
+                }
+              }
+            ]
+          },
+          {
+            "attribute_code": "size",
+            "label": "Size",
+            "options": [
+              {
+                "label": "S",
+                "value": "31",
+                "count": 1,
+                "swatch_data": {
+                  "__typename": "TextSwatchData",
+                  "value": "S"
+                }
+              },
+              {
+                "label": "M",
+                "value": "32",
+                "count": 1,
+                "swatch_data": {
+                  "__typename": "TextSwatchData",
+                  "value": "M"
+                }
+              },
+              {
+                "label": "One size",
+                "value": "35",
+                "count": 4,
+                "swatch_data": {
+                  "__typename": "TextSwatchData",
+                  "value": "One size"
+                }
+              }
+            ]
+          },
+          {
+            "attribute_code": "brand",
+            "label": "Brand",
+            "options": [
+              {
+                "label": "Northlane",
+                "value": "56",
+                "count": 2,
+                "swatch_data": null
+              },
+              {
+                "label": "Atelier Vale",
+                "value": "57",
+                "count": 1,
+                "swatch_data": null
+              }
+            ]
+          },
+          {
+            "attribute_code": "fit",
+            "label": "Fit",
+            "options": [
+              {
+                "label": "Regular",
+                "value": "75",
+                "count": 1,
+                "swatch_data": null
+              }
+            ]
+          },
+          {
+            "attribute_code": "format",
+            "label": "Format",
+            "options": [
+              {
+                "label": "PDF pattern",
+                "value": "92",
+                "count": 1,
+                "swatch_data": null
+              },
+              {
+                "label": "Appointment",
+                "value": "93",
+                "count": 1,
+                "swatch_data": null
+              }
+            ]
+          }
+        ],
+        "items": [
+          {
+            "uid": "OTM3",
+            "sku": "E2E-BUNDLE",
+            "name": "E2E Bundle",
+            "url_key": "e2e-bundle",
+            "listing_attributes": [],
+            "small_image": {
+              "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "label": "E2E Bundle"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 10
+                },
+                "final_price": {
+                  "value": 10
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 12
+                }
+              }
+            }
+          },
+          {
+            "uid": "OTM1",
+            "sku": "E2E-CONFIG",
+            "name": "E2E Configurable",
+            "url_key": "e2e-config",
+            "listing_attributes": [
+              {
+                "code": "fit",
+                "label": "Fit",
+                "value": "Regular"
+              }
+            ],
+            "small_image": {
+              "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "label": "E2E Configurable"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 50
+                },
+                "final_price": {
+                  "value": 50
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 55
+                }
+              }
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "label": "Black",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#1C1C1C"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                    "label": "Navy",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#1F2A44"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "size",
+                "label": "Size",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "label": "S",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "S"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "label": "M",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "M"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uid": "OTI4",
+            "sku": "E2E-DOWNLOAD",
+            "name": "E2E Downloadable",
+            "url_key": "e2e-download",
+            "listing_attributes": [],
+            "small_image": {
+              "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "label": "E2E Downloadable"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 15
+                },
+                "final_price": {
+                  "value": 15
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 15
+                }
+              }
+            }
+          },
+          {
+            "uid": "OTM2",
+            "sku": "E2E-GROUPED",
+            "name": "E2E Grouped",
+            "url_key": "e2e-grouped",
+            "listing_attributes": [],
+            "small_image": {
+              "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "label": "E2E Grouped"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 10
+                },
+                "final_price": {
+                  "value": 10
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 10
+                }
+              }
+            }
+          },
+          {
+            "uid": "OTI1",
+            "sku": "E2E-SIMPLE",
+            "name": "E2E Simple",
+            "url_key": "e2e-simple",
+            "listing_attributes": [],
+            "small_image": {
+              "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "label": "E2E Simple"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 25
+                },
+                "final_price": {
+                  "value": 25
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 25
+                }
+              }
+            }
+          },
+          {
+            "uid": "OTI2",
+            "sku": "E2E-SOLDOUT",
+            "name": "E2E Sold out",
+            "url_key": "e2e-soldout",
+            "listing_attributes": [],
+            "small_image": {
+              "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "label": "E2E Sold out"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 30
+                },
+                "final_price": {
+                  "value": 30
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 30
+                }
+              }
+            }
+          },
+          {
+            "uid": "OTI3",
+            "sku": "E2E-VIRTUAL",
+            "name": "E2E Virtual",
+            "url_key": "e2e-virtual",
+            "listing_attributes": [],
+            "small_image": {
+              "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "label": "E2E Virtual"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 40
+                },
+                "final_price": {
+                  "value": 40
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 40
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

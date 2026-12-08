@@ -1,0 +1,23 @@
+{
+  "operationName": "CmsPage",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "identifier": "e2e-cms"
+  },
+  "documentHash": "05a8ffd4930b118c",
+  "response": {
+    "data": {
+      "cmsPage": {
+        "page_id": 10,
+        "identifier": "e2e-cms",
+        "title": "E2E CMS page",
+        "meta_title": null,
+        "content_heading": "",
+        "meta_description": "",
+        "blocks_json": "{\"root\":{\"props\":{}},\"content\":[{\"type\":\"Hero\",\"props\":{\"id\":\"e2e-hero\",\"title\":\"E2E hero title\",\"subtitle\":\"Rendered from the published tree.\"}},{\"type\":\"E2eRemovedBlock\",\"props\":{\"id\":\"e2e-removed\",\"text\":\"E2E removed block\"}},{\"type\":\"Hero\",\"props\":{\"id\":\"e2e-invalid-hero\",\"title\":42,\"subtitle\":\"E2E invalid hero\"}}]}",
+        "blocks_version": 1
+      }
+    }
+  }
+}

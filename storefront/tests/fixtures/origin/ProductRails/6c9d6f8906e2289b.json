@@ -1,0 +1,23 @@
+{
+  "operationName": "ProductRails",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "W-DRS-08"
+  },
+  "documentHash": "2e98a98debd65717",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "uid": "NDI5",
+            "sku": "W-DRS-08",
+            "related_products": [],
+            "upsell_products": []
+          }
+        ]
+      }
+    }
+  }
+}

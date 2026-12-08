@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Other product types</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="nl-tokens.css">
+<link rel="stylesheet" href="ds/northloom/components/bundle.css">
+<script src="ds/northloom/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400..700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wf {{notesClass}}" data-theme="{{theme}}" style="width: 100%; min-height: 100%; background: var(--background); color: var(--foreground);">
+<dc-import name="Header" notes="{{notes}}" hint-size="100%,100px"></dc-import>
+<main class="wf-page" style="padding-block: 20px 64px;">
+<div class="cols-2" style="gap: 24px 48px; align-items: start;">
+<div class="wf-img" style="aspect-ratio: 4 / 5;"><span class="wf-img-label">4:5 · DS-4</span></div>
+<section aria-label="Buy" style="display: flex; flex-direction: column; gap: 18px; min-width: 0;">
+<x-import component-from-global-scope="NorthLoom.Breadcrumbs" label="Breadcrumb" items="{{crumbs}}"></x-import>
+<header style="display: flex; flex-direction: column; gap: 6px;">
+<p class="wf-muted" style="margin: 0; font-size: 13px;">{{brand}}</p>
+<h1 class="heading h-page" style="margin: 0; font-size: 44px; line-height: 48px;">{{name}}</h1>
+<p class="wf-muted" style="margin: 0; font-size: 12px;">SKU <span class="figure">{{sku}}</span></p>
+</header>
+<x-import component-from-global-scope="NorthLoom.Price" price="{{price}}" prefix="{{prefix}}" size="lg"></x-import>
+<p style="margin: 0;">{{short}}</p>
+<span class="wf-tag">{{typeTag}}</span>
+
+<sc-if value="{{isBundle}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 18px;">
+<x-import component-from-global-scope="NorthLoom.Field" id="b-bag" label="Bag · required"><x-import component-from-global-scope="NorthLoom.Select" options="{{bags}}" default-value="tote"></x-import></x-import>
+<x-import component-from-global-scope="NorthLoom.RadioGroup" name="b-tee" legend="Tee · required" options="{{tees}}" default-value="white"></x-import>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px;">
+<legend class="nl-label" style="margin-bottom: 8px;">Socks · optional</legend>
+<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;"><x-import component-from-global-scope="NorthLoom.Checkbox" label="Merino Hiking Socks" default-checked="{{yes}}"></x-import><x-import component-from-global-scope="NorthLoom.QuantityStepper" label="Quantity of Merino Hiking Socks" decrease-label="Decrease" increase-label="Increase" default-value="{{two}}"></x-import></div>
+<x-import component-from-global-scope="NorthLoom.Checkbox" label="Cotton Ankle Socks"></x-import>
+</fieldset>
+<div style="display: grid; gap: 6px;">
+<label class="nl-label" for="b-jw">Jewellery · optional, choose any</label>
+<select id="b-jw" multiple class="nl-input" style="height: 64px; max-width: 360px;"><option>Arc Earrings</option><option>Signet Ring</option></select>
+</div>
+<p class="wf-muted" style="margin: 0; font-size: 12px; line-height: 16px;">The exact price of your set is shown in the cart, where Magento calculates it.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{isGrouped}}" hint-placeholder-val="{{ false }}">
+<ul class="wf-list" style="border-top: 1px solid var(--border);">
+<sc-for list="{{children}}" as="c" hint-placeholder-count="3">
+<li style="display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding-block: 12px; border-bottom: 1px solid var(--border);">
+<div class="wf-img" style="aspect-ratio: 4 / 5;"></div>
+<div style="display: flex; flex-direction: column; gap: 4px; min-width: 0;"><span style="font-weight: 500;">{{c.name}}</span><x-import component-from-global-scope="NorthLoom.Price" price="{{c.price}}" size="sm"></x-import><sc-if value="{{c.tier}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; line-height: 16px; color: var(--success);">{{c.tier}}</span></sc-if></div>
+<x-import component-from-global-scope="NorthLoom.QuantityStepper" label="Quantity of {{c.name}}" decrease-label="Decrease" increase-label="Increase" default-value="{{c.qty}}" min="{{zero}}"></x-import>
+</li>
+</sc-for>
+</ul>
+</sc-if>
+
+<sc-if value="{{isDownload}}" hint-placeholder-val="{{ false }}">
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px;">
+<legend class="nl-label" style="margin-bottom: 8px;">Sizes</legend>
+<sc-for list="{{links}}" as="l" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;"><x-import component-from-global-scope="NorthLoom.Checkbox" label="{{l.t}}" default-checked="{{l.on}}"></x-import><span class="figure" style="font-size: 14px;">+$12.00</span></div>
+</sc-for>
+</fieldset>
+<div style="display: flex; flex-direction: column; gap: 6px;"><span class="nl-label">Samples</span><span class="wf-muted">Instructions preview · Fabric guide <span class="wf-tag">Listed without links until #205</span></span></div>
+<p class="wf-muted" style="margin: 0; font-size: 12px; line-height: 16px;">After ordering, your files are in your account under Downloads.</p>
+</sc-if>
+
+<sc-if value="{{isVirtual}}" hint-placeholder-val="{{ false }}">
+<p class="wf-muted" style="margin: 0;">No delivery: a cart with only services skips the delivery step at checkout.</p>
+</sc-if>
+
+<sc-if value="{{isUnavailable}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 10px; align-items: flex-start; padding: 14px; border: 1px solid var(--border); background: var(--card);">
+<x-import component-from-global-scope="NorthLoom.Icon" name="info"></x-import>
+<div style="display: flex; flex-direction: column; gap: 4px;"><p style="margin: 0; font-weight: 600;">Not available online</p><p class="wf-muted" style="margin: 0;">This product cannot be ordered on this website yet. Please contact us to order it.</p><a href="#" class="wf-link">Contact us</a></div>
+</div>
+</sc-if>
+
+<sc-if value="{{canBuy}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 10px; padding-top: 16px; border-top: 1px solid var(--border);">
+<x-import component-from-global-scope="NorthLoom.StockBadge" status="in" label="In stock"></x-import>
+<div style="display: flex; flex-wrap: wrap; gap: 8px;">
+<sc-if value="{{qtyHere}}" hint-placeholder-val="{{ true }}"><x-import component-from-global-scope="NorthLoom.QuantityStepper" label="Quantity" decrease-label="Decrease quantity" increase-label="Increase quantity" default-value="{{one}}"></x-import></sc-if>
+<x-import component-from-global-scope="NorthLoom.Button" size="lg" icon="shopping-bag" style="flex: 1 1 220px;">{{cta}}</x-import>
+</div>
+<p class="wf-muted" style="margin: 0; font-size: 12px;">{{ctaNote}}</p>
+</div>
+</sc-if>
+</section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"type":{"editor":"enum","options":["bundle","grouped","downloadable","virtual","unavailable"],"default":"bundle"},"notes":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const notes = this.props.notes ?? true;
+    const t = this.props.type ?? 'bundle';
+    const P = {
+      bundle: { name: 'Weekend Capsule Set', sku: 'W-BND-01', brand: 'Common Thread', price: '$84.40 – $422.00', prefix: '', short: 'Build your own weekend set.', crumbs: ['Home', 'Women', 'Weekend Capsule Set'], typeTag: 'Bundle, dynamic price: one control per item as Magento defines it (select, radio, checkbox with quantity, multi-select). The range is Magento\'s; the set\'s price shows in the cart', cta: 'Add set to cart', ctaNote: 'Choose the required items to add the set.' },
+      grouped: { name: 'Sock Trio', sku: 'ACC-SCK-SET', brand: 'Northlane', price: '$12.00', prefix: 'From', short: 'Three pairs, chosen together.', crumbs: ['Home', 'Accessories', 'Socks', 'Sock Trio'], typeTag: 'Grouped: each pair has its own price, stock and quantity; one Add to cart adds every quantity above 0', cta: 'Add to cart', ctaNote: 'Set a quantity for at least one pair.' },
+      downloadable: { name: 'Chore Jacket Sewing Pattern', sku: 'STU-PAT-02', brand: 'Atelier Vale', price: '$0.00', prefix: '', short: 'Chore Jacket Sewing Pattern.', crumbs: ['Home', 'Studio', 'Sewing patterns', 'Chore Jacket Sewing Pattern'], typeTag: 'Downloadable, links bought separately: each size adds its price as Magento lists it', cta: 'Add to cart', ctaNote: 'Choose at least one size.' },
+      virtual: { name: 'Alterations Service', sku: 'STU-SRV-01', brand: 'Atelier Vale', price: '$35.00', prefix: '', short: 'Alterations Service.', crumbs: ['Home', 'Studio', 'Services', 'Alterations Service'], typeTag: 'Virtual: like a simple product, nothing ships', cta: 'Add to cart', ctaNote: '' },
+      unavailable: { name: '[A product of a type the storefront does not sell]', sku: '[SKU]', brand: '[Brand]', price: '[$0.00]', prefix: '', short: '[Short description]', crumbs: ['Home', '[Category]', '[Product]'], typeTag: 'A product whose type or options the storefront cannot sell shows this state, never a broken form (spec 03 §4)', cta: '', ctaNote: '' }
+    }[t];
+    return Object.assign({}, P, {
+      theme: this.props.theme ?? 'light', notes, notesClass: notes ? '' : 'wf-hide-notes', yes: true, one: 1, two: 2, zero: 0,
+      crumbs: P.crumbs.map((l) => ({ label: l })),
+      isBundle: t === 'bundle', isGrouped: t === 'grouped', isDownload: t === 'downloadable', isVirtual: t === 'virtual', isUnavailable: t === 'unavailable',
+      canBuy: t !== 'unavailable', qtyHere: t !== 'grouped' && t !== 'downloadable',
+      bags: [{ value: 'tote', label: 'Leather Tote' }, { value: 'weekender', label: 'Canvas Weekender' }, { value: 'crossbody', label: 'Mini Crossbody Bag' }],
+      tees: [{ value: 'white', label: 'Capsule Tee, white' }, { value: 'black', label: 'Capsule Tee, black' }],
+      children: [
+        { name: 'Merino Hiking Socks', price: '$18.00', tier: 'Buy 3 or more for $15.30 each, save 15%', qty: 1 },
+        { name: 'Cotton Ankle Socks', price: '$12.00', tier: '', qty: 0 },
+        { name: 'Striped Crew Socks', price: '$14.00', tier: '', qty: 2 }
+      ],
+      links: [{ t: 'Size S', on: false }, { t: 'Size M', on: true }, { t: 'Size L', on: false }]
+    });
+  }
+}
+</script>
+</body>
+</html>

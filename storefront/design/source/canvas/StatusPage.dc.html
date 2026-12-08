@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Not found, error, unavailable</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="nl-tokens.css">
+<link rel="stylesheet" href="ds/northloom/components/bundle.css">
+<script src="ds/northloom/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400..700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wf {{notesClass}}" data-theme="{{theme}}" style="width: 100%; min-height: 100%; background: var(--background); color: var(--foreground);">
+<sc-if value="{{withShell}}" hint-placeholder-val="{{ true }}">
+<dc-import name="Header" notes="{{notes}}" hint-size="100%,100px"></dc-import>
+</sc-if>
+<sc-if value="{{bare}}" hint-placeholder-val="{{ false }}">
+<header style="border-bottom: 1px solid var(--border);"><div class="wf-page" style="display: flex; align-items: center; min-height: 60px;"><x-import component-from-global-scope="NorthLoom.Wordmark" size="sm"></x-import></div></header>
+</sc-if>
+<main class="wf-page" style="display: flex; flex-direction: column; gap: 32px; padding-block: 64px;">
+<section style="max-width: 640px; display: flex; flex-direction: column; gap: 16px; align-items: flex-start;">
+<p class="figure wf-muted" style="margin: 0; font-size: 14px;">{{code}}</p>
+<h1 class="heading h-page" style="margin: 0; font-size: 44px; line-height: 48px;">{{title}}</h1>
+<p style="margin: 0; font-size: 16px; line-height: 24px;">{{body}}</p>
+<sc-if value="{{nf}}" hint-placeholder-val="{{ true }}">
+<form role="search" style="display: flex; gap: 8px; width: 100%;">
+<label for="nf-q" class="nl-visually-hidden">Search products</label>
+<input id="nf-q" class="nl-input" placeholder="Search the shop" style="flex: 1; max-width: none;">
+<x-import component-from-global-scope="NorthLoom.Button" variant="secondary" icon="search">Search</x-import>
+</form>
+<ul class="wf-list" style="display: flex; flex-wrap: wrap; gap: 8px;">
+<sc-for list="{{tops}}" as="t" hint-placeholder-count="6"><li><a href="#" class="nl-btn nl-btn--outline nl-btn--size-sm"><span class="nl-btn-label">{{t}}</span></a></li></sc-for>
+</ul>
+</sc-if>
+<sc-if value="{{err}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 8px;"><x-import component-from-global-scope="NorthLoom.Button" variant="secondary">Try again</x-import><x-import component-from-global-scope="NorthLoom.Button" variant="ghost">Go to the home page</x-import></div>
+</sc-if>
+<span class="wf-tag">{{tag}}</span>
+</section>
+
+<sc-if value="{{err}}" hint-placeholder-val="{{ false }}">
+<section style="display: flex; flex-direction: column; gap: 12px;">
+<h2 style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 600;">When only part of a page fails</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 16px; border: 1px dashed var(--input); border-radius: var(--radius); max-width: 640px;">
+<div style="display: flex; gap: 8px; align-items: flex-start;"><x-import component-from-global-scope="NorthLoom.Icon" name="circle-alert"></x-import><span>This part of the page could not be shown.</span></div>
+<x-import component-from-global-scope="NorthLoom.Button" variant="outline" size="sm">Try again</x-import>
+</div>
+<span class="wf-tag">A hole's error fallback (spec 03 §1); the rest of the page stays. Same size as the content it replaces</span>
+</section>
+</sc-if>
+</main>
+<sc-if value="{{withShell}}" hint-placeholder-val="{{ true }}">
+<dc-import name="Footer" notes="{{notes}}" hint-size="100%,400px"></dc-import>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"kind":{"editor":"enum","options":["notfound","error","unavailable"],"default":"notfound"},"notes":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const notes = this.props.notes ?? true;
+    const k = this.props.kind ?? 'notfound';
+    const T = {
+      notfound: { code: '404', title: 'Page not found', body: 'The page you are looking for does not exist or has moved. Search the shop, or start from a category.', tag: 'Status 404 from proxy.ts for Magento\'s unknown URLs (spec 02); the header and footer stay' },
+      error: { code: '500', title: 'Something went wrong', body: 'This page could not be shown. Please try again.', tag: 'error.tsx inside the shop layout; global-error.tsx without it' },
+      unavailable: { code: '503', title: 'The shop is temporarily unavailable', body: 'We are updating the shop. Please try again in a minute.', tag: 'Magento in maintenance or unreachable: no header menu or footer, which need Magento' }
+    }[k];
+    return Object.assign({
+      theme: this.props.theme ?? 'light', notes, notesClass: notes ? '' : 'wf-hide-notes',
+      nf: k === 'notfound', err: k === 'error', withShell: k !== 'unavailable', bare: k === 'unavailable',
+      tops: ['Women', 'Men', 'Accessories', 'Studio', 'New In', 'Sale']
+    }, T);
+  }
+}
+</script>
+</body>
+</html>

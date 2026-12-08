@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<!-- Inside the delete's transaction, so a rolled-back delete keeps its document too. -->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <event name="cms_page_delete_after">
+        <observer name="shubo_content_delete_page_document" instance="Shubo\Content\Observer\DeleteDocument"/>
+    </event>
+    <event name="cms_block_delete_after">
+        <observer name="shubo_content_delete_block_document" instance="Shubo\Content\Observer\DeleteDocument"/>
+    </event>
+</config>

@@ -1,0 +1,23 @@
+{
+  "operationName": "ProductRails",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "E2E-PAGE-20"
+  },
+  "documentHash": "2e98a98debd65717",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "uid": "OTU3",
+            "sku": "E2E-PAGE-20",
+            "related_products": [],
+            "upsell_products": []
+          }
+        ]
+      }
+    }
+  }
+}

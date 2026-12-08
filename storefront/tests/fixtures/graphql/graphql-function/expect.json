@@ -1,0 +1,1 @@
+{ "rule": "graphql-function", "files": ["lib/catalog/operations.ts"] }

@@ -1,0 +1,62 @@
+# The staging server (spec 09, sections 3 and 5): compose.yaml plus this file. cli/setup adds it when
+# STACK=staging in .env. It adds the TLS front (Caddy, automatic Let's Encrypt certificates) on the
+# server's ports 80 and 443, in front of edge for the API host and of web's admin listener for the
+# admin host, and restarts every service after a reboot. Everything else is the local stack:
+# edge still checks X-Origin-Secret in front of Varnish (spec 08, section 2.4), and the other
+# published ports stay bound to 127.0.0.1 (reach them through an SSH tunnel; Mailpit is one).
+# Docker's published ports bypass ufw, so 80 and 443 are open whatever the firewall says.
+
+x-restart: &restart
+  restart: unless-stopped
+
+services:
+  tls:
+    <<: *restart
+    image: caddy:2.11.9
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      API_HOST: ${API_HOST:?set in .env}
+      ADMIN_HOST: ${ADMIN_HOST:?set in .env}
+    volumes:
+      - ./docker/tls/Caddyfile:/etc/caddy/Caddyfile:ro
+      - tls-data:/data
+      - tls-config:/config
+    depends_on: [edge, web]
+    networks:
+      default: {}
+      # edge takes the client's address and scheme only from this address (docker/edge/default.conf).
+      edge:
+        ipv4_address: 10.88.11.14
+
+  # Sized for a 4 GB server (4 GB ARM cloud server, with the bootstrap's 4 GB swap; magento/README.md,
+  # "Staging server"): a smaller OpenSearch heap, InnoDB buffer pool, Varnish store and PHP-FPM
+  # pool than locally. Staging's traffic is the owner, previews and the browser tests.
+  php:
+    <<: *restart
+    volumes:
+      - ./docker/php/fpm-pool.staging.conf:/usr/local/etc/php-fpm.d/zz-staging.conf:ro
+  cron: *restart
+  web: *restart
+  varnish:
+    <<: *restart
+    environment:
+      VARNISH_SIZE: 128M
+  edge: *restart
+  img: *restart
+  db:
+    <<: *restart
+    command: ["--innodb-buffer-pool-size=256M", "--max-connections=60"]
+  search:
+    <<: *restart
+    environment:
+      OPENSEARCH_JAVA_OPTS: -Xms512m -Xmx512m
+  cache: *restart
+  mail: *restart
+  kv: *restart
+
+volumes:
+  tls-data:
+  tls-config:

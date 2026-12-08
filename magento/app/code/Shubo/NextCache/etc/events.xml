@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <event name="clean_cache_by_tags">
+        <observer name="shubo_nextcache_collect_tags" instance="Shubo\NextCache\Observer\CollectTags"/>
+    </event>
+    <event name="adminhtml_cache_flush_system">
+        <observer name="shubo_nextcache_flush_system" instance="Shubo\NextCache\Observer\CollectFlushAll"/>
+    </event>
+    <event name="adminhtml_cache_flush_all">
+        <observer name="shubo_nextcache_flush_all" instance="Shubo\NextCache\Observer\CollectFlushAll"/>
+    </event>
+    <event name="catalog_category_save_after">
+        <observer name="shubo_nextcache_nav_save" instance="Shubo\NextCache\Observer\CollectNavigation"/>
+    </event>
+    <event name="catalog_category_delete_after">
+        <observer name="shubo_nextcache_nav_delete" instance="Shubo\NextCache\Observer\CollectNavigation"/>
+    </event>
+    <event name="category_move">
+        <observer name="shubo_nextcache_nav_move" instance="Shubo\NextCache\Observer\CollectNavigation"/>
+    </event>
+</config>

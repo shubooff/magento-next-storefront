@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "quilted-liner-jacket"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "ConfigurableProduct",
+        "type": "PRODUCT",
+        "relative_url": "quilted-liner-jacket",
+        "redirect_code": 0,
+        "uid": "Njgx",
+        "sku": "W-OUT-03",
+        "url_key": "quilted-liner-jacket"
+      }
+    }
+  }
+}

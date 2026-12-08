@@ -1,0 +1,70 @@
+import { useRef, useState, useTransition } from "react";
+
+// A one-field form sent to a Server Action (D-121: React Hook Form only from two fields; it would
+// add about 14 KB and give one field nothing). The same parts as `useServerForm`'s forms: the
+// field's rule written from the action's shared limits, the catalogue's message under the field
+// (shadcn's `Field` and `FieldError`), the action's strict parse deciding (rule 13), its refusal on
+// the field or as the form's error, and a `useTransition` around the send as the pending state.
+// The form element takes `action` (a function, so the browser cannot send it before hydration)
+// and `noValidate`.
+
+export function useFieldForm({
+  validate,
+}: {
+  /** The field's rule: true when it passes, else its message. */
+  validate: (value: string) => true | string;
+}) {
+  const [value, setValue] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+  const ref = useRef<HTMLInputElement>(null);
+  return {
+    value,
+    pending,
+    /** The field's message while it is refused, by its rule or by the action. */
+    error,
+    /** The action's refusal of the form as a whole. */
+    formError,
+    /** The input's props: its value, its ref (focused when refused) and its change. */
+    input: {
+      ref,
+      value,
+      onChange: (event: { target: { value: string } }) => {
+        const next = event.target.value;
+        setValue(next);
+        // A refused field is checked again as it changes, as React Hook Form does after a send.
+        if (error !== null) {
+          const checked = validate(next);
+          setError(checked === true ? null : checked);
+        }
+      },
+    },
+    /**
+     * The form element's `action`: checks the field (focusing it when refused) and, when it passes,
+     * calls `send` with its value inside the transition.
+     */
+    action: (send: (value: string) => Promise<void>) => () => {
+      // Every send clears the last one's answer, as React Hook Form's does its root error: a notice
+      // from an earlier send never stays beside a field refused by its own rule.
+      setFormError(null);
+      const checked = validate(value);
+      if (checked !== true) {
+        setError(checked);
+        ref.current?.focus();
+        return;
+      }
+      setError(null);
+      startTransition(() => send(value));
+    },
+    /** Shows the action's refusal on the field. */
+    refuse: (message: string) => setError(message),
+    /** Shows the action's refusal as the form's own error. */
+    refuseForm: (message: string) => setFormError(message),
+    /** Empties the field (after a send it no longer needs). */
+    clear: () => {
+      setValue("");
+      setError(null);
+    },
+  };
+}

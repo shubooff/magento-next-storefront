@@ -1,0 +1,38 @@
+{
+  "operationName": "ProductPrices",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "STU-SRV-01"
+  },
+  "documentHash": "cc47a3f685d2a51e",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "VirtualProduct",
+            "uid": "MTU=",
+            "sku": "STU-SRV-01",
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 35
+                },
+                "final_price": {
+                  "value": 35
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 35
+                }
+              }
+            },
+            "price_tiers": []
+          }
+        ]
+      }
+    }
+  }
+}

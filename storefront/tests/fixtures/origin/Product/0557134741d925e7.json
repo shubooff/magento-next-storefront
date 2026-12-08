@@ -1,0 +1,81 @@
+{
+  "operationName": "Product",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "urlKey": "e2e-page-04"
+  },
+  "documentHash": "9f31e2e399a33f45",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "SimpleProduct",
+            "uid": "OTQx",
+            "sku": "E2E-PAGE-04",
+            "name": "E2E Paging 04",
+            "url_key": "e2e-page-04",
+            "image": {
+              "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/image.jpg",
+              "label": "E2E Paging 04"
+            },
+            "media_gallery": [],
+            "description": {
+              "html": "<p>E2E Paging 04 is browser-test data (Shubo_E2eFixtures).</p>"
+            },
+            "short_description": {
+              "html": "E2E Paging 04 is browser-test data."
+            },
+            "meta_title": null,
+            "meta_description": null,
+            "stock_status": "IN_STOCK",
+            "content_block": null,
+            "categories": [
+              {
+                "uid": "MzY=",
+                "name": "E2E fixtures",
+                "url_path": "e2e",
+                "level": 2,
+                "breadcrumbs": null
+              },
+              {
+                "uid": "Mzg=",
+                "name": "E2E paging",
+                "url_path": "e2e/paging",
+                "level": 3,
+                "breadcrumbs": [
+                  {
+                    "category_uid": "MzY=",
+                    "category_name": "E2E fixtures",
+                    "category_url_path": "e2e"
+                  }
+                ]
+              }
+            ],
+            "custom_attributesV2": {
+              "items": [
+                {
+                  "code": "color",
+                  "selected_options": [
+                    {
+                      "label": "Black"
+                    }
+                  ]
+                },
+                {
+                  "code": "size",
+                  "selected_options": [
+                    {
+                      "label": "One size"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

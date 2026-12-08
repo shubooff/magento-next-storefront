@@ -1,0 +1,102 @@
+{
+  "operationName": "ProductPrices",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "W-BND-01"
+  },
+  "documentHash": "cc47a3f685d2a51e",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "BundleProduct",
+            "uid": "OTI0",
+            "sku": "W-BND-01",
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 124
+                },
+                "final_price": {
+                  "value": 84.4
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 422
+                }
+              }
+            },
+            "price_tiers": [],
+            "dynamic_price": true,
+            "items": [
+              {
+                "options": [
+                  {
+                    "uid": "YnVuZGxlLzEwLzIwLzE=",
+                    "price": 0,
+                    "price_type": "FIXED"
+                  },
+                  {
+                    "uid": "YnVuZGxlLzEwLzIxLzE=",
+                    "price": 0,
+                    "price_type": "FIXED"
+                  },
+                  {
+                    "uid": "YnVuZGxlLzEwLzIyLzE=",
+                    "price": 0,
+                    "price_type": "FIXED"
+                  }
+                ]
+              },
+              {
+                "options": [
+                  {
+                    "uid": "YnVuZGxlLzExLzIzLzE=",
+                    "price": 0,
+                    "price_type": "FIXED"
+                  },
+                  {
+                    "uid": "YnVuZGxlLzExLzI0LzE=",
+                    "price": 0,
+                    "price_type": "FIXED"
+                  }
+                ]
+              },
+              {
+                "options": [
+                  {
+                    "uid": "YnVuZGxlLzEyLzI1LzI=",
+                    "price": 0,
+                    "price_type": "FIXED"
+                  },
+                  {
+                    "uid": "YnVuZGxlLzEyLzI2LzI=",
+                    "price": 0,
+                    "price_type": "FIXED"
+                  }
+                ]
+              },
+              {
+                "options": [
+                  {
+                    "uid": "YnVuZGxlLzEzLzI3LzE=",
+                    "price": 0,
+                    "price_type": "FIXED"
+                  },
+                  {
+                    "uid": "YnVuZGxlLzEzLzI4LzE=",
+                    "price": 0,
+                    "price_type": "FIXED"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

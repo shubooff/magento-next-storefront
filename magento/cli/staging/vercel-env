@@ -1,0 +1,145 @@
+#!/usr/bin/env bash
+# Sets the Vercel project's Preview variables for staging Magento (spec 09, section 5), run on the Mac:
+#   magento/cli/staging/vercel-env <ssh destination> <vercel project>
+# Every preview builds and runs against staging Magento; the staging branch (its preview is the
+# staging environment) gets its own origin, the bridge's and the editor's secrets and the ops token on top. The hosts
+# come from the server's magento/.env: API_HOST for Magento, STOREFRONT_URL for the staging storefront
+# (a custom domain or a *.vercel.app name assigned to the staging branch).
+# Secrets never pass through the terminal: ORIGIN_SECRET, REVALIDATE_HMAC_SECRET and EDITOR_HMAC_SECRET are piped from the
+# server's magento/.env, the generated ones from openssl. Generated secrets are added only when missing
+# (a new SESSION_SEAL_SECRET signs everyone out); pass --rotate-generated to replace them. OPS_TOKEN is
+# also kept on the server in ~/staging-storefront.env (mode 600) for the manual revalidation endpoint.
+# REDIS_URL comes from the Marketplace integration, not from here. Needs `vercel login` (the owner, in
+# iTerm) and an SSH key the server accepts.
+set -euo pipefail
+
+VERCEL=(npx --yes vercel@65.16.0)
+rotate=0
+args=()
+for arg in "$@"; do
+    case "$arg" in
+        --rotate-generated) rotate=1 ;;
+        *) args+=("$arg") ;;
+    esac
+done
+[ "${#args[@]}" = 2 ] || {
+    sed -n '2,4p' "$0" >&2
+    exit 2
+}
+server="${args[0]}"
+project="${args[1]}"
+remote_env='magento-next-storefront/magento/.env'
+
+# One value from the server's magento/.env, without printing it.
+server_value() {
+    # shellcheck disable=SC2029 # expanded here on purpose: the key and path are not secret
+    ssh -o BatchMode=yes "$server" "grep -E '^$1=' $remote_env | tail -n 1 | cut -d= -f2-" | tr -d '\r\n'
+}
+
+# required_value <KEY>: a server value that must not be empty. Every server value is read and checked
+# before the first variable is written, so a missing one leaves the project untouched, and each is
+# held in full before `vercel env add` starts (piping ssh straight into it failed at random: the CLI
+# gives up when its stdin has nothing yet).
+required_value() {
+    local value
+    value="$(server_value "$1")"
+    [ -n "$value" ] || {
+        echo "vercel-env: $1 is empty in $remote_env; nothing was changed" >&2
+        exit 1
+    }
+    printf '%s' "$value"
+}
+
+# add <name> <preview|production,preview> <branch or ""> <config|sensitive>; the value on stdin.
+add() {
+    local name="$1" environment="$2" branch="$3" type="$4" flags=()
+    [ -n "$branch" ] && flags+=(--git-branch "$branch")
+    if [ "$type" = sensitive ]; then flags+=(--sensitive); else flags+=(--no-sensitive); fi
+    "${VERCEL[@]}" env add "$name" --project "$project" --environment "$environment" "${flags[@]}" --force --yes >/dev/null
+    echo "set $name ($environment${branch:+, branch $branch}, $type)"
+}
+
+# Whether <name> already exists for Preview on <branch> ("" for every preview): exit 0 when it does,
+# 1 when it does not. A failed listing or an unexpected answer stops the script instead, so a
+# generated secret is never replaced because the check could not run. Prints no value.
+exists() {
+    local flags=(--environment preview) listing status=0
+    [ -n "$2" ] && flags+=(--git-branch "$2")
+    listing="$("${VERCEL[@]}" env ls --project "$project" "${flags[@]}" --json 2>/dev/null)" || {
+        echo "vercel-env: listing the Preview variables failed; nothing generated was changed" >&2
+        exit 1
+    }
+    printf '%s' "$listing" | python3 -c '
+import json, sys
+name, branch = sys.argv[1], sys.argv[2] or None
+try:
+    data = json.load(sys.stdin)
+    envs = data["envs"] if isinstance(data, dict) else data
+    found = any(e["key"] == name and (e.get("gitBranch") or None) == branch for e in envs)
+except (ValueError, KeyError, TypeError):
+    sys.exit(2)
+sys.exit(0 if found else 1)
+' "$1" "$2" || status=$?
+    if [ "$status" = 2 ]; then
+        echo "vercel-env: unexpected answer from vercel env ls; nothing generated was changed" >&2
+        exit 1
+    fi
+    return "$status"
+}
+
+generated() { # <name> <branch or "">
+    if [ "$rotate" = 0 ] && exists "$1" "$2"; then
+        echo "kept $1 (exists; --rotate-generated replaces it)"
+        return 1
+    fi
+}
+
+ssh -o BatchMode=yes "$server" "test -r $remote_env" || {
+    echo "vercel-env: cannot read $remote_env on $server" >&2
+    exit 1
+}
+api_host="$(required_value API_HOST)"
+storefront_url="$(required_value STOREFRONT_URL)"
+store_currency="$(required_value STORE_CURRENCY)"
+origin_secret="$(required_value ORIGIN_SECRET)"
+hmac_secret="$(required_value REVALIDATE_HMAC_SECRET)"
+editor_secret="$(required_value EDITOR_HMAC_SECRET)"
+# The same patterns as cli/setup's staging checks.
+case "$api_host" in
+    *shop.test* | */* | *:*) echo "vercel-env: API_HOST in $remote_env is not a staging host" >&2; exit 1 ;;
+esac
+case "$storefront_url" in
+    *shop.test* | https://*/*/) echo "vercel-env: STOREFRONT_URL in $remote_env must be https://<host>/" >&2; exit 1 ;;
+    https://*/) ;;
+    *) echo "vercel-env: STOREFRONT_URL in $remote_env must be https://<host>/" >&2; exit 1 ;;
+esac
+api="https://$api_host"
+staging="${storefront_url%/}"
+echo "Magento $api, staging storefront $staging"
+
+printf '1' | add ENABLE_EXPERIMENTAL_COREPACK production,preview "" config
+
+# Every preview, staging included.
+printf '%s' "$api/graphql" | add MAGENTO_GRAPHQL_URL preview "" config
+printf '%s' "$api" | add MAGENTO_ORIGIN preview "" config
+printf '%s' "$api" | add MAGENTO_MEDIA_ORIGIN preview "" config
+printf '%s' "$store_currency" | add STORE_CURRENCY preview "" config
+printf '%s' "$origin_secret" | add ORIGIN_SECRET preview "" sensitive
+if generated SESSION_SEAL_SECRET ""; then
+    openssl rand -hex 32 | tr -d '\n' | add SESSION_SEAL_SECRET preview "" sensitive
+fi
+
+# The staging branch only.
+printf '%s' "$staging" | add STOREFRONT_ORIGIN preview staging config
+printf '%s' "$hmac_secret" | add REVALIDATE_HMAC_SECRET preview staging sensitive
+printf '%s' "$editor_secret" | add EDITOR_HMAC_SECRET preview staging sensitive
+if generated OPS_TOKEN staging; then
+    token_file="$(mktemp)"
+    trap 'rm -f "$token_file"' EXIT
+    openssl rand -hex 32 | tr -d '\n' >"$token_file"
+    ssh -o BatchMode=yes "$server" 'umask 077 && cat > staging-storefront.env.tmp && mv staging-storefront.env.tmp staging-storefront.env' \
+        < <(printf 'OPS_TOKEN=%s\n' "$(cat "$token_file")")
+    add OPS_TOKEN preview staging sensitive <"$token_file"
+fi
+
+echo "Done. Redeploy the staging branch for the values to apply."

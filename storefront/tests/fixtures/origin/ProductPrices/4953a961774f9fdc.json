@@ -1,0 +1,168 @@
+{
+  "operationName": "ProductPrices",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "M-TEE-06"
+  },
+  "documentHash": "cc47a3f685d2a51e",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "OTE=",
+            "sku": "M-TEE-06",
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 29
+                },
+                "final_price": {
+                  "value": 29
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 29
+                }
+              }
+            },
+            "price_tiers": [],
+            "variants": [
+              {
+                "product": {
+                  "sku": "M-TEE-06-GREY-MELANGE-S",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 29
+                      },
+                      "final_price": {
+                        "value": 29
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-TEE-06-GREY-MELANGE-M",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 29
+                      },
+                      "final_price": {
+                        "value": 29
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-TEE-06-GREY-MELANGE-L",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 29
+                      },
+                      "final_price": {
+                        "value": 29
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-TEE-06-GREY-MELANGE-XL",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 29
+                      },
+                      "final_price": {
+                        "value": 29
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-TEE-06-RUST-S",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 29
+                      },
+                      "final_price": {
+                        "value": 29
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-TEE-06-RUST-M",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 29
+                      },
+                      "final_price": {
+                        "value": 29
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-TEE-06-RUST-L",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 29
+                      },
+                      "final_price": {
+                        "value": 29
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-TEE-06-RUST-XL",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 29
+                      },
+                      "final_price": {
+                        "value": 29
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,68 @@
+import { unstable_rethrow } from "next/navigation";
+import type { ReactNode } from "react";
+
+import { Footer } from "@/components/footer/footer";
+import { AnnouncementBar } from "@/components/header/announcement-bar";
+import { Header } from "@/components/header/header";
+import { getNavigation } from "@/lib/catalog/server";
+import { getCmsBlock } from "@/lib/cms/server";
+import { menuExtras, SLOTS } from "@/lib/cms/slots";
+import type { MenuExtra } from "@/lib/cms/types";
+import type { StoreContext } from "@/lib/store/request";
+import type { StoreChrome } from "@/lib/store/root";
+
+/**
+ * The menu's extras (`storefront-nav-extra`). Never rejects: the menu shows without them when the
+ * block cannot be read (rule 21), since the menu waits for both.
+ */
+async function readMenuExtras(store: StoreContext): Promise<MenuExtra[]> {
+  try {
+    return await menuExtras(store, await getCmsBlock(store, SLOTS.navExtra));
+  } catch (error) {
+    // Next.js's own signals (a read that must leave the static shell) are not failures.
+    unstable_rethrow(error);
+    console.error("The menu's extra links could not be read", { error });
+    return [];
+  }
+}
+
+/**
+ * The shop's header and footer around a page (spec 03, section 2), with the global CMS slots (spec
+ * 04, section 2): the announcement bar above the header, the menu's extra links and promotion, and
+ * the footer's link columns. Each read starts here and is awaited only by its own region, inside a
+ * hole, so all of it is in the static shell and one failing read degrades only its region. The
+ * `(shop)` layout renders it inside the cart summary's provider; the global 404 page
+ * (`app/global-not-found.tsx`), which no layout wraps, renders it without one, so its cart badge is
+ * empty (#232).
+ */
+export function ShopFrame({
+  store,
+  chrome,
+  children,
+}: {
+  store: StoreContext;
+  chrome: StoreChrome;
+  children: ReactNode;
+}) {
+  const navigation = getNavigation(store);
+  const extras = readMenuExtras(store);
+  return (
+    <div className="flex min-h-dvh flex-col">
+      {/* Above the page: the mega menu's overlay and panel render in here (navigation-menu.tsx);
+          the header's own layer keeps it above the overlay. */}
+      <div data-slot="header-layer" className="relative z-40">
+        <div className="relative z-10 bg-background">
+          <AnnouncementBar store={store} block={getCmsBlock(store, SLOTS.announcement)} />
+          <Header navigation={navigation} extras={extras} chrome={chrome} />
+        </div>
+      </div>
+      <div className="flex-1">{children}</div>
+      <Footer
+        store={store}
+        navigation={navigation}
+        columns={getCmsBlock(store, SLOTS.footer)}
+        chrome={chrome}
+      />
+    </div>
+  );
+}

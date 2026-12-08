@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <shubo_content>
+            <revisions>
+                <keep>50</keep>
+            </revisions>
+            <editor>
+                <!-- The storefront's EDITOR_HMAC_SECRET (adminhtml/system.xml). Empty: every editor call is rejected. -->
+                <hmac_secret backend_model="Magento\Config\Model\Config\Backend\Encrypted"/>
+            </editor>
+        </shubo_content>
+    </default>
+</config>

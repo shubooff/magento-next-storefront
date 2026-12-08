@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Placing the order: states</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="nl-tokens.css">
+<link rel="stylesheet" href="ds/northloom/components/bundle.css">
+<script src="ds/northloom/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400..700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wf {{notesClass}}" data-theme="{{theme}}" style="width: 390px; min-height: 100%; padding: 16px; display: flex; flex-direction: column; gap: 16px; background: var(--background); color: var(--foreground);">
+<h1 class="heading" style="margin: 0; font-size: 20px; line-height: 28px;">The Place order area, by state</h1>
+<span class="wf-tag">Spec 06 §5.2: one state machine; never retried automatically</span>
+
+<sc-for list="{{states}}" as="s" hint-placeholder-count="5">
+<section style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--border); background: var(--card);">
+<p class="figure wf-muted" style="margin: 0; font-size: 12px; line-height: 14px;">{{s.code}}</p>
+<div style="display: flex; gap: 8px; align-items: flex-start; color: {{s.colour}};">
+<x-import component-from-global-scope="NorthLoom.Icon" name="{{s.icon}}"></x-import>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<p style="margin: 0; font-weight: 600;">{{s.title}}</p>
+<p style="margin: 0; color: var(--muted-foreground);">{{s.body}}</p>
+</div>
+</div>
+<x-import component-from-global-scope="NorthLoom.Button" size="lg" disabled="{{s.disabled}}">{{s.button}}</x-import>
+</section>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"notes":{"editor":"boolean","default":true},"$preview":{"width":390,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const notes = this.props.notes ?? true;
+    return {
+      theme: this.props.theme ?? 'light', notes, notesClass: notes ? '' : 'wf-hide-notes',
+      states: [
+        { code: 'placing', icon: 'loader-circle', colour: 'var(--foreground)', title: 'Placing your order…', body: 'Please keep this page open.', button: 'Placing order…', disabled: true },
+        { code: 'unknown', icon: 'clock', colour: 'var(--foreground)', title: 'We are confirming your order.', body: 'This can take up to a minute. Do not place it again; we check with the shop.', button: 'Place order', disabled: true },
+        { code: 'failed', icon: 'circle-alert', colour: 'var(--destructive)', title: 'The order could not be placed.', body: 'Linen Wrap Dress, Olive, S is no longer in stock. Your payment is safe; it will be released if the order cannot be completed.', button: 'Place order', disabled: false },
+        { code: 'failed, payment released', icon: 'circle-alert', colour: 'var(--destructive)', title: 'The order was not completed and your payment was released.', body: 'Check your cart and try again.', button: 'Place order', disabled: false },
+        { code: 'no lock (Redis down)', icon: 'triangle-alert', colour: 'var(--warning)', title: 'Please try again in a moment.', body: 'Your order was not placed. Press Place order again in a moment.', button: 'Place order', disabled: false }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

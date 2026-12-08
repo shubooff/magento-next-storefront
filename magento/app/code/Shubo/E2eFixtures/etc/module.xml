@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Module/etc/module.xsd">
+    <module name="Shubo_E2eFixtures">
+        <sequence>
+            <module name="Magento_Store"/>
+            <module name="Magento_Catalog"/>
+            <module name="Magento_CatalogGraphQl"/>
+            <module name="Magento_CatalogInventory"/>
+            <module name="Magento_ConfigurableProduct"/>
+            <module name="Magento_Bundle"/>
+            <module name="Magento_GroupedProduct"/>
+            <module name="Magento_Downloadable"/>
+            <module name="Magento_UrlRewrite"/>
+            <module name="Magento_Cms"/>
+            <module name="Magento_Webapi"/>
+            <module name="Magento_Customer"/>
+            <module name="Magento_Integration"/>
+            <module name="Magento_Quote"/>
+            <module name="Magento_SalesRule"/>
+            <module name="Magento_Newsletter"/>
+            <module name="Shubo_SampleCatalog"/>
+            <module name="Shubo_NextCache"/>
+            <module name="Shubo_Content"/>
+        </sequence>
+    </module>
+</config>

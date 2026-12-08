@@ -1,0 +1,70 @@
+<?xml version="1.0"?>
+<!-- Spec 04, section 3.1. No columns on cms_page or cms_block: their admin forms write NULL into unknown ones. -->
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="shubo_content_document" resource="default" engine="innodb" comment="Block tree of a CMS page or block: draft and published copy">
+        <column xsi:type="int" name="document_id" unsigned="true" nullable="false" identity="true"/>
+        <column xsi:type="varchar" name="entity_type" length="16" nullable="false" comment="cms_page or cms_block"/>
+        <column xsi:type="smallint" name="entity_id" unsigned="false" nullable="false" comment="cms_page.page_id or cms_block.block_id"/>
+        <column xsi:type="smallint" name="schema_version" unsigned="true" nullable="false" default="1" comment="Block schema version of draft_json"/>
+        <column xsi:type="mediumtext" name="draft_json" nullable="true" comment="NULL when the draft equals the published tree"/>
+        <column xsi:type="timestamp" name="draft_updated_at" on_update="false" nullable="true"/>
+        <column xsi:type="int" name="draft_updated_by" unsigned="true" nullable="true" comment="admin_user.user_id"/>
+        <column xsi:type="int" name="lock_version" unsigned="true" nullable="false" default="0" comment="Raised by every draft write"/>
+        <column xsi:type="mediumtext" name="published_json" nullable="true" comment="NULL until the first publish"/>
+        <column xsi:type="smallint" name="published_schema_version" unsigned="true" nullable="true"/>
+        <column xsi:type="int" name="published_revision_id" unsigned="true" nullable="true" comment="shubo_content_revision.revision_id"/>
+        <column xsi:type="timestamp" name="published_at" on_update="false" nullable="true"/>
+        <column xsi:type="int" name="published_by" unsigned="true" nullable="true" comment="admin_user.user_id"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="document_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="SHUBO_CONTENT_DOCUMENT_ENTITY_TYPE_ENTITY_ID">
+            <column name="entity_type"/>
+            <column name="entity_id"/>
+        </constraint>
+    </table>
+    <table name="shubo_content_revision" resource="default" engine="innodb" comment="One row per publish; the newest 50 per document are kept">
+        <column xsi:type="int" name="revision_id" unsigned="true" nullable="false" identity="true"/>
+        <column xsi:type="int" name="document_id" unsigned="true" nullable="false"/>
+        <column xsi:type="int" name="revision_no" unsigned="true" nullable="false"/>
+        <column xsi:type="mediumtext" name="content_json" nullable="false"/>
+        <column xsi:type="smallint" name="schema_version" unsigned="true" nullable="false"/>
+        <column xsi:type="int" name="author_id" unsigned="true" nullable="true" comment="admin_user.user_id"/>
+        <column xsi:type="varchar" name="author_name" length="255" nullable="true" comment="Snapshot: survives the user"/>
+        <column xsi:type="varchar" name="note" length="255" nullable="true"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="revision_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="SHUBO_CONTENT_REVISION_DOCUMENT_ID_REVISION_NO">
+            <column name="document_id"/>
+            <column name="revision_no"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="SHUBO_CONTENT_REVISION_DOCUMENT_ID_SHUBO_CONTENT_DOCUMENT_DOCUMENT_ID"
+                    table="shubo_content_revision" column="document_id"
+                    referenceTable="shubo_content_document" referenceColumn="document_id" onDelete="CASCADE"/>
+    </table>
+    <table name="shubo_content_editor_session" resource="default" engine="innodb" comment="One-time entry codes and editor sessions (spec 04, section 5)">
+        <column xsi:type="int" name="session_id" unsigned="true" nullable="false" identity="true"/>
+        <column xsi:type="varchar" name="kind" length="8" nullable="false" comment="code or session"/>
+        <column xsi:type="varchar" name="token_hash" length="64" nullable="false" comment="SHA-256 of the code or token"/>
+        <column xsi:type="int" name="admin_user_id" unsigned="true" nullable="false"/>
+        <column xsi:type="varchar" name="entity_type" length="16" nullable="true" comment="Codes only"/>
+        <column xsi:type="smallint" name="entity_id" unsigned="false" nullable="true" comment="Codes only"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" default="0"/>
+        <column xsi:type="int" name="expires_at" unsigned="true" nullable="false" comment="Unix seconds"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="session_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="SHUBO_CONTENT_EDITOR_SESSION_TOKEN_HASH">
+            <column name="token_hash"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="SHUBO_CONTENT_EDITOR_SESSION_ADMIN_USER_ID_ADMIN_USER_USER_ID"
+                    table="shubo_content_editor_session" column="admin_user_id"
+                    referenceTable="admin_user" referenceColumn="user_id" onDelete="CASCADE"/>
+        <index referenceId="SHUBO_CONTENT_EDITOR_SESSION_EXPIRES_AT" indexType="btree">
+            <column name="expires_at"/>
+        </index>
+    </table>
+</schema>

@@ -1,0 +1,69 @@
+<?xml version="1.0"?>
+<!--
+The editor's REST routes (spec 04, section 3.3). Anonymous to Magento's ACL on purpose: each method checks the
+storefront's HMAC signature and the editor session first, then the acting admin's permission for the entity
+(Model/Auth/Authenticator.php, Model/Permissions.php); the exchange checks the signature and uses up its one-time
+code; the media upload checks the signature, the session and `Magento_Cms::media_gallery`.
+-->
+<routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Webapi:etc/webapi.xsd">
+    <route url="/V1/shubo-content/editor-session/exchange" method="POST">
+        <service class="Shubo\Content\Api\EditorSessionInterface" method="exchange"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/shubo-content/editor-session" method="DELETE">
+        <service class="Shubo\Content\Api\EditorSessionInterface" method="revoke"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/shubo-content/document/:type/:id" method="GET">
+        <service class="Shubo\Content\Api\EditorDocumentInterface" method="get"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/shubo-content/document/:type/:id/draft" method="PUT">
+        <service class="Shubo\Content\Api\EditorDocumentInterface" method="saveDraft"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/shubo-content/document/:type/:id/publish" method="POST">
+        <service class="Shubo\Content\Api\EditorDocumentInterface" method="publish"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/shubo-content/document/:type/:id/discard-draft" method="POST">
+        <service class="Shubo\Content\Api\EditorDocumentInterface" method="discardDraft"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/shubo-content/document/:type/:id/revisions" method="GET">
+        <service class="Shubo\Content\Api\EditorDocumentInterface" method="listRevisions"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/shubo-content/document/:type/:id/revisions/:revision" method="GET">
+        <service class="Shubo\Content\Api\EditorDocumentInterface" method="getRevision"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/shubo-content/document/:type/:id/revisions/:revision/restore" method="POST">
+        <service class="Shubo\Content\Api\EditorDocumentInterface" method="restore"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/shubo-content/media" method="POST">
+        <service class="Shubo\Content\Api\EditorMediaInterface" method="upload"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+</routes>

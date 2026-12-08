@@ -1,0 +1,16 @@
+{
+  "operationName": "CreateGuestCart",
+  "store": "default",
+  "currency": "USD",
+  "variables": {},
+  "documentHash": "7eb90319d964f3af",
+  "response": {
+    "data": {
+      "createGuestCart": {
+        "cart": {
+          "id": "9dhdRVNJ1fxIOPhKuV5MfZ8gHQk5O6FO"
+        }
+      }
+    }
+  }
+}

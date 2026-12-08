@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "denim-midi-skirt"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "ConfigurableProduct",
+        "type": "PRODUCT",
+        "relative_url": "denim-midi-skirt",
+        "redirect_code": 0,
+        "uid": "ODQ3",
+        "sku": "W-SKT-02",
+        "url_key": "denim-midi-skirt"
+      }
+    }
+  }
+}

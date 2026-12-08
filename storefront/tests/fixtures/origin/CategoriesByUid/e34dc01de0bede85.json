@@ -1,0 +1,53 @@
+{
+  "operationName": "CategoriesByUid",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "uids": ["Mw==", "MTI=", "MjA=", "Mjc=", "MzA=", "MzE="]
+  },
+  "documentHash": "595459b85f925caf",
+  "response": {
+    "data": {
+      "categories": {
+        "items": [
+          {
+            "uid": "Mw==",
+            "name": "Women",
+            "url_path": "women",
+            "image": "http://api.shop.test:8180/media/catalog/category/c-women-tile-25a6f668.jpg"
+          },
+          {
+            "uid": "MTI=",
+            "name": "Men",
+            "url_path": "men",
+            "image": "http://api.shop.test:8180/media/catalog/category/c-men-tile-0e805e77.jpg"
+          },
+          {
+            "uid": "MjA=",
+            "name": "Accessories",
+            "url_path": "accessories",
+            "image": "http://api.shop.test:8180/media/catalog/category/c-accessories-tile-faacd6b4.jpg"
+          },
+          {
+            "uid": "Mjc=",
+            "name": "Studio",
+            "url_path": "studio",
+            "image": "http://api.shop.test:8180/media/catalog/category/c-studio-tile-3b9eb900.jpg"
+          },
+          {
+            "uid": "MzA=",
+            "name": "New In",
+            "url_path": "new-in",
+            "image": "http://api.shop.test:8180/media/catalog/category/c-new-in-tile-e8d0ed4f.jpg"
+          },
+          {
+            "uid": "MzE=",
+            "name": "Sale",
+            "url_path": "sale",
+            "image": "http://api.shop.test:8180/media/catalog/category/c-sale-tile-dc64f840.jpg"
+          }
+        ]
+      }
+    }
+  }
+}

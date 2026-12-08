@@ -1,0 +1,23 @@
+{
+  "operationName": "StoreConfig",
+  "store": "default",
+  "currency": "USD",
+  "variables": {},
+  "documentHash": "0ed541367aa7989b",
+  "response": {
+    "data": {
+      "storeConfig": {
+        "locale": "en_US",
+        "base_currency_code": "USD",
+        "default_display_currency_code": "USD",
+        "logo_alt": "North Loom",
+        "store_name": "Default Store View",
+        "default_title": "Magento Commerce",
+        "default_description": null,
+        "title_prefix": null,
+        "title_suffix": null,
+        "cms_home_page": "home"
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "accessories/jewellery"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "CategoryTree",
+        "type": "CATEGORY",
+        "relative_url": "accessories/jewellery",
+        "redirect_code": 0,
+        "uid": "MjU=",
+        "url_key": "jewellery",
+        "url_path": "accessories/jewellery"
+      }
+    }
+  }
+}

@@ -1,0 +1,2 @@
+# Adobe's patch files stay byte for byte as downloaded (magento/patches/README.md, D-125).
+magento/patches/*.patch -text

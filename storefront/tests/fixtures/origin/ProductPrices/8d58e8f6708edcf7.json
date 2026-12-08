@@ -1,0 +1,296 @@
+{
+  "operationName": "ProductPrices",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "W-TRS-01"
+  },
+  "documentHash": "cc47a3f685d2a51e",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "NzQy",
+            "sku": "W-TRS-01",
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 89
+                },
+                "final_price": {
+                  "value": 89
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 89
+                }
+              }
+            },
+            "price_tiers": [],
+            "variants": [
+              {
+                "product": {
+                  "sku": "W-TRS-01-DENIM-BLUE-26-30",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 89
+                      },
+                      "final_price": {
+                        "value": 89
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-TRS-01-DENIM-BLUE-26-32",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 89
+                      },
+                      "final_price": {
+                        "value": 89
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-TRS-01-DENIM-BLUE-28-30",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 89
+                      },
+                      "final_price": {
+                        "value": 89
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-TRS-01-DENIM-BLUE-28-32",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 89
+                      },
+                      "final_price": {
+                        "value": 89
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-TRS-01-DENIM-BLUE-30-30",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 89
+                      },
+                      "final_price": {
+                        "value": 89
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-TRS-01-DENIM-BLUE-30-32",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 89
+                      },
+                      "final_price": {
+                        "value": 89
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-TRS-01-DENIM-BLUE-32-30",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 89
+                      },
+                      "final_price": {
+                        "value": 89
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-TRS-01-DENIM-BLUE-32-32",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 89
+                      },
+                      "final_price": {
+                        "value": 89
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-TRS-01-BLACK-26-30",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 89
+                      },
+                      "final_price": {
+                        "value": 89
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-TRS-01-BLACK-26-32",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 89
+                      },
+                      "final_price": {
+                        "value": 89
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-TRS-01-BLACK-28-30",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 89
+                      },
+                      "final_price": {
+                        "value": 89
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-TRS-01-BLACK-28-32",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 89
+                      },
+                      "final_price": {
+                        "value": 89
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-TRS-01-BLACK-30-30",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 89
+                      },
+                      "final_price": {
+                        "value": 89
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-TRS-01-BLACK-30-32",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 89
+                      },
+                      "final_price": {
+                        "value": 89
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-TRS-01-BLACK-32-30",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 89
+                      },
+                      "final_price": {
+                        "value": 89
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-TRS-01-BLACK-32-32",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 89
+                      },
+                      "final_price": {
+                        "value": 89
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

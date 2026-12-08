@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Content page</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="nl-tokens.css">
+<link rel="stylesheet" href="ds/northloom/components/bundle.css">
+<script src="ds/northloom/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400..700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wf {{notesClass}}" data-theme="{{theme}}" style="width: 100%; min-height: 100%; background: var(--background); color: var(--foreground);">
+<dc-import name="Header" notes="{{notes}}" hint-size="100%,100px"></dc-import>
+<main class="wf-page" style="display: flex; flex-direction: column; gap: 32px; padding-block: 24px 64px;">
+<x-import component-from-global-scope="NorthLoom.Breadcrumbs" label="Breadcrumb" items="{{crumbs}}"></x-import>
+
+<sc-if value="{{cms}}" hint-placeholder-val="{{ true }}">
+<header style="display: flex; flex-direction: column; gap: 12px; max-width: 760px;">
+<h1 class="heading h-page" style="margin: 0; font-size: 44px; line-height: 48px;">Customer service</h1>
+<p style="margin: 0; font-size: 16px; line-height: 24px;">Delivery, returns, sizing and how to reach us.</p>
+<span class="wf-tag">A CMS page (P3-5): its blocks, in the order the editor placed them. The page title is Magento's</span>
+</header>
+<nav aria-label="On this page" class="wf-region" style="display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 12px 16px;">
+<a href="#" class="wf-link">Delivery</a><a href="#" class="wf-link">Returns</a><a href="#" class="wf-link">Size guide</a><a href="#" class="wf-link">Questions</a><a href="#" class="wf-link">Contact</a>
+</nav>
+<section style="display: flex; flex-direction: column; gap: 10px; max-width: 760px;">
+<span class="wf-tag">Block · RichText</span>
+<h2 class="heading" style="margin: 0; font-size: 24px; line-height: 30px;">Delivery</h2>
+<p style="margin: 0;">[Delivery text from the shop: carriers, times, the free-shipping threshold.]</p>
+<h2 class="heading" style="margin: 0; font-size: 24px; line-height: 30px;">Returns</h2>
+<p style="margin: 0;">[Returns text from the shop. Returns are not handled online in Magento Open Source.]</p>
+</section>
+<section style="display: flex; flex-direction: column; gap: 10px; max-width: 760px;">
+<span class="wf-tag">Block · SpecTable (a size guide)</span>
+<h2 class="heading" style="margin: 0; font-size: 24px; line-height: 30px;">Size guide: women's clothing</h2>
+<div style="overflow-x: auto; border: 1px solid var(--border);">
+<table class="figure" style="width: 100%; min-width: 480px; border-collapse: collapse; font-size: 14px;">
+<thead><tr style="text-align: left;"><th style="padding: 8px 12px; font-family: var(--font-sans); font-weight: 600;">Size</th><th style="padding: 8px 12px; font-family: var(--font-sans); font-weight: 600;">Bust (cm)</th><th style="padding: 8px 12px; font-family: var(--font-sans); font-weight: 600;">Waist (cm)</th><th style="padding: 8px 12px; font-family: var(--font-sans); font-weight: 600;">Hip (cm)</th></tr></thead>
+<tbody>
+<sc-for list="{{sizes}}" as="r" hint-placeholder-count="5"><tr style="border-top: 1px solid var(--border);"><td style="padding: 8px 12px;">{{r.s}}</td><td style="padding: 8px 12px;">{{r.b}}</td><td style="padding: 8px 12px;">{{r.w}}</td><td style="padding: 8px 12px;">{{r.h}}</td></tr></sc-for>
+</tbody>
+</table>
+</div>
+<p class="wf-muted" style="margin: 0; font-size: 12px;">[Measurements are placeholders; the shop supplies them.]</p>
+</section>
+<section style="display: flex; flex-direction: column; gap: 10px; max-width: 760px;">
+<span class="wf-tag">Block · Faq</span>
+<h2 class="heading" style="margin: 0; font-size: 24px; line-height: 30px;">Questions</h2>
+<x-import component-from-global-scope="NorthLoom.Accordion" id-prefix="faq" items="{{faq}}" default-value="q1"></x-import>
+</section>
+</sc-if>
+
+<sc-if value="{{contact}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 32px 64px; align-items: flex-start;">
+<section style="flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 16px; max-width: 640px;">
+<h1 class="heading h-page" style="margin: 0; font-size: 44px; line-height: 48px;">Contact us</h1>
+<p style="margin: 0;">Questions about an order, a size or a product? Write to us; we answer within [two working days].</p>
+<div class="cols-2" style="gap: 16px;">
+<x-import component-from-global-scope="NorthLoom.Field" id="c-name" label="Name"><x-import component-from-global-scope="NorthLoom.Input"></x-import></x-import>
+<x-import component-from-global-scope="NorthLoom.Field" id="c-email" label="Email"><x-import component-from-global-scope="NorthLoom.Input" type="email"></x-import></x-import>
+<div style="grid-column: 1 / -1;"><x-import component-from-global-scope="NorthLoom.Field" id="c-phone" label="Phone (optional)"><x-import component-from-global-scope="NorthLoom.Input" type="tel"></x-import></x-import></div>
+<div style="grid-column: 1 / -1; display: grid; gap: 6px;"><label class="nl-label" for="c-msg">Message</label><textarea id="c-msg" class="nl-input" rows="6" style="max-width: none; resize: vertical;"></textarea></div>
+</div>
+<div><x-import component-from-global-scope="NorthLoom.Button" size="lg" variant="secondary">Send message</x-import></div>
+<div role="status" style="display: flex; gap: 8px; align-items: center; color: var(--success);"><x-import component-from-global-scope="NorthLoom.Icon" name="circle-check"></x-import>Thanks. We received your message.</div>
+<span class="wf-tag">No spec covers a contact form: Magento's contact form through GraphQL (contactUs) is to be checked, with the bot check</span>
+</section>
+<aside style="flex: 0 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 20px; border: 1px solid var(--border); background: var(--card);">
+<h2 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Other ways to reach us</h2>
+<p class="wf-muted" style="margin: 0;">[Shop email]<br>[Shop phone, opening hours]<br>[Shop address]</p>
+<span class="wf-tag">CMS block; the store's contact details from Magento</span>
+</aside>
+</div>
+</sc-if>
+</main>
+<dc-import name="Footer" notes="{{notes}}" hint-size="100%,400px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"kind":{"editor":"enum","options":["cms","contact"],"default":"cms"},"notes":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":2100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const notes = this.props.notes ?? true;
+    const k = this.props.kind ?? 'cms';
+    return {
+      theme: this.props.theme ?? 'light', notes, notesClass: notes ? '' : 'wf-hide-notes',
+      cms: k === 'cms', contact: k === 'contact',
+      crumbs: [{ label: 'Home' }, { label: k === 'cms' ? 'Customer service' : 'Contact us' }],
+      sizes: [['XS', '[80]', '[62]', '[86]'], ['S', '[84]', '[66]', '[90]'], ['M', '[88]', '[70]', '[94]'], ['L', '[94]', '[76]', '[100]'], ['XL', '[100]', '[82]', '[106]']].map((r) => ({ s: r[0], b: r[1], w: r[2], h: r[3] })),
+      faq: [
+        { id: 'q1', title: 'How long does delivery take?', content: '[Answer from the shop.]' },
+        { id: 'q2', title: 'Can I change my order after placing it?', content: '[Answer from the shop.]' },
+        { id: 'q3', title: 'How do I pay by bank transfer?', content: '[Answer from the shop.]' },
+        { id: 'q4', title: 'Do you deliver outside the United States?', content: '[Answer from the shop.]' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

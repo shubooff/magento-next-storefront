@@ -1,0 +1,24 @@
+{
+  "operationName": "ProductStock",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "E2E-PAGE-37"
+  },
+  "documentHash": "4ab7c3b9ce44f6a1",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "SimpleProduct",
+            "uid": "OTc0",
+            "sku": "E2E-PAGE-37",
+            "stock_status": "IN_STOCK",
+            "only_x_left_in_stock": null
+          }
+        ]
+      }
+    }
+  }
+}

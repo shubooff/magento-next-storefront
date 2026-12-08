@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "wrap-dress-sewing-pattern"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "DownloadableProduct",
+        "type": "PRODUCT",
+        "relative_url": "wrap-dress-sewing-pattern",
+        "redirect_code": 0,
+        "uid": "MTM=",
+        "sku": "STU-PAT-01",
+        "url_key": "wrap-dress-sewing-pattern"
+      }
+    }
+  }
+}

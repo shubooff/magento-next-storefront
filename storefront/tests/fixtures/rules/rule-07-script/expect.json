@@ -1,0 +1,1 @@
+{ "tool": "script", "rule": 7, "files": ["app/[store]/(shop)/loading.tsx"] }

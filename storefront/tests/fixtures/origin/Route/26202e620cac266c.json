@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "linen-chore-jacket"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "ConfigurableProduct",
+        "type": "PRODUCT",
+        "relative_url": "linen-chore-jacket",
+        "redirect_code": 0,
+        "uid": "NzI1",
+        "sku": "W-OUT-07",
+        "url_key": "linen-chore-jacket"
+      }
+    }
+  }
+}

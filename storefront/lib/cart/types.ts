@@ -1,0 +1,126 @@
+// Cart domain types. Pages and components use these, never GraphQL result types.
+
+/** What the header badge shows: Magento's item quantity of the visitor's cart. */
+export type CartSummary = {
+  readonly itemCount: number;
+  /**
+   * How many lines the cart has (Magento's `itemsV2.total_count`): the cart page's placeholder
+   * draws that many while the cart is read (D-113).
+   */
+  readonly lineCount: number;
+  /**
+   * The summary could not be read (Magento failed): the badge shows an empty cart, but the counts
+   * are not Magento's, so the cart page's placeholder does not claim an empty cart (D-123).
+   */
+  readonly failed?: boolean;
+  /**
+   * The cookie names a cart Magento no longer has (or a customer's cart without a session): the
+   * badge shows an empty cart and the provider clears the cookie once (spec 05, section 4.3).
+   */
+  readonly stale?: boolean;
+};
+
+export const EMPTY_CART_SUMMARY: CartSummary = { itemCount: 0, lineCount: 0 };
+
+/** One of a line's chosen options, as Magento labels it ("Colour", "Olive"). */
+export type CartLineOption = {
+  readonly label: string;
+  readonly value: string;
+};
+
+/**
+ * One line of the cart, as Magento answers it. Prices are Magento's figures: the storefront never
+ * multiplies or adds them (spec 00 rule 5).
+ */
+export type CartLine = {
+  /** Magento's `cart_item_uid`. */
+  readonly uid: string;
+  /** The product's SKU (a configurable line's parent). */
+  readonly sku: string;
+  /** A configurable line's chosen child; null for other types. */
+  readonly variantSku: string | null;
+  readonly name: string;
+  readonly urlKey: string | null;
+  readonly image: { readonly url: string; readonly label: string } | null;
+  readonly options: readonly CartLineOption[];
+  readonly quantity: number;
+  /** Magento's unit price, tax as the store displays it. */
+  readonly unitPrice: number;
+  readonly rowTotal: number;
+  /** Magento's messages about this line (not enough stock, no longer for sale). */
+  readonly errors: readonly string[];
+};
+
+export type CartDiscount = {
+  readonly label: string;
+  /** Positive: Magento's amount taken off. */
+  readonly amount: number;
+};
+
+/** The cart document every cart view reads (spec 05, section 4.1). */
+export type Cart = {
+  /** Magento's `total_quantity`: the badge's count. */
+  readonly quantity: number;
+  /** Newest first, as Magento sorts them on request (`ITEM_ID` descending). */
+  readonly lines: readonly CartLine[];
+  readonly coupons: readonly string[];
+  readonly subtotal: number | null;
+  readonly discounts: readonly CartDiscount[];
+  readonly total: number | null;
+};
+
+export const EMPTY_CART: Cart = {
+  quantity: 0,
+  lines: [],
+  coupons: [],
+  subtotal: null,
+  discounts: [],
+  total: null,
+};
+
+/**
+ * What a cart action answers (spec 05, section 4.2): the full cart and Magento's messages, or why
+ * nothing was done. `cart` is the cart as it is after the action; null when it could not be read.
+ */
+export type CartActionResult =
+  | { readonly ok: true; readonly cart: Cart; readonly errors: readonly string[] }
+  | {
+      readonly ok: false;
+      /**
+       * `refused`: Magento refused the change (its message in `errors`, the cart unchanged);
+       * `unavailable`: Magento could not be reached; `invalid`: the input failed the schema;
+       * `bot`: the bot check failed; `expired`: Magento refused the customer's token, so the
+       * session and cart cookies were cleared and the browser goes to sign-in (spec 05 section 3).
+       */
+      readonly reason: "refused" | "unavailable" | "invalid" | "bot" | "expired";
+      readonly cart: Cart | null;
+      readonly errors: readonly string[];
+    };
+
+/** What the buy box knows about the product it adds, for the line shown before Magento answers. */
+export type AddedProduct = {
+  readonly sku: string;
+  /** A configurable product's chosen child. */
+  readonly variantSku: string | null;
+  readonly name: string;
+  readonly urlKey: string;
+  readonly image: { readonly url: string; readonly label: string } | null;
+  readonly options: readonly CartLineOption[];
+};
+
+/**
+ * What the buy box adds: the action's input without the quantity (the stepper's), and what the
+ * line shows until Magento answers.
+ */
+export type BuyItem = {
+  readonly input:
+    | { readonly kind: "simple"; readonly sku: string }
+    | { readonly kind: "configurable"; readonly sku: string; readonly selected: readonly string[] };
+  readonly product: AddedProduct;
+};
+
+/** The most of one line a shopper may ask for in one go (Magento checks its own limits too). */
+export const MAX_LINE_QUANTITY = 999;
+
+/** The longest discount code `applyCoupon` takes; the coupon form's own check shares it (D-121). */
+export const MAX_COUPON_CODE_LENGTH = 255;

@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <shubo_nextcache>
+            <general>
+                <enabled>0</enabled>
+            </general>
+            <target_primary>
+                <enabled>0</enabled>
+                <secret backend_model="Magento\Config\Model\Config\Backend\Encrypted"/>
+                <header backend_model="Magento\Config\Model\Config\Backend\Encrypted"/>
+            </target_primary>
+            <target_secondary>
+                <enabled>0</enabled>
+                <secret backend_model="Magento\Config\Model\Config\Backend\Encrypted"/>
+                <header backend_model="Magento\Config\Model\Config\Backend\Encrypted"/>
+            </target_secondary>
+            <batch>
+                <window_ms>2000</window_ms>
+                <collapse_after>25</collapse_after>
+                <max_tags>100</max_tags>
+                <flush_all_min_interval>300</flush_all_min_interval>
+            </batch>
+            <http>
+                <timeout>5</timeout>
+            </http>
+            <retry>
+                <give_up_after>24</give_up_after>
+            </retry>
+        </shubo_nextcache>
+    </default>
+</config>

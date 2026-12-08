@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!-- Every area: the admin saves rewrites, and so do imports and console commands. -->
+    <type name="Magento\UrlRewrite\Model\UrlRewrite">
+        <plugin name="shubo_headless_rewrite_cache_clean" type="Shubo\HeadlessGraphQl\Plugin\UrlRewriteCacheClean"/>
+    </type>
+    <!-- The map core's UrlRewrite gets from Magento_CatalogUrlRewrite and Magento_CmsUrlRewrite. -->
+    <type name="Shubo\HeadlessGraphQl\Plugin\UrlRewriteCacheClean">
+        <arguments>
+            <argument name="entityToCacheTagMap" xsi:type="array">
+                <item name="product" xsi:type="string">cat_p</item>
+                <item name="category" xsi:type="string">cat_c</item>
+                <item name="cms-page" xsi:type="string">cms_p</item>
+            </argument>
+        </arguments>
+    </type>
+</config>

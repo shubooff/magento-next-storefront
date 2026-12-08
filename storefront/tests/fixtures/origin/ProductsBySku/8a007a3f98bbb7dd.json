@@ -1,0 +1,458 @@
+{
+  "operationName": "ProductsBySku",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "skus": ["W-OUT-07", "W-SKT-04", "W-SHO-04", "W-DRS-08"],
+    "pageSize": 48
+  },
+  "documentHash": "18f5fd675c873fb6",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "uid": "OTIx",
+            "sku": "W-SHO-04",
+            "name": "Strappy Sandals",
+            "url_key": "strappy-sandals",
+            "listing_attributes": [
+              {
+                "code": "material",
+                "label": "Material",
+                "value": "Leather"
+              }
+            ],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-04-sand-front-db23d2a7_6.jpg",
+              "label": "Strappy Sandals"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 119
+                },
+                "final_price": {
+                  "value": 119
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 119
+                }
+              }
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "label": "Black",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#1C1C1C"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzc=",
+                    "label": "Sand",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#D8C3A0"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "shoe_size",
+                "label": "Shoe size (EU)",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zNg==",
+                    "label": "36",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "36"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zNw==",
+                    "label": "37",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "37"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zOA==",
+                    "label": "38",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "38"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zOQ==",
+                    "label": "39",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "39"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80MA==",
+                    "label": "40",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "40"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80MQ==",
+                    "label": "41",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "41"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uid": "ODY5",
+            "sku": "W-SKT-04",
+            "name": "Wool Mini Skirt",
+            "url_key": "wool-mini-skirt",
+            "listing_attributes": [
+              {
+                "code": "material",
+                "label": "Material",
+                "value": "Wool"
+              },
+              {
+                "code": "fit",
+                "label": "Fit",
+                "value": "Slim"
+              }
+            ],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-skt-04-houndstooth-front-1273938d_5.jpg",
+              "label": "Wool Mini Skirt"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 79
+                },
+                "final_price": {
+                  "value": 79
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 79
+                }
+              }
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzE3",
+                    "label": "Charcoal",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#3A3A3A"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzI0",
+                    "label": "Houndstooth",
+                    "swatch_data": {
+                      "__typename": "ImageSwatchData",
+                      "value": "/s/w/sw-color-houndstooth-0876d87b.png",
+                      "thumbnail": "http://api.shop.test:8180/media/attribute/swatch/swatch_thumb/110x90/s/w/sw-color-houndstooth-0876d87b.png"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "size",
+                "label": "Size",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                    "label": "XS",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XS"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "label": "S",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "S"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "label": "M",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "M"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "label": "L",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "L"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "label": "XL",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XL"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uid": "NzI1",
+            "sku": "W-OUT-07",
+            "name": "Linen Chore Jacket",
+            "url_key": "linen-chore-jacket",
+            "listing_attributes": [
+              {
+                "code": "material",
+                "label": "Material",
+                "value": "Linen"
+              },
+              {
+                "code": "fit",
+                "label": "Fit",
+                "value": "Relaxed"
+              }
+            ],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-out-07-sage-front-f5ee5f00_5.jpg",
+              "label": "Linen Chore Jacket"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 139
+                },
+                "final_price": {
+                  "value": 111.2
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 119.2
+                }
+              }
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzc=",
+                    "label": "Sand",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#D8C3A0"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzEx",
+                    "label": "Sage",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#A3B18A"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "size",
+                "label": "Size",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                    "label": "XS",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XS"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "label": "S",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "S"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "label": "M",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "M"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "label": "L",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "L"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "label": "XL",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XL"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "uid": "NDI5",
+            "sku": "W-DRS-08",
+            "name": "Smock Mini Dress",
+            "url_key": "smock-mini-dress",
+            "listing_attributes": [
+              {
+                "code": "material",
+                "label": "Material",
+                "value": "Cotton"
+              },
+              {
+                "code": "fit",
+                "label": "Fit",
+                "value": "Oversized"
+              }
+            ],
+            "small_image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-drs-08-white-front-0bfa7a8d_5.jpg",
+              "label": "Smock Mini Dress"
+            },
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 59
+                },
+                "final_price": {
+                  "value": 59
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 59
+                }
+              }
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzU=",
+                    "label": "White",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#F7F7F5"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzIx",
+                    "label": "Blush",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#E8C4C0"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "size",
+                "label": "Size",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMA==",
+                    "label": "XS",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XS"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMQ==",
+                    "label": "S",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "S"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMg==",
+                    "label": "M",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "M"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zMw==",
+                    "label": "L",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "L"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzNy8zNA==",
+                    "label": "XL",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "XL"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

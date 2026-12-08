@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "linen-blouse"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "ConfigurableProduct",
+        "type": "PRODUCT",
+        "relative_url": "linen-blouse",
+        "redirect_code": 0,
+        "uid": "NTE2",
+        "sku": "W-TOP-05",
+        "url_key": "linen-blouse"
+      }
+    }
+  }
+}

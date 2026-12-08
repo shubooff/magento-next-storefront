@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Checkout</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="nl-tokens.css">
+<link rel="stylesheet" href="ds/northloom/components/bundle.css">
+<script src="ds/northloom/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400..700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wf {{notesClass}}" data-theme="{{theme}}" style="width: 100%; min-height: 100%; background: var(--background); color: var(--foreground);">
+<dc-import name="Header" variant="checkout" notes="{{notes}}" hint-size="100%,60px"></dc-import>
+<main class="wf-page" style="display: flex; flex-direction: column; gap: 24px; padding-block: 24px 64px;">
+<h1 class="heading h-page" style="margin: 0; font-size: 44px; line-height: 48px;">Checkout</h1>
+
+<details class="narrow" style="border: 1px solid var(--border); background: var(--card);">
+<summary style="display: flex; align-items: center; gap: 8px; padding: 12px 14px; cursor: pointer; font-weight: 500;">
+<x-import component-from-global-scope="NorthLoom.Icon" name="shopping-bag"></x-import>
+<span>Order summary · 4 items</span>
+<span class="figure" style="margin-left: auto;">{{total}}</span>
+<x-import component-from-global-scope="NorthLoom.Icon" name="chevron-down"></x-import>
+</summary>
+</details>
+
+<div style="display: flex; flex-wrap: wrap; gap: 32px 48px; align-items: flex-start;">
+<ol class="wf-list" style="flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px;">
+
+<li style="border: 1px solid var(--border); background: var(--card);">
+<div style="display: flex; align-items: center; gap: 12px; padding: 16px 20px; {{s1HeadBorder}}">
+<span class="figure" style="{{s1Dot}}">{{s1Mark}}</span>
+<h2 class="heading" style="margin: 0; font-size: 20px; line-height: 28px;">Contact and address</h2>
+<sc-if value="{{s1Done}}" hint-placeholder-val="{{ false }}"><a href="#" class="wf-link" style="margin-left: auto; font-size: 13px;">Change</a></sc-if>
+</div>
+<sc-if value="{{s1Done}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 0 20px 16px 56px; display: flex; flex-direction: column; gap: 2px; color: var(--muted-foreground);">
+<span>anna.berg@example.com</span>
+<span>Anna Berg, 24 Harbour Street, Portland, OR 97204, United States</span>
+</div>
+</sc-if>
+<sc-if value="{{s1Open}}" hint-placeholder-val="{{ true }}">
+<div style="padding: 20px; display: flex; flex-direction: column; gap: 20px;">
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; background: var(--muted); border-radius: var(--radius);">
+<span>Have an account?</span><a href="#" class="wf-link">Sign in</a><span class="wf-muted">for saved addresses. Not required.</span>
+</div>
+<div class="cols-2" style="gap: 16px;">
+<div style="grid-column: 1 / -1;"><x-import component-from-global-scope="NorthLoom.Field" id="email" label="Email" description="For the order confirmation and delivery updates."><x-import component-from-global-scope="NorthLoom.Input" type="email" default-value="anna.berg@example.com" style="max-width: none;"></x-import></x-import></div>
+<x-import component-from-global-scope="NorthLoom.Field" id="fn" label="First name"><x-import component-from-global-scope="NorthLoom.Input" default-value="Anna"></x-import></x-import>
+<x-import component-from-global-scope="NorthLoom.Field" id="ln" label="Last name"><x-import component-from-global-scope="NorthLoom.Input" default-value="Berg"></x-import></x-import>
+<div style="grid-column: 1 / -1;"><x-import component-from-global-scope="NorthLoom.Field" id="country" label="Country"><x-import component-from-global-scope="NorthLoom.Select" options="{{countries}}" default-value="US"></x-import></x-import></div>
+<div style="grid-column: 1 / -1;"><x-import component-from-global-scope="NorthLoom.Field" id="street" label="Street address"><x-import component-from-global-scope="NorthLoom.Input" default-value="24 Harbour Street"></x-import></x-import></div>
+<div style="grid-column: 1 / -1;"><x-import component-from-global-scope="NorthLoom.Field" id="street2" label="Apartment, suite, etc. (optional)"><x-import component-from-global-scope="NorthLoom.Input"></x-import></x-import></div>
+<x-import component-from-global-scope="NorthLoom.Field" id="city" label="City"><x-import component-from-global-scope="NorthLoom.Input" default-value="Portland"></x-import></x-import>
+<x-import component-from-global-scope="NorthLoom.Field" id="region" label="State"><x-import component-from-global-scope="NorthLoom.Select" options="{{states}}" default-value="OR"></x-import></x-import>
+<x-import component-from-global-scope="NorthLoom.Field" id="zip" label="ZIP code" error="Enter a ZIP code. It is required for the United States."><x-import component-from-global-scope="NorthLoom.Input"></x-import></x-import>
+<x-import component-from-global-scope="NorthLoom.Field" id="phone" label="Phone" description="Only for delivery questions."><x-import component-from-global-scope="NorthLoom.Input" type="tel" default-value="+1 503 555 0142"></x-import></x-import>
+</div>
+<span class="wf-tag">Fields, required ones and regions follow Magento's directory data per country (spec 06 §3)</span>
+<x-import component-from-global-scope="NorthLoom.Checkbox" label="Billing address is the same as the shipping address" default-checked="{{yes}}"></x-import>
+<div><x-import component-from-global-scope="NorthLoom.Button" size="lg" variant="secondary">Continue to delivery</x-import></div>
+</div>
+</sc-if>
+</li>
+
+<li style="border: 1px solid var(--border); background: var(--card);">
+<div style="display: flex; align-items: center; gap: 12px; padding: 16px 20px;">
+<span class="figure" style="{{s2Dot}}">{{s2Mark}}</span>
+<h2 class="heading" style="margin: 0; font-size: 20px; line-height: 28px; {{s2Title}}">Delivery</h2>
+<sc-if value="{{s2Done}}" hint-placeholder-val="{{ false }}"><a href="#" class="wf-link" style="margin-left: auto; font-size: 13px;">Change</a></sc-if>
+</div>
+<sc-if value="{{s2Done}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 0 20px 16px 56px; color: var(--muted-foreground);">Free shipping · <span class="figure">$0.00</span></div>
+</sc-if>
+<sc-if value="{{s2Open}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 0 20px 20px; display: flex; flex-direction: column; gap: 16px;">
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0;">
+<legend class="nl-visually-hidden">Shipping method</legend>
+<sc-for list="{{ship}}" as="m" hint-placeholder-count="2">
+<label style="display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: var(--radius); border: {{m.border}}; cursor: pointer;">
+<input type="radio" name="ship" class="nl-visually-hidden-input">
+<span class="nl-radio-dot" aria-hidden="true" style="{{m.dot}}"></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;"><span style="font-weight: 500;">{{m.title}}</span><span class="wf-muted" style="font-size: 12px; line-height: 16px;">{{m.sub}}</span></span>
+<span class="figure" style="font-weight: 500;">{{m.price}}</span>
+</label>
+</sc-for>
+</fieldset>
+<div style="display: flex; gap: 8px; align-items: flex-start; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius);">
+<x-import component-from-global-scope="NorthLoom.Icon" name="info"></x-import>
+<p style="margin: 0;"><span style="font-weight: 500;">No delivery to this address.</span> <span class="wf-muted">Shown instead of the list when Magento returns no method: change the address, or contact us. Never a dead end (spec 06 §8 case 6).</span></p>
+</div>
+<span class="wf-tag">Methods and prices from Magento after the address is set; the built-in adapter renders title and price only</span>
+<div><x-import component-from-global-scope="NorthLoom.Button" size="lg" variant="secondary">Continue to payment</x-import></div>
+</div>
+</sc-if>
+</li>
+
+<li style="border: 1px solid var(--border); background: var(--card);">
+<div style="display: flex; align-items: center; gap: 12px; padding: 16px 20px;">
+<span class="figure" style="{{s3Dot}}">3</span>
+<h2 class="heading" style="margin: 0; font-size: 20px; line-height: 28px; {{s3Title}}">Payment and review</h2>
+</div>
+<sc-if value="{{s3Open}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 0 20px 20px; display: flex; flex-direction: column; gap: 16px;">
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0;">
+<legend class="nl-visually-hidden">Payment method</legend>
+<sc-for list="{{pay}}" as="m" hint-placeholder-count="3">
+<div style="border-radius: var(--radius); border: {{m.border}};">
+<label style="display: flex; gap: 12px; align-items: flex-start; padding: 14px; cursor: pointer;">
+<input type="radio" name="pay" class="nl-visually-hidden-input">
+<span class="nl-radio-dot" aria-hidden="true" style="{{m.dot}}"></span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;"><span style="font-weight: 500;">{{m.title}}</span><span class="wf-muted" style="font-size: 12px; line-height: 16px;">{{m.sub}}</span></span>
+</label>
+<sc-if value="{{m.card}}" hint-placeholder-val="{{ false }}">
+<div style="margin: 0 14px 14px 44px; display: flex; flex-direction: column; gap: 8px;">
+<div class="wf-region" style="min-height: 132px; display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center;"><span class="wf-tag">The provider's embedded card form (Stripe or Flitt, chosen after P5-14), with 3-D Secure</span></div>
+<x-import component-from-global-scope="NorthLoom.Checkbox" label="Save this card for next time"></x-import>
+</div>
+</sc-if>
+<sc-if value="{{m.bank}}" hint-placeholder-val="{{ false }}">
+<p class="wf-muted" style="margin: 0 14px 14px 44px;">[Bank transfer instructions from Magento, where GraphQL exposes them (P5-15)]</p>
+</sc-if>
+</div>
+</sc-for>
+</fieldset>
+<span class="wf-tag">Only methods Magento returns for this cart, each through its adapter; re-read after the delivery method changes</span>
+<div style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border);">
+<x-import component-from-global-scope="NorthLoom.Checkbox" label="I agree to the [Terms and conditions]."></x-import>
+<span class="wf-tag">Checkout agreements from Magento, required before Place order</span>
+</div>
+<x-import component-from-global-scope="NorthLoom.Button" size="lg">Place order</x-import>
+<p class="wf-muted" style="margin: 0; font-size: 12px; line-height: 16px;">You pay <span class="figure">{{total}}</span>. With a card, the payment is taken when the order is placed.</p>
+</div>
+</sc-if>
+</li>
+</ol>
+
+<aside class="wide" aria-labelledby="sum-title" style="flex: 0 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 20px; border: 1px solid var(--border); background: var(--card);">
+<h2 id="sum-title" class="heading" style="margin: 0; font-size: 20px; line-height: 28px;">Order summary</h2>
+<ul class="wf-list">
+<sc-for list="{{lines}}" as="l" hint-placeholder-count="3">
+<li style="display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; padding-block: 12px; border-bottom: 1px solid var(--border);">
+<div class="wf-img" style="aspect-ratio: 4 / 5;"></div>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;"><span style="font-weight: 500;">{{l.name}}</span><span class="wf-muted" style="font-size: 12px; line-height: 16px;">{{l.options}}</span><span class="wf-muted figure" style="font-size: 12px;">Qty {{l.qty}}</span></div>
+<span class="figure">{{l.total}}</span>
+</li>
+</sc-for>
+</ul>
+<dl style="margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 6px 16px;">
+<dt>Subtotal</dt><dd class="figure" style="margin: 0; text-align: right;">$244.00</dd>
+<dt>Discount (WELCOME10)</dt><dd class="figure" style="margin: 0; text-align: right;">−$24.40</dd>
+<dt>Shipping</dt><dd style="margin: 0; text-align: right;" class="{{shipClass}}">{{shipping}}</dd>
+<dt style="font-weight: 600; padding-top: 8px; border-top: 1px solid var(--border);">Total</dt><dd class="figure" style="margin: 0; padding-top: 8px; border-top: 1px solid var(--border); text-align: right; font-size: 20px; line-height: 24px; font-weight: 500;">{{total}}</dd>
+</dl>
+<span class="wf-tag">All amounts from Magento's cart (illustrative here)</span>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"step":{"editor":"enum","options":["1","2","3"],"default":"1"},"notes":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":1250}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const notes = this.props.notes ?? true;
+    const step = Number(this.props.step ?? 1);
+    const ink = 'var(--foreground)';
+    const dot = (state) => 'display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 9999px; font-size: 12px; ' +
+      (state === 'active' ? 'background: ' + ink + '; color: var(--background);' : state === 'done' ? 'background: var(--background); color: var(--foreground); border: 1px solid ' + ink + ';' : 'border: 1px solid var(--input); color: var(--muted-foreground);');
+    const st = (n) => (n < step ? 'done' : n === step ? 'active' : 'todo');
+    const radio = (on) => ({ on, border: on ? '2px solid ' + ink : '1px solid var(--input)', dot: on ? 'border: 5px solid ' + ink + ';' : '' });
+    return {
+      theme: this.props.theme ?? 'light', notes, notesClass: notes ? '' : 'wf-hide-notes', yes: true,
+      s1Open: step === 1, s1Done: step > 1, s2Open: step === 2, s2Done: step > 2, s3Open: step === 3,
+      s1Dot: dot(st(1)), s2Dot: dot(st(2)), s3Dot: dot(st(3)),
+      s1Mark: step > 1 ? '✓' : '1', s2Mark: step > 2 ? '✓' : '2',
+      s1HeadBorder: '',
+      s2Title: step < 2 ? 'color: var(--muted-foreground);' : '',
+      s3Title: step < 3 ? 'color: var(--muted-foreground);' : '',
+      countries: [{ value: 'US', label: 'United States' }, { value: 'DE', label: 'Germany' }, { value: 'GB', label: 'United Kingdom' }],
+      states: [{ value: 'OR', label: 'Oregon' }],
+      ship: [
+        Object.assign({ title: 'Free shipping', sub: 'Orders over $100', price: '$0.00' }, radio(true)),
+        Object.assign({ title: 'Flat rate', sub: '[Delivery time from the shop]', price: '[$0.00]' }, radio(false))
+      ],
+      pay: [
+        Object.assign({ title: 'Card', sub: 'Through the payment provider', card: true, bank: false }, radio(true)),
+        Object.assign({ title: 'Bank transfer', sub: 'Pay after ordering; we ship once the payment arrives', card: false, bank: true }, radio(false)),
+        Object.assign({ title: 'Cash on delivery', sub: 'Pay the courier', card: false, bank: false }, radio(false))
+      ],
+      lines: [
+        { name: 'Linen Wrap Dress', options: 'Olive · S', qty: '1', total: '$129.00' },
+        { name: 'Wool Mini Skirt', options: 'Charcoal · M', qty: '1', total: '$79.00' },
+        { name: 'Merino Hiking Socks', options: 'One size', qty: '2', total: '$36.00' }
+      ],
+      shipping: step > 2 || step === 2 ? '$0.00' : 'After the address',
+      shipClass: step >= 2 ? 'figure' : 'wf-muted',
+      total: '$219.60'
+    };
+  }
+}
+</script>
+</body>
+</html>

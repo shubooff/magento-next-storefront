@@ -1,0 +1,4 @@
+{
+  "type": "module",
+  "//": "design/manifest.ts is loaded by Node scripts with type stripping: ES module syntax."
+}

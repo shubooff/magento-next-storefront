@@ -1,0 +1,52 @@
+{
+  "operationName": "ProductPrices",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "STU-PAT-02"
+  },
+  "documentHash": "cc47a3f685d2a51e",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "DownloadableProduct",
+            "uid": "MTQ=",
+            "sku": "STU-PAT-02",
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 0
+                },
+                "final_price": {
+                  "value": 0
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 0
+                }
+              }
+            },
+            "price_tiers": [],
+            "downloadable_product_links": [
+              {
+                "uid": "ZG93bmxvYWRhYmxlLzc=",
+                "price": 12
+              },
+              {
+                "uid": "ZG93bmxvYWRhYmxlLzg=",
+                "price": 12
+              },
+              {
+                "uid": "ZG93bmxvYWRhYmxlLzk=",
+                "price": 12
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

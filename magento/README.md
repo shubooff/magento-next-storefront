@@ -1,0 +1,200 @@
+# Magento (local development and staging)
+
+Magento Open Source 2.4.9 behind the storefront, run in Docker. Design: `docs/specs/08-magento-backend.md`.
+
+## First run
+
+1. **Access keys.** Put the `repo.magento.com` keys in Composer's own `auth.json` on the host, mode 600, or in `COMPOSER_AUTH`. They are never kept in this repository; `cli/setup` and `cli/docker/composer` hand them to the container through the environment and never print them.
+
+   ```json
+   { "http-basic": { "repo.magento.com": { "username": "<public key>", "password": "<private key>" } } }
+   ```
+
+   **GitHub token.** The demo catalogue is a private Composer package (`shubo/module-sample-catalog` from `shubooff/magento2-sample-catalog`, D-047), so Composer also needs a GitHub token that can read that repository. Add it to the same `auth.json` once, from `magento/` (the script reads the token from stdin, writes it with mode 600 and never prints it):
+
+   ```bash
+   gh auth token | cli/github-token
+   ```
+
+   A fine-grained token with read-only *Contents* on that one repository is narrower than the `gh` token: copy it, then run `pbpaste | cli/github-token`. Without a token, `cli/setup` stops and names this step.
+
+2. **Hostnames.** Add to `/etc/hosts`:
+
+   ```
+   127.0.0.1 shop.test api.shop.test admin.shop.test
+   ```
+
+3. **Docker.** Any Docker engine with Compose v2 (on this Mac: Rancher Desktop through the exported `DOCKER_HOST`). All images have arm64 builds.
+
+4. Run `cli/setup` from `magento/`. It creates `.env` from `.env.example` with random secrets, builds the PHP image, installs the Composer packages, installs Magento, applies the headless configuration of spec 08 section 2 and the store settings from `.env` (locale, currency, country, and `STORE_NAME`, the shop's name in the header), installs the demo catalogue (`Shubo_SampleCatalog`, below), the demo's CMS content (`Shubo_DemoContent`) and the browser-test fixtures (`Shubo_E2eFixtures`), then starts everything. Run it again at any time: it upgrades instead of installing, and re-applies the configuration. If an install stopped partway (`app/etc/env.php` without an install date), the next run stops and prints the reset: `docker compose down -v && git clean -xfd -e .env . && cli/setup` from `magento/`. The admin values in `.env` are used only at install.
+
+## What runs
+
+| Service | Host address | Notes |
+|---|---|---|
+| `edge` | `http://api.shop.test:8180` | The API host. Every path except `/media/`, `/static/` and the resizer's `/img/` needs the `X-Origin-Secret` header (`ORIGIN_SECRET` in `.env`), which it strips before Varnish. |
+| `varnish` | internal | Varnish 7.7 with Magento's VCL (`docker/varnish/default.vcl`) |
+| `web` | `http://admin.shop.test:8181/<ADMIN_FRONTNAME>` | nginx with Magento's `nginx.conf.sample`. The admin listener bypasses edge and Varnish and refuses `/graphql`, `/rest` and `/soap` (with 403, which Magento's `nginx.conf.sample` shows as its 404 page). |
+| `php`, `cron` | internal | PHP 8.5 FPM as the host user; `cron` runs `bin/magento cron:run` every minute. Both reach the host's storefront as `shop.test`. |
+| `db` | internal | MariaDB 11.4: `magento`, plus `magento_integration_tests` for `cli/test` |
+| `search` | internal | OpenSearch 3, single node |
+| `cache` | internal | Valkey 8: Magento's cache and sessions |
+| `mail` | `http://127.0.0.1:8125` | Mailpit; Magento sends everything there |
+| `img` | internal | imgproxy 4: the image resizer, reading `pub/media` read-only; reached only through `edge` at `/img/<width>/<path under /media/>`, whose responses `edge` caches for 31 days |
+| `kv` | `redis://127.0.0.1:6380` | Valkey 8 for the **storefront** (not used by Magento) |
+
+The ports differ from the reference store's (8080, 8025) so both stacks can run at once; change them in `.env`.
+
+Networks: `edge` is on `10.88.11.0/24` with Varnish and `img` (and on staging the TLS front); everything else is on `10.88.10.0/24`. `php`, `web`, `varnish` and `img` have fixed addresses below `.128` (dynamic ones are above), because nginx and Varnish resolve those names once at start: a recreated container keeps its address, so nothing behind it goes stale.
+
+Admin sign-in: user, password and the Google Authenticator secret (`ADMIN_TOTP_SECRET`, base32) are in `.env`. With `ADMIN_TWO_FACTOR=off` in `.env` (local only; `cli/setup` refuses it on staging), `cli/setup` switches the two-factor modules off in the git-ignored `app/etc/env.php`, so the admin signs in with user and password alone (`off`, `false`, `no` or `0`). `setup:upgrade` would copy that override into the committed `config.php`, so `cli/setup` removes it before its upgrade and sets it again afterwards, and puts back a `config.php` that a manual `setup:upgrade` left with the modules off. Run `setup:upgrade` through `cli/setup` while it is off, and never commit a `config.php` with `Magento_TwoFactorAuth` at 0. Back to two-factor: remove the setting and run `cli/setup`. To change the admin path of an installed Magento: `cli/docker/magento setup:config:set --backend-frontname=<path> -n` and the same value as `ADMIN_FRONTNAME` in `.env`.
+
+## Commands
+
+Run from `magento/`:
+
+- `cli/setup` — install or update, as above.
+- `cli/patches status` / `cli/patches apply` / `cli/patches remove` — Adobe's security patches (`patches/`, D-125): the patch level and whether `vendor/` has the whole series; apply what it lacks without the rest of setup (local only); put back Composer's code (the staging rollback below). `cli/setup` applies them on every run, after `composer install` and once `cron` has stopped.
+- `cli/test [unit|integration] [phpunit arguments]` — PHPUnit for the custom modules (`app/code/Shubo/*/Test/Unit`, `Test/Integration`) and the smoke test in `dev/tests/integration/testsuite/Shubo/`, inside the `php` container. Integration tests use the second database; the first run installs Magento there and takes several minutes.
+- `cli/docker/magento <command>` — `bin/magento`.
+- `cli/docker/composer <command>` — Composer, with the access keys.
+- `cli/docker/shell` — a shell in the `php` container.
+- `cli/docker/db` — the MariaDB client on Magento's database.
+- `docker compose down` stops the stack; `docker compose down -v` also deletes every volume.
+- Reinstall Magento from clean while keeping the storefront's `kv` running (what P1-15 did): `docker compose stop cron edge img varnish web php mail cache search db && docker compose rm -f cron edge img varnish web php mail cache search db && docker volume rm m2next_db m2next_search && rm app/etc/env.php && cli/setup`.
+- `cli/docker/magento shubo:sample-catalog:install` / `shubo:sample-catalog:verify` — the demo catalogue (below).
+- `cli/docker/magento shubo:demo-content:install [--reset]` — the demo's CMS content (below); `--reset` puts back its own content.
+- `cli/docker/magento shubo:nextcache:status` / `shubo:nextcache:send <tag…> | --all` / `shubo:nextcache:drain [--once] [--retry-now] [--max-runtime=<s>]` — the cache bridge (below). Its log is `var/log/shubo_nextcache.log`.
+- `cli/docker/magento shubo:e2e-fixtures:install [--reset | --remove]` — the browser-test fixtures (below): install or update and reset price and stock; `--reset` only puts the fixture products' price and stock back and enables them again; `--remove` deletes them all.
+- `gh auth token | cli/github-token` — once per machine: the GitHub token Composer needs for the private catalogue package (First run, step 1).
+
+## Varnish
+
+`docker/varnish/default.vcl` was generated by Magento and is committed:
+
+```
+cli/docker/magento varnish:vcl:generate --export-version=7 --backend-host=web --backend-port=8080 \
+  --access-list=php --grace-period=300 --output-file=var/default.vcl
+```
+
+It is no longer the plain generated file. Two changes are ours, and a regenerated file (after a Magento upgrade) needs both again:
+
+- The purge ACL is replaced with the internal network's subnet (`"10.88.10.0"/24`, fixed in `compose.yaml`), because hostnames in an ACL are resolved once when Varnish starts and go stale when containers get new addresses. `edge` sits on its own network (`10.88.11.0/24`), so nothing arriving through the API host can purge.
+- In `vcl_backend_response`, `if (bereq.is_bgfetch && beresp.status >= 500) { return (abandon); }` goes just before the "cache only successfully responses" block (#116). Without it, a background fetch during maintenance stores the error as an uncacheable object that hides the stale copy, so grace covers one request instead of 300 s.
+
+Its health probe (`/health_check.php`) is used unchanged. Varnish reads the file through a single-file bind mount: an editor that replaces the file (a new inode) leaves the container on the old one, so after editing it run `docker compose restart varnish`, which also empties the cache.
+
+## Custom modules
+
+The project's own modules (spec 08 section 3) go in `app/code/Shubo/`. One is a Composer package instead:
+
+| Module | Where | What it does |
+|---|---|---|
+| `Shubo_NextCache` | `app/code/Shubo/NextCache` | The cache-tag bridge (spec 08 section 4, D-054): collects Magento's cache tags into an outbox and a cron worker sends them, signed, to the storefront's `/api/revalidate`. `cli/setup` enables it and points its first target at `${STOREFRONT_URL}api/revalidate`, signed with `REVALIDATE_HMAC_SECRET` from `.env`; copy that value to `REVALIDATE_HMAC_SECRET` in `storefront/.env.local`. While no storefront runs on port 3000 the target fails and backs off (up to 30 minutes, suspended after 24 hours); `shubo:nextcache:drain --once --retry-now` sends at once once it is up. Details in its `README.md`. |
+| `Shubo_HeadlessGraphQl` | `app/code/Shubo/HeadlessGraphQl` | GraphQL the storefront needs that core lacks (spec 08 section 5). Phase 1: a hop limit for `route` (a rewrite loop answers `graphql-no-such-entity` instead of holding a PHP worker), and `route` answers `null` for the store's 404 CMS page and a redirect to the root for the home page's own path. Since #149, a depth limit on related, upsell and cross-sell products (at most 2 nested levels, in every mode). Enabled by `setup:upgrade` from `app/etc/config.php`. Details in its `README.md`. |
+| `Shubo_E2eFixtures` | `app/code/Shubo/E2eFixtures` | Browser-test data and test-only control routes (spec 10 sections 1 and 2, D-057): products with `E2E-` SKUs of every type, the `e2e` categories, custom rewrites (two redirects to a product, an alias, and broken ones on purpose: a loop and rewrites to a path without an entity), CMS pages and blocks for the CMS tests, cart fixtures (customers, a coupon, the boards' carts), an account's order, and REST routes under `/rest/V1/shubo-e2e/` that need the `X-E2E-Token` header. `cli/setup` writes the token from `E2E_CONTROL_TOKEN` in `.env` and runs `shubo:e2e-fixtures:install` after the catalogue, whose attributes it reuses. Never enabled in production. Details in its `README.md`. |
+| `Shubo_Content` | `app/code/Shubo/Content` | Block trees for CMS pages and blocks (spec 04 sections 3.1, 3.3 and 3.4, D-081; task P3-1): the document, revision and editor-session tables, the document service (draft, publish, discard, revisions, restore, with a lock version), its permissions under core's CMS resources, a daily revision prune, delete observers, the editor's REST routes under `/rest/V1/shubo-content/`, which need the storefront's signature (`shubo_content/editor/hmac_secret`, which `cli/setup` sets from `EDITOR_HMAC_SECRET` in `.env`; copy that value to `EDITOR_HMAC_SECRET` in `storefront/.env.local`) and an editor session, and the admin hand-off (task P3-3, D-085): "Edit visually" on saved page and block forms, the launch controller, the one-time entry code and its exchange, and the hidden content field; the image upload (P3-7), the visual-first admin (P3-12) and the Shop areas page with the slot blocks' protection (P3-13). Details in its `README.md`. |
+| `Shubo_ContentGraphQl` | `app/code/Shubo/ContentGraphQl` | The published block trees in GraphQL (spec 04 section 3.2, D-083; task P3-2): `page_id`, `block_id`, `blocks_json`, `blocks_version`, `blocks_revision` and `updated_at` on `CmsPage` and `CmsBlock` through `cmsPage`, `cmsBlocks` and `route`, never a draft; the product attribute `content_block` (a data patch) and `ProductInterface.content_block`, with the block's cache tags; `cmsBlocks` answers with the store view's own block first (D-119). Enabled by `setup:upgrade`. Details in its `README.md`. |
+| `Shubo_DemoContent` | `app/code/Shubo/DemoContent` | The demo shop's CMS content (P3-9, D-096): the home page's block tree, the `storefront-*` slot blocks, a terms page and the trees of the demo's text pages. Demo only: `cli/setup` runs `shubo:demo-content:install` right after the catalogue, and a shop's own setup never does. Details in its `README.md`. |
+| `Shubo_SampleCatalog` | `vendor/shubo/module-sample-catalog`, from the private repository `shubooff/magento2-sample-catalog` (D-047), required at `^0.3.1` | The demo shop's fashion and apparel catalogue and content (spec 08 section 7, D-044). Details in that repository's `README.md`. `cli/setup` runs `shubo:sample-catalog:install` on every run; the demo customers' password is `SAMPLE_CUSTOMER_PASSWORD` in `.env`. A new catalogue version: tag it there, then `cli/docker/composer update shubo/module-sample-catalog` here. `cli/test` runs its unit and integration tests from `vendor/`. |
+
+After changing a module's `di.xml`, clean both `config` and `compiled_config` (`cli/docker/magento cache:clean config compiled_config`): plugin lists are cached under `compiled_config`, so `cache:clean config` alone leaves php-fpm on the old plugin list while `bin/magento` (which may build a fresh one) already shows the new plugin (found in #149).
+
+Magento's sample data is not installed (D-044). The owner's modules from the reference store are copied only by the unscheduled packs (analytics: D-037; Georgia: D-036), which record their commits here.
+
+## What is committed
+
+`composer.json`, `composer.lock`, `compose.yaml` and `compose.staging.yaml`, `app/etc/config.php`, `app/code/`, Adobe's security patches (`patches/`, below), the Docker and CLI files, and the integration-test files in `dev/tests/integration/`. Everything Composer deploys (`vendor/`, `bin/`, `pub/`, `lib/`, `setup/`, the rest of `app/etc/` and `dev/`) and everything generated (`.env`, `app/etc/env.php`, `generated/`, `var/`, `pub/media/`, `pub/static/`) is git-ignored (`magento/.gitignore`).
+
+## Security patches
+
+Adobe ships 2.4.9's security fixes as isolated patch files, never as a Composer version, so `composer install` alone leaves the May 2026 code with every hole found since. Adobe's files are in `patches/`, with each one's bulletin, source and checksum in `patches/README.md`; `cli/setup` applies them after `composer install` (once `cron` has stopped), in the order of `patches/series`, and prints Adobe's patch level (`2.4.9-2026-oct` plus the hotfix for CVE-2026-75650, as of 2026-11-27). The design and what was rejected: D-125.
+
+- **Every month:** Adobe's Commerce bulletins come out on the second Tuesday (Adobe's [bulletin list](https://www.adobe.com/trust/security/bulletins-and-advisories.html)); a hotfix can come any day. A new 2.4.9 patch is added as `patches/README.md` says, run locally (`cli/setup`, `cli/test`, the pull request check), then on staging with the owner's go-ahead.
+- **After applying:** `cli/setup` regenerates code when patches changed and reloads `web`'s nginx (the July patch changed `nginx.conf.sample`). `cli/patches status` shows the level any time.
+- **Local Magento** is not on the internet (its ports are the Mac's), so the credential rotation below is for staging only.
+
+## Staging server
+
+Staging Magento (P1-14; spec 09 sections 3 and 5, spec 08 sections 2.1 and 2.4) is this same stack on an Ubuntu 24.04 or 26.04 server, with `STACK=staging` in `.env`. That adds `compose.staging.yaml`: a TLS front (Caddy, Let's Encrypt certificates obtained and renewed by itself) on the public ports 80 and 443, in front of `edge` for the API host and of `web`'s admin listener for the admin host (`api-staging.<domain>` and `admin-staging.<domain>` with a domain, or `api-staging.<dashed IPv4>.sslip.io` and `admin-staging.<dashed IPv4>.sslip.io` without one, D-069). `edge` still rejects API requests without `X-Origin-Secret` (current or previous value) and strips it before Varnish, so a cached URL is refused too; it takes the caller's address and the scheme only from the TLS front's fixed address. Magento runs in production mode, links point at the staging storefront (`STOREFRONT_URL`, such as `https://<project>.vercel.app/`), and the cache bridge sends to the staging target (`target_secondary`, D-054). `Shubo_E2eFixtures` and Mailpit are installed as locally; Mailpit and the other published ports are bound to the server's 127.0.0.1, so reach them through an SSH tunnel (`ssh -L 8125:127.0.0.1:8125 deploy@<server>`).
+
+The server needs 2 vCPU, 4 GB and 40 GB at the least (a small ARM cloud server; the images are multi-architecture and the PHP image is built on the server). `compose.staging.yaml` sizes the stack for that: OpenSearch's heap 512 MB, InnoDB's buffer pool 256 MB, Varnish's store 128 MB, and four PHP-FPM workers capped at 756 MB each (`docker/php/fpm-pool.staging.conf`). OPcache keeps its 512 MB, which takes memory only as scripts fill it. The bootstrap adds 4 GB of swap with a low swappiness for the peaks, mainly `setup:di:compile`, so `cli/setup` is slower there than on 8 GB but does not run out of memory. Check memory with `docker stats --no-stream` and `free -h` after a setup. While the browser tests run against staging, `compose logs php | grep max_children` shows whether four workers were too few ("server reached pm.max_children"); if it does, run Playwright with fewer workers against staging before adding workers.
+
+**Access.** The server's address, provider and the owner's SSH set-up are kept out of the repository, in the owner's local notes (`CLAUDE.local.md`, git-ignored). The bootstrap's user is `deploy`, in the docker group and with sudo without a password. Sessions reach the server non-interactively as `ssh -o BatchMode=yes <staging-ssh> '<command>'`, where `<staging-ssh>` is a `Host` entry in the owner's `~/.ssh/config` whose key's passphrase is in the keychain, so no one is needed at the keyboard; the stack is in `~/magento-next-storefront/magento`. If that fails with `Permission denied (publickey)`, ask the owner to add the key to the agent again. Never print the server's `magento/.env` or `~/.composer/auth.json`; read single values only to pipe them on, as `cli/staging/vercel-env` does. In the steps below, `deploy@<server>` is `<staging-ssh>`.
+
+From a fresh server with the owner's SSH key for root (or for the provider's first user, such as `ubuntu` on OVHcloud), and DNS A records for `api-staging` and `admin-staging` pointing at it:
+
+1. **Bootstrap, once, from the Mac** (Docker, a 4 GB swap file, `vm.max_map_count` for OpenSearch, ufw allowing 22, 80 and 443, a `deploy` user with root's keys; root login and passwords off):
+
+   ```bash
+   ssh root@<server> 'bash -s' < magento/cli/staging/bootstrap
+   ```
+
+   With the provider's first user instead of root: `ssh ubuntu@<server> 'sudo bash -s' < magento/cli/staging/bootstrap`. Run it again later as `ssh deploy@<server> 'sudo bash -s' < magento/cli/staging/bootstrap` (root login is off after the first run).
+
+2. **Repository access:** a read-only deploy key made on the server; only its public half leaves it.
+
+   ```bash
+   ssh deploy@<server> 'ssh-keygen -q -t ed25519 -N "" -C staging-magento -f ~/.ssh/id_ed25519 && ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null'
+   ssh deploy@<server> 'cat ~/.ssh/id_ed25519.pub' | gh repo deploy-key add - --repo shubooff/magento-next-storefront --title staging-magento
+   ssh deploy@<server> 'git clone git@github.com:shubooff/magento-next-storefront.git'
+   ```
+
+3. **Composer credentials** (#146): the `repo.magento.com` keys and a read-only token for `shubooff/magento2-sample-catalog`, in the server's `~/.composer/auth.json` with mode 600, copied without passing through the terminal. Copying the Mac's file:
+
+   ```bash
+   ssh deploy@<server> 'install -d -m 700 ~/.composer' && scp -p ~/.composer/auth.json deploy@<server>:.composer/auth.json && ssh deploy@<server> 'chmod 600 ~/.composer/auth.json'
+   ```
+
+   To rotate the GitHub token alone: copy the new fine-grained token, then `pbpaste | ssh deploy@<server> 'magento-next-storefront/magento/cli/github-token'`. To rotate the Magento keys: copy the file again (or edit it on the server). Neither is ever committed or printed.
+
+4. **`.env` and setup, on the server** (in `~/magento-next-storefront/magento`; `cli/setup` fills every secret and checks that the staging hosts are set):
+
+   The hosts: with a domain, `api-staging.<domain>` and `admin-staging.<domain>` (A records to the server) and `staging.<domain>` (on Vercel). Without one (D-069, the current staging): `api-staging.<dashed IPv4>.sslip.io` and `admin-staging.<dashed IPv4>.sslip.io`, which resolve to the server with no DNS set-up, and the `*.vercel.app` name assigned to the `staging` branch (`<project>.vercel.app`). After changing a host, run `cli/setup` again and then `cli/staging/vercel-env`.
+
+   ```bash
+   cp .env.example .env && chmod 600 .env
+   sed -i -e 's/^STACK=.*/STACK=staging/' -e 's/^API_HOST=.*/API_HOST=<api host>/' \
+       -e 's/^ADMIN_HOST=.*/ADMIN_HOST=<admin host>/' -e 's|^STOREFRONT_URL=.*|STOREFRONT_URL=https://<storefront host>/|' .env
+   cli/setup
+   ```
+
+5. **Vercel's Preview variables, from the Mac** (the owner has run `vercel login`): `cli/staging/vercel-env <staging-ssh> <vercel project>` reads the hosts (`API_HOST`, `STOREFRONT_URL`) from the server's `.env` and pipes `ORIGIN_SECRET`, `REVALIDATE_HMAC_SECRET`, `EDITOR_HMAC_SECRET` and `STORE_CURRENCY` from it and generated secrets from `openssl` into `vercel env add`, and keeps the generated `OPS_TOKEN` on the server in `~/staging-storefront.env` (mode 600); nothing is printed (details in the script).
+
+**Security patches on staging (#385). Owner's go-ahead required; not yet run.** Staging has run 2.4.9 without Adobe's fixes since it was set up, including the hotfix for CVE-2026-75650 (APSB26-146: CVSS 10.0, no login, exploited in the wild since 2026-09-04) and its bypass CVE-2026-103849 (APSB26-153). The published attack chain (Sansec's [StyleSmuggler](https://sansec.io/research/stylesmuggler-0day) write-up) writes a file through `POST /paypal/transparent/response/`, then runs it through `POST /graphql` with `styles[…]` query parameters. On staging's API host both need the origin secret (`edge`), and the admin host refuses `/graphql`, so that chain was not reachable as published; but the admin host passes every path except the APIs to Magento, `/paypal/transparent/response/` included, other variants exist, and none of this was tested. So check first, then patch, then rotate, in that order, before the next staging release:
+
+1. **Compromise check (read only, on the server).** Sansec's indicators: `crontab -l` for every user and the cron spool files themselves (`sudo ls -la /var/spool/cron/crontabs/`), the files `~/.local/share/.gvfsd/`, `~/.cache/fontconfig/fc-cache`, `/tmp/.kw_*`, `/tmp/.cache_*`, `/tmp/.gvfsd-*`, `/tmp/.fc-*/fc-cache`, `/tmp/fc-cache`, `/tmp/.chrony-*/chronyd`, processes named `kworker`, `fc-cache` or `chronyd` started by a user, reports and PHP files under Magento's folders:
+
+   ```bash
+   ssh -o BatchMode=yes <staging-ssh> 'sudo ls -la /var/spool/cron/crontabs/; sudo cat /var/spool/cron/crontabs/* 2>/dev/null'
+   ssh -o BatchMode=yes <staging-ssh> 'ls -la ~/.local/share/.gvfsd/ ~/.cache/fontconfig/fc-cache /tmp/.kw_* /tmp/.cache_* /tmp/.gvfsd-* /tmp/.fc-*/fc-cache /tmp/fc-cache /tmp/.chrony-*/chronyd 2>/dev/null; ps -eo pid,user,args | grep -iE "kworker|fc-cache|chronyd" | grep -v grep'
+   ssh -o BatchMode=yes <staging-ssh> 'cd ~/magento-next-storefront/magento && grep -ril x_trace_ var/report/ | head; find -L pub/media -type f -name "*.php"; docker compose exec -T php sh -c "ls -la /tmp /home/app; crontab -l 2>&1"'
+   ```
+
+   Anything found: stop, keep the server as it is for inspection, and rebuild staging from a fresh server (the bootstrap and First-run steps above) with every secret new.
+2. **Patch:** `ssh -o BatchMode=yes <staging-ssh> 'cd ~/magento-next-storefront && git pull && cd magento && cli/setup && cli/patches status'` (always `cli/setup` on staging, never `cli/patches apply` alone: it stops cron and puts the store in maintenance, but runs no `setup:upgrade`, compile or static deploy and leaves maintenance on until `cli/setup` ends it) (maintenance mode for several minutes; the summary's "Security patches" line and `cli/patches status` must show `2.4.9-2026-oct` and the whole series).
+3. **Rotate**, as Adobe's APSB26-146 notes ask ("rotate your encryption keys" and every credential encrypted or exposed with them). On staging that is the encryption key and what it protects or what `php` could read: the secrets in `magento/.env` (the folder is mounted into the `php` container) and the admin's sign-in. Composer's keys and the deploy key are on the host only and never in a container.
+   - Encryption key (Adobe's [procedure](https://experienceleague.adobe.com/en/docs/commerce-admin/systems/security/encryption-key); the admin page was removed in 2.4.8): `cd ~/magento-next-storefront/magento && cli/docker/magento maintenance:enable && docker compose -f compose.yaml -f compose.staging.yaml --env-file .env stop cron && cli/docker/magento encryption:key:change && cli/docker/magento cache:flush`. It adds a new key to `app/etc/env.php` and keeps the old one for reading old values; new values use the new key. Admin and customer sessions end.
+   - The origin secret, in two steps so the storefront keeps working in between (the rotation under **Updating staging** below): move the value to `ORIGIN_SECRET_PREVIOUS` and empty `ORIGIN_SECRET`, without printing either. Run it once: it refuses when `ORIGIN_SECRET` is already empty (a second run would empty `ORIGIN_SECRET_PREVIOUS`, the value the deployed storefront still sends, and staging would answer 403 until a redeploy):
+
+     ```bash
+     if grep -q '^ORIGIN_SECRET=.' .env; then (umask 077 && awk -F= '$1=="ORIGIN_SECRET"{v=substr($0,15)} $1=="ORIGIN_SECRET_PREVIOUS"{next} {print} END{print "ORIGIN_SECRET_PREVIOUS=" v}' .env | sed 's/^ORIGIN_SECRET=.*/ORIGIN_SECRET=/' > .env.new) && mv .env.new .env; else echo "ORIGIN_SECRET is already empty: run cli/setup before rotating again"; fi
+     ```
+
+     `edge` then accepts the old value and the new one until the last step here.
+   - The other generated secrets: empty `REVALIDATE_HMAC_SECRET`, `EDITOR_HMAC_SECRET`, `E2E_CONTROL_TOKEN`, `SAMPLE_CUSTOMER_PASSWORD` and `ADMIN_TOTP_SECRET` in the server's `.env` (`sed -i -e 's/^REVALIDATE_HMAC_SECRET=.*/REVALIDATE_HMAC_SECRET=/' … .env`, never printing them), then `cli/setup`: it fills each empty one, `ORIGIN_SECRET` included, with a new random value, writes the encrypted ones again with the new key, restarts `edge` with both origin secrets, ends maintenance and starts `cron`. Then, from the Mac, `magento/cli/staging/vercel-env <staging-ssh> <vercel project> --rotate-generated` and redeploy the staging branch; a new `SESSION_SEAL_SECRET` signs everyone out. Once the staging storefront answers with the new values, empty `ORIGIN_SECRET_PREVIOUS` and run `cli/setup` once more. Scan the new `ADMIN_TOTP_SECRET` into the authenticator again.
+   - The admin's password: change it in the admin (*System > Permissions > All Users*), then put the new value in `ADMIN_PASSWORD` in `.env` (used only at install, kept there as the record).
+   - The database passwords are reachable only inside the Docker network; rotate them only if step 1 found anything (with a rebuild).
+   - Staging has no payment-provider keys, integrations or OAuth clients; check *System > Extensions > Integrations* is empty.
+4. **Rollback**, if a patch breaks staging. Rolling back reopens the holes, so it is for a few hours at most, while the broken patch is fixed in a pull request. On the server, in `~/magento-next-storefront/magento`, with the commit that carries the patches still checked out:
+
+   ```bash
+   cli/patches remove                    # cron stopped, maintenance on; Composer's code back in every patched package; record dropped
+   git -C .. status --short              # must print nothing (`.env` is git-ignored)
+   git -C .. reset --hard <commit before #388>   # the branch moves back, no detached HEAD
+   cli/setup                             # that commit has no patch step: vendor/ stays Composer's; maintenance ends
+   ```
+
+   `cli/patches remove` must run first: an older commit's `cli/setup` does not know the patches and would leave them in. Its `setup:upgrade` writes that commit's own `app/etc/config.php` order back, so the tree stays clean. **Back to the patches:** `git -C .. pull` (a fast-forward to the branch's tip) and `cli/setup`, which applies the series to Composer's code. A rotated key or secret is not rolled back: the new values work with the code before and after.
+
+**Updating staging:** `git pull` in `~/magento-next-storefront`, then `cli/setup` in `magento/` (it upgrades, recompiles and re-applies the configuration). While it upgrades, compiles and deploys static files (several minutes), Magento is in maintenance mode and answers 503 to what Varnish does not hold; a failed run leaves maintenance on until the next successful one. **Rotating the origin secret:** move the value to `ORIGIN_SECRET_PREVIOUS`, empty `ORIGIN_SECRET`, run `cli/setup` (it generates a new one and restarts `edge` with both), run `cli/staging/vercel-env` again and redeploy the previews, then empty `ORIGIN_SECRET_PREVIOUS` and run `cli/setup` once more.

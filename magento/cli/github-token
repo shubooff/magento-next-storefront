@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Adds a GitHub token to Composer's auth.json on this machine (mode 600), so Composer can install the private
+# demo-catalogue package shubo/module-sample-catalog (D-047). Reads the token from stdin and never prints it:
+#   gh auth token | cli/github-token
+#   pbpaste | cli/github-token          (a fine-grained token, read-only Contents on shubooff/magento2-sample-catalog)
+set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
+[ -t 0 ] && die "Pipe the token in, e.g.: gh auth token | cli/github-token"
+file="${COMPOSER_HOME:-$HOME/.composer}/auth.json"
+mkdir -p "$(dirname "$file")"
+TOKEN="$(tr -d '[:space:]')" AUTH_FILE="$file" python3 -c '
+import json, os
+path, token = os.environ["AUTH_FILE"], os.environ["TOKEN"]
+if not token:
+    raise SystemExit("error: no token on stdin")
+auth = json.load(open(path)) if os.path.exists(path) else {}
+auth.setdefault("github-oauth", {})["github.com"] = token
+fd = os.open(path + ".tmp", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+with os.fdopen(fd, "w") as f:
+    json.dump(auth, f, indent=4)
+os.replace(path + ".tmp", path)
+'
+info "Added the GitHub token to $file"

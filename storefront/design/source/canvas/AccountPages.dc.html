@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Account pages</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="nl-tokens.css">
+<link rel="stylesheet" href="ds/northloom/components/bundle.css">
+<script src="ds/northloom/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400..700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wf {{notesClass}}" data-theme="{{theme}}" style="position: relative; width: 100%; min-height: 100%; background: var(--background); color: var(--foreground);">
+<dc-import name="Header" notes="{{notes}}" hint-size="100%,100px"></dc-import>
+<main class="wf-page" style="display: flex; flex-direction: column; gap: 24px; padding-block: 32px 64px;">
+
+<sc-if value="{{inAccount}}" hint-placeholder-val="{{ true }}">
+<x-import component-from-global-scope="NorthLoom.Breadcrumbs" label="Breadcrumb" items="{{crumbs}}"></x-import>
+<div style="display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: flex-start;">
+<nav class="narrow" aria-label="Account" style="flex: 1 1 100%; min-width: 0;">
+<details style="border-block: 1px solid var(--border);">
+<summary style="display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; cursor: pointer; list-style: none;">
+<span class="wf-muted" style="font-size: 12px; line-height: 16px;">Account menu</span>
+<span style="font-weight: 600;">{{navCurrent}}</span>
+<x-import component-from-global-scope="NorthLoom.Icon" name="chevron-down" style="margin-left: auto;"></x-import>
+</summary>
+</details>
+</nav>
+<nav class="wide" aria-label="Account" style="flex: 0 1 240px; min-width: 0;">
+<ul class="wf-list" style="display: flex; flex-direction: column; border-top: 1px solid var(--border);">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="7">
+<li><a href="#" aria-current="{{n.current}}" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border); text-decoration: none; color: inherit; {{n.style}}">{{n.label}}<x-import component-from-global-scope="NorthLoom.Icon" name="chevron-right"></x-import></a></li>
+</sc-for>
+<li><a href="#" style="display: block; padding: 10px 12px; text-decoration: none; color: var(--muted-foreground);">Sign out</a></li>
+</ul>
+</nav>
+
+<div style="flex: 1 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 24px;">
+
+<sc-if value="{{pOrders}}" hint-placeholder-val="{{ false }}">
+<h1 class="heading h-page" style="margin: 0; font-size: 44px; line-height: 48px;">Orders</h1>
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px; align-items: flex-start; padding: 32px 24px; border: 1px solid var(--border); background: var(--card);">
+<x-import component-from-global-scope="NorthLoom.Icon" name="shopping-bag" size="{{s24}}"></x-import>
+<h2 class="heading" style="margin: 0; font-size: 20px; line-height: 28px;">You have not ordered anything yet.</h2>
+<p class="wf-muted" style="margin: 0;">Orders you place while signed in appear here. A guest order can be found with its number.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px;"><x-import component-from-global-scope="NorthLoom.Button" variant="secondary">Start shopping</x-import><x-import component-from-global-scope="NorthLoom.Button" variant="ghost">Find a guest order</x-import></div>
+</div>
+</sc-if>
+<sc-if value="{{notEmpty}}" hint-placeholder-val="{{ true }}">
+<div style="overflow-x: auto; border: 1px solid var(--border);">
+<table style="width: 100%; min-width: 640px; border-collapse: collapse; font-size: 14px;">
+<thead><tr style="text-align: left; color: var(--muted-foreground); font-size: 12px;"><th style="padding: 10px 12px; font-weight: 500;">Order</th><th style="padding: 10px 12px; font-weight: 500;">Date</th><th style="padding: 10px 12px; font-weight: 500;">Ship to</th><th style="padding: 10px 12px; font-weight: 500;">Status</th><th style="padding: 10px 12px; font-weight: 500; text-align: right;">Total</th><th style="padding: 10px 12px;"><span class="nl-visually-hidden">Actions</span></th></tr></thead>
+<tbody>
+<sc-for list="{{orders}}" as="o" hint-placeholder-count="4">
+<tr style="border-top: 1px solid var(--border);">
+<td style="padding: 12px;"><a href="#" class="figure" style="font-weight: 500;">{{o.number}}</a></td>
+<td style="padding: 12px;" class="figure">{{o.date}}</td>
+<td style="padding: 12px;">Anna Berg</td>
+<td style="padding: 12px;"><x-import component-from-global-scope="NorthLoom.Badge" variant="{{o.variant}}" icon="{{o.icon}}">{{o.status}}</x-import></td>
+<td style="padding: 12px; text-align: right;" class="figure">{{o.total}}</td>
+<td style="padding: 12px; text-align: right; white-space: nowrap;"><a href="#" class="wf-link" style="font-size: 13px;">View</a> · <a href="#" class="wf-link" style="font-size: 13px;">Reorder</a></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<x-import component-from-global-scope="NorthLoom.Pagination" label="Pages" pages="{{pages}}" current="{{one}}" previous="{{prev}}" next="{{next}}"></x-import>
+<span class="wf-tag">customer { orders } (P4-4). The table scrolls sideways on a phone</span>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{pOrder}}" hint-placeholder-val="{{ false }}">
+<header style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center;">
+<h1 class="heading h-page" style="margin: 0; font-size: 44px; line-height: 48px;">Order <span class="figure">[000000031]</span></h1>
+<x-import component-from-global-scope="NorthLoom.Badge" variant="success" icon="circle-check">Shipped</x-import>
+<span class="wf-muted figure" style="flex-basis: 100%; font-size: 13px;">Placed [12 Nov 2026]</span>
+</header>
+<div style="display: flex; flex-wrap: wrap; gap: 8px;">
+<x-import component-from-global-scope="NorthLoom.Button" variant="secondary">Reorder</x-import>
+<x-import component-from-global-scope="NorthLoom.Button" variant="ghost">Request cancellation</x-import>
+<span class="wf-tag">Cancellation only where Magento enables it, and only before shipping; a dialog asks for a reason</span>
+</div>
+<section style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--border); background: var(--card);">
+<h2 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Shipment 1 of 1</h2>
+<ol class="wf-list" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;">
+<sc-for list="{{track}}" as="t" hint-placeholder-count="4">
+<li style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; line-height: 16px;"><span style="height: 4px; border-radius: 9999px; background: {{t.bar}};"></span><span style="{{t.style}}">{{t.label}}</span></li>
+</sc-for>
+</ol>
+<p style="margin: 0;">[Carrier title] · <span class="figure">[1Z 999 AA1 01 2345 6784]</span> · <a href="#" class="wf-link">Track the parcel</a></p>
+<span class="wf-tag">Tracks from Magento's shipment; a carrier adapter may add a tracking link and a status (P5-11). Without one, the number only</span>
+</section>
+<ul class="wf-list" style="border-top: 1px solid var(--border);">
+<sc-for list="{{lines}}" as="l" hint-placeholder-count="2">
+<li style="display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: 12px; padding-block: 14px; border-bottom: 1px solid var(--border);">
+<div class="wf-img" style="aspect-ratio: 4 / 5;"></div>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;"><a href="#" style="font-weight: 500; text-decoration: none;">{{l.name}}</a><span class="wf-muted" style="font-size: 12px; line-height: 16px;">{{l.options}} · <span class="figure">SKU {{l.sku}}</span></span><span class="wf-muted" style="font-size: 12px; line-height: 16px;">Qty <span class="figure">{{l.qty}}</span> · <span class="figure">{{l.unit}}</span> each</span></div>
+<span class="figure">{{l.total}}</span>
+</li>
+</sc-for>
+</ul>
+<div class="cols-3" style="gap: 16px;">
+<section style="display: flex; flex-direction: column; gap: 4px;"><h2 style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 600;">Shipping address</h2><p class="wf-muted" style="margin: 0; white-space: pre-line;">Anna Berg&#10;24 Harbour Street&#10;Portland, OR 97204&#10;United States</p></section>
+<section style="display: flex; flex-direction: column; gap: 4px;"><h2 style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 600;">Delivery and payment</h2><p class="wf-muted" style="margin: 0;">Flat rate<br>Bank transfer</p></section>
+<dl style="margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 6px 16px;">
+<dt>Subtotal</dt><dd class="figure" style="margin: 0; text-align: right;">[$188.00]</dd>
+<dt>Shipping</dt><dd class="figure" style="margin: 0; text-align: right;">[$10.00]</dd>
+<dt style="font-weight: 600; padding-top: 6px; border-top: 1px solid var(--border);">Total</dt><dd class="figure" style="margin: 0; text-align: right; font-weight: 500; padding-top: 6px; border-top: 1px solid var(--border);">[$198.00]</dd>
+</dl>
+</div>
+<span class="wf-tag">Invoices and refunds (credit memos) are listed under the items when Magento has them</span>
+</sc-if>
+
+<sc-if value="{{pAddresses}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between;">
+<h1 class="heading h-page" style="margin: 0; font-size: 44px; line-height: 48px;">Addresses</h1>
+<x-import component-from-global-scope="NorthLoom.Button" variant="secondary" icon="plus">Add an address</x-import>
+</div>
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px; align-items: flex-start; padding: 32px 24px; border: 1px solid var(--border); background: var(--card);">
+<h2 class="heading" style="margin: 0; font-size: 20px; line-height: 28px;">No saved addresses yet.</h2>
+<p class="wf-muted" style="margin: 0;">Save one here, or tick "Save in address book" at checkout.</p>
+</div>
+</sc-if>
+<sc-if value="{{notEmpty}}" hint-placeholder-val="{{ true }}">
+<div class="cols-3" style="gap: 16px;">
+<sc-for list="{{addresses}}" as="a" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid var(--border); background: var(--card);">
+<div style="display: flex; flex-wrap: wrap; gap: 6px;"><sc-for list="{{a.badges}}" as="b" hint-placeholder-count="1"><x-import component-from-global-scope="NorthLoom.Badge" variant="secondary">{{b}}</x-import></sc-for></div>
+<p style="margin: 0; white-space: pre-line;">{{a.text}}</p>
+<div style="display: flex; gap: 16px; margin-top: auto;"><a href="#" class="wf-link" style="font-size: 13px;">Edit</a><sc-if value="{{a.canDelete}}" hint-placeholder-val="{{ true }}"><a href="#" class="wf-link" style="font-size: 13px; color: var(--destructive);">Delete</a></sc-if></div>
+</div>
+</sc-for>
+</div>
+<span class="wf-tag">A default address can't be deleted; another must become the default first (Magento's rule)</span>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{pAddressForm}}" hint-placeholder-val="{{ false }}">
+<h1 class="heading h-page" style="margin: 0; font-size: 44px; line-height: 48px;">Edit address</h1>
+<div class="cols-2" style="gap: 16px; max-width: 760px;">
+<x-import component-from-global-scope="NorthLoom.Field" id="a-fn" label="First name"><x-import component-from-global-scope="NorthLoom.Input" default-value="Anna"></x-import></x-import>
+<x-import component-from-global-scope="NorthLoom.Field" id="a-ln" label="Last name"><x-import component-from-global-scope="NorthLoom.Input" default-value="Berg"></x-import></x-import>
+<div style="grid-column: 1 / -1;"><x-import component-from-global-scope="NorthLoom.Field" id="a-co" label="Company (optional)"><x-import component-from-global-scope="NorthLoom.Input"></x-import></x-import></div>
+<div style="grid-column: 1 / -1;"><x-import component-from-global-scope="NorthLoom.Field" id="a-country" label="Country"><x-import component-from-global-scope="NorthLoom.Select" options="{{countries}}" default-value="DE"></x-import></x-import></div>
+<div style="grid-column: 1 / -1;"><x-import component-from-global-scope="NorthLoom.Field" id="a-st" label="Street address"><x-import component-from-global-scope="NorthLoom.Input" default-value="Lindenstraße 12"></x-import></x-import></div>
+<x-import component-from-global-scope="NorthLoom.Field" id="a-zip" label="Postcode"><x-import component-from-global-scope="NorthLoom.Input" default-value="10969"></x-import></x-import>
+<x-import component-from-global-scope="NorthLoom.Field" id="a-city" label="City"><x-import component-from-global-scope="NorthLoom.Input" default-value="Berlin"></x-import></x-import>
+<div style="grid-column: 1 / -1;"><x-import component-from-global-scope="NorthLoom.Field" id="a-ph" label="Phone" error="Enter a phone number with digits, spaces, + or -."><x-import component-from-global-scope="NorthLoom.Input" type="tel" default-value="030 12a 345"></x-import></x-import></div>
+<div style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px;">
+<x-import component-from-global-scope="NorthLoom.Checkbox" label="Use as my default shipping address"></x-import>
+<x-import component-from-global-scope="NorthLoom.Checkbox" label="Use as my default billing address" default-checked="{{yes}}"></x-import>
+</div>
+</div>
+<span class="wf-tag">The same form as checkout's (spec 06 §3): Germany has no region field; fields follow Magento's directory data</span>
+<div style="display: flex; gap: 8px;"><x-import component-from-global-scope="NorthLoom.Button" variant="secondary">Save address</x-import><x-import component-from-global-scope="NorthLoom.Button" variant="ghost">Cancel</x-import></div>
+</sc-if>
+
+<sc-if value="{{pProfile}}" hint-placeholder-val="{{ false }}">
+<h1 class="heading h-page" style="margin: 0; font-size: 44px; line-height: 48px;">Profile and password</h1>
+<div class="cols-2" style="gap: 24px; align-items: start;">
+<section style="display: flex; flex-direction: column; gap: 14px; padding: 20px; border: 1px solid var(--border); background: var(--card);">
+<h2 class="heading" style="margin: 0; font-size: 20px; line-height: 28px;">Your details</h2>
+<x-import component-from-global-scope="NorthLoom.Field" id="p-fn" label="First name"><x-import component-from-global-scope="NorthLoom.Input" default-value="Anna"></x-import></x-import>
+<x-import component-from-global-scope="NorthLoom.Field" id="p-ln" label="Last name"><x-import component-from-global-scope="NorthLoom.Input" default-value="Berg"></x-import></x-import>
+<x-import component-from-global-scope="NorthLoom.Field" id="p-em" label="Email" description="Changing it asks for your current password."><x-import component-from-global-scope="NorthLoom.Input" type="email" default-value="anna.berg@example.com"></x-import></x-import>
+<div><x-import component-from-global-scope="NorthLoom.Button" variant="secondary">Save details</x-import></div>
+<div role="status" style="display: flex; gap: 8px; align-items: center; color: var(--success); font-size: 13px;"><x-import component-from-global-scope="NorthLoom.Icon" name="circle-check"></x-import>Your details were saved.</div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 14px; padding: 20px; border: 1px solid var(--border);">
+<h2 class="heading" style="margin: 0; font-size: 20px; line-height: 28px;">Change password</h2>
+<x-import component-from-global-scope="NorthLoom.Field" id="p-cur" label="Current password" error="The current password is not correct."><x-import component-from-global-scope="NorthLoom.Input" type="password" default-value="xxxxxxxx"></x-import></x-import>
+<x-import component-from-global-scope="NorthLoom.Field" id="p-new" label="New password" description="At least 8 characters, with three of: lower case, upper case, digits, symbols."><x-import component-from-global-scope="NorthLoom.Input" type="password"></x-import></x-import>
+<div><x-import component-from-global-scope="NorthLoom.Button" variant="secondary">Change password</x-import></div>
+<span class="wf-tag">Changing the password signs other devices out (Magento revokes tokens)</span>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{pWishlist}}" hint-placeholder-val="{{ false }}">
+<h1 class="heading h-page" style="margin: 0; font-size: 44px; line-height: 48px;">Wishlist</h1>
+<span class="wf-tag">P4-7, optional for the first version. Guests keep a wishlist in the browser, merged at sign-in</span>
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px; align-items: flex-start; padding: 32px 24px; border: 1px solid var(--border); background: var(--card);">
+<x-import component-from-global-scope="NorthLoom.Icon" name="heart" size="{{s24}}"></x-import>
+<h2 class="heading" style="margin: 0; font-size: 20px; line-height: 28px;">Your wishlist is empty.</h2>
+<p class="wf-muted" style="margin: 0;">Tap the heart on a product to keep it here.</p>
+</div>
+</sc-if>
+<sc-if value="{{notEmpty}}" hint-placeholder-val="{{ true }}">
+<div class="nl-cards cols-4">
+<sc-for list="{{wish}}" as="c" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; background: var(--card); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+<x-import component-from-global-scope="NorthLoom.ProductCard" name="{{c.name}}" href="#" attributes="{{c.attrs}}" price="{{c.price}}" stock="{{c.stock}}" image-caption="4:5 · DS-4"></x-import>
+<div style="display: flex; gap: 8px; padding: 0 10px 12px;"><x-import component-from-global-scope="NorthLoom.Button" variant="secondary" size="sm" style="flex: 1;">{{c.action}}</x-import><x-import component-from-global-scope="NorthLoom.Button" variant="ghost" size="sm" aria-label="Remove {{c.name}} from the wishlist">Remove</x-import></div>
+</div>
+</sc-for>
+</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{pCards}}" hint-placeholder-val="{{ false }}">
+<h1 class="heading h-page" style="margin: 0; font-size: 44px; line-height: 48px;">Saved cards</h1>
+<ul class="wf-list" style="display: flex; flex-direction: column; gap: 8px;">
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="2">
+<li style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 14px 16px; border: 1px solid var(--border); background: var(--card);">
+<span class="figure" style="font-weight: 500;">{{c.brand}} •••• {{c.last4}}</span>
+<span class="wf-muted figure" style="font-size: 12px;">Expires {{c.exp}}</span>
+<x-import component-from-global-scope="NorthLoom.Button" variant="destructive" size="sm" style="margin-left: auto;">Delete</x-import>
+</li>
+</sc-for>
+</ul>
+<span class="wf-tag">P5-8: cards the provider stores in Magento's vault, saved only with consent at checkout. Delete asks to confirm</span>
+</sc-if>
+
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{pForgot}}" hint-placeholder-val="{{ false }}">
+<section style="width: 100%; max-width: 480px; margin-inline: auto; display: flex; flex-direction: column; gap: 16px;">
+<h1 class="heading h-page" style="margin: 0; font-size: 32px; line-height: 38px;">Reset your password</h1>
+<p class="wf-muted" style="margin: 0;">Enter your account's email. We send a link to set a new password.</p>
+<x-import component-from-global-scope="NorthLoom.Field" id="f-em" label="Email"><x-import component-from-global-scope="NorthLoom.Input" type="email" default-value="anna.berg@example.com" style="max-width: none;"></x-import></x-import>
+<x-import component-from-global-scope="NorthLoom.Button" size="lg" variant="secondary">Send the link</x-import>
+<div role="status" style="display: flex; gap: 8px; align-items: flex-start; padding: 12px; border-radius: var(--radius); background: color-mix(in oklab, var(--success) 10%, var(--background)); color: var(--success);"><x-import component-from-global-scope="NorthLoom.Icon" name="circle-check"></x-import><span>If an account exists for anna.berg@example.com, the link is on its way. It is valid for [1 day].</span></div>
+<span class="wf-tag">The same answer whether or not the account exists. Bot check in the action (spec 05 §3)</span>
+<a href="#" class="wf-link">Back to sign in</a>
+</section>
+</sc-if>
+
+<sc-if value="{{pNewPassword}}" hint-placeholder-val="{{ false }}">
+<section style="width: 100%; max-width: 480px; margin-inline: auto; display: flex; flex-direction: column; gap: 16px;">
+<h1 class="heading h-page" style="margin: 0; font-size: 32px; line-height: 38px;">Set a new password</h1>
+<x-import component-from-global-scope="NorthLoom.Field" id="n-em" label="Email" description="The link from the welcome email doesn't carry it, so we ask."><x-import component-from-global-scope="NorthLoom.Input" type="email" style="max-width: none;"></x-import></x-import>
+<x-import component-from-global-scope="NorthLoom.Field" id="n-pw" label="New password" description="At least 8 characters, with three of: lower case, upper case, digits, symbols."><x-import component-from-global-scope="NorthLoom.Input" type="password" style="max-width: none;"></x-import></x-import>
+<x-import component-from-global-scope="NorthLoom.Button" size="lg" variant="secondary">Save and sign in</x-import>
+<div role="alert" style="display: flex; gap: 8px; align-items: flex-start; padding: 12px; border-radius: var(--radius); background: color-mix(in oklab, var(--destructive) 10%, var(--background)); color: var(--destructive);"><x-import component-from-global-scope="NorthLoom.Icon" name="circle-alert"></x-import><span>This link has expired. <a href="#" class="wf-link" style="color: inherit;">Send a new one</a>.</span></div>
+<span class="wf-tag">/customer/account/createPassword, the e-mail link's path (spec 05 §3)</span>
+</section>
+</sc-if>
+
+<sc-if value="{{pCheckEmail}}" hint-placeholder-val="{{ false }}">
+<section style="width: 100%; max-width: 480px; margin-inline: auto; display: flex; flex-direction: column; gap: 16px; align-items: flex-start;">
+<x-import component-from-global-scope="NorthLoom.Icon" name="info" size="{{s24}}"></x-import>
+<h1 class="heading h-page" style="margin: 0; font-size: 32px; line-height: 38px;">Check your email</h1>
+<p style="margin: 0;">We sent a confirmation link to anna.berg@example.com. Open it to finish creating your account.</p>
+<p class="wf-muted" style="margin: 0;">Nothing arrived? Check your spam folder, or <a href="#" class="wf-link">send the link again</a>.</p>
+<span class="wf-tag">After registering when Magento's account confirmation is on (spec 05 §3); the link opens /customer/account/confirm, then sign-in</span>
+</section>
+</sc-if>
+
+<sc-if value="{{pLookup}}" hint-placeholder-val="{{ false }}">
+<section style="width: 100%; max-width: 480px; margin-inline: auto; display: flex; flex-direction: column; gap: 16px;">
+<h1 class="heading h-page" style="margin: 0; font-size: 32px; line-height: 38px;">Find a guest order</h1>
+<p class="wf-muted" style="margin: 0;">Ordered without an account? Enter the order number from your confirmation email.</p>
+<div role="alert" style="display: flex; gap: 8px; align-items: flex-start; padding: 12px; border-radius: var(--radius); background: color-mix(in oklab, var(--destructive) 10%, var(--background)); color: var(--destructive);"><x-import component-from-global-scope="NorthLoom.Icon" name="circle-alert"></x-import><span>We could not find an order with these details. Check them and try again.</span></div>
+<x-import component-from-global-scope="NorthLoom.Field" id="g-no" label="Order number"><x-import component-from-global-scope="NorthLoom.Input" default-value="000000042" style="max-width: none;"></x-import></x-import>
+<x-import component-from-global-scope="NorthLoom.Field" id="g-em" label="Email"><x-import component-from-global-scope="NorthLoom.Input" type="email" default-value="anna.berg@example.com" style="max-width: none;"></x-import></x-import>
+<x-import component-from-global-scope="NorthLoom.Field" id="g-ln" label="Billing last name"><x-import component-from-global-scope="NorthLoom.Input" default-value="Berg" style="max-width: none;"></x-import></x-import>
+<x-import component-from-global-scope="NorthLoom.Button" size="lg" variant="secondary">Find order</x-import>
+<span class="wf-tag">/sales/guest/view; guestOrder with number, email, last name; bot check (spec 05 §5). Found: the order detail without the account menu</span>
+</section>
+</sc-if>
+
+</main>
+<dc-import name="Footer" notes="{{notes}}" hint-size="100%,400px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"page":{"editor":"enum","options":["orders","order","addresses","addressform","profile","wishlist","cards","forgot","newpassword","checkemail","lookup"],"default":"orders"},"empty":{"editor":"boolean","default":false},"notes":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const notes = this.props.notes ?? true;
+    const pg = this.props.page ?? 'orders';
+    const empty = Boolean(this.props.empty);
+    const ink = 'background: var(--foreground); color: var(--background); font-weight: 500;';
+    const navMap = { orders: 'Orders', order: 'Orders', addresses: 'Addresses', addressform: 'Addresses', profile: 'Profile and password', wishlist: 'Wishlist', cards: 'Saved cards' };
+    const inAccount = Boolean(navMap[pg]);
+    const cur = navMap[pg] || '';
+    const sw = (a) => a.map((n) => ({ name: n[0], colour: n[1] }));
+    const done = 'var(--foreground)', todo = 'var(--border)';
+    return {
+      theme: this.props.theme ?? 'light', notes, notesClass: notes ? '' : 'wf-hide-notes', yes: true, one: 1, s24: 24,
+      inAccount, empty, notEmpty: !empty,
+      pOrders: pg === 'orders', pOrder: pg === 'order', pAddresses: pg === 'addresses', pAddressForm: pg === 'addressform',
+      pProfile: pg === 'profile', pWishlist: pg === 'wishlist', pCards: pg === 'cards',
+      pForgot: pg === 'forgot', pNewPassword: pg === 'newpassword', pCheckEmail: pg === 'checkemail', pLookup: pg === 'lookup',
+      navCurrent: cur,
+      nav: ['Overview', 'Orders', 'Addresses', 'Profile and password', 'Saved cards', 'Wishlist', 'Newsletter'].map((l) => ({ label: l, current: l === cur ? 'page' : undefined, style: l === cur ? ink : '' })),
+      crumbs: [{ label: 'Home' }, { label: 'Account' }, { label: pg === 'order' ? 'Order [000000031]' : cur }],
+      orders: [
+        { number: '[000000042]', date: '[22 Nov 2026]', status: 'Processing', variant: 'secondary', icon: 'clock', total: '[$219.60]' },
+        { number: '[000000031]', date: '[12 Nov 2026]', status: 'Shipped', variant: 'success', icon: 'circle-check', total: '[$198.00]' },
+        { number: '[000000027]', date: '[3 Oct 2026]', status: 'Refunded', variant: 'outline', icon: 'info', total: '[$89.00]' },
+        { number: '[000000019]', date: '[2 Sep 2026]', status: 'Canceled', variant: 'outline', icon: 'circle-x', total: '[$45.00]' }
+      ],
+      pages: [1, 2], prev: { text: 'Previous', label: 'Go to the previous page' }, next: { text: 'Next', label: 'Go to the next page' },
+      track: [['Ordered', true], ['Packed', true], ['Shipped', true], ['Delivered', false]].map((t) => ({ label: t[0], bar: t[1] ? done : todo, style: t[1] ? 'font-weight: 500;' : 'color: var(--muted-foreground);' })),
+      lines: [
+        { name: 'Fisherman Jumper', options: 'Colour: Ivory · Size: M', sku: 'W-KNT-05-IVORY-M', qty: '1', unit: '[$149.00]', total: '[$149.00]' },
+        { name: 'Woven Belt', options: 'Size: M', sku: 'ACC-BLT-02-M', qty: '1', unit: '$39.00', total: '$39.00' }
+      ],
+      addresses: [
+        { badges: ['Default shipping'], text: 'Anna Berg\n24 Harbour Street\nPortland, OR 97204\nUnited States', canDelete: false },
+        { badges: ['Default billing'], text: 'Anna Berg\nLindenstraße 12\n10969 Berlin\nGermany', canDelete: false },
+        { badges: [], text: 'Anna Berg\n[Third address]\n[City, postcode]\nUnited Kingdom', canDelete: true }
+      ],
+      countries: [{ value: 'US', label: 'United States' }, { value: 'DE', label: 'Germany' }, { value: 'GB', label: 'United Kingdom' }],
+      wish: [
+        { name: 'Linen Wrap Dress', attrs: ['Linen', 'Relaxed fit'], price: { prefix: 'From', price: '$129.00' }, stock: { status: 'in', label: 'In stock' }, action: 'Choose options' },
+        { name: 'Leather Tote', attrs: ['Leather'], price: { price: '$189.00' }, stock: { status: 'in', label: 'In stock' }, action: 'Add to cart' },
+        { name: 'Arc Earrings', attrs: [], price: { price: '$59.00' }, stock: { status: 'out', label: 'Sold out' }, action: 'View' },
+        { name: 'Mini Crossbody Bag', attrs: [], price: { price: '$59.40', regular: '$99.00', regularLabel: 'Regular price', discount: '−40 %' }, stock: { status: 'low', label: 'Only 3 left' }, action: 'Add to cart' }
+      ],
+      cards: [{ brand: '[Visa]', last4: '4242', exp: '[08/28]' }, { brand: '[Mastercard]', last4: '4444', exp: '[02/27]' }]
+    };
+  }
+}
+</script>
+</body>
+</html>

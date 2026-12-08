@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Opens the MariaDB client on Magento's database (extra arguments go to the client).
+set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"
+# shellcheck disable=SC2016
+compose exec ${TTY_FLAG[@]+"${TTY_FLAG[@]}"} db sh -c 'exec mariadb -u"$MARIADB_USER" -p"$MARIADB_PASSWORD" "$MARIADB_DATABASE" "$@"' sh "$@"

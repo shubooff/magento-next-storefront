@@ -1,0 +1,23 @@
+{
+  "operationName": "CmsBlock",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "identifier": "storefront-delivery-note"
+  },
+  "documentHash": "3c230ac374acf5f8",
+  "response": {
+    "data": {
+      "cmsBlocks": {
+        "items": [
+          {
+            "block_id": 14,
+            "identifier": "storefront-delivery-note",
+            "blocks_json": "{\"root\":{\"props\":{}},\"content\":[{\"type\":\"Notice\",\"props\":{\"id\":\"delivery-note\",\"text\":\"Free shipping on orders over $100. Ships in 2–3 working days.\",\"action\":{\"label\":\"\",\"link\":null}}}]}",
+            "blocks_version": 1
+          }
+        ]
+      }
+    }
+  }
+}

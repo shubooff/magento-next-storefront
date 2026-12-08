@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="shubo_e2efixtures" translate="label" type="text" sortOrder="910" showInDefault="1">
+            <class>separator-top</class>
+            <label>Browser-Test Fixtures</label>
+            <tab>advanced</tab>
+            <resource>Shubo_E2eFixtures::config</resource>
+            <group id="control" translate="label comment" type="text" sortOrder="10" showInDefault="1">
+                <label>Control routes</label>
+                <comment>Test-only REST routes under /rest/V1/shubo-e2e/ (spec 10, section 1). Set with bin/magento config:set --lock-env from E2E_CONTROL_TOKEN; never in production.</comment>
+                <field id="token" translate="label comment" type="obscure" sortOrder="10" showInDefault="1">
+                    <label>Token</label>
+                    <comment>Sent as the X-E2E-Token header; at least 32 characters. Empty: the routes answer 404.</comment>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

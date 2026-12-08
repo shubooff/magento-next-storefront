@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "e2e-config"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "ConfigurableProduct",
+        "type": "PRODUCT",
+        "relative_url": "e2e-config",
+        "redirect_code": 0,
+        "uid": "OTM1",
+        "sku": "E2E-CONFIG",
+        "url_key": "e2e-config"
+      }
+    }
+  }
+}

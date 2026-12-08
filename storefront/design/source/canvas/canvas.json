@@ -1,0 +1,1203 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-22T16:40:00Z"
+  },
+  "title": "North Loom Wireframes",
+  "launch": {
+    "view": "canvas",
+    "page": "home"
+  },
+  "pages": [
+    {
+      "id": "home",
+      "name": "Home"
+    },
+    {
+      "id": "category",
+      "name": "Category"
+    },
+    {
+      "id": "product",
+      "name": "Product"
+    },
+    {
+      "id": "cart",
+      "name": "Cart"
+    },
+    {
+      "id": "search",
+      "name": "Search and errors"
+    },
+    {
+      "id": "checkout",
+      "name": "Checkout"
+    },
+    {
+      "id": "account",
+      "name": "Account"
+    },
+    {
+      "id": "content",
+      "name": "Content pages"
+    },
+    {
+      "id": "emails",
+      "name": "E-mails"
+    },
+    {
+      "id": "templates",
+      "name": "Templates"
+    },
+    {
+      "id": "shell",
+      "name": "Shell"
+    }
+  ],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 3280,
+      "title": "Home · desktop",
+      "page": "home"
+    },
+    "Home-dark.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 3280,
+      "title": "Home · desktop · dark",
+      "page": "home"
+    },
+    "Home-mobile.dc.html": {
+      "x": 3040,
+      "y": 0,
+      "w": 390,
+      "h": 4260,
+      "title": "Home · mobile",
+      "page": "home"
+    },
+    "Home-mobile-dark.dc.html": {
+      "x": 3510,
+      "y": 0,
+      "w": 390,
+      "h": 4260,
+      "title": "Home · mobile · dark",
+      "page": "home"
+    },
+    "Category.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 3650,
+      "title": "Category · desktop · default view, page 1 of 2",
+      "page": "category"
+    },
+    "Category-mobile.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 390,
+      "h": 3800,
+      "title": "Category · mobile · refine view (Colour: Black)",
+      "page": "category"
+    },
+    "Category-filters-mobile.dc.html": {
+      "x": 1990,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Category · mobile · filter drawer open",
+      "page": "category"
+    },
+    "Category-empty-mobile.dc.html": {
+      "x": 2460,
+      "y": 0,
+      "w": 390,
+      "h": 1420,
+      "title": "Category · mobile · no products match",
+      "page": "category"
+    },
+    "Product.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 3200,
+      "title": "Product · desktop",
+      "page": "product"
+    },
+    "Product-dark.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 3200,
+      "title": "Product · desktop · dark",
+      "page": "product"
+    },
+    "Product-soldout.dc.html": {
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 3200,
+      "title": "Product · desktop · sold out",
+      "page": "product"
+    },
+    "Product-mobile.dc.html": {
+      "x": 0,
+      "y": 3620,
+      "w": 390,
+      "h": 3900,
+      "title": "Product · mobile",
+      "page": "product"
+    },
+    "Product-mobile-dark.dc.html": {
+      "x": 470,
+      "y": 3620,
+      "w": 390,
+      "h": 3900,
+      "title": "Product · mobile · dark",
+      "page": "product"
+    },
+    "Product-longname-mobile.dc.html": {
+      "x": 940,
+      "y": 3620,
+      "w": 390,
+      "h": 4100,
+      "title": "Product · mobile · long name",
+      "page": "product"
+    },
+    "CartDrawer.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Cart drawer · desktop",
+      "page": "cart"
+    },
+    "CartDrawer-mobile.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Cart drawer · mobile",
+      "page": "cart"
+    },
+    "CartDrawer-updating-mobile.dc.html": {
+      "x": 1990,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Cart drawer · mobile · updating, line error",
+      "page": "cart"
+    },
+    "CartDrawer-empty-mobile.dc.html": {
+      "x": 2460,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Cart drawer · mobile · empty",
+      "page": "cart"
+    },
+    "SearchPalette.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Search · desktop · command palette",
+      "page": "search"
+    },
+    "Search.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 1900,
+      "title": "Search · desktop · results",
+      "page": "search"
+    },
+    "SearchPalette-mobile.dc.html": {
+      "x": 3040,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Search · mobile · command palette",
+      "page": "search"
+    },
+    "Search-mobile.dc.html": {
+      "x": 3510,
+      "y": 0,
+      "w": 390,
+      "h": 2100,
+      "title": "Search · mobile · results",
+      "page": "search"
+    },
+    "Search-noresults-mobile.dc.html": {
+      "x": 3980,
+      "y": 0,
+      "w": 390,
+      "h": 1320,
+      "title": "Search · mobile · no results",
+      "page": "search"
+    },
+    "Checkout.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1250,
+      "title": "Checkout · desktop · 1 contact and address",
+      "page": "checkout"
+    },
+    "Checkout-delivery.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Checkout · desktop · 2 delivery",
+      "page": "checkout"
+    },
+    "Checkout-payment.dc.html": {
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 1300,
+      "title": "Checkout · desktop · 3 payment and review",
+      "page": "checkout"
+    },
+    "Confirmation.dc.html": {
+      "x": 4560,
+      "y": 0,
+      "w": 1440,
+      "h": 2000,
+      "title": "Order confirmation · desktop",
+      "page": "checkout"
+    },
+    "Checkout-mobile.dc.html": {
+      "x": 0,
+      "y": 2420,
+      "w": 390,
+      "h": 1650,
+      "title": "Checkout · mobile · 1 contact and address",
+      "page": "checkout"
+    },
+    "Checkout-delivery-mobile.dc.html": {
+      "x": 470,
+      "y": 2420,
+      "w": 390,
+      "h": 1000,
+      "title": "Checkout · mobile · 2 delivery",
+      "page": "checkout"
+    },
+    "Checkout-payment-mobile.dc.html": {
+      "x": 940,
+      "y": 2420,
+      "w": 390,
+      "h": 1350,
+      "title": "Checkout · mobile · 3 payment and review",
+      "page": "checkout"
+    },
+    "Checkout-placement-states.dc.html": {
+      "x": 1410,
+      "y": 2420,
+      "w": 390,
+      "h": 1100,
+      "title": "Checkout · placing the order: states",
+      "page": "checkout"
+    },
+    "Confirmation-mobile.dc.html": {
+      "x": 1880,
+      "y": 2420,
+      "w": 390,
+      "h": 2400,
+      "title": "Order confirmation · mobile",
+      "page": "checkout"
+    },
+    "SignIn.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1350,
+      "title": "Account · desktop · sign in or register",
+      "page": "account"
+    },
+    "Account.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 1350,
+      "title": "Account · desktop · overview",
+      "page": "account"
+    },
+    "SignIn-mobile.dc.html": {
+      "x": 3040,
+      "y": 0,
+      "w": 390,
+      "h": 2250,
+      "title": "Account · mobile · sign in or register",
+      "page": "account"
+    },
+    "Account-mobile.dc.html": {
+      "x": 3510,
+      "y": 0,
+      "w": 390,
+      "h": 2200,
+      "title": "Account · mobile · overview",
+      "page": "account"
+    },
+    "Header.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 110,
+      "title": "Shell · header with announcement bar",
+      "page": "shell"
+    },
+    "Footer.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 400,
+      "title": "Shell · footer",
+      "page": "shell"
+    },
+    "Product-fullscreen.dc.html": {
+      "x": 1410,
+      "y": 3620,
+      "w": 1440,
+      "h": 900,
+      "title": "Product · desktop · full-screen gallery",
+      "page": "product"
+    },
+    "Product-fullscreen-video-mobile.dc.html": {
+      "x": 2930,
+      "y": 3620,
+      "w": 390,
+      "h": 844,
+      "title": "Product · mobile · full-screen 360° video",
+      "page": "product"
+    },
+    "Account-orders.dc.html": {
+      "x": 0,
+      "y": 2670,
+      "w": 1440,
+      "h": 1300,
+      "title": "Account · desktop · orders",
+      "page": "account"
+    },
+    "Account-orders-empty-mobile.dc.html": {
+      "x": 3040,
+      "y": 2670,
+      "w": 390,
+      "h": 1500,
+      "title": "Account · mobile · orders, empty",
+      "page": "account"
+    },
+    "Account-order.dc.html": {
+      "x": 1520,
+      "y": 2670,
+      "w": 1440,
+      "h": 1500,
+      "title": "Account · desktop · order detail",
+      "page": "account"
+    },
+    "Account-order-mobile.dc.html": {
+      "x": 3510,
+      "y": 2670,
+      "w": 390,
+      "h": 2600,
+      "title": "Account · mobile · order detail",
+      "page": "account"
+    },
+    "Account-addresses.dc.html": {
+      "x": 0,
+      "y": 5690,
+      "w": 1440,
+      "h": 1100,
+      "title": "Account · desktop · addresses",
+      "page": "account"
+    },
+    "Account-addresses-empty-mobile.dc.html": {
+      "x": 3040,
+      "y": 5690,
+      "w": 390,
+      "h": 1400,
+      "title": "Account · mobile · addresses, empty",
+      "page": "account"
+    },
+    "Account-addressform-mobile.dc.html": {
+      "x": 3510,
+      "y": 5690,
+      "w": 390,
+      "h": 2000,
+      "title": "Account · mobile · address form, error",
+      "page": "account"
+    },
+    "Account-profile.dc.html": {
+      "x": 1520,
+      "y": 5690,
+      "w": 1440,
+      "h": 1200,
+      "title": "Account · desktop · profile and password",
+      "page": "account"
+    },
+    "Account-wishlist.dc.html": {
+      "x": 0,
+      "y": 8110,
+      "w": 1440,
+      "h": 1500,
+      "title": "Account · desktop · wishlist",
+      "page": "account"
+    },
+    "Account-wishlist-empty-mobile.dc.html": {
+      "x": 1520,
+      "y": 8110,
+      "w": 390,
+      "h": 1500,
+      "title": "Account · mobile · wishlist, empty",
+      "page": "account"
+    },
+    "Account-cards-mobile.dc.html": {
+      "x": 3980,
+      "y": 5690,
+      "w": 390,
+      "h": 1400,
+      "title": "Account · mobile · saved cards",
+      "page": "account"
+    },
+    "Account-forgot-mobile.dc.html": {
+      "x": 1990,
+      "y": 10030,
+      "w": 390,
+      "h": 1500,
+      "title": "Password · mobile · forgot password, sent",
+      "page": "account"
+    },
+    "Account-newpassword-mobile.dc.html": {
+      "x": 2460,
+      "y": 10030,
+      "w": 390,
+      "h": 1500,
+      "title": "Password · mobile · new password, link expired",
+      "page": "account"
+    },
+    "Account-checkemail-mobile.dc.html": {
+      "x": 2930,
+      "y": 10030,
+      "w": 390,
+      "h": 1300,
+      "title": "Register · mobile · check your email",
+      "page": "account"
+    },
+    "Account-lookup.dc.html": {
+      "x": 0,
+      "y": 10030,
+      "w": 1440,
+      "h": 1300,
+      "title": "Guest order lookup · desktop · not found",
+      "page": "account"
+    },
+    "Account-lookup-mobile.dc.html": {
+      "x": 1520,
+      "y": 10030,
+      "w": 390,
+      "h": 1700,
+      "title": "Guest order lookup · mobile",
+      "page": "account"
+    },
+    "CartPage-filled.dc.html": {
+      "x": 0,
+      "y": 1320,
+      "w": 1440,
+      "h": 1400,
+      "title": "Cart page · desktop · a line needs attention",
+      "page": "cart"
+    },
+    "CartPage-empty.dc.html": {
+      "x": 1520,
+      "y": 1320,
+      "w": 1440,
+      "h": 1650,
+      "title": "Cart page · desktop · empty",
+      "page": "cart"
+    },
+    "CartPage-coupon-mobile.dc.html": {
+      "x": 3040,
+      "y": 1320,
+      "w": 390,
+      "h": 2300,
+      "title": "Cart page · mobile · coupon error",
+      "page": "cart"
+    },
+    "CartPage-empty-mobile.dc.html": {
+      "x": 3510,
+      "y": 1320,
+      "w": 390,
+      "h": 2300,
+      "title": "Cart page · mobile · empty",
+      "page": "cart"
+    },
+    "ProductType-bundle.dc.html": {
+      "x": 0,
+      "y": 8140,
+      "w": 1440,
+      "h": 1000,
+      "title": "Product · desktop · bundle",
+      "page": "product"
+    },
+    "ProductType-downloadable.dc.html": {
+      "x": 1520,
+      "y": 8140,
+      "w": 1440,
+      "h": 900,
+      "title": "Product · desktop · downloadable",
+      "page": "product"
+    },
+    "ProductType-grouped-mobile.dc.html": {
+      "x": 3040,
+      "y": 8140,
+      "w": 390,
+      "h": 1700,
+      "title": "Product · mobile · grouped",
+      "page": "product"
+    },
+    "ProductType-virtual-mobile.dc.html": {
+      "x": 3510,
+      "y": 8140,
+      "w": 390,
+      "h": 1300,
+      "title": "Product · mobile · virtual",
+      "page": "product"
+    },
+    "ProductType-unavailable-mobile.dc.html": {
+      "x": 3980,
+      "y": 8140,
+      "w": 390,
+      "h": 1300,
+      "title": "Product · mobile · not available online",
+      "page": "product"
+    },
+    "NotFound.dc.html": {
+      "x": 0,
+      "y": 2520,
+      "w": 1440,
+      "h": 1150,
+      "title": "404 · desktop",
+      "page": "search"
+    },
+    "NotFound-mobile.dc.html": {
+      "x": 3040,
+      "y": 2520,
+      "w": 390,
+      "h": 1600,
+      "title": "404 · mobile",
+      "page": "search"
+    },
+    "ErrorPage.dc.html": {
+      "x": 1520,
+      "y": 2520,
+      "w": 1440,
+      "h": 1200,
+      "title": "Error · desktop, with a failed region",
+      "page": "search"
+    },
+    "Unavailable-mobile.dc.html": {
+      "x": 3510,
+      "y": 2520,
+      "w": 390,
+      "h": 844,
+      "title": "Shop unavailable · mobile",
+      "page": "search"
+    },
+    "CmsPage.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1900,
+      "title": "CMS page · desktop · customer service",
+      "page": "content"
+    },
+    "CmsPage-mobile.dc.html": {
+      "x": 3040,
+      "y": 0,
+      "w": 390,
+      "h": 2600,
+      "title": "CMS page · mobile",
+      "page": "content"
+    },
+    "Contact.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 1300,
+      "title": "Contact · desktop",
+      "page": "content"
+    },
+    "Header-mega.dc.html": {
+      "x": 0,
+      "y": 820,
+      "w": 1440,
+      "h": 560,
+      "title": "Header · desktop · mega menu open",
+      "page": "shell"
+    },
+    "Header-drawer-mobile.dc.html": {
+      "x": 1520,
+      "y": 820,
+      "w": 390,
+      "h": 844,
+      "title": "Menu drawer · mobile · guest",
+      "page": "shell"
+    },
+    "Header-drawer-signedin-mobile.dc.html": {
+      "x": 1990,
+      "y": 820,
+      "w": 390,
+      "h": 844,
+      "title": "Menu drawer · mobile · signed in",
+      "page": "shell"
+    },
+    "CheckoutStates-address.dc.html": {
+      "x": 2350,
+      "y": 2420,
+      "w": 390,
+      "h": 1700,
+      "title": "Checkout · step 1 states",
+      "page": "checkout"
+    },
+    "CheckoutStates-payment.dc.html": {
+      "x": 2820,
+      "y": 2420,
+      "w": 390,
+      "h": 1700,
+      "title": "Checkout · steps 2 and 3 states",
+      "page": "checkout"
+    },
+    "Email-order.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 648,
+      "h": 1350,
+      "title": "E-mail · order confirmation",
+      "page": "emails"
+    },
+    "Email-order-phone.dc.html": {
+      "x": 2184,
+      "y": 0,
+      "w": 390,
+      "h": 1700,
+      "title": "E-mail · order confirmation · phone",
+      "page": "emails"
+    },
+    "Email-shipment.dc.html": {
+      "x": 728,
+      "y": 0,
+      "w": 648,
+      "h": 1000,
+      "title": "E-mail · shipment",
+      "page": "emails"
+    },
+    "Email-welcome.dc.html": {
+      "x": 0,
+      "y": 2120,
+      "w": 648,
+      "h": 700,
+      "title": "E-mail · welcome",
+      "page": "emails"
+    },
+    "Email-confirm.dc.html": {
+      "x": 728,
+      "y": 2120,
+      "w": 648,
+      "h": 700,
+      "title": "E-mail · confirm account",
+      "page": "emails"
+    },
+    "Email-reset-phone.dc.html": {
+      "x": 2654,
+      "y": 0,
+      "w": 390,
+      "h": 720,
+      "title": "E-mail · password reset · phone",
+      "page": "emails"
+    },
+    "Email-refund.dc.html": {
+      "x": 1456,
+      "y": 0,
+      "w": 648,
+      "h": 1000,
+      "title": "E-mail · refund",
+      "page": "emails"
+    },
+    "Email-newsletter.dc.html": {
+      "x": 1456,
+      "y": 2120,
+      "w": 648,
+      "h": 700,
+      "title": "E-mail · newsletter confirmation",
+      "page": "emails"
+    },
+    "AccountPages.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1300,
+      "title": "Template · account pages",
+      "page": "templates"
+    },
+    "CartPage.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 1400,
+      "title": "Template · cart page",
+      "page": "templates"
+    },
+    "StatusPage.dc.html": {
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 1100,
+      "title": "Template · 404 / error / unavailable",
+      "page": "templates"
+    },
+    "ContentPage.dc.html": {
+      "x": 4560,
+      "y": 0,
+      "w": 1440,
+      "h": 2100,
+      "title": "Template · content page",
+      "page": "templates"
+    },
+    "ProductTypes.dc.html": {
+      "x": 6080,
+      "y": 0,
+      "w": 1440,
+      "h": 1300,
+      "title": "Template · product types",
+      "page": "templates"
+    },
+    "CheckoutStates.dc.html": {
+      "x": 7600,
+      "y": 0,
+      "w": 390,
+      "h": 1700,
+      "title": "Template · checkout states",
+      "page": "templates"
+    },
+    "Email.dc.html": {
+      "x": 8070,
+      "y": 0,
+      "w": 648,
+      "h": 1500,
+      "title": "Template · e-mail",
+      "page": "templates"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Home-dark.dc.html",
+    "Home-mobile.dc.html",
+    "Home-mobile-dark.dc.html",
+    "Category.dc.html",
+    "Category-mobile.dc.html",
+    "Category-filters-mobile.dc.html",
+    "Category-empty-mobile.dc.html",
+    "Product.dc.html",
+    "Product-dark.dc.html",
+    "Product-soldout.dc.html",
+    "Product-mobile.dc.html",
+    "Product-mobile-dark.dc.html",
+    "Product-longname-mobile.dc.html",
+    "Product-fullscreen.dc.html",
+    "Product-fullscreen-video-mobile.dc.html",
+    "ProductType-bundle.dc.html",
+    "ProductType-downloadable.dc.html",
+    "ProductType-grouped-mobile.dc.html",
+    "ProductType-virtual-mobile.dc.html",
+    "ProductType-unavailable-mobile.dc.html",
+    "CartDrawer.dc.html",
+    "CartDrawer-mobile.dc.html",
+    "CartDrawer-updating-mobile.dc.html",
+    "CartDrawer-empty-mobile.dc.html",
+    "CartPage-filled.dc.html",
+    "CartPage-empty.dc.html",
+    "CartPage-coupon-mobile.dc.html",
+    "CartPage-empty-mobile.dc.html",
+    "SearchPalette.dc.html",
+    "Search.dc.html",
+    "SearchPalette-mobile.dc.html",
+    "Search-mobile.dc.html",
+    "Search-noresults-mobile.dc.html",
+    "NotFound.dc.html",
+    "ErrorPage.dc.html",
+    "NotFound-mobile.dc.html",
+    "Unavailable-mobile.dc.html",
+    "Checkout.dc.html",
+    "Checkout-delivery.dc.html",
+    "Checkout-payment.dc.html",
+    "Confirmation.dc.html",
+    "Checkout-mobile.dc.html",
+    "Checkout-delivery-mobile.dc.html",
+    "Checkout-payment-mobile.dc.html",
+    "Checkout-placement-states.dc.html",
+    "Confirmation-mobile.dc.html",
+    "CheckoutStates-address.dc.html",
+    "CheckoutStates-payment.dc.html",
+    "SignIn.dc.html",
+    "Account.dc.html",
+    "SignIn-mobile.dc.html",
+    "Account-mobile.dc.html",
+    "Account-orders.dc.html",
+    "Account-order.dc.html",
+    "Account-orders-empty-mobile.dc.html",
+    "Account-order-mobile.dc.html",
+    "Account-addresses.dc.html",
+    "Account-profile.dc.html",
+    "Account-addresses-empty-mobile.dc.html",
+    "Account-addressform-mobile.dc.html",
+    "Account-cards-mobile.dc.html",
+    "Account-wishlist.dc.html",
+    "Account-wishlist-empty-mobile.dc.html",
+    "Account-lookup.dc.html",
+    "Account-lookup-mobile.dc.html",
+    "Account-forgot-mobile.dc.html",
+    "Account-newpassword-mobile.dc.html",
+    "Account-checkemail-mobile.dc.html",
+    "CmsPage.dc.html",
+    "Contact.dc.html",
+    "CmsPage-mobile.dc.html",
+    "Email-order.dc.html",
+    "Email-shipment.dc.html",
+    "Email-refund.dc.html",
+    "Email-order-phone.dc.html",
+    "Email-reset-phone.dc.html",
+    "Email-welcome.dc.html",
+    "Email-confirm.dc.html",
+    "Email-newsletter.dc.html",
+    "AccountPages.dc.html",
+    "CartPage.dc.html",
+    "StatusPage.dc.html",
+    "ContentPage.dc.html",
+    "ProductTypes.dc.html",
+    "CheckoutStates.dc.html",
+    "Email.dc.html",
+    "Header.dc.html",
+    "Footer.dc.html",
+    "Header-mega.dc.html",
+    "Header-drawer-mobile.dc.html",
+    "Header-drawer-signedin-mobile.dc.html"
+  ],
+  "notes": {
+    "n-home": {
+      "x": 3980,
+      "y": 0,
+      "w": 440,
+      "size": "m",
+      "fill": "gray",
+      "text": "Home is a CMS page (P3-9), built from spec 04's first blocks: UspBar, Hero, CategoryTiles, ProductCarousel, Banner, MediaText. It replaces P2-14's category overview, which is what / shows today.\n\nThe announcement bar and the footer's link columns are CMS blocks (storefront-announcement, storefront-footer). Today's footer shows only the top categories and the shop name.\n\nHero video (owner, 2026-11-22): a short muted loop (6–10 s) behind the hero, with a Pause button. The poster image loads first and stays the LCP image; the video starts after it, and never under reduced motion. The Hero block gets an optional video field; served as an MP4 from Magento's media (the image resizer does not handle video).\n\nBrand strip (owner, 2026-11-22): the three house brands (Northlane, Atelier Vale, Common Thread, from the brand attribute) loop slowly and without end under the category tiles, as type until brands have logos. It pauses on hover and keyboard focus, has a visible Pause button (WCAG 2.2.2: moving content longer than 5 s needs one) and stays still under reduced motion. It is not in spec 04's first block set (a new BrandStrip block), and spec 07 §6 rules out auto-rotating carousels; this strip is the owner's exception, to be recorded with the review.\n\nDashed tags name where a region's content comes from. Turn them off with the notes tweak on any artboard.",
+      "page": "home"
+    },
+    "n-category": {
+      "x": 2930,
+      "y": 0,
+      "w": 440,
+      "size": "m",
+      "fill": "gray",
+      "text": "Women › Clothing from the recordings: 46 products, page 1 of 2, the real facets and counts.\n\nDepartures from what is built:\n· Cards show material · fit (the DS-1 card). The listing fragment does not request these attributes yet (spec 03 §3.1).\n· Cards show no stock badge, unlike the DS-1 card: the listing is cached and stock is request-time (open question).\n· Colour filter options show their swatch beside the name.\n\nMobile shows the refine view (Colour: Black, 16 products) with the applied filter chip; the drawer is the built FilterDrawer.",
+      "page": "category"
+    },
+    "n-product": {
+      "x": 4560,
+      "y": 0,
+      "w": 440,
+      "size": "m",
+      "fill": "gray",
+      "text": "Linen Wrap Dress (W-DRS-01), Olive / S chosen. From the recordings: Olive / S has only 2 left; Black / M is sold out (with Black chosen, M stays selectable and reads Sold out; the sold-out board shows that style); XL costs $139.00, every other size $129.00.\n\nDepartures from what is built:\n· Brand above the name.\n· Quantity stepper beside Add to cart (the built buy box has none).\n· Delivery note (CMS block storefront-delivery-note) and the content block area (product attribute content_block) come with P3-9.\n· Reviews are not in the first version.\n\nGallery (owner, 2026-11-22): clicking the image opens it full screen (a dialog: Esc and Close return focus, arrows and swipe move, pinch or double-click zooms). The last gallery item is a 360° video: muted, no sound on start, a Pause control, the poster under reduced motion. Magento Open Source keeps product video as a YouTube or Vimeo link; a self-hosted 360° file, and making one per product, are open (DS-4).\n\nSold out: Mohair-blend Cardigan, every variant sold out. Long name: a German test string, not a catalogue product.",
+      "page": "product"
+    },
+    "n-cart": {
+      "x": 2930,
+      "y": 0,
+      "w": 440,
+      "size": "m",
+      "fill": "gray",
+      "text": "P4-1, spec 05 §4. Lines with options, quantity stepper, Remove; coupon; totals from Magento.\n\nAdd to cart (owner, 2026-11-22): the drawer opens at once with the line already in it (useOptimistic, spec 05 §4.2's optimistic overlay), and the added or changed line is briefly highlighted (the filled boards). A repeat add of the same variant and options bumps that line's quantity. Before Magento answers, the optimistic line shows only its quantity and the unit price already known from the product page; its line total reads Updating…, like the subtotal, discount and total (the browser never multiplies or adds prices, spec 00 rule 5). A brand-new line likewise shows its unit price with its line total Updating…. A failed add rolls the line back and shows Magento's message on it, not only a toast.\n\nUpdating: while a line change is pending, Checkout is disabled (spec 07 §6).\n\nShipping reads Calculated at checkout: rates need the address.\n\nThe cart holds three recorded products; the totals and the WELCOME10 discount are illustrative numbers, which Magento computes.",
+      "page": "cart"
+    },
+    "n-search": {
+      "x": 4450,
+      "y": 0,
+      "w": 440,
+      "size": "m",
+      "fill": "gray",
+      "text": "As built in P2-8: the ⌘K palette (exact SKU first, up to six products, up to four categories, See all) and /search with the listing's filters, sort and pagination.\n\nQuery 'linen': the suggestions and results are catalogue products whose names contain 'linen'. There is no recording for this query, so Magento's real ranking may differ.\n\nNo results: the zero-result state suggests the menu's top categories (spec 03 §5).",
+      "page": "search"
+    },
+    "n-checkout": {
+      "x": 6080,
+      "y": 0,
+      "w": 440,
+      "size": "m",
+      "fill": "gray",
+      "text": "One page, three steps that open in order (spec 06 §2); a finished step collapses to a summary with Change. Guest checkout by default, sign-in offered.\n\nMethods are the owner's P5-0 answers: flat rate, and free shipping above $100; bank transfer, cash on delivery, and a card form from the provider still to be chosen (Stripe or Flitt, after P5-14).\n\nPlaceholders in [brackets]: the flat-rate amount, bank details, terms text, order number.\n\nThe header is reduced to the wordmark and Back to cart (open question).",
+      "page": "checkout"
+    },
+    "n-account": {
+      "x": 3980,
+      "y": 0,
+      "w": 440,
+      "size": "m",
+      "fill": "gray",
+      "text": "Sign in and Create an account side by side (P4-2), with Forgot password and the guest order lookup.\n\nOverview (P4-4): recent orders with status and tracking, default shipping and billing addresses, links to profile, password, newsletter and saved cards.\n\nThe customer, orders and dates are example data. The catalogue's customer has two orders (one shipped with a tracking number, one refunded) and two addresses, which these mirror.",
+      "page": "account"
+    },
+    "n-types": {
+      "w": 440,
+      "size": "m",
+      "fill": "gray",
+      "text": "P2-12 built these option forms (spec 03 §4.1); P4-8 adds them to the cart. Real catalogue data: Weekend Capsule Set (bundle, $84.40–$422.00), Sock Trio (grouped; Merino socks have a tier price), Chore Jacket Sewing Pattern (sizes bought separately at $12.00 each), Alterations Service (virtual). The not-available state is generic.",
+      "x": 4450,
+      "y": 8140,
+      "page": "product"
+    },
+    "n-cartpage": {
+      "w": 440,
+      "size": "m",
+      "fill": "gray",
+      "text": "Spec 05 §4: the cart page holds what the drawer holds, plus a line warning when Magento reports a stock problem; Checkout stays disabled until it is fixed. The coupon field is here (open in the page, behind \"Discount code\" in the drawer). The expired-coupon text is Magento's message; [EXPIRED CODE] stands for the catalogue's expired coupon.\n\nNot specified (open questions): changing a line's colour or size in place, and a \"ships free\" message.",
+      "x": 3980,
+      "y": 1320,
+      "page": "cart"
+    },
+    "n-errors": {
+      "w": 440,
+      "size": "m",
+      "fill": "gray",
+      "text": "Spec 07 §5 lists 404, error and maintenance templates. 404 keeps the shop chrome and offers search and the top categories. A failing hole shows its own small error with Try again; the rest of the page stays. When Magento is down the page cannot draw the menu or footer, so it is bare.",
+      "x": 3980,
+      "y": 2520,
+      "page": "search"
+    },
+    "n-orders": {
+      "w": 440,
+      "size": "m",
+      "fill": "gray",
+      "text": "P4-4: order list (paged), detail with shipment progress and tracking, reorder, cancellation where enabled. Order numbers, dates and totals in [brackets] are placeholders; the catalogue customer has one shipped and one refunded order.\n\nAddresses: the account address book uses the checkout's address form (spec 06 §3). Saved cards: P5-8.",
+      "x": 3980,
+      "y": 2670,
+      "page": "account"
+    },
+    "n-content": {
+      "w": 440,
+      "size": "m",
+      "fill": "gray",
+      "text": "Content pages are CMS pages built from the editor's blocks (RichText, SpecTable as a size guide, Faq). The contact page has no spec yet: Magento's GraphQL contact form needs checking (open question).",
+      "x": 3510,
+      "y": 0,
+      "page": "content"
+    },
+    "n-emails": {
+      "w": 440,
+      "size": "m",
+      "fill": "gray",
+      "text": "Magento sends every customer e-mail; these restyle its templates in North Loom's look (600 px, and how a phone shows it). Every link points to the storefront paths of spec 05 §3. No spec owns the e-mail templates yet (open question: a task to restyle them).",
+      "x": 3124,
+      "y": 0,
+      "page": "emails"
+    },
+    "n-shell": {
+      "w": 440,
+      "size": "m",
+      "fill": "gray",
+      "text": "Header menus as built (D-058): the desktop mega menu and the mobile drawer. The signed-in drawer reads the name in a request-time hole; the menu itself is cached.",
+      "x": 3040,
+      "y": 0,
+      "page": "shell"
+    },
+    "t-home-0": {
+      "x": 0,
+      "y": -300,
+      "text": "Home",
+      "kind": "title1",
+      "maxW": 3900,
+      "page": "home"
+    },
+    "t-category-0": {
+      "x": 0,
+      "y": -300,
+      "text": "Category",
+      "kind": "title1",
+      "maxW": 2850,
+      "page": "category"
+    },
+    "t-product-0": {
+      "x": 0,
+      "y": -300,
+      "text": "Product page",
+      "kind": "title1",
+      "maxW": 4480,
+      "page": "product"
+    },
+    "t-product-1": {
+      "x": 0,
+      "y": 3320,
+      "text": "Product page, mobile, and the full-screen gallery",
+      "kind": "title1",
+      "maxW": 3320,
+      "page": "product"
+    },
+    "t-product-2": {
+      "x": 0,
+      "y": 7840,
+      "text": "Other product types",
+      "kind": "title1",
+      "maxW": 4370,
+      "page": "product"
+    },
+    "t-cart-0": {
+      "x": 0,
+      "y": -300,
+      "text": "Cart drawer",
+      "kind": "title1",
+      "maxW": 2850,
+      "page": "cart"
+    },
+    "t-cart-1": {
+      "x": 0,
+      "y": 1020,
+      "text": "Cart page",
+      "kind": "title1",
+      "maxW": 3900,
+      "page": "cart"
+    },
+    "t-search-0": {
+      "x": 0,
+      "y": -300,
+      "text": "Search",
+      "kind": "title1",
+      "maxW": 4370,
+      "page": "search"
+    },
+    "t-search-1": {
+      "x": 0,
+      "y": 2220,
+      "text": "404, error, unavailable",
+      "kind": "title1",
+      "maxW": 3900,
+      "page": "search"
+    },
+    "t-checkout-0": {
+      "x": 0,
+      "y": -300,
+      "text": "Checkout",
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "checkout"
+    },
+    "t-checkout-1": {
+      "x": 0,
+      "y": 2120,
+      "text": "Checkout, mobile, and every step state",
+      "kind": "title1",
+      "maxW": 3210,
+      "page": "checkout"
+    },
+    "t-account-0": {
+      "x": 0,
+      "y": -300,
+      "text": "Sign in and overview",
+      "kind": "title1",
+      "maxW": 3900,
+      "page": "account"
+    },
+    "t-account-1": {
+      "x": 0,
+      "y": 2370,
+      "text": "Orders",
+      "kind": "title1",
+      "maxW": 3900,
+      "page": "account"
+    },
+    "t-account-2": {
+      "x": 0,
+      "y": 5390,
+      "text": "Addresses, profile, saved cards",
+      "kind": "title1",
+      "maxW": 4370,
+      "page": "account"
+    },
+    "t-account-3": {
+      "x": 0,
+      "y": 7810,
+      "text": "Wishlist (optional, P4-7)",
+      "kind": "title1",
+      "maxW": 1910,
+      "page": "account"
+    },
+    "t-account-4": {
+      "x": 0,
+      "y": 9730,
+      "text": "Password, registration, guest orders",
+      "kind": "title1",
+      "maxW": 3320,
+      "page": "account"
+    },
+    "t-content-0": {
+      "x": 0,
+      "y": -300,
+      "text": "CMS page and contact",
+      "kind": "title1",
+      "maxW": 3430,
+      "page": "content"
+    },
+    "t-emails-0": {
+      "x": 0,
+      "y": -300,
+      "text": "Customer e-mails",
+      "kind": "title1",
+      "maxW": 3044,
+      "page": "emails"
+    },
+    "t-emails-1": {
+      "x": 0,
+      "y": 1820,
+      "text": "Account e-mails",
+      "kind": "title1",
+      "maxW": 2104,
+      "page": "emails"
+    },
+    "t-templates-0": {
+      "x": 0,
+      "y": -300,
+      "text": "Templates the boards above are made from (each at its default state)",
+      "kind": "title1",
+      "maxW": 8718,
+      "page": "templates"
+    },
+    "t-shell-0": {
+      "x": 0,
+      "y": -300,
+      "text": "Header and footer",
+      "kind": "title1",
+      "maxW": 2960,
+      "page": "shell"
+    },
+    "t-shell-1": {
+      "x": 0,
+      "y": 520,
+      "text": "Menus",
+      "kind": "title1",
+      "maxW": 2380,
+      "page": "shell"
+    }
+  },
+  "designSystems": [
+    {
+      "title": "North Loom",
+      "namespace": "northloom",
+      "artifact": "https://claude.ai/artifact/3zwEq3x3M5E1gn4BaJ4LRf",
+      "version": "1795325154-53df",
+      "copiedAt": "2026-11-22T16:40:00Z"
+    }
+  ]
+}

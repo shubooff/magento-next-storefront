@@ -1,0 +1,264 @@
+{
+  "operationName": "ProductPrices",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "M-SHO-03"
+  },
+  "documentHash": "cc47a3f685d2a51e",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "MzQx",
+            "sku": "M-SHO-03",
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 89
+                },
+                "final_price": {
+                  "value": 89
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 89
+                }
+              }
+            },
+            "price_tiers": [],
+            "variants": [
+              {
+                "product": {
+                  "sku": "M-SHO-03-WHITE-40",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 89
+                      },
+                      "final_price": {
+                        "value": 89
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-SHO-03-WHITE-41",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 89
+                      },
+                      "final_price": {
+                        "value": 89
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-SHO-03-WHITE-42",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 89
+                      },
+                      "final_price": {
+                        "value": 89
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-SHO-03-WHITE-43",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 89
+                      },
+                      "final_price": {
+                        "value": 89
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-SHO-03-WHITE-44",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 89
+                      },
+                      "final_price": {
+                        "value": 89
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-SHO-03-WHITE-45",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 89
+                      },
+                      "final_price": {
+                        "value": 89
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-SHO-03-WHITE-46",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 89
+                      },
+                      "final_price": {
+                        "value": 89
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-SHO-03-BLACK-40",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 89
+                      },
+                      "final_price": {
+                        "value": 89
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-SHO-03-BLACK-41",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 89
+                      },
+                      "final_price": {
+                        "value": 89
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-SHO-03-BLACK-42",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 89
+                      },
+                      "final_price": {
+                        "value": 89
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-SHO-03-BLACK-43",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 89
+                      },
+                      "final_price": {
+                        "value": 89
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-SHO-03-BLACK-44",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 89
+                      },
+                      "final_price": {
+                        "value": 89
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-SHO-03-BLACK-45",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 89
+                      },
+                      "final_price": {
+                        "value": 89
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-SHO-03-BLACK-46",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 89
+                      },
+                      "final_price": {
+                        "value": 89
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "operationName": "EditorCategorySearch",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "search": "E2E",
+    "pageSize": 20,
+    "currentPage": 1
+  },
+  "documentHash": "17a5142cfab189f0",
+  "response": {
+    "data": {
+      "categories": {
+        "total_count": 3,
+        "page_info": {
+          "current_page": 1,
+          "total_pages": 1
+        },
+        "items": [
+          {
+            "uid": "Mzc=",
+            "name": "E2E product types",
+            "url_path": "e2e/types",
+            "breadcrumbs": [
+              {
+                "category_name": "E2E fixtures"
+              }
+            ]
+          },
+          {
+            "uid": "Mzg=",
+            "name": "E2E paging",
+            "url_path": "e2e/paging",
+            "breadcrumbs": [
+              {
+                "category_name": "E2E fixtures"
+              }
+            ]
+          },
+          {
+            "uid": "MzY=",
+            "name": "E2E fixtures",
+            "url_path": "e2e",
+            "breadcrumbs": null
+          }
+        ]
+      }
+    }
+  }
+}

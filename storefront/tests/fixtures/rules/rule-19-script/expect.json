@@ -1,0 +1,1 @@
+{ "tool": "script", "rule": 19, "files": ["app/[store]/(shop)/x-product/[urlKey]/page.tsx"] }

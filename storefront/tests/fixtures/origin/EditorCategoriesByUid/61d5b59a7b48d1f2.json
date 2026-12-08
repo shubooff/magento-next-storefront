@@ -1,0 +1,24 @@
+{
+  "operationName": "EditorCategoriesByUid",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "uids": ["Mzc=", "OTk5OTk5"],
+    "pageSize": 2
+  },
+  "documentHash": "b6aaae5378d0d6ad",
+  "response": {
+    "data": {
+      "categories": {
+        "items": [
+          {
+            "uid": "Mzc=",
+            "name": "E2E product types",
+            "url_path": "e2e/types",
+            "image": null
+          }
+        ]
+      }
+    }
+  }
+}

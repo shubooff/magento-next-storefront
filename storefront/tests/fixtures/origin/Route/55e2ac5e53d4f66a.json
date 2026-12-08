@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "jersey-joggers"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "ConfigurableProduct",
+        "type": "PRODUCT",
+        "relative_url": "jersey-joggers",
+        "redirect_code": 0,
+        "uid": "ODI1",
+        "sku": "W-TRS-08",
+        "url_key": "jersey-joggers"
+      }
+    }
+  }
+}

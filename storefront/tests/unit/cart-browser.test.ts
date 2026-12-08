@@ -1,0 +1,348 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import type { Cart, CartActionResult, CartLine } from "@/lib/cart/types";
+
+// The cart's client store (spec 05, section 4.2): the optimistic overlay, the pending set per line,
+// coalescing (spec 05 check 7), rollback with Magento's message, and "Updating…" totals (D-087).
+
+const actions = vi.hoisted(() => ({
+  addToCart: vi.fn(),
+  updateLine: vi.fn(),
+  removeLine: vi.fn(),
+  applyCoupon: vi.fn(),
+  removeCoupon: vi.fn(),
+}));
+vi.mock("@/lib/cart/action", () => actions);
+
+const { createCartStore, expiredSignInPath, isUpdating, viewCount, viewLines } =
+  await import("@/lib/cart/browser");
+
+function line(
+  uid: string,
+  quantity: number,
+  sku = "E2E-SIMPLE",
+  variantSku: string | null = null,
+): CartLine {
+  return {
+    uid,
+    sku,
+    variantSku,
+    name: sku,
+    urlKey: sku.toLowerCase(),
+    image: null,
+    options: [],
+    quantity,
+    unitPrice: 25,
+    rowTotal: 25 * quantity,
+    errors: [],
+  };
+}
+
+function cart(...lines: CartLine[]): Cart {
+  const quantity = lines.reduce((sum, entry) => sum + entry.quantity, 0);
+  return { quantity, lines, coupons: [], subtotal: 1, discounts: [], total: 1 };
+}
+
+const ok = (value: Cart): CartActionResult => ({ ok: true, cart: value, errors: [] });
+
+/** A promise the test resolves by hand, to hold an action in flight. */
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((done) => (resolve = done));
+  return { promise, resolve };
+}
+
+const flush = () => new Promise((done) => setTimeout(done, 0));
+
+const product = {
+  sku: "E2E-SIMPLE",
+  variantSku: null,
+  name: "E2E Simple",
+  urlKey: "e2e-simple",
+  image: null,
+  options: [],
+};
+
+beforeEach(() => {
+  for (const action of Object.values(actions)) action.mockReset();
+});
+
+describe("setQuantity: five quick clicks (spec 05 check 7)", () => {
+  it("sends one request at a time, then only the last quantity, and ends on it", async () => {
+    const store = createCartStore({ unavailable: "Try again" });
+    store.seed(cart(line("A", 1)), 0);
+    const first = deferred<CartActionResult>();
+    actions.updateLine
+      .mockReturnValueOnce(first.promise)
+      .mockImplementation(async ({ quantity }: { quantity: number }) =>
+        ok(cart(line("A", quantity))),
+      );
+
+    for (const quantity of [2, 3, 4, 5, 6]) store.setQuantity("A", quantity);
+    expect(actions.updateLine).toHaveBeenCalledTimes(1);
+    expect(actions.updateLine).toHaveBeenLastCalledWith({ line: "A", quantity: 2 });
+    expect(viewLines(store.get())[0]).toMatchObject({ quantity: 6, pending: true });
+    expect(isUpdating(store.get())).toBe(true);
+
+    first.resolve(ok(cart(line("A", 2))));
+    await flush();
+    await flush();
+    expect(actions.updateLine).toHaveBeenCalledTimes(2);
+    expect(actions.updateLine).toHaveBeenLastCalledWith({ line: "A", quantity: 6 });
+    expect(viewLines(store.get())[0]).toMatchObject({ quantity: 6, pending: false });
+    expect(store.get().cart?.lines[0]?.quantity).toBe(6);
+    expect(isUpdating(store.get())).toBe(false);
+  });
+
+  it("rolls the line back with Magento's message when it refuses the quantity", async () => {
+    const store = createCartStore({ unavailable: "Try again" });
+    store.seed(cart(line("A", 1)), 0);
+    actions.updateLine.mockResolvedValue(
+      ok(cart({ ...line("A", 1), errors: ["Not enough items for sale"] })),
+    );
+    store.setQuantity("A", 3);
+    await flush();
+    expect(viewLines(store.get())[0]).toMatchObject({
+      quantity: 1,
+      pending: false,
+      failure: "Not enough items for sale",
+    });
+  });
+
+  it("rolls back with the general message when the action fails", async () => {
+    const store = createCartStore({ unavailable: "Try again" });
+    store.seed(cart(line("A", 1)), 0);
+    actions.updateLine.mockRejectedValue(new Error("network"));
+    store.setQuantity("A", 2);
+    await flush();
+    expect(viewLines(store.get())[0]).toMatchObject({ quantity: 1, failure: "Try again" });
+  });
+});
+
+describe("add (D-087)", () => {
+  it("opens the drawer at once with the line in it, then takes Magento's line", async () => {
+    const store = createCartStore({ unavailable: "Try again" });
+    const answer = deferred<CartActionResult>();
+    actions.addToCart.mockReturnValue(answer.promise);
+    void store.add({ kind: "simple", sku: "E2E-SIMPLE", quantity: 2 }, product);
+
+    expect(store.get().open).toBe(true);
+    expect(viewLines(store.get())).toMatchObject([
+      { optimistic: true, pending: true, quantity: 2 },
+    ]);
+    // Nothing known yet: the add on its way counts alone (D-112).
+    expect(viewCount(store.get())).toBe(2);
+
+    answer.resolve(ok(cart(line("A", 2))));
+    await flush();
+    expect(viewLines(store.get())).toMatchObject([
+      { uid: "A", optimistic: false, pending: false, added: true },
+    ]);
+    expect(store.get().added).toMatchObject({ ok: true, line: "A" });
+    expect(viewCount(store.get())).toBe(2);
+  });
+
+  it("raises the line already in the cart instead of drawing a new one", async () => {
+    const store = createCartStore({ unavailable: "Try again" });
+    store.seed(cart(line("A", 1)), 0);
+    actions.addToCart.mockReturnValue(new Promise(() => {}));
+    void store.add({ kind: "simple", sku: "E2E-SIMPLE", quantity: 1 }, product);
+    expect(viewLines(store.get())).toMatchObject([{ uid: "A", quantity: 2, pending: true }]);
+    expect(viewCount(store.get())).toBe(2);
+  });
+
+  it("drops the optimistic line and keeps Magento's message when it refuses the add", async () => {
+    const store = createCartStore({ unavailable: "Try again" });
+    store.seed(cart(line("A", 1, "OTHER")), 0);
+    actions.addToCart.mockResolvedValue({
+      ok: false,
+      reason: "refused",
+      cart: cart(line("A", 1, "OTHER")),
+      errors: ["Not enough items for sale"],
+    });
+    await store.add({ kind: "simple", sku: "E2E-SIMPLE", quantity: 2 }, product);
+    expect(viewLines(store.get())).toMatchObject([{ uid: "A", sku: "OTHER" }]);
+    expect(store.get().added).toMatchObject({ ok: false, message: "Not enough items for sale" });
+  });
+});
+
+describe("an expired session (P5-3, spec 05 check 5)", () => {
+  it("sends the browser to sign-in once an action answers `expired`, and back afterwards", async () => {
+    const onExpired = vi.fn();
+    const store = createCartStore({ unavailable: "Try again" }, onExpired);
+    store.seed(cart(line("a", 1)), 0);
+    actions.updateLine.mockResolvedValue({
+      ok: false,
+      reason: "expired",
+      cart: cart(),
+      errors: [],
+    } satisfies CartActionResult);
+    store.setQuantity("a", 2);
+    await vi.waitFor(() => expect(onExpired).toHaveBeenCalledTimes(1));
+    expect(expiredSignInPath("/cart?x=1")).toBe("/sign-in?expired=1&next=%2Fcart%3Fx%3D1");
+  });
+
+  it("shows no failure for a change the expired session stopped", async () => {
+    const store = createCartStore({ unavailable: "Try again" }, vi.fn());
+    store.seed(cart(line("a", 1)), 0);
+    const expired = { ok: false, reason: "expired", cart: cart(), errors: [] } as const;
+    actions.removeLine.mockResolvedValue(expired);
+    actions.applyCoupon.mockResolvedValue(expired);
+    await store.remove("a");
+    expect(viewLines(store.get()).every((line) => line.failure === null)).toBe(true);
+    await expect(store.applyCoupon("E2E10")).resolves.toBeNull();
+    actions.addToCart.mockResolvedValue(expired);
+    await store.add(
+      { kind: "simple", sku: "E2E-SIMPLE", quantity: 1 },
+      {
+        sku: "E2E-SIMPLE",
+        variantSku: null,
+        name: "E2E Simple",
+        urlKey: "e2e-simple",
+        image: null,
+        options: [],
+      },
+    );
+    expect(store.get().added).toBeNull();
+  });
+
+  it("does not for any other refusal", async () => {
+    const onExpired = vi.fn();
+    const store = createCartStore({ unavailable: "Try again" }, onExpired);
+    store.seed(cart(line("a", 1)), 0);
+    actions.updateLine.mockResolvedValue({
+      ok: false,
+      reason: "unavailable",
+      cart: null,
+      errors: [],
+    } satisfies CartActionResult);
+    store.setQuantity("a", 2);
+    await vi.waitFor(() => expect(store.get().inFlight).toBe(0));
+    expect(onExpired).not.toHaveBeenCalled();
+  });
+});
+
+describe("totals", () => {
+  it("read as updating while any change is on its way, and not otherwise", async () => {
+    const store = createCartStore({ unavailable: "Try again" });
+    store.seed(cart(line("A", 1)), 0);
+    expect(isUpdating(store.get())).toBe(false);
+    const answer = deferred<CartActionResult>();
+    actions.removeLine.mockReturnValue(answer.promise);
+    void store.remove("A");
+    expect(isUpdating(store.get())).toBe(true);
+    expect(viewLines(store.get())).toEqual([]);
+    answer.resolve(ok(cart()));
+    await flush();
+    expect(isUpdating(store.get())).toBe(false);
+  });
+
+  it("are not replaced by a server read while a change is on its way", () => {
+    const store = createCartStore({ unavailable: "Try again" });
+    store.seed(cart(line("A", 1)), 0);
+    actions.updateLine.mockReturnValue(new Promise(() => {}));
+    store.setQuantity("A", 2);
+    store.seed(cart(line("A", 9)), 0);
+    expect(store.get().cart?.lines[0]?.quantity).toBe(1);
+  });
+});
+
+describe("review round (#336)", () => {
+  it("does not let an older cart view's read replace a newer answer (Back to /cart)", async () => {
+    const store = createCartStore({ unavailable: "Try again" });
+    // The cart page was rendered with one line; its read is taken in.
+    const read = cart(line("A", 1));
+    const seen = store.get().answers;
+    store.seed(read, seen);
+    // On a product page, an add answers with two lines.
+    actions.addToCart.mockResolvedValue(ok(cart(line("B", 1), line("A", 1))));
+    await store.add({ kind: "simple", sku: "B", quantity: 1 }, { ...product, sku: "B" });
+    // Back to the cart page: its layout effect seeds the old read again.
+    store.seed(read, seen);
+    expect(store.get().cart?.lines.map((entry) => entry.uid)).toEqual(["B", "A"]);
+    expect(viewCount(store.get())).toBe(2);
+    // A view first rendered after that answer takes its read in.
+    store.seed(cart(line("B", 1), line("A", 2)), store.get().answers);
+    expect(viewCount(store.get())).toBe(3);
+  });
+
+  it("locks a line while an add raises it, so its quantity is not counted twice", () => {
+    const store = createCartStore({ unavailable: "Try again" });
+    store.seed(cart(line("A", 2)), 0);
+    actions.addToCart.mockReturnValue(new Promise(() => {}));
+    void store.add({ kind: "simple", sku: "E2E-SIMPLE", quantity: 1 }, product);
+    expect(viewLines(store.get())[0]).toMatchObject({ uid: "A", quantity: 3, locked: true });
+    store.setQuantity("A", 4);
+    void store.remove("A");
+    expect(actions.updateLine).not.toHaveBeenCalled();
+    expect(actions.removeLine).not.toHaveBeenCalled();
+    expect(viewLines(store.get())[0]).toMatchObject({ quantity: 3 });
+  });
+
+  it("ignores a second add while the first is on its way, keeping the first's pending line", async () => {
+    const store = createCartStore({ unavailable: "Try again" });
+    const first = deferred<CartActionResult>();
+    actions.addToCart.mockReturnValueOnce(first.promise);
+    void store.add({ kind: "simple", sku: "E2E-SIMPLE", quantity: 1 }, product);
+    void store.add({ kind: "simple", sku: "OTHER", quantity: 1 }, { ...product, sku: "OTHER" });
+    expect(actions.addToCart).toHaveBeenCalledTimes(1);
+    expect(viewLines(store.get())).toMatchObject([{ sku: "E2E-SIMPLE", optimistic: true }]);
+    first.resolve(ok(cart(line("A", 1))));
+    await flush();
+    expect(store.get().adding).toBeNull();
+  });
+
+  it("keeps the cart unknown (not empty) when the first add on a page fails", async () => {
+    const store = createCartStore({ unavailable: "Try again" });
+    actions.addToCart.mockResolvedValue({
+      ok: false,
+      reason: "unavailable",
+      cart: null,
+      errors: [],
+    });
+    await store.add({ kind: "simple", sku: "E2E-SIMPLE", quantity: 1 }, product);
+    expect(store.get().cart).toBeNull();
+    expect(store.get().added).toMatchObject({ ok: false, message: "Try again" });
+    // The badge and the drawer's count keep the request's count.
+    expect(viewCount(store.get(), 3)).toBe(3);
+  });
+
+  it("counts an add on its way on the request's count before the page knows the cart", () => {
+    const store = createCartStore({ unavailable: "Try again" });
+    actions.addToCart.mockReturnValue(new Promise(() => {}));
+    void store.add({ kind: "simple", sku: "E2E-SIMPLE", quantity: 2 }, product);
+    expect(viewCount(store.get(), 3)).toBe(5);
+    // Neither Magento's count nor the one the browser read: the add on its way alone (D-112).
+    expect(viewCount(store.get())).toBe(2);
+    expect(viewCount(createCartStore({ unavailable: "Try again" }).get())).toBeNull();
+  });
+});
+
+describe("applyCoupon (D-121)", () => {
+  it("answers Magento's message for a refused code and null for an applied one", async () => {
+    const store = createCartStore({ unavailable: "Try again" });
+    store.seed(cart(line("A", 1)), 0);
+    actions.applyCoupon.mockResolvedValueOnce({
+      ok: false,
+      reason: "refused",
+      cart: null,
+      errors: ["The coupon code isn't valid."],
+    });
+    await expect(store.applyCoupon("NOPE")).resolves.toBe("The coupon code isn't valid.");
+    actions.applyCoupon.mockResolvedValueOnce(ok(cart(line("A", 1))));
+    await expect(store.applyCoupon("E2E10")).resolves.toBeNull();
+    expect(store.get().coupon).toEqual({ pending: false, failure: null });
+  });
+
+  it("clears its pending state when the bot check throws before the request (#346)", async () => {
+    const store = createCartStore({ unavailable: "Try again" });
+    store.seed(cart(line("A", 1)), 0);
+    const refusal = await store.applyCoupon("E2E10", () => {
+      throw new Error("botid failed to load");
+    });
+    expect(refusal).toBe("Try again");
+    expect(store.get().coupon.pending).toBe(false);
+    expect(store.get().inFlight).toBe(0);
+    expect(actions.applyCoupon).not.toHaveBeenCalled();
+  });
+});

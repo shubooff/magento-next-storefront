@@ -1,0 +1,7 @@
+### 2026-11-27 — Project audit: improvement suggestions
+
+`docs/research/16-project-audit.md`: a top-10 list for the owner and 17 findings. No bug in running code was found, so no issue was filed. The main suggestions: about 12 KB of JavaScript per route from the global error page and the message catalogue (F1, F2; it would likely close #375), the gaps in `check:rules` (F14, rule 13's strict-Zod check first), Dependabot alerts and dependency audits (F3), keeping the test and demo Magento modules off production (F15), CI after the Actions reset (F4) and the design tests' time (F5).
+
+The first pass stopped at the account's usage limit; six parallel reviews started then never reported. The second pass covered the Magento modules' entry points, the CMS editor's save path and the rule checks itself, without subagents. Accessibility, a dead-code sweep, the block renderers, the GraphQL resolvers and the Docker stack are listed as not covered.
+
+**How it was verified:** numbers come from the kept fixture-origin build (`.next-e2e-reuse`, the same tree as `fdab7c7f`), the last design run's results, `timings.json`, `gh` and read-only GETs to staging. The rule-check gaps were probed with fixtures run through `check-rules.mjs --partial` and oxlint in a scratch folder (a temporary copy under `tests/fixtures/rules/` was removed). Everything else was read. No build, browser test or local Magento run; F1's saving is an estimate. `check:local --commit` on the final head: see the pull request's comment.

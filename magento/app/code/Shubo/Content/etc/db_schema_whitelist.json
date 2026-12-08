@@ -1,0 +1,62 @@
+{
+    "shubo_content_document": {
+        "column": {
+            "document_id": true,
+            "entity_type": true,
+            "entity_id": true,
+            "schema_version": true,
+            "draft_json": true,
+            "draft_updated_at": true,
+            "draft_updated_by": true,
+            "lock_version": true,
+            "published_json": true,
+            "published_schema_version": true,
+            "published_revision_id": true,
+            "published_at": true,
+            "published_by": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "SHUBO_CONTENT_DOCUMENT_ENTITY_TYPE_ENTITY_ID": true
+        }
+    },
+    "shubo_content_revision": {
+        "column": {
+            "revision_id": true,
+            "document_id": true,
+            "revision_no": true,
+            "content_json": true,
+            "schema_version": true,
+            "author_id": true,
+            "author_name": true,
+            "note": true,
+            "created_at": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "SHUBO_CONTENT_REVISION_DOCUMENT_ID_REVISION_NO": true,
+            "FK_F3545852469FD28307F9F4F13AADB09D": true
+        }
+    },
+    "shubo_content_editor_session": {
+        "column": {
+            "session_id": true,
+            "kind": true,
+            "token_hash": true,
+            "admin_user_id": true,
+            "entity_type": true,
+            "entity_id": true,
+            "store_id": true,
+            "expires_at": true,
+            "created_at": true
+        },
+        "index": {
+            "SHUBO_CONTENT_EDITOR_SESSION_EXPIRES_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "SHUBO_CONTENT_EDITOR_SESSION_TOKEN_HASH": true,
+            "SHUBO_CONTENT_EDITOR_SESSION_ADMIN_USER_ID_ADMIN_USER_USER_ID": true
+        }
+    }
+}

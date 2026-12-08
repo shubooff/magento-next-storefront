@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "chunky-roll-neck"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "ConfigurableProduct",
+        "type": "PRODUCT",
+        "relative_url": "chunky-roll-neck",
+        "redirect_code": 0,
+        "uid": "NjA0",
+        "sku": "W-KNT-03",
+        "url_key": "chunky-roll-neck"
+      }
+    }
+  }
+}

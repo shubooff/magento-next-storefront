@@ -1,0 +1,387 @@
+{
+  "operationName": "Product",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "urlKey": "striped-crew-socks"
+  },
+  "documentHash": "9f31e2e399a33f45",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "BundleProduct",
+            "uid": "OTIz",
+            "sku": "M-BND-01",
+            "name": "Gentleman's Gift Box",
+            "url_key": "gentleman-s-gift-box",
+            "image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-bnd-01-front-a11bc0f5.jpg",
+              "label": "Gentleman's Gift Box, navy, front view"
+            },
+            "media_gallery": [
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-bnd-01-front-a11bc0f5.jpg",
+                "label": "Gentleman's Gift Box, navy, front view",
+                "position": 1,
+                "disabled": false
+              }
+            ],
+            "description": {
+              "html": "<p>A pocket square and a pair of socks in a recycled box.</p>"
+            },
+            "short_description": {
+              "html": "A ready gift at a fixed price."
+            },
+            "meta_title": "Gentleman's Gift Box",
+            "meta_description": "A ready gift at a fixed price.",
+            "stock_status": "IN_STOCK",
+            "content_block": null,
+            "categories": [
+              {
+                "uid": "MTI=",
+                "name": "Men",
+                "url_path": "men",
+                "level": 2,
+                "breadcrumbs": null
+              },
+              {
+                "uid": "MjA=",
+                "name": "Accessories",
+                "url_path": "accessories",
+                "level": 2,
+                "breadcrumbs": null
+              }
+            ],
+            "custom_attributesV2": {
+              "items": [
+                {
+                  "code": "brand",
+                  "selected_options": [
+                    {
+                      "label": "Atelier Vale"
+                    }
+                  ]
+                },
+                {
+                  "code": "season",
+                  "selected_options": [
+                    {
+                      "label": "Autumn"
+                    },
+                    {
+                      "label": "Winter"
+                    }
+                  ]
+                },
+                {
+                  "code": "sustainable",
+                  "value": "0"
+                },
+                {
+                  "code": "care",
+                  "value": "See each item."
+                }
+              ]
+            },
+            "items": [
+              {
+                "uid": "YnVuZGxlLzg=",
+                "title": "Pocket square",
+                "required": true,
+                "type": "radio",
+                "position": 1,
+                "options": [
+                  {
+                    "uid": "YnVuZGxlLzgvMTYvMQ==",
+                    "label": "Pocket Square, navy",
+                    "quantity": 1,
+                    "can_change_quantity": false,
+                    "is_default": true,
+                    "position": 1,
+                    "product": {
+                      "sku": "CMP-PSQ-NVY"
+                    }
+                  },
+                  {
+                    "uid": "YnVuZGxlLzgvMTcvMQ==",
+                    "label": "Pocket Square, burgundy",
+                    "quantity": 1,
+                    "can_change_quantity": false,
+                    "is_default": false,
+                    "position": 2,
+                    "product": {
+                      "sku": "CMP-PSQ-BRG"
+                    }
+                  }
+                ]
+              },
+              {
+                "uid": "YnVuZGxlLzk=",
+                "title": "Socks",
+                "required": true,
+                "type": "select",
+                "position": 2,
+                "options": [
+                  {
+                    "uid": "YnVuZGxlLzkvMTgvMQ==",
+                    "label": "Merino Hiking Socks",
+                    "quantity": 1,
+                    "can_change_quantity": false,
+                    "is_default": true,
+                    "position": 1,
+                    "product": {
+                      "sku": "ACC-SCK-01"
+                    }
+                  },
+                  {
+                    "uid": "YnVuZGxlLzkvMTkvMQ==",
+                    "label": "Striped Crew Socks",
+                    "quantity": 1,
+                    "can_change_quantity": false,
+                    "is_default": false,
+                    "position": 2,
+                    "product": {
+                      "sku": "ACC-SCK-03"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "__typename": "GroupedProduct",
+            "uid": "OTIy",
+            "sku": "ACC-SCK-SET",
+            "name": "Sock Trio",
+            "url_key": "sock-trio",
+            "image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-sck-set-front-632d44b6.jpg",
+              "label": "Sock Trio, grey melange, front view"
+            },
+            "media_gallery": [
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-sck-set-front-632d44b6.jpg",
+                "label": "Sock Trio, grey melange, front view",
+                "position": 1,
+                "disabled": false
+              }
+            ],
+            "description": {
+              "html": "<p>Our three favourite socks as a set. Choose how many of each.</p>"
+            },
+            "short_description": {
+              "html": "Three pairs, chosen together."
+            },
+            "meta_title": "Sock Trio",
+            "meta_description": "Three pairs, chosen together.",
+            "stock_status": "IN_STOCK",
+            "content_block": null,
+            "categories": [
+              {
+                "uid": "MjA=",
+                "name": "Accessories",
+                "url_path": "accessories",
+                "level": 2,
+                "breadcrumbs": null
+              },
+              {
+                "uid": "MjQ=",
+                "name": "Socks",
+                "url_path": "accessories/socks",
+                "level": 3,
+                "breadcrumbs": [
+                  {
+                    "category_uid": "MjA=",
+                    "category_name": "Accessories",
+                    "category_url_path": "accessories"
+                  }
+                ]
+              }
+            ],
+            "custom_attributesV2": {
+              "items": [
+                {
+                  "code": "brand",
+                  "selected_options": [
+                    {
+                      "label": "Northlane"
+                    }
+                  ]
+                },
+                {
+                  "code": "season",
+                  "selected_options": [
+                    {
+                      "label": "Autumn"
+                    },
+                    {
+                      "label": "Winter"
+                    }
+                  ]
+                },
+                {
+                  "code": "sustainable",
+                  "value": "0"
+                },
+                {
+                  "code": "care",
+                  "value": "See each sock."
+                }
+              ]
+            },
+            "items": [
+              {
+                "position": 1,
+                "qty": 1,
+                "product": {
+                  "uid": "NA==",
+                  "sku": "ACC-SCK-01",
+                  "name": "Merino Hiking Socks",
+                  "thumbnail": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-sck-01-front-5f0594bd.jpg",
+                    "label": "Merino Hiking Socks, charcoal, front view"
+                  }
+                }
+              },
+              {
+                "position": 2,
+                "qty": 1,
+                "product": {
+                  "uid": "NQ==",
+                  "sku": "ACC-SCK-02",
+                  "name": "Cotton Ankle Socks",
+                  "thumbnail": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-sck-02-front-37b9f0f2.jpg",
+                    "label": "Cotton Ankle Socks, white, front view"
+                  }
+                }
+              },
+              {
+                "position": 3,
+                "qty": 1,
+                "product": {
+                  "uid": "Ng==",
+                  "sku": "ACC-SCK-03",
+                  "name": "Striped Crew Socks",
+                  "thumbnail": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-sck-03-front-c46a4ae7.jpg",
+                    "label": "Striped Crew Socks, breton stripe, front view"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "__typename": "SimpleProduct",
+            "uid": "Ng==",
+            "sku": "ACC-SCK-03",
+            "name": "Striped Crew Socks",
+            "url_key": "striped-crew-socks",
+            "image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-sck-03-front-c46a4ae7.jpg",
+              "label": "Striped Crew Socks, breton stripe, front view"
+            },
+            "media_gallery": [
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-acc-sck-03-front-c46a4ae7.jpg",
+                "label": "Striped Crew Socks, breton stripe, front view",
+                "position": 1,
+                "disabled": false
+              }
+            ],
+            "description": {
+              "html": "<p>The Striped Crew Socks by Northlane, made in cotton with a comfortable fit. Designed to be worn often and kept for years.</p><ul><li>Cotton</li><li>Designed in-house</li><li>Fictional demo product</li></ul>"
+            },
+            "short_description": {
+              "html": "Striped Crew Socks."
+            },
+            "meta_title": "Striped Crew Socks",
+            "meta_description": "Striped Crew Socks.",
+            "stock_status": "IN_STOCK",
+            "content_block": null,
+            "categories": [
+              {
+                "uid": "MjA=",
+                "name": "Accessories",
+                "url_path": "accessories",
+                "level": 2,
+                "breadcrumbs": null
+              },
+              {
+                "uid": "MjQ=",
+                "name": "Socks",
+                "url_path": "accessories/socks",
+                "level": 3,
+                "breadcrumbs": [
+                  {
+                    "category_uid": "MjA=",
+                    "category_name": "Accessories",
+                    "category_url_path": "accessories"
+                  }
+                ]
+              }
+            ],
+            "custom_attributesV2": {
+              "items": [
+                {
+                  "code": "color",
+                  "selected_options": [
+                    {
+                      "label": "Breton stripe"
+                    }
+                  ]
+                },
+                {
+                  "code": "brand",
+                  "selected_options": [
+                    {
+                      "label": "Northlane"
+                    }
+                  ]
+                },
+                {
+                  "code": "material",
+                  "selected_options": [
+                    {
+                      "label": "Cotton"
+                    }
+                  ]
+                },
+                {
+                  "code": "season",
+                  "selected_options": [
+                    {
+                      "label": "Spring"
+                    },
+                    {
+                      "label": "Summer"
+                    },
+                    {
+                      "label": "Autumn"
+                    },
+                    {
+                      "label": "Winter"
+                    }
+                  ]
+                },
+                {
+                  "code": "sustainable",
+                  "value": "0"
+                },
+                {
+                  "code": "care",
+                  "value": "Machine wash at 30 °C. Tumble dry low."
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

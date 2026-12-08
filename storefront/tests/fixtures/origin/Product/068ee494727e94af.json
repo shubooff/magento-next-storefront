@@ -1,0 +1,468 @@
+{
+  "operationName": "Product",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "urlKey": "chelsea-boots"
+  },
+  "documentHash": "9f31e2e399a33f45",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "OTA4",
+            "sku": "W-SHO-03",
+            "name": "Chelsea Boots",
+            "url_key": "chelsea-boots",
+            "image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-03-black-front-76de2a78_6.jpg",
+              "label": "Chelsea Boots"
+            },
+            "media_gallery": [
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-03-black-front-76de2a78_6.jpg",
+                "label": "Chelsea Boots, black, front view",
+                "position": 1,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-03-black-model-14f72ff0_6.png",
+                "label": "Chelsea Boots, black, worn by a model",
+                "position": 2,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-03-brown-front-b2415149_6.jpg",
+                "label": "Chelsea Boots, brown, front view",
+                "position": 3,
+                "disabled": false
+              }
+            ],
+            "description": {
+              "html": "<p>The Chelsea Boots by Northlane, made in leather with a comfortable fit. Designed to be worn often and kept for years.</p><ul><li>Leather</li><li>Designed in-house</li><li>Fictional demo product</li></ul>"
+            },
+            "short_description": {
+              "html": "Chelsea Boots in leather."
+            },
+            "meta_title": "Chelsea Boots",
+            "meta_description": "Chelsea Boots in leather.",
+            "stock_status": "IN_STOCK",
+            "content_block": null,
+            "categories": [
+              {
+                "uid": "Mw==",
+                "name": "Women",
+                "url_path": "women",
+                "level": 2,
+                "breadcrumbs": null
+              },
+              {
+                "uid": "MTE=",
+                "name": "Shoes",
+                "url_path": "women/shoes",
+                "level": 3,
+                "breadcrumbs": [
+                  {
+                    "category_uid": "Mw==",
+                    "category_name": "Women",
+                    "category_url_path": "women"
+                  }
+                ]
+              }
+            ],
+            "custom_attributesV2": {
+              "items": [
+                {
+                  "code": "brand",
+                  "selected_options": [
+                    {
+                      "label": "Northlane"
+                    }
+                  ]
+                },
+                {
+                  "code": "material",
+                  "selected_options": [
+                    {
+                      "label": "Leather"
+                    }
+                  ]
+                },
+                {
+                  "code": "season",
+                  "selected_options": [
+                    {
+                      "label": "Autumn"
+                    },
+                    {
+                      "label": "Winter"
+                    }
+                  ]
+                },
+                {
+                  "code": "sustainable",
+                  "value": "0"
+                },
+                {
+                  "code": "care",
+                  "value": "Wipe clean. Use a leather conditioner."
+                }
+              ]
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "label": "Black",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#1C1C1C"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzk=",
+                    "label": "Brown",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#6B4A32"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "shoe_size",
+                "label": "Shoe size (EU)",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zNg==",
+                    "label": "36",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "36"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zNw==",
+                    "label": "37",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "37"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zOA==",
+                    "label": "38",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "38"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zOQ==",
+                    "label": "39",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "39"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80MA==",
+                    "label": "40",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "40"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80MQ==",
+                    "label": "41",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "41"
+                    }
+                  }
+                ]
+              }
+            ],
+            "variants": [
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zNg==",
+                    "value_index": 36
+                  }
+                ],
+                "product": {
+                  "uid": "ODk2",
+                  "sku": "W-SHO-03-BLACK-36",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-03-black-front-76de2a78.jpg",
+                    "label": "Chelsea Boots, black, front view"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zNw==",
+                    "value_index": 37
+                  }
+                ],
+                "product": {
+                  "uid": "ODk3",
+                  "sku": "W-SHO-03-BLACK-37",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-03-black-front-76de2a78_1.jpg",
+                    "label": "Chelsea Boots - Black / 37"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zOA==",
+                    "value_index": 38
+                  }
+                ],
+                "product": {
+                  "uid": "ODk4",
+                  "sku": "W-SHO-03-BLACK-38",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-03-black-front-76de2a78_2.jpg",
+                    "label": "Chelsea Boots - Black / 38"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zOQ==",
+                    "value_index": 39
+                  }
+                ],
+                "product": {
+                  "uid": "ODk5",
+                  "sku": "W-SHO-03-BLACK-39",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-03-black-front-76de2a78_3.jpg",
+                    "label": "Chelsea Boots - Black / 39"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80MA==",
+                    "value_index": 40
+                  }
+                ],
+                "product": {
+                  "uid": "OTAw",
+                  "sku": "W-SHO-03-BLACK-40",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-03-black-front-76de2a78_4.jpg",
+                    "label": "Chelsea Boots - Black / 40"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80MQ==",
+                    "value_index": 41
+                  }
+                ],
+                "product": {
+                  "uid": "OTAx",
+                  "sku": "W-SHO-03-BLACK-41",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-03-black-front-76de2a78_5.jpg",
+                    "label": "Chelsea Boots - Black / 41"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzk=",
+                    "value_index": 9
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zNg==",
+                    "value_index": 36
+                  }
+                ],
+                "product": {
+                  "uid": "OTAy",
+                  "sku": "W-SHO-03-BROWN-36",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-03-brown-front-b2415149.jpg",
+                    "label": "Chelsea Boots, brown, front view"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzk=",
+                    "value_index": 9
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zNw==",
+                    "value_index": 37
+                  }
+                ],
+                "product": {
+                  "uid": "OTAz",
+                  "sku": "W-SHO-03-BROWN-37",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-03-brown-front-b2415149_1.jpg",
+                    "label": "Chelsea Boots - Brown / 37"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzk=",
+                    "value_index": 9
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zOA==",
+                    "value_index": 38
+                  }
+                ],
+                "product": {
+                  "uid": "OTA0",
+                  "sku": "W-SHO-03-BROWN-38",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-03-brown-front-b2415149_2.jpg",
+                    "label": "Chelsea Boots - Brown / 38"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzk=",
+                    "value_index": 9
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zOQ==",
+                    "value_index": 39
+                  }
+                ],
+                "product": {
+                  "uid": "OTA1",
+                  "sku": "W-SHO-03-BROWN-39",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-03-brown-front-b2415149_3.jpg",
+                    "label": "Chelsea Boots - Brown / 39"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzk=",
+                    "value_index": 9
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80MA==",
+                    "value_index": 40
+                  }
+                ],
+                "product": {
+                  "uid": "OTA2",
+                  "sku": "W-SHO-03-BROWN-40",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-03-brown-front-b2415149_4.jpg",
+                    "label": "Chelsea Boots - Brown / 40"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzk=",
+                    "value_index": 9
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80MQ==",
+                    "value_index": 41
+                  }
+                ],
+                "product": {
+                  "uid": "OTA3",
+                  "sku": "W-SHO-03-BROWN-41",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-03-brown-front-b2415149_5.jpg",
+                    "label": "Chelsea Boots - Brown / 41"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

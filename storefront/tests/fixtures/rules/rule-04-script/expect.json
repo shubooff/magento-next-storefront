@@ -1,0 +1,11 @@
+{
+  "tool": "script",
+  "rule": 4,
+  "files": [
+    "lib/catalog/server.ts",
+    "lib/catalog/render.tsx",
+    "lib/content/server.ts",
+    "lib/blocks/server.ts",
+    "lib/blocks/tagging.ts"
+  ]
+}

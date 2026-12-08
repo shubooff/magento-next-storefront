@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Order confirmation</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="nl-tokens.css">
+<link rel="stylesheet" href="ds/northloom/components/bundle.css">
+<script src="ds/northloom/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400..700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wf {{notesClass}}" data-theme="{{theme}}" style="width: 100%; min-height: 100%; background: var(--background); color: var(--foreground);">
+<dc-import name="Header" notes="{{notes}}" hint-size="100%,100px"></dc-import>
+<main class="wf-page" style="display: flex; flex-direction: column; gap: 32px; padding-block: 40px 64px; max-width: 960px;">
+<header style="display: flex; flex-direction: column; gap: 12px;">
+<span style="display: inline-flex; gap: 8px; align-items: center; color: var(--success); font-weight: 500;"><x-import component-from-global-scope="NorthLoom.Icon" name="circle-check" size="{{s20}}"></x-import>Order placed</span>
+<h1 class="heading h-page" style="margin: 0; font-size: 44px; line-height: 48px;">Thank you, Anna.</h1>
+<p style="margin: 0; font-size: 16px; line-height: 24px;">Your order number is <span class="figure" style="font-weight: 500;">[000000042]</span>. We sent a confirmation to anna.berg@example.com.</p>
+<span class="wf-tag">/checkout/confirmation/[number]; the guest's order comes from the sf_guest_order cookie (30 min)</span>
+</header>
+
+<section style="display: flex; gap: 12px; align-items: flex-start; padding: 16px; border: 1px solid var(--border); background: var(--card);">
+<x-import component-from-global-scope="NorthLoom.Icon" name="info"></x-import>
+<div style="display: flex; flex-direction: column; gap: 4px;">
+<h2 style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 600;">Payment</h2>
+<p style="margin: 0;">Paid by card. <span class="wf-muted">With bank transfer this panel shows the instructions; with an order-first provider, "Awaiting payment" until the provider confirms it.</span></p>
+</div>
+</section>
+
+<div class="cols-3" style="gap: 24px; padding-block: 24px; border-block: 1px solid var(--border);">
+<section style="display: flex; flex-direction: column; gap: 4px;"><h2 style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 600;">Delivery</h2><p class="wf-muted" style="margin: 0;">Free shipping<br>Anna Berg<br>24 Harbour Street<br>Portland, OR 97204<br>United States</p></section>
+<section style="display: flex; flex-direction: column; gap: 4px;"><h2 style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 600;">Billing</h2><p class="wf-muted" style="margin: 0;">Same as delivery</p></section>
+<section style="display: flex; flex-direction: column; gap: 4px;"><h2 style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 600;">What happens next</h2><p class="wf-muted" style="margin: 0;">We email you when the order ships, with a tracking number.</p></section>
+</div>
+
+<section style="display: flex; flex-direction: column; gap: 8px;">
+<h2 class="heading" style="margin: 0; font-size: 24px; line-height: 30px;">Your order</h2>
+<ul class="wf-list">
+<sc-for list="{{lines}}" as="l" hint-placeholder-count="3">
+<li style="display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; padding-block: 12px; border-bottom: 1px solid var(--border);">
+<div class="wf-img" style="aspect-ratio: 4 / 5;"></div>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;"><span style="font-weight: 500;">{{l.name}}</span><span class="wf-muted" style="font-size: 12px; line-height: 16px;">{{l.options}} · Qty <span class="figure">{{l.qty}}</span></span></div>
+<span class="figure">{{l.total}}</span>
+</li>
+</sc-for>
+</ul>
+<dl style="margin: 0; margin-left: auto; width: 100%; max-width: 360px; display: grid; grid-template-columns: 1fr auto; gap: 6px 16px;">
+<dt>Subtotal</dt><dd class="figure" style="margin: 0; text-align: right;">$244.00</dd>
+<dt>Discount (WELCOME10)</dt><dd class="figure" style="margin: 0; text-align: right;">−$24.40</dd>
+<dt>Shipping</dt><dd class="figure" style="margin: 0; text-align: right;">$0.00</dd>
+<dt style="font-weight: 600; padding-top: 8px; border-top: 1px solid var(--border);">Total</dt><dd class="figure" style="margin: 0; padding-top: 8px; border-top: 1px solid var(--border); text-align: right; font-size: 32px; line-height: 36px; font-weight: 500;">$219.60</dd>
+</dl>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px; padding: 20px; border: 1px dashed var(--input); border-radius: var(--radius);">
+<h2 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Save your details for next time</h2>
+<p class="wf-muted" style="margin: 0;">Create an account with anna.berg@example.com to follow this order and check out faster.</p>
+<div><x-import component-from-global-scope="NorthLoom.Button" variant="outline">Create an account</x-import></div>
+<span class="wf-tag">Not in spec 06: offer an account to a guest after ordering (open question)</span>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 8px;">
+<x-import component-from-global-scope="NorthLoom.Button" variant="secondary">Continue shopping</x-import>
+</div>
+<p class="wf-muted" style="margin: 0; font-size: 12px; line-height: 16px;">After the cookie has expired, this page shows only the order number and a link to Find a guest order (spec 06 §7).</p>
+</main>
+<dc-import name="Footer" notes="{{notes}}" hint-size="100%,400px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"notes":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":2000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const notes = this.props.notes ?? true;
+    return {
+      theme: this.props.theme ?? 'light', notes, notesClass: notes ? '' : 'wf-hide-notes', s20: 20,
+      lines: [
+        { name: 'Linen Wrap Dress', options: 'Olive · S', qty: '1', total: '$129.00' },
+        { name: 'Wool Mini Skirt', options: 'Charcoal · M', qty: '1', total: '$79.00' },
+        { name: 'Merino Hiking Socks', options: 'One size', qty: '2', total: '$36.00' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

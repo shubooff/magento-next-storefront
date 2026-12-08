@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "chelsea-boots"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "ConfigurableProduct",
+        "type": "PRODUCT",
+        "relative_url": "chelsea-boots",
+        "redirect_code": 0,
+        "uid": "OTA4",
+        "sku": "W-SHO-03",
+        "url_key": "chelsea-boots"
+      }
+    }
+  }
+}

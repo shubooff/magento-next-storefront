@@ -1,0 +1,104 @@
+{
+  "operationName": "ProductPrices",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "E2E-CONFIG"
+  },
+  "documentHash": "cc47a3f685d2a51e",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "OTM1",
+            "sku": "E2E-CONFIG",
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 50
+                },
+                "final_price": {
+                  "value": 50
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 55
+                }
+              }
+            },
+            "price_tiers": [],
+            "variants": [
+              {
+                "product": {
+                  "sku": "E2E-CONFIG-BLACK-S",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 50
+                      },
+                      "final_price": {
+                        "value": 50
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "E2E-CONFIG-BLACK-M",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 55
+                      },
+                      "final_price": {
+                        "value": 55
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "E2E-CONFIG-NAVY-S",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 50
+                      },
+                      "final_price": {
+                        "value": 50
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "E2E-CONFIG-NAVY-M",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 55
+                      },
+                      "final_price": {
+                        "value": 55
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

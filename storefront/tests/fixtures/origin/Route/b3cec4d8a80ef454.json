@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "accessories/sunglasses"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "CategoryTree",
+        "type": "CATEGORY",
+        "relative_url": "accessories/sunglasses",
+        "redirect_code": 0,
+        "uid": "MjY=",
+        "url_key": "sunglasses",
+        "url_path": "accessories/sunglasses"
+      }
+    }
+  }
+}

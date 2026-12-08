@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Runs bin/magento in the php container as the host user.
+set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"
+php_exec php -d memory_limit=-1 bin/magento "$@"

@@ -1,0 +1,146 @@
+<?xml version="1.0"?>
+<!--
+Test-only control routes (spec 10, section 1). Anonymous to Magento's ACL on purpose: every method checks the
+X-E2E-Token header against shubo_e2efixtures/control/token first, answers 404 while that token is unset, and
+accepts only the fixtures' own SKUs.
+-->
+<routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Webapi:etc/webapi.xsd">
+    <route url="/V1/shubo-e2e/reset" method="POST">
+        <service class="Shubo\E2eFixtures\Api\ControlInterface" method="reset"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/shubo-e2e/products/:sku" method="GET">
+        <service class="Shubo\E2eFixtures\Api\ControlInterface" method="getProduct"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/shubo-e2e/products/:sku/price" method="PUT">
+        <service class="Shubo\E2eFixtures\Api\ControlInterface" method="setPrice"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/shubo-e2e/products/:sku/stock" method="PUT">
+        <service class="Shubo\E2eFixtures\Api\ControlInterface" method="setStock"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/shubo-e2e/products/:sku/status" method="PUT">
+        <service class="Shubo\E2eFixtures\Api\ControlInterface" method="setStatus"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/shubo-e2e/products/:sku/save" method="POST">
+        <service class="Shubo\E2eFixtures\Api\ControlInterface" method="saveProduct"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/shubo-e2e/cache-bridge" method="GET">
+        <service class="Shubo\E2eFixtures\Api\ControlInterface" method="getCacheBridgeStatus"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/shubo-e2e/editor-entry-code" method="POST">
+        <service class="Shubo\E2eFixtures\Api\ControlInterface" method="createEditorEntryCode"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/shubo-e2e/uploaded-image/delete" method="POST">
+        <service class="Shubo\E2eFixtures\Api\ControlInterface" method="deleteUploadedImage"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/shubo-e2e/editor-page" method="POST">
+        <service class="Shubo\E2eFixtures\Api\ControlInterface" method="createEditorPage"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/shubo-e2e/editor-page/delete" method="POST">
+        <service class="Shubo\E2eFixtures\Api\ControlInterface" method="deleteEditorPage"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/shubo-e2e/test-editor" method="POST">
+        <service class="Shubo\E2eFixtures\Api\ControlInterface" method="setTestEditor"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/shubo-e2e/test-editor/delete" method="POST">
+        <service class="Shubo\E2eFixtures\Api\ControlInterface" method="deleteTestEditor"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/shubo-e2e/graphql-fault" method="PUT">
+        <service class="Shubo\E2eFixtures\Api\ControlInterface" method="setGraphQlFault"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/shubo-e2e/cache-bridge/port" method="PUT">
+        <service class="Shubo\E2eFixtures\Api\ControlInterface" method="setCacheBridgePort"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/shubo-e2e/carts/reset" method="POST">
+        <service class="Shubo\E2eFixtures\Api\ControlInterface" method="resetCarts"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/shubo-e2e/customers/token" method="POST">
+        <service class="Shubo\E2eFixtures\Api\ControlInterface" method="customerToken"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/shubo-e2e/customers/token/expire" method="POST">
+        <service class="Shubo\E2eFixtures\Api\ControlInterface" method="expireCustomerTokens"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/shubo-e2e/orders/place" method="POST">
+        <service class="Shubo\E2eFixtures\Api\ControlInterface" method="placeOrder"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/shubo-e2e/carts/delete" method="POST">
+        <service class="Shubo\E2eFixtures\Api\ControlInterface" method="deleteCart"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/shubo-e2e/account-confirmation" method="PUT">
+        <service class="Shubo\E2eFixtures\Api\ControlInterface" method="setAccountConfirmation"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/shubo-e2e/newsletter/confirmation-request" method="POST">
+        <service class="Shubo\E2eFixtures\Api\ControlInterface" method="requestNewsletterConfirmation"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/shubo-e2e/newsletter/issue" method="POST">
+        <service class="Shubo\E2eFixtures\Api\ControlInterface" method="sendNewsletterIssue"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+</routes>

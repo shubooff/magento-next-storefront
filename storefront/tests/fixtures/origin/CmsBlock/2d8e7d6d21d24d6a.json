@@ -1,0 +1,23 @@
+{
+  "operationName": "CmsBlock",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "identifier": "2"
+  },
+  "documentHash": "3c230ac374acf5f8",
+  "response": {
+    "data": {
+      "cmsBlocks": {
+        "items": [
+          {
+            "block_id": 2,
+            "identifier": "sale-landing",
+            "blocks_json": "{\"root\":{\"props\":{}},\"content\":[{\"type\":\"Image\",\"props\":{\"id\":\"sale-landing-image\",\"image\":{\"path\":\"wysiwyg/storefront/demo/cms-sale-landing-1-a3c11f6e.png\",\"width\":2400,\"height\":1200,\"alt\":\"\"},\"caption\":\"\",\"link\":null}},{\"type\":\"RichText\",\"props\":{\"id\":\"sale-landing-text\",\"body\":\"<h2>Sale: up to 40 % off</h2><p>Last pieces of the season, while they last.</p>\"}}]}",
+            "blocks_version": 1
+          }
+        ]
+      }
+    }
+  }
+}

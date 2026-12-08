@@ -1,0 +1,56 @@
+{
+  "operationName": "CategoryProducts",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "filter": {
+      "category_uid": {
+        "eq": "MzY="
+      },
+      "color": {
+        "eq": "1"
+      }
+    },
+    "sort": {
+      "position": "ASC"
+    },
+    "pageSize": 24,
+    "currentPage": 1
+  },
+  "documentHash": "ccce7a0e1572e6e4",
+  "response": {
+    "data": {
+      "products": {
+        "total_count": 0,
+        "page_info": {
+          "current_page": 1,
+          "page_size": 24,
+          "total_pages": 0
+        },
+        "sort_fields": {
+          "default": "position",
+          "options": [
+            {
+              "label": "Position",
+              "value": "position"
+            },
+            {
+              "label": "Product Name",
+              "value": "name"
+            },
+            {
+              "label": "Price",
+              "value": "price"
+            },
+            {
+              "label": "Brand",
+              "value": "brand"
+            }
+          ]
+        },
+        "aggregations": [],
+        "items": []
+      }
+    }
+  }
+}

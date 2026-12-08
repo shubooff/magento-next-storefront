@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "collections/the-linen-edit"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "CategoryTree",
+        "type": "CATEGORY",
+        "relative_url": "collections/the-linen-edit",
+        "redirect_code": 0,
+        "uid": "MzM=",
+        "url_key": "the-linen-edit",
+        "url_path": "collections/the-linen-edit"
+      }
+    }
+  }
+}

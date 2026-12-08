@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="shubo_content" translate="label" type="text" sortOrder="910" showInDefault="1">
+            <class>separator-top</class>
+            <label>Visual Content Editor</label>
+            <tab>advanced</tab>
+            <resource>Shubo_Content::config</resource>
+            <group id="editor" translate="label comment" type="text" sortOrder="10" showInDefault="1">
+                <label>Editor</label>
+                <comment>Set per environment with bin/magento config:set --lock-env (spec 04, section 5).</comment>
+                <field id="hmac_secret" translate="label comment" type="obscure" sortOrder="10" showInDefault="1">
+                    <label>Storefront signing secret</label>
+                    <comment>The storefront's EDITOR_HMAC_SECRET, at least 32 characters. Empty: every editor call is rejected.</comment>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                </field>
+            </group>
+            <group id="revisions" translate="label" type="text" sortOrder="20" showInDefault="1">
+                <label>Revisions</label>
+                <field id="keep" translate="label comment" type="text" sortOrder="10" showInDefault="1" canRestore="1">
+                    <label>Revisions kept per page or block</label>
+                    <comment>A daily cron removes older ones; the published revision always stays.</comment>
+                    <validate>required-entry validate-digits validate-greater-than-zero</validate>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

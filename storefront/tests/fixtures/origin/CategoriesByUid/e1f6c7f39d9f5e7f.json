@@ -1,0 +1,23 @@
+{
+  "operationName": "CategoriesByUid",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "uids": ["Mjc="]
+  },
+  "documentHash": "595459b85f925caf",
+  "response": {
+    "data": {
+      "categories": {
+        "items": [
+          {
+            "uid": "Mjc=",
+            "name": "Studio",
+            "url_path": "studio",
+            "image": "http://api.shop.test:8180/media/catalog/category/c-studio-tile-3b9eb900.jpg"
+          }
+        ]
+      }
+    }
+  }
+}

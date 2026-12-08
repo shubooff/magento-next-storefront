@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Checkout step states</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="nl-tokens.css">
+<link rel="stylesheet" href="ds/northloom/components/bundle.css">
+<script src="ds/northloom/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400..700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wf {{notesClass}}" data-theme="{{theme}}" style="width: 100%; min-height: 100%; padding: 16px; display: flex; flex-direction: column; gap: 16px; background: var(--background); color: var(--foreground);">
+<h1 class="heading" style="margin: 0; font-size: 20px; line-height: 28px;">{{heading}}</h1>
+
+<sc-if value="{{setAddress}}" hint-placeholder-val="{{ true }}">
+<section style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--border); background: var(--card);">
+<p class="figure wf-muted" style="margin: 0; font-size: 12px;">signed in · saved addresses</p>
+<h2 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Ship to</h2>
+<sc-for list="{{saved}}" as="a" hint-placeholder-count="2">
+<label style="display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: var(--radius); border: {{a.border}}; cursor: pointer;">
+<input type="radio" name="addr" class="nl-visually-hidden-input">
+<span class="nl-radio-dot" aria-hidden="true" style="{{a.dot}}"></span>
+<span style="flex: 1; min-width: 0; white-space: pre-line;">{{a.text}}</span>
+</label>
+</sc-for>
+<a href="#" class="nl-btn nl-btn--outline" style="align-self: flex-start;"><x-import component-from-global-scope="NorthLoom.Icon" name="plus"></x-import><span class="nl-btn-label">Use a new address</span></a>
+<span class="wf-tag">customer { addresses }; a new address opens the same form inline, with "Save in address book"</span>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--border); background: var(--card);">
+<p class="figure wf-muted" style="margin: 0; font-size: 12px;">billing differs from shipping</p>
+<x-import component-from-global-scope="NorthLoom.Checkbox" label="Billing address is the same as the shipping address"></x-import>
+<x-import component-from-global-scope="NorthLoom.Field" id="b-name" label="Full name on the bill"><x-import component-from-global-scope="NorthLoom.Input" default-value="Anna Berg"></x-import></x-import>
+<x-import component-from-global-scope="NorthLoom.Field" id="b-country" label="Country"><x-import component-from-global-scope="NorthLoom.Select" options="{{countries}}" default-value="DE"></x-import></x-import>
+<x-import component-from-global-scope="NorthLoom.Field" id="b-street" label="Street address"><x-import component-from-global-scope="NorthLoom.Input" default-value="Lindenstraße 12"></x-import></x-import>
+<span class="wf-muted" style="font-size: 12px;">… the rest of the address form</span>
+<span class="wf-tag">setBillingAddressOnCart with its own address; first and last name are separate fields in the real form (spec 06 §3)</span>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--border); background: var(--card);">
+<p class="figure wf-muted" style="margin: 0; font-size: 12px;">sign in from checkout</p>
+<x-import component-from-global-scope="NorthLoom.Field" id="si-em" label="Email"><x-import component-from-global-scope="NorthLoom.Input" type="email" default-value="anna.berg@example.com"></x-import></x-import>
+<x-import component-from-global-scope="NorthLoom.Field" id="si-pw" label="Password" error="The email or password is not correct."><x-import component-from-global-scope="NorthLoom.Input" type="password" default-value="xxxxxxxx"></x-import></x-import>
+<div style="display: flex; gap: 8px; align-items: center;"><x-import component-from-global-scope="NorthLoom.Button" variant="secondary">Sign in</x-import><a href="#" class="wf-link">Continue as a guest</a></div>
+<span class="wf-tag">Opens inline in step 1; signing in merges the guest cart and reloads checkout (spec 05 §4.3); never required</span>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--border); background: var(--card);">
+<p class="figure wf-muted" style="margin: 0; font-size: 12px;">cart with only services or downloads</p>
+<ol class="wf-list" style="display: flex; flex-direction: column; gap: 8px;">
+<li style="display: flex; gap: 10px; align-items: center;"><span class="figure" style="display: inline-flex; width: 24px; height: 24px; align-items: center; justify-content: center; border-radius: 9999px; background: var(--foreground); color: var(--background); font-size: 12px;">1</span><span style="font-weight: 600;">Contact and billing address</span></li>
+<li style="display: flex; gap: 10px; align-items: center; color: var(--muted-foreground);"><span class="figure" style="display: inline-flex; width: 24px; height: 24px; align-items: center; justify-content: center; border-radius: 9999px; border: 1px solid var(--input); font-size: 12px;">2</span><span style="font-weight: 600;">Payment and review</span></li>
+</ol>
+<p class="wf-muted" style="margin: 0;">Alterations Service, Wrap Dress Sewing Pattern: no shipping address, no delivery step (spec 06 §2).</p>
+</section>
+</sc-if>
+
+<sc-if value="{{setPayment}}" hint-placeholder-val="{{ false }}">
+<section style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--border); background: var(--card);">
+<p class="figure wf-muted" style="margin: 0; font-size: 12px;">delivery options loading</p>
+<p style="margin: 0; display: flex; gap: 8px; align-items: center;"><x-import component-from-global-scope="NorthLoom.Spinner" label="Loading"></x-import>Finding delivery options for this address…</p>
+<x-import component-from-global-scope="NorthLoom.Skeleton" style="{{sk}}"></x-import>
+<x-import component-from-global-scope="NorthLoom.Skeleton" style="{{sk}}"></x-import>
+<span class="wf-tag">After "Continue": setShippingAddressesOnCart runs the carriers; the old rows stay dimmed if the address changes</span>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--border); background: var(--card);">
+<p class="figure wf-muted" style="margin: 0; font-size: 12px;">card form loading</p>
+<div class="wf-region" style="display: flex; flex-direction: column; gap: 8px; padding: 12px;">
+<x-import component-from-global-scope="NorthLoom.Skeleton" style="{{skSm}}"></x-import>
+<x-import component-from-global-scope="NorthLoom.Skeleton" style="{{skSm}}"></x-import>
+<x-import component-from-global-scope="NorthLoom.Skeleton" style="{{skSm}}"></x-import>
+</div>
+<x-import component-from-global-scope="NorthLoom.Button" size="lg" disabled="{{yes}}">Place order</x-import>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--border); background: var(--card);">
+<p class="figure wf-muted" style="margin: 0; font-size: 12px;">card form failed to load</p>
+<div role="alert" style="display: flex; gap: 8px; align-items: flex-start; color: var(--destructive);"><x-import component-from-global-scope="NorthLoom.Icon" name="circle-alert"></x-import><span>The card form could not be loaded. Try again, or choose another payment method.</span></div>
+<div><x-import component-from-global-scope="NorthLoom.Button" variant="outline" size="sm">Try again</x-import></div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--border); background: var(--card);">
+<p class="figure wf-muted" style="margin: 0; font-size: 12px;">card declined or 3-D Secure abandoned</p>
+<div role="alert" style="display: flex; gap: 8px; align-items: flex-start; color: var(--destructive);"><x-import component-from-global-scope="NorthLoom.Icon" name="circle-alert"></x-import><span>Your bank declined the payment. Nothing was charged. Try another card or method.</span></div>
+<span class="wf-tag">The exact wording and whether the order exists yet depend on the provider (pay first or order first, P5-14)</span>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--border); background: var(--card);">
+<p class="figure wf-muted" style="margin: 0; font-size: 12px;">payment confirmed after a reload</p>
+<div role="status" style="display: flex; gap: 8px; align-items: flex-start; color: var(--success);"><x-import component-from-global-scope="NorthLoom.Icon" name="circle-check"></x-import><span>Payment confirmed. Place the order to finish.</span></div>
+<x-import component-from-global-scope="NorthLoom.Button" size="lg">Place order</x-import>
+<span class="wf-tag">Spec 06 §8 case 3: never a second charge; the form is not shown again</span>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--border); background: var(--card);">
+<p class="figure wf-muted" style="margin: 0; font-size: 12px;">order summary opened (mobile)</p>
+<ul class="wf-list">
+<sc-for list="{{lines}}" as="l" hint-placeholder-count="3">
+<li style="display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; gap: 10px; padding-block: 8px; border-bottom: 1px solid var(--border);"><div class="wf-img" style="aspect-ratio: 4 / 5;"></div><span style="font-size: 13px; line-height: 18px;">{{l.name}}<br><span class="wf-muted">{{l.options}} · Qty <span class="figure">{{l.qty}}</span></span></span><span class="figure" style="font-size: 13px;">{{l.total}}</span></li>
+</sc-for>
+</ul>
+<dl style="margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 13px;">
+<dt>Subtotal</dt><dd class="figure" style="margin: 0; text-align: right;">$244.00</dd>
+<dt>Discount (WELCOME10)</dt><dd class="figure" style="margin: 0; text-align: right;">−$24.40</dd>
+<dt>Shipping</dt><dd class="figure" style="margin: 0; text-align: right;">$0.00</dd>
+<dt style="font-weight: 600;">Total</dt><dd class="figure" style="margin: 0; text-align: right; font-weight: 500;">$219.60</dd>
+</dl>
+<span class="wf-tag">The collapsed "Order summary · 4 items" bar on the checkout boards, opened</span>
+</section>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"set":{"editor":"enum","options":["address","payment"],"default":"address"},"notes":{"editor":"boolean","default":true},"$preview":{"width":390,"height":1700}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const notes = this.props.notes ?? true;
+    const set = this.props.set ?? 'address';
+    const ink = 'var(--foreground)';
+    const radio = (on) => ({ border: on ? '2px solid ' + ink : '1px solid var(--input)', dot: on ? 'border: 5px solid ' + ink + ';' : '' });
+    return {
+      theme: this.props.theme ?? 'light', notes, notesClass: notes ? '' : 'wf-hide-notes', yes: true,
+      setAddress: set === 'address', setPayment: set === 'payment',
+      heading: set === 'address' ? 'Step 1 states: address, billing, sign-in' : 'Steps 2 and 3 states: loading, payment errors, summary',
+      saved: [
+        Object.assign({ text: 'Anna Berg\n24 Harbour Street\nPortland, OR 97204, United States' }, radio(true)),
+        Object.assign({ text: 'Anna Berg\nLindenstraße 12\n10969 Berlin, Germany' }, radio(false))
+      ],
+      countries: [{ value: 'US', label: 'United States' }, { value: 'DE', label: 'Germany' }, { value: 'GB', label: 'United Kingdom' }],
+      sk: 'height: 56px; width: 100%;', skSm: 'height: 36px; width: 100%;',
+      lines: [
+        { name: 'Linen Wrap Dress', options: 'Olive · S', qty: '1', total: '$129.00' },
+        { name: 'Wool Mini Skirt', options: 'Charcoal · M', qty: '1', total: '$79.00' },
+        { name: 'Merino Hiking Socks', options: 'One size', qty: '2', total: '$36.00' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

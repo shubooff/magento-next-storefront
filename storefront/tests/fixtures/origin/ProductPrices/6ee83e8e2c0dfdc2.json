@@ -1,0 +1,120 @@
+{
+  "operationName": "ProductPrices",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "W-TRS-07"
+  },
+  "documentHash": "cc47a3f685d2a51e",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "ODE0",
+            "sku": "W-TRS-07",
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 139
+                },
+                "final_price": {
+                  "value": 139
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 149
+                }
+              }
+            },
+            "price_tiers": [],
+            "variants": [
+              {
+                "product": {
+                  "sku": "W-TRS-07-TARTAN-XS",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 139
+                      },
+                      "final_price": {
+                        "value": 139
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-TRS-07-TARTAN-S",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 139
+                      },
+                      "final_price": {
+                        "value": 139
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-TRS-07-TARTAN-M",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 139
+                      },
+                      "final_price": {
+                        "value": 139
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-TRS-07-TARTAN-L",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 139
+                      },
+                      "final_price": {
+                        "value": 139
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "W-TRS-07-TARTAN-XL",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 149
+                      },
+                      "final_price": {
+                        "value": 149
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

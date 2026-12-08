@@ -1,0 +1,21 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "privacy-policy"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "CmsPage",
+        "type": "CMS_PAGE",
+        "relative_url": "privacy-policy",
+        "redirect_code": 0,
+        "identifier": "privacy-policy",
+        "page_id": 7
+      }
+    }
+  }
+}

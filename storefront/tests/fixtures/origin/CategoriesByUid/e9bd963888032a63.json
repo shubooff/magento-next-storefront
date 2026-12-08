@@ -1,0 +1,23 @@
+{
+  "operationName": "CategoriesByUid",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "uids": ["MzA="]
+  },
+  "documentHash": "595459b85f925caf",
+  "response": {
+    "data": {
+      "categories": {
+        "items": [
+          {
+            "uid": "MzA=",
+            "name": "New In",
+            "url_path": "new-in",
+            "image": "http://api.shop.test:8180/media/catalog/category/c-new-in-tile-e8d0ed4f.jpg"
+          }
+        ]
+      }
+    }
+  }
+}

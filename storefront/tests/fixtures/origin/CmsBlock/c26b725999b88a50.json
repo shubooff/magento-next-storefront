@@ -1,0 +1,23 @@
+{
+  "operationName": "CmsBlock",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "identifier": "storefront-announcement"
+  },
+  "documentHash": "3c230ac374acf5f8",
+  "response": {
+    "data": {
+      "cmsBlocks": {
+        "items": [
+          {
+            "block_id": 11,
+            "identifier": "storefront-announcement",
+            "blocks_json": "{\"root\":{\"props\":{}},\"content\":[{\"type\":\"Notice\",\"props\":{\"id\":\"announcement\",\"text\":\"Free shipping on orders over $100\",\"action\":{\"label\":\"\",\"link\":null}}}]}",
+            "blocks_version": 1
+          }
+        ]
+      }
+    }
+  }
+}

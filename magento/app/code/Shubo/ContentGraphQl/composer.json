@@ -1,0 +1,25 @@
+{
+    "name": "shubo/module-content-graph-ql",
+    "description": "Shubo_ContentGraphQl: the published block trees of CMS pages and blocks in GraphQL (cmsPage, cmsBlocks, route), their IDs, and the product attribute content_block.",
+    "type": "magento2-module",
+    "license": "proprietary",
+    "require": {
+        "php": "~8.3.0 || ~8.4.0 || ~8.5.0",
+        "magento/framework": "*",
+        "magento/module-catalog": "*",
+        "magento/module-catalog-graph-ql": "*",
+        "magento/module-cms": "*",
+        "magento/module-cms-graph-ql": "*",
+        "magento/module-cms-url-rewrite-graph-ql": "*",
+        "magento/module-eav": "*",
+        "magento/module-graph-ql": "*",
+        "magento/module-graph-ql-cache": "*",
+        "shubo/module-content": "*"
+    },
+    "autoload": {
+        "files": ["registration.php"],
+        "psr-4": {
+            "Shubo\\ContentGraphQl\\": ""
+        }
+    }
+}

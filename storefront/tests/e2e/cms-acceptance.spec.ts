@@ -1,0 +1,189 @@
+import { expect, test } from "@playwright/test";
+
+import { en } from "@/messages/en";
+import { ACCEPTANCE } from "@/tests/fixtures/cms/acceptance-tree";
+
+// The block set on the live site (P3-6; spec 04, sections 4.3 and 4.4), in both projects: the
+// acceptance examples as a published tree, on Shubo_E2eFixtures' CMS page `e2e-cms-blocks` through
+// the CMS route, and on the test-only page tests/e2e/pages/cms-acceptance.test, which renders the
+// storefront's copy of the tree with the same renderer. Links, products and categories are read from
+// Magento at render. Their static shells: shell/static-shell.spec.ts.
+
+for (const [where, PAGE] of [
+  ["the CMS page", "/e2e-cms-blocks"],
+  ["the test page", "/default/e2e/cms-acceptance.test"],
+] as const) {
+  test.describe(where, () => {
+    test("each block renders its acceptance example with Magento's data", async ({ page }) => {
+      const response = await page.goto(PAGE);
+      expect(response?.status()).toBe(200);
+      const main = page.locator('main[data-template="cms"]');
+      const block = (name: string) => main.locator(`[data-block="${name}"]`);
+      await expect(main.locator("[data-block-error]")).toHaveCount(0);
+
+      await expect(block("usp-bar").getByRole("listitem")).toHaveCount(3);
+      await expect(block("usp-bar")).toContainText(ACCEPTANCE.usp);
+
+      const hero = block("hero");
+      // The page's <h1> on the CMS route, where the page names no heading (D-108); an h2 on the
+      // test page, which has its own.
+      await expect(
+        hero.getByRole("heading", { level: PAGE === "/e2e-cms-blocks" ? 1 : 2 }),
+      ).toHaveText(ACCEPTANCE.heroTitle);
+      // A category link resolved to its path, a product link to the product's current URL key.
+      await expect(hero.getByRole("link", { name: ACCEPTANCE.heroPrimary })).toHaveAttribute(
+        "href",
+        "/e2e/types",
+      );
+      await expect(hero.getByRole("link", { name: ACCEPTANCE.heroSecondary })).toHaveAttribute(
+        "href",
+        "/e2e-simple",
+      );
+      await expect(hero.getByRole("img", { name: "A floral scarf" })).toHaveAttribute(
+        "src",
+        /\/img\/\d+\/wysiwyg\/storefront\/e2e\/linen-edit\.png$/,
+      );
+
+      // #227: the store's brands. Their motion and the Hero's background video: cms-motion.spec.ts.
+      await expect(
+        block("brand-strip")
+          .getByRole("list", { name: en.blocks.brandStrip.list })
+          .getByRole("link"),
+      ).toHaveText(["Northlane", "Atelier Vale", "Common Thread"]);
+
+      const tiles = block("category-tiles");
+      await expect(tiles.getByRole("link")).toHaveText(["E2E product types", "E2E paging"]);
+      await expect(tiles.getByRole("link").first()).toHaveAttribute("href", "/e2e/types");
+
+      // The deleted product drops out; the others keep the block's order, with Magento's prices.
+      const carousel = block("product-carousel");
+      await expect(carousel.locator('[data-slot="product-card"]')).toHaveCount(3);
+      expect(
+        await carousel
+          .locator('[data-slot="product-card"]')
+          .evaluateAll((cards) => cards.map((card) => card.getAttribute("data-sku"))),
+      ).toEqual(["E2E-SIMPLE", "E2E-CONFIG", "E2E-BUNDLE"]);
+      await expect(carousel).not.toContainText("A product that was deleted");
+      await expect(carousel.locator('[data-slot="product-card"]').first()).toContainText(
+        /\$[\d,]+\.\d{2}/,
+      );
+      await expect(
+        carousel.getByRole("link", { name: ACCEPTANCE.carouselViewAll }),
+      ).toHaveAttribute("href", "/e2e/types");
+
+      await expect(block("banner")).toHaveAttribute("data-tone", "signal");
+      await expect(
+        block("banner").getByRole("link", { name: ACCEPTANCE.bannerAction }),
+      ).toHaveAttribute("href", "/e2e/paging");
+      await expect(
+        block("media-text").getByRole("link", { name: ACCEPTANCE.mediaTextAction }),
+      ).toHaveAttribute("href", "/e2e-cms");
+
+      // The paging category's four dearest products, dearest first.
+      const categoryGrid = block("product-grid").filter({
+        hasText: ACCEPTANCE.categoryGridHeading,
+      });
+      const skus = await categoryGrid
+        .locator('[data-slot="product-card"]')
+        .evaluateAll((cards) => cards.map((card) => card.getAttribute("data-sku") ?? ""));
+      expect(skus).toHaveLength(4);
+      for (const sku of skus) expect(sku).toMatch(/^E2E-PAGE-\d{2}$/);
+      expect([...skus].sort().reverse()).toEqual(skus);
+
+      const productGrid = block("product-grid").filter({ hasText: ACCEPTANCE.productGridHeading });
+      await expect(productGrid.locator('[data-slot="product-card"]')).toHaveCount(2);
+
+      // Rich text through the sanitiser: the heading kept, the script dropped and never run.
+      const richText = block("rich-text").first();
+      await expect(richText.getByRole("heading", { level: 2 })).toHaveText(
+        ACCEPTANCE.richTextHeading,
+      );
+      await expect(richText.locator("script")).toHaveCount(0);
+      expect(await page.evaluate(() => "richTextScript" in window)).toBe(false);
+
+      await expect(block("spec-table").getByRole("columnheader")).toHaveText([
+        "Size",
+        "Bust",
+        "Waist",
+      ]);
+      await expect(block("spec-table").getByRole("rowheader")).toHaveText(["XS", "S"]);
+
+      const columns = block("columns");
+      await expect(columns).toHaveAttribute("data-layout", "halves");
+      await expect(columns).toContainText(ACCEPTANCE.columnStart);
+      await expect(columns).toContainText(ACCEPTANCE.columnEnd);
+    });
+
+    test("the first question is open and the questions open and close by keyboard", async ({
+      page,
+    }) => {
+      await page.goto(PAGE);
+      const faq = page.locator('[data-block="faq"]');
+      const question = faq.getByRole("button", { name: ACCEPTANCE.faqQuestion });
+      // The first is open, as the CmsPage boards draw it (D-108).
+      await expect(question).toHaveAttribute("aria-expanded", "true");
+      await expect(faq.getByText(ACCEPTANCE.faqAnswer)).toBeVisible();
+      // The accordion answers once its block has hydrated: its code is its own chunk (#277).
+      await expect(async () => {
+        if ((await question.getAttribute("aria-expanded")) === "true") {
+          await question.focus();
+          await page.keyboard.press("Enter");
+        }
+        await expect(question).toHaveAttribute("aria-expanded", "false", { timeout: 500 });
+      }).toPass();
+      await expect(faq.getByText(ACCEPTANCE.faqAnswer)).toBeHidden();
+      await page.keyboard.press("Space");
+      await expect(question).toHaveAttribute("aria-expanded", "true");
+      await expect(faq.getByText(ACCEPTANCE.faqAnswer)).toBeVisible();
+    });
+
+    test("a closed answer is shown when the browser finds its text", async ({ page }) => {
+      // A text fragment reveals a closed answer (hidden="until-found") by the same rule as
+      // find-in-page, which a test cannot drive directly.
+      await page.goto(`${PAGE}#:~:text=${encodeURIComponent("until it ships")}`);
+      await expect(
+        page.locator('[data-block="faq"]').getByText("Yes, until it ships."),
+      ).toBeVisible();
+    });
+
+    test("the video loads nothing from its host until played", async ({ page }) => {
+      const hosts: string[] = [];
+      page.on("request", (sent) => {
+        const url = new URL(sent.url());
+        if (/youtube|vimeo|ytimg/.test(url.hostname)) hosts.push(url.hostname);
+      });
+      // The player is not loaded in the test: only its address is checked.
+      await page.route(/youtube-nocookie\.com/, (route) => route.abort());
+      await page.goto(PAGE);
+      const video = page.locator('[data-block="video"]');
+      await expect(video.locator("iframe")).toHaveCount(0);
+      expect(hosts).toEqual([]);
+      // The button answers once its block has hydrated: its code is its own chunk (#277), which
+      // hydrates a moment after the page's.
+      await expect(async () => {
+        // Click only while there is no player: a click that took effect is not repeated.
+        if ((await video.locator("iframe").count()) === 0) {
+          await video
+            .getByRole("button", { name: `Play video: ${ACCEPTANCE.videoTitle}` })
+            .click({ timeout: 500 });
+        }
+        await expect(video.locator("iframe")).toHaveCount(1, { timeout: 500 });
+      }).toPass();
+      await expect(video.locator("iframe")).toHaveAttribute(
+        "src",
+        "https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ?autoplay=1&rel=0",
+      );
+      await expect(video.locator("iframe")).toHaveAttribute("title", ACCEPTANCE.videoTitle);
+    });
+
+    test("the carousel's buttons scroll it sideways", async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.goto(PAGE);
+      const carousel = page.locator('[data-block="product-carousel"]');
+      const list = carousel.getByRole("list", { name: ACCEPTANCE.carouselHeading });
+      await expect(list).toHaveJSProperty("scrollLeft", 0);
+      await carousel.getByRole("button", { name: en.blocks.productCarousel.next }).click();
+      await expect.poll(() => list.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+    });
+  });
+}

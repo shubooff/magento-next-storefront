@@ -1,0 +1,23 @@
+{
+  "operationName": "CategoriesByUid",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "uids": ["MzM="]
+  },
+  "documentHash": "595459b85f925caf",
+  "response": {
+    "data": {
+      "categories": {
+        "items": [
+          {
+            "uid": "MzM=",
+            "name": "The Linen Edit",
+            "url_path": "collections/the-linen-edit",
+            "image": null
+          }
+        ]
+      }
+    }
+  }
+}

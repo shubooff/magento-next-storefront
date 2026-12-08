@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "e2e-soldout"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "SimpleProduct",
+        "type": "PRODUCT",
+        "relative_url": "e2e-soldout",
+        "redirect_code": 0,
+        "uid": "OTI2",
+        "sku": "E2E-SOLDOUT",
+        "url_key": "e2e-soldout"
+      }
+    }
+  }
+}

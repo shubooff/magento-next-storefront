@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <shubo_e2efixtures>
+            <control>
+                <!-- E2E_CONTROL_TOKEN, written to env.php by cli/setup. Empty: every control route answers 404. -->
+                <token backend_model="Magento\Config\Model\Config\Backend\Encrypted"/>
+            </control>
+        </shubo_e2efixtures>
+    </default>
+</config>

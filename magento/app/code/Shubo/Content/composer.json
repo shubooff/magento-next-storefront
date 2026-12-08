@@ -1,0 +1,22 @@
+{
+    "name": "shubo/module-content",
+    "description": "Shubo_Content: block trees for CMS pages and blocks, with drafts, publishing, revisions and the editor's REST routes.",
+    "type": "magento2-module",
+    "license": "proprietary",
+    "require": {
+        "php": "~8.3.0 || ~8.4.0 || ~8.5.0",
+        "ext-json": "*",
+        "magento/framework": "*",
+        "magento/module-authorization": "*",
+        "magento/module-cms": "*",
+        "magento/module-cron": "*",
+        "magento/module-user": "*",
+        "magento/module-webapi": "*"
+    },
+    "autoload": {
+        "files": ["registration.php"],
+        "psr-4": {
+            "Shubo\\Content\\": ""
+        }
+    }
+}

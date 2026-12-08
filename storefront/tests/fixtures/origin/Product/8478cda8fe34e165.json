@@ -1,0 +1,479 @@
+{
+  "operationName": "Product",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "urlKey": "strappy-sandals"
+  },
+  "documentHash": "9f31e2e399a33f45",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "OTIx",
+            "sku": "W-SHO-04",
+            "name": "Strappy Sandals",
+            "url_key": "strappy-sandals",
+            "image": {
+              "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-04-sand-front-db23d2a7_6.jpg",
+              "label": "Strappy Sandals"
+            },
+            "media_gallery": [
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-04-sand-front-db23d2a7_6.jpg",
+                "label": "Strappy Sandals, sand, front view",
+                "position": 1,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-04-sand-back-8b9d9b2f_6.png",
+                "label": "Strappy Sandals, sand, back view",
+                "position": 2,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-04-sand-detail-2f49560c_6.png",
+                "label": "Strappy Sandals, sand, close-up of the fabric",
+                "position": 3,
+                "disabled": false
+              },
+              {
+                "__typename": "ProductImage",
+                "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-04-black-front-e5415070_6.jpg",
+                "label": "Strappy Sandals, black, front view",
+                "position": 4,
+                "disabled": false
+              }
+            ],
+            "description": {
+              "html": "<p>The Strappy Sandals by Atelier Vale, made in leather with a comfortable fit. Designed to be worn often and kept for years.</p><ul><li>Leather</li><li>Designed in-house</li><li>Fictional demo product</li></ul>"
+            },
+            "short_description": {
+              "html": "Strappy Sandals in leather."
+            },
+            "meta_title": "Strappy Sandals",
+            "meta_description": "Strappy Sandals in leather.",
+            "stock_status": "IN_STOCK",
+            "content_block": null,
+            "categories": [
+              {
+                "uid": "Mw==",
+                "name": "Women",
+                "url_path": "women",
+                "level": 2,
+                "breadcrumbs": null
+              },
+              {
+                "uid": "MTE=",
+                "name": "Shoes",
+                "url_path": "women/shoes",
+                "level": 3,
+                "breadcrumbs": [
+                  {
+                    "category_uid": "Mw==",
+                    "category_name": "Women",
+                    "category_url_path": "women"
+                  }
+                ]
+              },
+              {
+                "uid": "MzA=",
+                "name": "New In",
+                "url_path": "new-in",
+                "level": 2,
+                "breadcrumbs": null
+              }
+            ],
+            "custom_attributesV2": {
+              "items": [
+                {
+                  "code": "brand",
+                  "selected_options": [
+                    {
+                      "label": "Atelier Vale"
+                    }
+                  ]
+                },
+                {
+                  "code": "material",
+                  "selected_options": [
+                    {
+                      "label": "Leather"
+                    }
+                  ]
+                },
+                {
+                  "code": "season",
+                  "selected_options": [
+                    {
+                      "label": "Summer"
+                    }
+                  ]
+                },
+                {
+                  "code": "sustainable",
+                  "value": "0"
+                },
+                {
+                  "code": "care",
+                  "value": "Wipe clean. Use a leather conditioner."
+                }
+              ]
+            },
+            "configurable_options": [
+              {
+                "attribute_code": "color",
+                "label": "Colour",
+                "position": 1,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "label": "Black",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#1C1C1C"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzc=",
+                    "label": "Sand",
+                    "swatch_data": {
+                      "__typename": "ColorSwatchData",
+                      "value": "#D8C3A0"
+                    }
+                  }
+                ]
+              },
+              {
+                "attribute_code": "shoe_size",
+                "label": "Shoe size (EU)",
+                "position": 0,
+                "values": [
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zNg==",
+                    "label": "36",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "36"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zNw==",
+                    "label": "37",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "37"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zOA==",
+                    "label": "38",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "38"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zOQ==",
+                    "label": "39",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "39"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80MA==",
+                    "label": "40",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "40"
+                    }
+                  },
+                  {
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80MQ==",
+                    "label": "41",
+                    "swatch_data": {
+                      "__typename": "TextSwatchData",
+                      "value": "41"
+                    }
+                  }
+                ]
+              }
+            ],
+            "variants": [
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzc=",
+                    "value_index": 7
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zNg==",
+                    "value_index": 36
+                  }
+                ],
+                "product": {
+                  "uid": "OTA5",
+                  "sku": "W-SHO-04-SAND-36",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-04-sand-front-db23d2a7.jpg",
+                    "label": "Strappy Sandals, sand, front view"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzc=",
+                    "value_index": 7
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zNw==",
+                    "value_index": 37
+                  }
+                ],
+                "product": {
+                  "uid": "OTEw",
+                  "sku": "W-SHO-04-SAND-37",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-04-sand-front-db23d2a7_1.jpg",
+                    "label": "Strappy Sandals - Sand / 37"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzc=",
+                    "value_index": 7
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zOA==",
+                    "value_index": 38
+                  }
+                ],
+                "product": {
+                  "uid": "OTEx",
+                  "sku": "W-SHO-04-SAND-38",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-04-sand-front-db23d2a7_2.jpg",
+                    "label": "Strappy Sandals - Sand / 38"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzc=",
+                    "value_index": 7
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zOQ==",
+                    "value_index": 39
+                  }
+                ],
+                "product": {
+                  "uid": "OTEy",
+                  "sku": "W-SHO-04-SAND-39",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-04-sand-front-db23d2a7_3.jpg",
+                    "label": "Strappy Sandals - Sand / 39"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzc=",
+                    "value_index": 7
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80MA==",
+                    "value_index": 40
+                  }
+                ],
+                "product": {
+                  "uid": "OTEz",
+                  "sku": "W-SHO-04-SAND-40",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-04-sand-front-db23d2a7_4.jpg",
+                    "label": "Strappy Sandals - Sand / 40"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzc=",
+                    "value_index": 7
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80MQ==",
+                    "value_index": 41
+                  }
+                ],
+                "product": {
+                  "uid": "OTE0",
+                  "sku": "W-SHO-04-SAND-41",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-04-sand-front-db23d2a7_5.jpg",
+                    "label": "Strappy Sandals - Sand / 41"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zNg==",
+                    "value_index": 36
+                  }
+                ],
+                "product": {
+                  "uid": "OTE1",
+                  "sku": "W-SHO-04-BLACK-36",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-04-black-front-e5415070.jpg",
+                    "label": "Strappy Sandals, black, front view"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zNw==",
+                    "value_index": 37
+                  }
+                ],
+                "product": {
+                  "uid": "OTE2",
+                  "sku": "W-SHO-04-BLACK-37",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-04-black-front-e5415070_1.jpg",
+                    "label": "Strappy Sandals - Black / 37"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zOA==",
+                    "value_index": 38
+                  }
+                ],
+                "product": {
+                  "uid": "OTE3",
+                  "sku": "W-SHO-04-BLACK-38",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-04-black-front-e5415070_2.jpg",
+                    "label": "Strappy Sandals - Black / 38"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zOQ==",
+                    "value_index": 39
+                  }
+                ],
+                "product": {
+                  "uid": "OTE4",
+                  "sku": "W-SHO-04-BLACK-39",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-04-black-front-e5415070_3.jpg",
+                    "label": "Strappy Sandals - Black / 39"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80MA==",
+                    "value_index": 40
+                  }
+                ],
+                "product": {
+                  "uid": "OTE5",
+                  "sku": "W-SHO-04-BLACK-40",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-04-black-front-e5415070_4.jpg",
+                    "label": "Strappy Sandals - Black / 40"
+                  }
+                }
+              },
+              {
+                "attributes": [
+                  {
+                    "code": "color",
+                    "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                    "value_index": 4
+                  },
+                  {
+                    "code": "shoe_size",
+                    "uid": "Y29uZmlndXJhYmxlLzEzOC80MQ==",
+                    "value_index": 41
+                  }
+                ],
+                "product": {
+                  "uid": "OTIw",
+                  "sku": "W-SHO-04-BLACK-41",
+                  "image": {
+                    "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-04-black-front-e5415070_5.jpg",
+                    "label": "Strappy Sandals - Black / 41"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "operationName": "CmsPage",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "identifier": "privacy-policy"
+  },
+  "documentHash": "05a8ffd4930b118c",
+  "response": {
+    "data": {
+      "cmsPage": {
+        "page_id": 7,
+        "identifier": "privacy-policy",
+        "title": "Privacy policy",
+        "meta_title": null,
+        "content_heading": "",
+        "meta_description": null,
+        "blocks_json": "{\"root\":{\"props\":{}},\"content\":[{\"type\":\"RichText\",\"props\":{\"id\":\"privacy-policy-text\",\"body\":\"<h2>Privacy policy</h2><p>This is a demonstration shop. It stores only what an order needs and shares nothing with third parties.</p>\"}}]}",
+        "blocks_version": 1
+      }
+    }
+  }
+}

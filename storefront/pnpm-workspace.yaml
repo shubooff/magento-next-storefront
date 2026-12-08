@@ -1,0 +1,6 @@
+allowBuilds:
+  sharp: false
+  unrs-resolver: false
+# Puck's core depends on `@puckeditor/cli: "latest"`, which is a canary tag (spec 04, section 6; D-040).
+overrides:
+  "@puckeditor/cli": 0.25.0-canary.8b6e0f33

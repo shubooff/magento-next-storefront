@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "linen-wrap-dress"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "ConfigurableProduct",
+        "type": "PRODUCT",
+        "relative_url": "linen-wrap-dress",
+        "redirect_code": 0,
+        "uid": "MzU3",
+        "sku": "W-DRS-01",
+        "url_key": "linen-wrap-dress"
+      }
+    }
+  }
+}

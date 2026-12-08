@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Account overview</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="nl-tokens.css">
+<link rel="stylesheet" href="ds/northloom/components/bundle.css">
+<script src="ds/northloom/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400..700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wf {{notesClass}}" data-theme="{{theme}}" style="width: 100%; min-height: 100%; background: var(--background); color: var(--foreground);">
+<dc-import name="Header" notes="{{notes}}" hint-size="100%,100px"></dc-import>
+<main class="wf-page" style="display: flex; flex-direction: column; gap: 24px; padding-block: 32px 64px;">
+<div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between;">
+<h1 class="heading h-page" style="margin: 0; font-size: 44px; line-height: 48px;">Hello, Anna</h1>
+<a href="#" class="wf-link">Sign out</a>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: flex-start;">
+<nav class="narrow" aria-label="Account" style="flex: 1 1 100%; min-width: 0;">
+<details style="border-block: 1px solid var(--border);">
+<summary style="display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 12px; cursor: pointer; list-style: none;">
+<span class="wf-muted" style="font-size: 12px; line-height: 16px;">Account menu</span>
+<span style="font-weight: 600;">Overview</span>
+<x-import component-from-global-scope="NorthLoom.Icon" name="chevron-down" style="margin-left: auto;"></x-import>
+</summary>
+<ul class="wf-list" style="display: flex; flex-direction: column; border-top: 1px solid var(--border);">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="7">
+<li><a href="#" aria-current="{{n.current}}" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px; border-bottom: 1px solid var(--border); text-decoration: none; color: inherit; {{n.style}}">{{n.label}}<x-import component-from-global-scope="NorthLoom.Icon" name="chevron-right"></x-import></a></li>
+</sc-for>
+</ul>
+</details>
+<span class="wf-tag" style="margin-top: 8px;">Full width, collapsed by default; the summary names the current page</span>
+</nav>
+<nav class="wide" aria-label="Account" style="flex: 0 1 240px; min-width: 0; width: 100%;">
+<ul class="wf-list" style="display: flex; flex-direction: column; gap: 2px; border-top: 1px solid var(--border);">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="7">
+<li><a href="#" aria-current="{{n.current}}" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border); text-decoration: none; color: inherit; {{n.style}}">{{n.label}}<x-import component-from-global-scope="NorthLoom.Icon" name="chevron-right"></x-import></a></li>
+</sc-for>
+</ul>
+</nav>
+
+<div style="flex: 1 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 32px;">
+<section aria-labelledby="orders-title" style="display: flex; flex-direction: column; gap: 12px;">
+<div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between;">
+<h2 id="orders-title" class="heading" style="margin: 0; font-size: 24px; line-height: 30px;">Recent orders</h2>
+<a href="#" class="wf-link">All orders</a>
+</div>
+<ul class="wf-list" style="border-top: 1px solid var(--border);">
+<sc-for list="{{orders}}" as="o" hint-placeholder-count="2">
+<li style="display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; padding-block: 16px; border-bottom: 1px solid var(--border);">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 140px;"><a href="#" class="figure" style="font-weight: 500;">{{o.number}}</a><span class="wf-muted" style="font-size: 12px; line-height: 16px;">{{o.date}}</span></div>
+<div style="display: flex; gap: 6px;">
+<sc-for list="{{o.thumbs}}" as="t" hint-placeholder-count="2"><span class="wf-img" style="display: block; width: 40px; aspect-ratio: 4 / 5;"></span></sc-for>
+</div>
+<x-import component-from-global-scope="NorthLoom.Badge" variant="{{o.variant}}" icon="{{o.icon}}">{{o.status}}</x-import>
+<div style="flex: 1 1 160px; min-width: 0; font-size: 13px; line-height: 18px; color: var(--muted-foreground);">{{o.track}}</div>
+<span class="figure" style="font-weight: 500;">{{o.total}}</span>
+<x-import component-from-global-scope="NorthLoom.Button" variant="outline" size="sm">{{o.action}}</x-import>
+</li>
+</sc-for>
+</ul>
+<span class="wf-tag">customer { orders } with shipments and tracking; Reorder through reorderItems (P4-4)</span>
+</section>
+
+<section aria-labelledby="addr-title" style="display: flex; flex-direction: column; gap: 12px;">
+<div style="display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between;">
+<h2 id="addr-title" class="heading" style="margin: 0; font-size: 24px; line-height: 30px;">Addresses</h2>
+<a href="#" class="wf-link">Manage addresses</a>
+</div>
+<div class="cols-2" style="gap: 16px;">
+<sc-for list="{{addresses}}" as="a" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 16px; border: 1px solid var(--border); background: var(--card);">
+<p style="margin: 0; font-weight: 600;">{{a.title}}</p>
+<p class="wf-muted" style="margin: 0; white-space: pre-line;">{{a.text}}</p>
+<a href="#" class="wf-link" style="font-size: 13px;">Edit</a>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section aria-labelledby="prof-title" class="cols-2" style="gap: 16px;">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 16px; border: 1px solid var(--border);">
+<h2 id="prof-title" style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 600;">Profile</h2>
+<p class="wf-muted" style="margin: 0;">Anna Berg<br>anna.berg@example.com</p>
+<div style="display: flex; gap: 16px;"><a href="#" class="wf-link" style="font-size: 13px;">Edit profile</a><a href="#" class="wf-link" style="font-size: 13px;">Change password</a></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--border);">
+<h2 style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 600;">Newsletter</h2>
+<x-import component-from-global-scope="NorthLoom.Switch" id="nl-sub" label="Email me about new arrivals and offers" default-checked="{{yes}}"></x-import>
+</div>
+</section>
+</div>
+</div>
+</main>
+<dc-import name="Footer" notes="{{notes}}" hint-size="100%,400px"></dc-import>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"notes":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":1350}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const notes = this.props.notes ?? true;
+    const ink = 'background: var(--foreground); color: var(--background); font-weight: 500;';
+    return {
+      theme: this.props.theme ?? 'light', notes, notesClass: notes ? '' : 'wf-hide-notes', yes: true,
+      nav: [['Overview', true], ['Orders'], ['Addresses'], ['Profile and password'], ['Saved cards'], ['Wishlist'], ['Newsletter']]
+        .map((n) => ({ label: n[0], current: n[1] ? 'page' : undefined, style: n[1] ? ink : '' })),
+      orders: [
+        { number: '[000000031]', date: '[12 Nov 2026]', thumbs: [1, 2], status: 'Shipped', variant: 'success', icon: 'circle-check', track: 'Tracking [1Z 999 AA1 01 2345 6784]', total: '[$198.00]', action: 'Reorder' },
+        { number: '[000000027]', date: '[3 Oct 2026]', thumbs: [1], status: 'Refunded', variant: 'outline', icon: 'info', track: '', total: '[$89.00]', action: 'View' }
+      ],
+      addresses: [
+        { title: 'Default shipping address', text: 'Anna Berg\n24 Harbour Street\nPortland, OR 97204\nUnited States' },
+        { title: 'Default billing address', text: 'Anna Berg\n[Second address]\n[City, State ZIP]\nUnited States' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

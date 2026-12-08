@@ -1,0 +1,5 @@
+{
+  "files": { "page.tsx": "app/[store]/(build-fixture)/search-params-outside-suspense/page.tsx" },
+  "route": "/[store]/search-params-outside-suspense",
+  "error": "uncached or runtime data"
+}

@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "satin-slip-skirt"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "ConfigurableProduct",
+        "type": "PRODUCT",
+        "relative_url": "satin-slip-skirt",
+        "redirect_code": 0,
+        "uid": "ODQx",
+        "sku": "W-SKT-01",
+        "url_key": "satin-slip-skirt"
+      }
+    }
+  }
+}

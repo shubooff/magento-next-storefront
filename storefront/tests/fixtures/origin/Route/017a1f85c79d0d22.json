@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "pleated-midi-dress"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "ConfigurableProduct",
+        "type": "PRODUCT",
+        "relative_url": "pleated-midi-dress",
+        "redirect_code": 0,
+        "uid": "NDQw",
+        "sku": "W-DRS-09",
+        "url_key": "pleated-midi-dress"
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<!-- "Edit visually" (spec 04, section 3.5) and, on a new block, "Save and edit visually" (section 3.6); the fields the storefront does not read are hidden by Plugin/Adminhtml/VisualContentField.php. -->
+<form xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    <settings>
+        <buttons>
+            <button name="shubo_edit_visually" class="Shubo\Content\Block\Adminhtml\EditVisuallyBlockButton"/>
+            <button name="shubo_convert_to_visual" class="Shubo\Content\Block\Adminhtml\ConvertToVisualBlockButton"/>
+            <button name="shubo_save_edit_visually" class="Shubo\Content\Block\Adminhtml\SaveAndEditVisuallyBlockButton"/>
+        </buttons>
+    </settings>
+</form>

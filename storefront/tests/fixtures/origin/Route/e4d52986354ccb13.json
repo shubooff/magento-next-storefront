@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "chore-jacket-sewing-pattern"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "DownloadableProduct",
+        "type": "PRODUCT",
+        "relative_url": "chore-jacket-sewing-pattern",
+        "redirect_code": 0,
+        "uid": "MTQ=",
+        "sku": "STU-PAT-02",
+        "url_key": "chore-jacket-sewing-pattern"
+      }
+    }
+  }
+}

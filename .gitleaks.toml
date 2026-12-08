@@ -1,0 +1,12 @@
+# The secret scan's configuration (spec 08 check 1, #258): gitleaks' default rules, plus the one
+# path whose values look like keys and are not. Run it with `corepack pnpm check:secrets` in
+# storefront/ (scripts/secret-scan.mjs). Single findings in the history that are test constants are
+# listed by fingerprint in .gitleaksignore; `gitleaks:allow` comments are not honoured, so these two
+# files are the whole allowlist. Keep both small, and say why for every entry.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "sha256 of every pinned design artifact file, keyed by file name (scripts/design-source.mjs)"
+paths = ['''^storefront/design/source/source\.json$''']

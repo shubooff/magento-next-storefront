@@ -1,0 +1,78 @@
+{
+  "operationName": "Product",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "urlKey": "e2e-virtual"
+  },
+  "documentHash": "9f31e2e399a33f45",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "VirtualProduct",
+            "uid": "OTI3",
+            "sku": "E2E-VIRTUAL",
+            "name": "E2E Virtual",
+            "url_key": "e2e-virtual",
+            "image": {
+              "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/image.jpg",
+              "label": "E2E Virtual"
+            },
+            "media_gallery": [],
+            "description": {
+              "html": "<p>E2E Virtual is browser-test data (Shubo_E2eFixtures).</p>"
+            },
+            "short_description": {
+              "html": "E2E Virtual is browser-test data."
+            },
+            "meta_title": null,
+            "meta_description": null,
+            "stock_status": "IN_STOCK",
+            "content_block": {
+              "block_id": 6,
+              "identifier": "e2e-product-block",
+              "blocks_json": "{\"root\":{\"props\":{}},\"content\":[{\"type\":\"MediaText\",\"props\":{\"id\":\"e2e-product-content\",\"image\":null,\"imagePosition\":\"start\",\"heading\":\"E2E product content block\",\"text\":\"Written in the editor for E2E Virtual.\",\"action\":{\"label\":\"\",\"link\":null}}}]}",
+              "blocks_version": 1
+            },
+            "categories": [
+              {
+                "uid": "MzY=",
+                "name": "E2E fixtures",
+                "url_path": "e2e",
+                "level": 2,
+                "breadcrumbs": null
+              },
+              {
+                "uid": "Mzc=",
+                "name": "E2E product types",
+                "url_path": "e2e/types",
+                "level": 3,
+                "breadcrumbs": [
+                  {
+                    "category_uid": "MzY=",
+                    "category_name": "E2E fixtures",
+                    "category_url_path": "e2e"
+                  }
+                ]
+              }
+            ],
+            "custom_attributesV2": {
+              "items": [
+                {
+                  "code": "format",
+                  "selected_options": [
+                    {
+                      "label": "Appointment"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

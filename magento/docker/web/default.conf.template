@@ -1,0 +1,27 @@
+upstream fastcgi_backend {
+    server php:9000;
+}
+
+# Behind Varnish. Reached only through edge (which checks the origin secret).
+server {
+    listen 8080;
+    server_name _;
+    # The editor's image upload (spec 04, section 3.5) sends a file of up to 4 MB as base64 in JSON, about
+    # 5.4 MB; nginx's default is 1 MB. PHP's post_max_size is 8 MB.
+    client_max_body_size 8m;
+    set $MAGE_ROOT /var/www/html;
+    include /var/www/html/nginx.conf.sample;
+}
+
+# The admin listener, published directly on the host and bypassing edge and Varnish.
+# It never serves the APIs (GraphQL, REST, SOAP), which must always pass the secret check.
+# (nginx.conf.sample's error_page turns the 403 into Magento's 404 page.)
+server {
+    listen 8081;
+    server_name _;
+    set $MAGE_ROOT /var/www/html;
+    if ($uri ~* "^/(index\.php/)?(graphql|rest|soap)(/|$)") {
+        return 403;
+    }
+    include /var/www/html/nginx.conf.sample;
+}

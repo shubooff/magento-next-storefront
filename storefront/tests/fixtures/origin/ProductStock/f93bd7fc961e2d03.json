@@ -1,0 +1,114 @@
+{
+  "operationName": "ProductStock",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "W-BND-01"
+  },
+  "documentHash": "4ab7c3b9ce44f6a1",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "BundleProduct",
+            "uid": "OTI0",
+            "sku": "W-BND-01",
+            "stock_status": "IN_STOCK",
+            "only_x_left_in_stock": null,
+            "items": [
+              {
+                "options": [
+                  {
+                    "product": {
+                      "uid": "MQ==",
+                      "sku": "ACC-BAG-01",
+                      "stock_status": "IN_STOCK",
+                      "only_x_left_in_stock": null
+                    }
+                  },
+                  {
+                    "product": {
+                      "uid": "Mg==",
+                      "sku": "ACC-BAG-02",
+                      "stock_status": "IN_STOCK",
+                      "only_x_left_in_stock": null
+                    }
+                  },
+                  {
+                    "product": {
+                      "uid": "Mw==",
+                      "sku": "ACC-BAG-03",
+                      "stock_status": "IN_STOCK",
+                      "only_x_left_in_stock": 3
+                    }
+                  }
+                ]
+              },
+              {
+                "options": [
+                  {
+                    "product": {
+                      "uid": "OQ==",
+                      "sku": "CMP-TEE-WHT",
+                      "stock_status": "IN_STOCK",
+                      "only_x_left_in_stock": null
+                    }
+                  },
+                  {
+                    "product": {
+                      "uid": "MTA=",
+                      "sku": "CMP-TEE-BLK",
+                      "stock_status": "IN_STOCK",
+                      "only_x_left_in_stock": null
+                    }
+                  }
+                ]
+              },
+              {
+                "options": [
+                  {
+                    "product": {
+                      "uid": "NA==",
+                      "sku": "ACC-SCK-01",
+                      "stock_status": "IN_STOCK",
+                      "only_x_left_in_stock": null
+                    }
+                  },
+                  {
+                    "product": {
+                      "uid": "NQ==",
+                      "sku": "ACC-SCK-02",
+                      "stock_status": "IN_STOCK",
+                      "only_x_left_in_stock": null
+                    }
+                  }
+                ]
+              },
+              {
+                "options": [
+                  {
+                    "product": {
+                      "uid": "Nw==",
+                      "sku": "ACC-JWL-01",
+                      "stock_status": "OUT_OF_STOCK",
+                      "only_x_left_in_stock": null
+                    }
+                  },
+                  {
+                    "product": {
+                      "uid": "OA==",
+                      "sku": "ACC-JWL-02",
+                      "stock_status": "IN_STOCK",
+                      "only_x_left_in_stock": 4
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

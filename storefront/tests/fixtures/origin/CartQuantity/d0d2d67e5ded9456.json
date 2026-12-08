@@ -1,0 +1,19 @@
+{
+  "operationName": "CartQuantity",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "cartId": "Gu9xWYij7ruVls9Yx8sH9RXbuYpweRxJ"
+  },
+  "documentHash": "d1f3d2cea23e2c60",
+  "response": {
+    "data": {
+      "cart": {
+        "total_quantity": 0,
+        "itemsV2": {
+          "total_count": 0
+        }
+      }
+    }
+  }
+}

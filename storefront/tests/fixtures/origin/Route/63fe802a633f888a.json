@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "sock-trio"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "GroupedProduct",
+        "type": "PRODUCT",
+        "relative_url": "sock-trio",
+        "redirect_code": 0,
+        "uid": "OTIy",
+        "sku": "ACC-SCK-SET",
+        "url_key": "sock-trio"
+      }
+    }
+  }
+}

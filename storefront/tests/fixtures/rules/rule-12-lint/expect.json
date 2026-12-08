@@ -1,0 +1,1 @@
+{ "tool": "lint", "rule": 12, "files": ["lib/cart/browser.ts"] }

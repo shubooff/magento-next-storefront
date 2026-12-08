@@ -1,0 +1,90 @@
+{
+  "operationName": "ProductAttributeMetadata",
+  "store": "default",
+  "currency": "USD",
+  "variables": {},
+  "documentHash": "b693bd6d111b4c8f",
+  "response": {
+    "data": {
+      "attributesList": {
+        "items": [
+          {
+            "code": "color",
+            "label": "Colour",
+            "frontend_input": "SELECT"
+          },
+          {
+            "code": "size",
+            "label": "Size",
+            "frontend_input": "SELECT"
+          },
+          {
+            "code": "shoe_size",
+            "label": "Shoe size (EU)",
+            "frontend_input": "SELECT"
+          },
+          {
+            "code": "waist",
+            "label": "Waist",
+            "frontend_input": "SELECT"
+          },
+          {
+            "code": "length",
+            "label": "Length",
+            "frontend_input": "SELECT"
+          },
+          {
+            "code": "brand",
+            "label": "Brand",
+            "frontend_input": "SELECT"
+          },
+          {
+            "code": "material",
+            "label": "Material",
+            "frontend_input": "MULTISELECT"
+          },
+          {
+            "code": "season",
+            "label": "Season",
+            "frontend_input": "MULTISELECT"
+          },
+          {
+            "code": "fit",
+            "label": "Fit",
+            "frontend_input": "SELECT"
+          },
+          {
+            "code": "pattern",
+            "label": "Pattern",
+            "frontend_input": "SELECT"
+          },
+          {
+            "code": "sleeve_length",
+            "label": "Sleeve length",
+            "frontend_input": "SELECT"
+          },
+          {
+            "code": "neckline",
+            "label": "Neckline",
+            "frontend_input": "SELECT"
+          },
+          {
+            "code": "sustainable",
+            "label": "Sustainable",
+            "frontend_input": "BOOLEAN"
+          },
+          {
+            "code": "care",
+            "label": "Care",
+            "frontend_input": "TEXT"
+          },
+          {
+            "code": "format",
+            "label": "Format",
+            "frontend_input": "SELECT"
+          }
+        ]
+      }
+    }
+  }
+}

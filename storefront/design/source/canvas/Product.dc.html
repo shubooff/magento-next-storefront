@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Product: Linen Wrap Dress</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="nl-tokens.css">
+<link rel="stylesheet" href="ds/northloom/components/bundle.css">
+<script src="ds/northloom/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400..700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wf {{notesClass}}" data-theme="{{theme}}" style="position: relative; width: 100%; min-height: 100%; background: var(--background); color: var(--foreground);">
+<dc-import name="Header" notes="{{notes}}" hint-size="100%,100px"></dc-import>
+<main class="wf-page" style="display: flex; flex-direction: column; gap: 48px; padding-block: 20px 64px;">
+<article style="display: flex; flex-direction: column; gap: 48px;">
+<div class="cols-2" style="gap: 24px 48px; align-items: start;">
+
+<section aria-label="Product images" style="display: flex; flex-direction: column; gap: 8px;">
+<div style="position: relative;">
+<button type="button" aria-label="View images full screen" style="display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in;"><span class="wf-img" style="display: block; aspect-ratio: 4 / 5;"><span class="wf-img-label">{{imageLabel}} · 4:5 · DS-4</span></span></button>
+<span style="position: absolute; top: 12px; right: 12px;"><x-import component-from-global-scope="NorthLoom.Button" variant="outline" size="icon" aria-label="View images full screen" icon="plus"></x-import></span>
+</div>
+<ul class="wf-list" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px;">
+<sc-for list="{{thumbs}}" as="t" hint-placeholder-count="6">
+<li><button type="button" aria-label="{{t.label}}" aria-current="{{t.current}}" style="display: block; width: 100%; padding: 0; border: {{t.border}}; background: none; cursor: pointer; color: var(--foreground);"><span class="wf-img" style="display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 2px; aspect-ratio: 4 / 5;"><sc-if value="{{t.video}}" hint-placeholder-val="{{ false }}"><svg width="{{t.sz}}" height="{{t.sz}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l14 8-14 8z"></path></svg><span class="figure" style="font-size: 11px; line-height: 14px; background: var(--background); padding: 0 3px;">360°</span></sc-if></span></button></li>
+</sc-for>
+</ul>
+<span class="wf-tag">Gallery: the morph target of the card image (view transition). Click opens it full screen. Last item: a 360° video (DS-4)</span>
+</section>
+
+<section aria-label="Buy" style="display: flex; flex-direction: column; gap: 20px; min-width: 0;">
+<x-import component-from-global-scope="NorthLoom.Breadcrumbs" label="Breadcrumb" items="{{crumbs}}"></x-import>
+<header style="display: flex; flex-direction: column; gap: 6px;">
+<p class="wf-muted" style="margin: 0; font-size: 13px; line-height: 18px;">{{brand}}</p>
+<h1 class="heading h-page" style="margin: 0; font-size: 44px; line-height: 48px; overflow-wrap: anywhere;">{{name}}</h1>
+<p class="wf-muted" style="margin: 0; font-size: 12px; line-height: 16px;">SKU <span class="figure">{{sku}}</span></p>
+</header>
+<x-import component-from-global-scope="NorthLoom.Price" price="{{price}}" size="lg"></x-import>
+<p style="margin: 0; max-width: 60ch;">{{short}}</p>
+
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0;">
+<legend style="padding: 0; margin-bottom: 10px; font-weight: 500;">Colour: <span style="font-weight: 400;">{{colourChosen}}</span></legend>
+<div style="display: flex; flex-wrap: wrap; gap: 8px;">
+<sc-for list="{{colours}}" as="c" hint-placeholder-count="3">
+<button type="button" aria-pressed="{{c.pressed}}" aria-label="{{c.aria}}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 12px 4px 6px; border-radius: var(--radius-md); border: {{c.border}}; background: var(--background); color: var(--foreground); font: inherit; cursor: pointer;">
+<span aria-hidden="true" style="width: 26px; height: 26px; border-radius: 9999px; border: 1px solid var(--input); background: {{c.hex}};"></span>{{c.label}}</button>
+</sc-for>
+</div>
+</fieldset>
+
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0;">
+<legend style="padding: 0; margin-bottom: 10px; display: flex; gap: 12px; align-items: baseline; width: 100%;"><span style="font-weight: 500;">Size: <span style="font-weight: 400;">{{sizeChosen}}</span></span><a href="#" class="wf-link" style="margin-left: auto; font-size: 13px;">Size guide</a></legend>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px;">
+<sc-for list="{{sizes}}" as="s" hint-placeholder-count="5">
+<button type="button" aria-pressed="{{s.pressed}}" aria-label="{{s.aria}}" style="{{s.style}}"><span class="figure">{{s.label}}</span><sc-if value="{{s.note}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; line-height: 14px;">{{s.note}}</span></sc-if></button>
+</sc-for>
+</div>
+<p class="wf-muted" style="margin: 0; font-size: 12px; line-height: 16px;">Sold-out sizes stay selectable and say so; a size that does not exist in this colour is not offered (spec 03 §4).</p>
+</fieldset>
+
+<div style="display: flex; flex-direction: column; gap: 12px; padding-top: 16px; border-top: 1px solid var(--border);">
+<div style="display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center;">
+<x-import component-from-global-scope="NorthLoom.StockBadge" status="{{stockStatus}}" label="{{stockLabel}}"></x-import>
+<span class="wf-tag">Stock hole (request-time)</span>
+</div>
+<sc-if value="{{canBuy}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-wrap: wrap; gap: 8px;">
+<x-import component-from-global-scope="NorthLoom.QuantityStepper" label="Quantity" decrease-label="Decrease quantity" increase-label="Increase quantity" default-value="{{one}}" max="{{maxQty}}"></x-import>
+<x-import component-from-global-scope="NorthLoom.Button" size="lg" icon="shopping-bag" style="flex: 1 1 220px;">Add to cart</x-import>
+<x-import component-from-global-scope="NorthLoom.Button" size="lg" variant="outline" icon="heart" aria-label="Add to wishlist" style="width: 44px; padding: 0;"></x-import>
+</div>
+</sc-if>
+<sc-if value="{{soldOut}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px;">
+<x-import component-from-global-scope="NorthLoom.Button" size="lg" disabled="{{yes}}">Sold out</x-import>
+<p class="wf-muted" style="margin: 0;">Every colour and size of this product is sold out.</p>
+<span class="wf-tag">Back-in-stock alert: not specified (open question)</span>
+</div>
+</sc-if>
+<div class="wf-region" style="display: flex; gap: 10px; padding: 12px; align-items: flex-start;">
+<x-import component-from-global-scope="NorthLoom.Icon" name="info"></x-import>
+<div style="display: flex; flex-direction: column; gap: 4px;">
+<p style="margin: 0;">Free shipping on orders over <span class="figure">$100</span>. Ships in 2–3 working days.</p>
+<span class="wf-tag">CMS block · storefront-delivery-note (P3-9)</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+<div class="cols-2" style="gap: 24px 48px; align-items: start;">
+<section style="display: flex; flex-direction: column; gap: 12px;">
+<h2 class="heading" style="margin: 0; font-size: 24px; line-height: 30px;">Description</h2>
+<p style="margin: 0; max-width: 62ch;">{{description}}</p>
+<ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px;">
+<sc-for list="{{bullets}}" as="b" hint-placeholder-count="3"><li>{{b}}</li></sc-for>
+</ul>
+</section>
+<section style="display: flex; flex-direction: column; gap: 12px; min-width: 0;">
+<x-import component-from-global-scope="NorthLoom.SpecTable" caption="Details" rows="{{spec}}"></x-import>
+</section>
+</div>
+
+<section class="wf-region" aria-label="Product content block" style="display: flex; flex-direction: column; gap: 12px; padding: 24px;">
+<span class="wf-tag">Product content block · attribute content_block (P3-9): any CMS blocks, full width</span>
+<div class="cols-2" style="gap: 24px; align-items: center;">
+<div class="wf-img" style="aspect-ratio: 16 / 9;"><span class="wf-img-label">MediaText image · DS-4</span></div>
+<div style="display: flex; flex-direction: column; gap: 8px;">
+<h2 class="heading" style="margin: 0; font-size: 20px; line-height: 28px;">[Block heading]</h2>
+<p class="wf-muted" style="margin: 0;">[Block text, written in the editor. No demo product has a content block yet.]</p>
+</div>
+</div>
+</section>
+</article>
+
+<section aria-labelledby="related-title" style="display: flex; flex-direction: column; gap: 20px;">
+<h2 id="related-title" class="heading" style="margin: 0; font-size: 24px; line-height: 30px;">Related products</h2>
+<div class="nl-cards cols-4">
+<sc-for list="{{related}}" as="c" hint-placeholder-count="4">
+<x-import component-from-global-scope="NorthLoom.ProductCard" name="{{c.name}}" href="#" attributes="{{c.attrs}}" price="{{c.price}}" swatches="{{c.swatches}}" swatches-label="Colours" image-caption="4:5 · DS-4"></x-import>
+</sc-for>
+</div>
+<span class="wf-tag">Rails: related, then "You may also like" (up-sells); a product with none shows no rail</span>
+</section>
+</main>
+<dc-import name="Footer" notes="{{notes}}" hint-size="100%,400px"></dc-import>
+<sc-if value="{{viewer}}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-modal="true" aria-label="Linen Wrap Dress, images" style="position: absolute; top: 0; left: 0; right: 0; height: {{vh}}; display: flex; flex-direction: column; background: var(--background); color: var(--foreground);">
+<div style="display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--border);">
+<span class="figure" style="font-size: 14px;">{{viewerCount}}</span>
+<span class="wf-muted" style="flex: 1; min-width: 0; font-size: 13px; line-height: 18px;">{{viewerCaption}}</span>
+<x-import component-from-global-scope="NorthLoom.Button" variant="ghost" size="icon" icon="x" aria-label="Close full-screen view"></x-import>
+</div>
+<div style="flex: 1; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; padding: 16px;">
+<div class="wf-img" style="height: 100%; max-width: 100%; aspect-ratio: 4 / 5; display: flex; align-items: center; justify-content: center;">
+<sc-if value="{{viewerVideo}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--radius); background: var(--popover); box-shadow: var(--shadow-md);">
+<button type="button" aria-label="Pause video" class="nl-btn nl-btn--ghost nl-btn--size-icon-sm"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 5v14"></path><path d="M16 5v14"></path></svg></button>
+<span style="flex: 1; height: 4px; border-radius: 9999px; background: linear-gradient(90deg, var(--foreground) 40%, var(--border) 40%);" aria-hidden="true"></span>
+<span class="figure wf-muted" style="font-size: 12px;">0:04 / 0:10</span>
+</div>
+<span class="wf-img-label" style="bottom: auto; top: 8px;">360° video · muted, loops · DS-4</span>
+</sc-if>
+<sc-if value="{{viewerImage}}" hint-placeholder-val="{{ true }}"><span class="wf-img-label">Olive, front · full resolution · DS-4</span></sc-if>
+</div>
+<span class="wide" style="position: absolute; left: 24px; top: 50%; translate: 0 -50%;"><x-import component-from-global-scope="NorthLoom.Button" variant="outline" size="icon" icon="chevron-left" aria-label="Previous image"></x-import></span>
+<span class="wide" style="position: absolute; right: 24px; top: 50%; translate: 0 -50%;"><x-import component-from-global-scope="NorthLoom.Button" variant="outline" size="icon" icon="chevron-right" aria-label="Next image"></x-import></span>
+</div>
+<ul class="wf-list" style="display: flex; justify-content: center; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--border); overflow: hidden;">
+<sc-for list="{{viewerThumbs}}" as="t" hint-placeholder-count="6">
+<li style="flex: 0 0 48px;"><button type="button" aria-label="{{t.label}}" aria-current="{{t.current}}" style="display: block; width: 100%; padding: 0; border: {{t.border}}; background: none; color: var(--foreground);"><span class="wf-img" style="display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 5;"><sc-if value="{{t.video}}" hint-placeholder-val="{{ false }}"><svg width="{{t.sz}}" height="{{t.sz}}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l14 8-14 8z"></path></svg></sc-if></span></button></li>
+</sc-for>
+</ul>
+<span class="wf-tag" style="margin: 0 16px 10px;">{{viewerNote}}</span>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"variant":{"editor":"enum","options":["default","soldout","longname"],"default":"default"},"viewer":{"editor":"enum","options":["none","image","video"],"default":"none"},"vh":{"editor":"int","default":900,"min":600,"max":1200,"unit":"px"},"notes":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":3200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const notes = this.props.notes ?? true;
+    const v = this.props.variant ?? 'default';
+    const soldOut = v === 'soldout';
+    const ink = 'var(--foreground)';
+    const base = 'display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-height: 44px; padding: 4px; border-radius: var(--radius-md); font: inherit; cursor: pointer; ';
+    const sizeBtn = (label, state, chosen) => {
+      if (chosen) return { label, pressed: 'true', aria: 'Size ' + label + ', chosen', note: state === 'low' ? 'Only 2 left' : '', style: base + 'background: ' + ink + '; color: var(--background); border: 1px solid ' + ink + ';' };
+      if (state === 'out') return { label, pressed: 'false', aria: 'Size ' + label + ', sold out', note: 'Sold out', style: base + 'background: var(--background); color: var(--muted-foreground); border: 1px dashed var(--input); text-decoration: line-through;' };
+      return { label, pressed: 'false', aria: 'Size ' + label, note: '', style: base + 'background: var(--background); color: var(--foreground); border: 1px solid var(--input);' };
+    };
+    let d;
+    if (soldOut) {
+      d = {
+        name: 'Mohair-blend Cardigan', sku: 'W-KNT-07', brand: 'Atelier Vale', imageLabel: 'Blush, front',
+        crumbs: [{ label: 'Home' }, { label: 'Women' }, { label: 'Clothing' }, { label: 'Knitwear' }, { label: 'Mohair-blend Cardigan' }],
+        price: '$179.00', short: 'Mohair-blend Cardigan in wool.',
+        colourChosen: 'Blush, sold out',
+        colours: [['Blush', '#E8C4C0', true], ['Lilac', '#B9A6D3', false]],
+        sizes: [sizeBtn('XS', 'out'), sizeBtn('S', 'out'), sizeBtn('M', 'out'), sizeBtn('L', 'out'), sizeBtn('XL', 'out')],
+        sizeChosen: 'Choose a size', stockStatus: 'out', stockLabel: 'Sold out',
+        description: 'The Mohair-blend Cardigan by Atelier Vale, made in wool with an oversized fit. Designed to be worn often and kept for years.',
+        spec: [{ label: 'Brand', value: 'Atelier Vale' }, { label: 'Material', value: 'Wool' }, { label: 'Fit', value: 'Oversized' }, { label: 'Season', value: 'Autumn, Winter' }, { label: 'Care', value: 'Hand wash cold. Dry flat.' }]
+      };
+    } else {
+      d = {
+        name: v === 'longname' ? 'Wasserabweisende Übergangsjacke aus recyceltem Polyamid mit abnehmbarer Kapuze und verstellbarem Saum' : 'Linen Wrap Dress',
+        sku: 'W-DRS-01', brand: 'Atelier Vale', imageLabel: 'Olive, front',
+        crumbs: [{ label: 'Home' }, { label: 'Women' }, { label: 'Clothing' }, { label: 'Dresses' }, { label: v === 'longname' ? 'Wasserabweisende Übergangsjacke …' : 'Linen Wrap Dress' }],
+        price: '$129.00', short: 'Linen Wrap Dress in linen.',
+        colourChosen: 'Olive',
+        colours: [['Sand', '#D8C3A0', false], ['Olive', '#6B6B3A', true], ['Black', '#1C1C1C', false]],
+        sizes: [sizeBtn('XS'), sizeBtn('S', 'low', true), sizeBtn('M'), sizeBtn('L'), sizeBtn('XL')],
+        sizeChosen: 'S', stockStatus: 'low', stockLabel: 'Only 2 left',
+        description: 'The Linen Wrap Dress by Atelier Vale, made in linen with a relaxed fit. Designed to be worn often and kept for years.',
+        spec: [{ label: 'Brand', value: 'Atelier Vale' }, { label: 'Material', value: 'Linen' }, { label: 'Fit', value: 'Relaxed' }, { label: 'Season', value: 'Spring, Summer' }, { label: 'Pattern', value: 'Plain' }, { label: 'Sleeve length', value: 'Short' }, { label: 'Neckline', value: 'V-neck' }, { label: 'Sustainable', value: 'Yes' }, { label: 'Care', value: 'Machine wash at 30 °C. Line dry.' }]
+      };
+    }
+    const colours = d.colours.map((c) => ({ label: c[0], hex: c[1], pressed: c[2] ? 'true' : 'false', aria: 'Colour ' + c[0] + (c[2] ? ', chosen' : ''), border: c[2] ? '2px solid ' + ink : '1px solid var(--input)' }));
+    const viewer = this.props.viewer ?? 'none';
+    const mk = (cur, sz) => [0, 1, 2, 3, 4, 5].map((i) => ({ label: i === 5 ? '360° video' : 'Image ' + (i + 1) + ' of 6', video: i === 5, sz, current: i === cur ? 'true' : undefined, border: i === cur ? '2px solid ' + ink : '1px solid var(--border)' }));
+    const thumbs = mk(0, 20);
+    const viewerThumbs = mk(viewer === 'video' ? 5 : 0, 16);
+    const sw = (a) => a.map((n) => ({ name: n[0], colour: n[1] }));
+    return Object.assign(d, {
+      theme: this.props.theme ?? 'light', notes, notesClass: notes ? '' : 'wf-hide-notes',
+      viewer: viewer !== 'none', viewerVideo: viewer === 'video', viewerImage: viewer !== 'video', viewerThumbs,
+      vh: (this.props.vh ?? 900) + 'px',
+      viewerCount: viewer === 'video' ? '6 / 6' : '1 / 6',
+      viewerCaption: viewer === 'video' ? 'Linen Wrap Dress, 360° view' : 'Linen Wrap Dress, olive, front view',
+      viewerNote: viewer === 'video' ? 'Video: muted, no autoplay sound, pause control; a poster image under reduced motion. Magento Open Source stores product video as a YouTube or Vimeo link; a self-hosted 360° file needs a decision' : 'Full screen: Esc and Close return focus to the gallery; arrows and swipe move; pinch or double-click zooms. Labels are Magento media labels',
+      colours, thumbs, soldOut, canBuy: !soldOut, yes: true, one: 1, maxQty: 2,
+      bullets: soldOut ? ['Wool', 'Designed in-house', 'Fictional demo product'] : ['Linen', 'Designed in-house', 'Fictional demo product'],
+      related: [
+        { name: 'Slip Midi Dress', attrs: [], price: { prefix: 'From', price: '$149.00' }, swatches: sw([['Black', '#1C1C1C'], ['Ivory', '#EFE8DA']]) },
+        { name: 'Pleated Midi Dress', attrs: ['Recycled polyester', 'Regular fit'], price: { prefix: 'From', price: '$159.00' }, swatches: sw([['Forest', '#2F4F3A'], ['Navy', '#1F2A44']]) },
+        { name: 'Tiered Maxi Dress', attrs: [], price: { prefix: 'From', price: '$66.75' }, swatches: sw([['Terracotta', '#C96F4A']]) },
+        { name: 'Shirt Dress', attrs: [], price: { prefix: 'From', price: '$58.80' }, swatches: sw([['Sky', '#9EC5E8']]) }
+      ]
+    });
+  }
+}
+</script>
+</body>
+</html>

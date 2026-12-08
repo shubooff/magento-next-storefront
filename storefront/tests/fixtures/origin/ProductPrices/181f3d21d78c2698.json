@@ -1,0 +1,69 @@
+{
+  "operationName": "ProductPrices",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "M-BND-01"
+  },
+  "documentHash": "cc47a3f685d2a51e",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "BundleProduct",
+            "uid": "OTIz",
+            "sku": "M-BND-01",
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 59
+                },
+                "final_price": {
+                  "value": 59
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 61
+                }
+              }
+            },
+            "price_tiers": [],
+            "dynamic_price": false,
+            "items": [
+              {
+                "options": [
+                  {
+                    "uid": "YnVuZGxlLzgvMTYvMQ==",
+                    "price": 0,
+                    "price_type": "FIXED"
+                  },
+                  {
+                    "uid": "YnVuZGxlLzgvMTcvMQ==",
+                    "price": 0,
+                    "price_type": "FIXED"
+                  }
+                ]
+              },
+              {
+                "options": [
+                  {
+                    "uid": "YnVuZGxlLzkvMTgvMQ==",
+                    "price": 0,
+                    "price_type": "FIXED"
+                  },
+                  {
+                    "uid": "YnVuZGxlLzkvMTkvMQ==",
+                    "price": 2,
+                    "price_type": "FIXED"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

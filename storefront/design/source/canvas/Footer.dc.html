@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shop footer</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="nl-tokens.css">
+<link rel="stylesheet" href="ds/northloom/components/bundle.css">
+<script src="ds/northloom/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400..700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<footer class="wf {{notesClass}}" data-theme="{{theme}}" style="width: 100%; background: var(--background); color: var(--foreground); border-top: 1px solid var(--border);">
+<div class="wf-page" style="display: flex; flex-direction: column; gap: 32px; padding-block: 48px 32px;">
+<span class="wf-tag">CMS block · storefront-footer (P3-9); built today: the top categories and the shop name</span>
+<div class="cols-4" style="gap: 32px 24px;">
+<sc-for list="{{columns}}" as="col" hint-placeholder-count="4">
+<nav aria-label="{{col.title}}" style="display: flex; flex-direction: column; gap: 12px;">
+<h2 class="heading" style="margin: 0; font-size: 16px; line-height: 24px;">{{col.title}}</h2>
+<ul class="wf-list" style="display: flex; flex-direction: column; gap: 8px;">
+<sc-for list="{{col.links}}" as="l" hint-placeholder-count="4">
+<li><a href="#" style="text-decoration: none; color: var(--muted-foreground);">{{l}}</a></li>
+</sc-for>
+</ul>
+</nav>
+</sc-for>
+</div>
+<hr class="wf-rule">
+<div style="display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: space-between;">
+<x-import component-from-global-scope="NorthLoom.Wordmark" size="sm"></x-import>
+<span class="wf-tag">Shop name from Magento's store configuration</span>
+</div>
+</div>
+</footer>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":null},"notes":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const notes = this.props.notes ?? true;
+    return {
+      theme: this.props.theme,
+      notesClass: notes ? '' : 'wf-hide-notes',
+      columns: [
+        { title: 'Shop', links: ['Women', 'Men', 'Accessories', 'Studio', 'New In', 'Sale'] },
+        { title: 'Help', links: ['Customer service', 'Find a guest order', 'Your account'] },
+        { title: 'North Loom', links: ['About us', 'Lookbook'] },
+        { title: 'Legal', links: ['Privacy policy', '[Terms and conditions]'] }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

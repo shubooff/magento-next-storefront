@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "women/shoes"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "CategoryTree",
+        "type": "CATEGORY",
+        "relative_url": "women/shoes",
+        "redirect_code": 0,
+        "uid": "MTE=",
+        "url_key": "shoes",
+        "url_path": "women/shoes"
+      }
+    }
+  }
+}

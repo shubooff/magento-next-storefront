@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "cigarette-trousers"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "ConfigurableProduct",
+        "type": "PRODUCT",
+        "relative_url": "cigarette-trousers",
+        "redirect_code": 0,
+        "uid": "Nzk3",
+        "sku": "W-TRS-05",
+        "url_key": "cigarette-trousers"
+      }
+    }
+  }
+}

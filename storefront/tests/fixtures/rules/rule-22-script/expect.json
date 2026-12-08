@@ -1,0 +1,1 @@
+{ "tool": "script", "rule": 22, "files": ["components/ui/badge.tsx", "blocks/Hero/view.tsx"] }

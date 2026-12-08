@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!-- Route and the deprecated EntityUrl (urlResolver) both extend AbstractEntityUrl. -->
+    <type name="Magento\UrlRewriteGraphQl\Model\Resolver\AbstractEntityUrl">
+        <plugin name="shubo_headless_route_resolver" type="Shubo\HeadlessGraphQl\Plugin\RouteResolver"/>
+    </type>
+    <!-- #149: related, upsell and cross-sell products nest at most this many levels, in every mode. -->
+    <type name="Magento\Framework\GraphQl\Query\QueryProcessor">
+        <plugin name="shubo_headless_linked_product_depth" type="Shubo\HeadlessGraphQl\Plugin\LinkedProductDepthLimit"/>
+    </type>
+    <!-- #234: an answer with errors[] is never cached by the page cache (Varnish), partial data or not. -->
+    <type name="Magento\Framework\GraphQl\Query\QueryProcessor">
+        <plugin name="shubo_headless_uncacheable_errors" type="Shubo\HeadlessGraphQl\Plugin\UncacheableErrors"/>
+    </type>
+    <type name="Shubo\HeadlessGraphQl\Plugin\LinkedProductDepthLimit">
+        <arguments>
+            <argument name="maxDepth" xsi:type="number">2</argument>
+        </arguments>
+    </type>
+    <!-- D-091: each aggregation option learns its attribute code, for AggregationOption.swatch_data. -->
+    <type name="Magento\CatalogGraphQl\Model\Resolver\Aggregations">
+        <plugin name="shubo_headless_aggregation_option_attribute" type="Shubo\HeadlessGraphQl\Plugin\AggregationOptionAttribute"/>
+    </type>
+</config>

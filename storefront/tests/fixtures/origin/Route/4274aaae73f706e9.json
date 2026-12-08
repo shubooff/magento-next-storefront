@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "women/clothing/trousers-jeans"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "CategoryTree",
+        "type": "CATEGORY",
+        "relative_url": "women/clothing/trousers-jeans",
+        "redirect_code": 0,
+        "uid": "OQ==",
+        "url_key": "trousers-jeans",
+        "url_path": "women/clothing/trousers-jeans"
+      }
+    }
+  }
+}

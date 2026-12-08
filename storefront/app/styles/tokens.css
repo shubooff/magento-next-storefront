@@ -1,0 +1,446 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/*
+ * Design tokens (spec 07, section 3). Components use only the utilities these tokens generate
+ * (bg-background, text-muted-foreground, border-input, bg-primary, figure-sm, …), never raw
+ * values. The names are shadcn/ui's (components.json, style base-nova), so components added with
+ * `shadcn add` read them unchanged; success, warning and overlay are this project's additions.
+ *
+ * The values are the approved "North Loom" design system's (D-084, spec 07 section 3.1), put in
+ * by DS-3 in place of P1-10's provisional ones (D-051); the names did not change.
+ * Since DS-5 the values are generated: every block between `design:tokens begin` and `end`
+ * markers is written by `pnpm design:tokens` from the design system's tokens.json
+ * (design/source/design-system/tokens.json, spec 11), and `design:tokens --check` fails on a hand
+ * edit. Change a value in the design system artifact, pull it and regenerate.
+ * tests/unit/design-tokens.test.ts checks the values, that every colour token has a light and a
+ * dark value, and that the text pairs keep their WCAG contrast.
+ *
+ * Selection and focus are ink, not the signal colour (D-084): checked and pressed controls fill
+ * with foreground, and focus is the focus-ring utility below, a solid 2 px ring-coloured outline.
+ *
+ * Colours are OKLCH, written once as light-dark(<light>, <dark>). The pair resolves against the
+ * element's color-scheme: the operating system's by default, or a forced one under
+ * [data-theme="light"] / [data-theme="dark"] on any element (not shadcn's .dark class). Tailwind's
+ * CSS step rewrites light-dark() into variables that resolve where a token is declared, so the
+ * colour tokens are declared on every [data-theme] element as well as :root, and reach Tailwind
+ * through @theme inline (utilities then read --background, not a copy resolved once at :root).
+ *
+ * Tailwind's default palette and type scale are removed, so only these names exist. Spacing
+ * (4 px base), breakpoints (mobile first), shadows and easings are Tailwind's defaults.
+ */
+
+/* dark: matches the scheme the colour tokens resolve to, so generated dark: tweaks agree with them. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:not([data-theme="light"], [data-theme="light"] *)) {
+      @slot;
+    }
+  }
+}
+
+@theme static {
+  --color-*: initial;
+  --text-*: initial;
+  --radius-*: initial;
+
+  /* Type: the interface scale (12 14 16 20 24 32 44 px; body text is text-sm), and one easing
+     next to Tailwind's; the two durations are below, outside @theme. */
+  /* design:tokens begin type-scale (generated from design/source/design-system/tokens.json by pnpm design:tokens) */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 1.875rem;
+  --text-2xl: 2rem;
+  --text-2xl--line-height: 2.375rem;
+  --text-3xl: 2.75rem;
+  --text-3xl--line-height: 3rem;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  /* design:tokens end type-scale */
+  --default-transition-duration: var(--duration-fast);
+  --default-transition-timing-function: var(--ease-standard);
+}
+
+/* Colour — semantic names only (spec 07, section 3); the approved North Loom values (D-084, 3.1). */
+:root,
+[data-theme],
+[data-surface="inverse"] {
+  /* design:tokens begin colours (generated from design/source/design-system/tokens.json by pnpm design:tokens) */
+  --background: light-dark(oklch(0.985 0.002 255), oklch(0.165 0.008 255));
+  --foreground: light-dark(oklch(0.2 0.012 255), oklch(0.955 0.004 255));
+  --card: light-dark(oklch(1 0 0), oklch(0.205 0.009 255));
+  --card-foreground: light-dark(oklch(0.2 0.012 255), oklch(0.955 0.004 255));
+  --popover: light-dark(oklch(1 0 0), oklch(0.205 0.009 255));
+  --popover-foreground: light-dark(oklch(0.2 0.012 255), oklch(0.955 0.004 255));
+  --primary: light-dark(oklch(0.57 0.19 33), oklch(0.71 0.17 36));
+  --primary-foreground: light-dark(oklch(0.99 0.004 35), oklch(0.17 0.03 35));
+  --secondary: light-dark(oklch(0.955 0.004 255), oklch(0.255 0.01 255));
+  --secondary-foreground: light-dark(oklch(0.2 0.012 255), oklch(0.955 0.004 255));
+  --muted: light-dark(oklch(0.955 0.004 255), oklch(0.255 0.01 255));
+  --muted-foreground: light-dark(oklch(0.47 0.014 255), oklch(0.74 0.012 255));
+  --accent: light-dark(oklch(0.945 0.005 255), oklch(0.275 0.011 255));
+  --accent-foreground: light-dark(oklch(0.2 0.012 255), oklch(0.955 0.004 255));
+  --destructive: light-dark(oklch(0.48 0.175 8), oklch(0.78 0.12 0));
+  --success: light-dark(oklch(0.5 0.1 165), oklch(0.78 0.12 165));
+  --warning: light-dark(oklch(0.51 0.105 78), oklch(0.82 0.13 82));
+  --border: light-dark(oklch(0.9 0.005 255), oklch(0.29 0.01 255));
+  --input: light-dark(oklch(0.6 0.012 255), oklch(0.55 0.012 255));
+  --ring: light-dark(oklch(0.2 0.012 255), oklch(0.955 0.004 255));
+  --overlay: light-dark(oklch(0.2 0.012 255 / 0.45), oklch(0 0 0 / 0.6));
+  /* design:tokens end colours */
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-overlay: var(--overlay);
+
+  /* Radius — small throughout (2–4 px); the look is technical, not soft. */
+  /* design:tokens begin radii (generated from design/source/design-system/tokens.json by pnpm design:tokens) */
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.75);
+  /* design:tokens end radii */
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius);
+  --radius-2xl: var(--radius);
+  --radius-3xl: var(--radius);
+  --radius-4xl: var(--radius);
+
+  /* Fonts: next/font's variables are set on <html> (app/styles/fonts.ts). */
+  --font-*: initial;
+  /* A locale whose script these families lack sets --font-locale-sans / --font-locale-mono. */
+  --font-sans: var(--font-locale-sans, var(--font-archivo)), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-locale-mono, var(--font-jetbrains-mono)), ui-monospace, monospace;
+  --font-heading: var(--font-sans);
+}
+
+:root {
+  /* The radius, the two durations and the headings' width and weight (Archivo's width axis). */
+  /* design:tokens begin scalars (generated from design/source/design-system/tokens.json by pnpm design:tokens) */
+  --radius: 4px;
+  --duration-fast: 120ms;
+  --duration-slow: 240ms;
+  --heading-stretch: 82%;
+  --heading-weight: 700;
+  /* design:tokens end scalars */
+
+  color-scheme: light dark;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/*
+ * A block's inverse background (#331, D-137): the other scheme's tokens, so every text pair inside it
+ * (muted text, hairlines, cards, buttons) keeps the contrast it was tested at. The colour tokens are
+ * declared on it above, so they resolve against its own color-scheme.
+ */
+[data-surface="inverse"] {
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-surface="inverse"] {
+    color-scheme: light;
+  }
+}
+
+[data-theme="light"] [data-surface="inverse"] {
+  color-scheme: dark;
+}
+
+[data-theme="dark"] [data-surface="inverse"] {
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-slow: 0ms;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring;
+  }
+
+  html {
+    @apply font-sans;
+  }
+
+  body,
+  [data-theme] {
+    @apply bg-background text-foreground;
+  }
+
+  /* Search fields without the browser's own clear button, which Chromium draws in its own blue,
+     not a token (#242, DS-9); clearing is the field's own text editing. */
+  input[type="search"]::-webkit-search-cancel-button,
+  input[type="search"]::-webkit-search-decoration {
+    appearance: none;
+  }
+
+  body {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    overflow-wrap: break-word;
+    hyphens: auto;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Generated components use literal durations, so reduced motion is enforced here too. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/*
+ * The BrandStrip's loop (D-087, spec 11 section 1.1): one copy of its track every 40 s, by transform
+ * only; the manifest names it as an exception to the token durations.
+ */
+@theme {
+  --animate-brand-strip: brand-strip 40s linear infinite;
+
+  @keyframes brand-strip {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
+
+/*
+ * The card-to-product image morph (spec 07 section 8, spec 11 section 1.1, D-134): `duration-slow`
+ * and `ease-standard`, the group scaled from its top left corner (the card's `onShare` in
+ * `components/listing/image-morph-source.tsx` gives it transform-only keyframes) and the two images
+ * faded by opacity alone, with their blend mode set, not animated as the browser's own keyframes do.
+ * Under reduced motion the morph has no animation, and the swap is immediate.
+ */
+::view-transition-group(.product-image-morph) {
+  transform-origin: 0 0;
+  animation-duration: var(--duration-slow);
+  animation-timing-function: var(--ease-standard);
+}
+
+::view-transition-old(.product-image-morph) {
+  animation-name: image-morph-out;
+  mix-blend-mode: plus-lighter;
+}
+
+::view-transition-new(.product-image-morph) {
+  animation-name: image-morph-in;
+  mix-blend-mode: plus-lighter;
+}
+
+@keyframes image-morph-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes image-morph-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/*
+ * The page itself never takes part in a view transition: only the morph's pair is captured and
+ * animated, the rest of the page is swapped at once. React starts a view transition for any
+ * navigation that mounts a `<ViewTransition>` (a listing's cards, a product's gallery), and the
+ * browser would otherwise capture the whole page for each one.
+ */
+:root {
+  view-transition-name: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(.product-image-morph),
+  ::view-transition-old(.product-image-morph),
+  ::view-transition-new(.product-image-morph) {
+    animation: none;
+  }
+}
+
+/*
+ * Loading placeholders (D-113, spec 07 section 4.1): the design system's pulse (`nl-pulse`, opacity
+ * to 0.55 over 1.6 s), starting after 300 ms so a hole that resolves sooner never flickers, and the
+ * general loader's spinner appearing after the same 300 ms. Both stand still under reduced motion:
+ * the pulse is turned off there (`motion-reduce:animate-none`), and the appearance keeps only its
+ * delay (the global rule above shortens its duration).
+ */
+@theme {
+  --animate-placeholder: placeholder-pulse 1.6s var(--ease-standard) 300ms infinite;
+  --animate-loader-appear: loader-appear 1ms linear 300ms both;
+
+  @keyframes placeholder-pulse {
+    50% {
+      opacity: 0.55;
+    }
+  }
+
+  @keyframes loader-appear {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+/*
+ * A block on a full-width page (the home page and CMS pages, `data-bleed` on the element that holds
+ * the page's blocks; DS-11, D-108, D-133). Each top-level block's root carries its width as drawn
+ * (`data-width`: `contained`, `full`, `bleed`, resolved by `resolvePlacement` in
+ * `blocks/shared/placement.ts`) and the classes of its width and space, all under the `top` variant, so
+ * the same block anywhere else (a column of a Columns block, a category's or a product's block, a
+ * global slot) keeps to its box. `band`: inside a full-width band, whose content the block keeps in
+ * the page column itself (`BLOCK_COLUMN`); `edge`: inside a block drawn edge to edge; `inset`:
+ * neither. `band` and `edge` stop at the next block down (`[data-block] [data-block]`), so the
+ * blocks inside a full-width Columns block keep to their column, as `inset`. On the editor canvas (#329) each block sits in Puck's wrapper (`[data-puck-component]`)
+ * inside the root zone, which carries `data-bleed`; the second form of each selector steps over that
+ * wrapper. The shop never renders it.
+ */
+@custom-variant top (&:where([data-bleed] > *, [data-bleed] > [data-puck-component] > *));
+@custom-variant band (&:where([data-bleed] > [data-width="full"], [data-bleed] > [data-puck-component] > [data-width="full"], [data-bleed] > [data-width="full"] *:not([data-block] [data-block], [data-block] [data-block] *), [data-bleed] > [data-puck-component] > [data-width="full"] *:not([data-block] [data-block], [data-block] [data-block] *)));
+@custom-variant edge (&:where([data-bleed] > [data-width="bleed"], [data-bleed] > [data-puck-component] > [data-width="bleed"], [data-bleed] > [data-width="bleed"] *:not([data-block] [data-block], [data-block] [data-block] *), [data-bleed] > [data-puck-component] > [data-width="bleed"] *:not([data-block] [data-block], [data-block] [data-block] *)));
+@custom-variant inset (&:where([data-block] [data-block], [data-block] [data-block] *, :not([data-bleed] > [data-width="full"], [data-bleed] > [data-puck-component] > [data-width="full"], [data-bleed] > [data-width="full"] *, [data-bleed] > [data-puck-component] > [data-width="full"] *, [data-bleed] > [data-width="bleed"], [data-bleed] > [data-puck-component] > [data-width="bleed"], [data-bleed] > [data-width="bleed"] *, [data-bleed] > [data-puck-component] > [data-width="bleed"] *)));
+
+/*
+ * The page column's edge inside a full-width page: the 1440 px column (`max-w-360`) with its 32 px
+ * gutter, 16 px below md. `page-inset` keeps a contained block's box in the column by margins (a
+ * block keeps its own maximum width from the column's start); `page-pad` pads a full-width block's
+ * content into the column, its own box across the window.
+ */
+@utility page-inset {
+  margin-inline: max(calc(var(--spacing) * 4), calc((100% - 90rem) / 2 + calc(var(--spacing) * 4)));
+
+  @media (min-width: 48rem) {
+    margin-inline: max(
+      calc(var(--spacing) * 8),
+      calc((100% - 90rem) / 2 + calc(var(--spacing) * 8))
+    );
+  }
+}
+
+@utility page-pad {
+  padding-inline: max(
+    calc(var(--spacing) * 4),
+    calc((100% - 90rem) / 2 + calc(var(--spacing) * 4))
+  );
+
+  @media (min-width: 48rem) {
+    padding-inline: max(
+      calc(var(--spacing) * 8),
+      calc((100% - 90rem) / 2 + calc(var(--spacing) * 8))
+    );
+  }
+}
+
+/* Headings: the condensed interface face. */
+@utility heading {
+  font-family: var(--font-heading);
+  font-stretch: var(--heading-stretch);
+  font-weight: var(--heading-weight);
+  text-wrap: balance;
+}
+
+/*
+ * Figures: digits and codes only (prices, SKUs, spec values, quantities), never running text.
+ * The data scale is its own utilities, not text-*, so cn() never takes a size for a colour.
+ */
+@utility figure {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  hyphens: none;
+}
+
+/* design:tokens begin figures (generated from design/source/design-system/tokens.json by pnpm design:tokens) */
+@utility figure-xs {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  hyphens: none;
+  font-size: 0.75rem;
+  line-height: 0.875rem;
+}
+
+@utility figure-sm {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  hyphens: none;
+  font-size: 0.875rem;
+  line-height: 1.125rem;
+}
+
+@utility figure-lg {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  hyphens: none;
+  font-size: 1.25rem;
+  line-height: 1.5rem;
+}
+
+@utility figure-xl {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  hyphens: none;
+  font-size: 2rem;
+  line-height: 2.25rem;
+}
+/* design:tokens end figures */
+
+/*
+ * Focus (D-084): a solid 2 px outline in --ring (ink) with a 2 px offset, never a translucent
+ * ring-ring/50. Components use focus-visible:focus-ring (or has-[…:focus-visible]:focus-ring); the
+ * outline shorthand also overrides a component's outline-none.
+ */
+@utility focus-ring {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Text that must never overflow its box, however long the word (labels in other languages). */
+@utility wrap-label {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}

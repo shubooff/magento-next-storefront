@@ -1,0 +1,195 @@
+# 06 — Checkout: address form, shipping, payment
+
+Decisions: D-036 (market-neutral checkout: Magento's built-in methods behind payment and shipping adapters, plus one global payment service provider), D-012 (the checkout is built last; its choice of Flitt and Quickshipper is superseded by D-036), D-025, D-037 (analytics in a unscheduled pack), D-042 (Vercel Hobby: no Skew Protection; live payments are a unscheduled pack). Research: `research/06-cart-checkout-auth.md`, `research/10-integration-gaps.md` (G7, G8, G16), `research/14-magento-headless-modules.md`.
+
+Shop context: any country, currency and language that Magento's store configuration sets. Nothing in this spec is specific to one shop: a shop's countries, payment methods and carriers come from Magento and from the adapters registered in the build. English only at launch (D-036).
+
+**Which global payment service provider (PSP) is used is not decided.** The candidates are Stripe and Flitt (owner, P6-0, 2026-11-22); the demo shop's built-in methods are bank transfer and cash on delivery, and its shipping methods flat rate and free shipping above an order total. The owner picks the PSP in task P6-0, after task P6-14 checks that its Magento module works headless on Magento 2.4.9 through GraphQL. Every statement below about the PSP module (its GraphQL support, its 3-D Secure flow, wallets, saved cards, webhook paths, whether it pays before or after the order is placed) is **to be verified by P6-14**.
+
+Shop-specific integrations plug into the adapter interfaces of sections 4 and 5. The first such pack, for Georgia (Flitt, Quickshipper, a Georgian address profile), is backlog: `backlog/georgia-integration-pack.md`.
+
+## 1. What Magento provides, and what the storefront adds
+
+Magento's standard GraphQL checkout provides, with no custom module: guest and customer carts, the address, shipping-method and payment-method mutations, `available_shipping_methods` and `available_payment_methods` on the cart, `placeOrder`, checkout agreements, the directory data (countries and regions), the offline payment methods (`checkmo`, `banktransfer`, `cashondelivery`, `purchaseorder`, and `free` for a zero total), the built-in carriers (`flatrate`, `tablerate`, `freeshipping`), shipment tracks on orders, and the stored-card list of the vault (`customerPaymentTokens`, `deletePaymentToken`).
+
+The storefront adds:
+
+- one checkout page and its Server Actions (section 2);
+- an address form driven by Magento's directory data (section 3);
+- a **shipping adapter interface**, with a built-in adapter for Magento's own carriers (section 4);
+- a **payment adapter interface**, with an offline adapter and the global PSP adapter (section 5);
+- one order-placement state machine with a lock, shared by every payment adapter (section 5.2);
+- `orderByCartId` from `Shubo_HeadlessGraphQl` (spec 08, section 5), so an order whose placement timed out can be found.
+
+A PSP module that lacks something the storefront needs through GraphQL gets a small companion module that calls the module's existing services; the PSP module itself stays untouched. Whether one is needed is recorded by P6-14.
+
+## 2. Checkout flow
+
+Route `/checkout`: one page, three steps that open in order. All state lives on the Magento quote, none in React beyond form drafts, so a reload or a deploy mid-checkout loses nothing. On Hobby nothing pins an open checkout to its deployment (D-042): when a step's Server Action fails because a new deployment does not know it, the page reloads and continues from the quote; only an unsubmitted form draft is lost. A placement action that failed this way never ran, so the state machine (section 5.2) is unchanged and the shopper presses Place order again; for a pay-first adapter the payment stays confirmed and is not taken twice (section 8, case 3). Like every route it has a static shell; the steps render inside a Suspense hole (spec 02, section 2). The proxy sends a visitor without a cart cookie to `/cart`; a cart that turns out empty or dead renders an empty-cart state in place of the steps.
+
+| Step | Magento calls |
+|---|---|
+| 1. Contact and address | `setGuestEmailOnCart` (guests), `setShippingAddressesOnCart` (its response selects `available_shipping_methods`), `setBillingAddressOnCart` (same as shipping by default) |
+| 2. Delivery | `setShippingMethodsOnCart` |
+| 3. Payment | read `available_payment_methods`; the payment adapter's session step, if it has one; `setPaymentMethodOnCart`; `placeOrder` |
+
+- Guest checkout is the default; signing in is offered, never required.
+- A cart with only virtual or downloadable items has no shipping address and no delivery step: the flow goes from contact and billing address straight to payment.
+- Totals always come from Magento (`cart { prices }`), in the cart's currency. The storefront computes no totals.
+- **Terms:** `checkoutAgreements` are listed before the pay or place-order button with a required checkbox (section 5.3).
+- **Analytics context** (backlog Analytics pack, D-037)**:** at checkout start the storefront calls the tracking module's mutation so Magento stores the visitor's analytics identifiers on the quote (spec 08, section 6). Without it, an order completed on the Magento side after the browser closed (by a PSP webhook or reconciler) reports no purchase. The call is added in backlog task P6-10.
+- Cached reference data the checkout needs (countries and regions, checkout agreements, payment adapter configuration from Magento) lives in `lib/settings/server.ts`, tagged with `tagConfig`. `lib/checkout/` itself never caches (rule 3 of spec 00).
+
+## 3. Address form
+
+- **Fields follow Magento's directory data and address configuration** for the store: the allowed countries, each country's regions, whether a region is required, whether the postcode is optional, the number of street lines, and which optional fields (company, VAT number) are shown. The country select lists only the allowed countries and preselects the store's default country; a country with only one allowed value shows no select.
+- **Region:** a select when Magento has regions for the country (sent as `region_id`), a free-text field otherwise. Required only where Magento's configuration requires it.
+- **Postcode:** required unless the country is in Magento's "postcode optional for" list.
+- **Phone:** required or optional as Magento's address configuration says. The core form checks only length and allowed characters; country-specific formats belong to an address profile in a market pack.
+- **Which of these settings core GraphQL exposes** (the `countries` query and `storeConfig`) is checked at the start of task P6-5. Anything missing is added to `Shubo_HeadlessGraphQl`, so Magento stays the one source. The data is cached in `lib/settings/server.ts`.
+- **Validation runs in the Server Action** with a strict Zod schema (rule 13 of spec 00). The schema's shape is fixed; the country-dependent rules (region required, postcode required, region belongs to the country) are refinements checked against the cached directory data. Client-side validation is a convenience only.
+- **Address profiles:** a market pack may supply a profile for one country that replaces that country's field rules (labels, hints, a city list, a phone format). The form, the action and the schema stay the same.
+- The same form component is used for the account address book.
+
+## 4. Shipping
+
+- **Rates come from Magento.** `setShippingAddressesOnCart` runs the carriers, and its response selects `available_shipping_methods`. The storefront sets the shipping address when the shopper presses "Continue" with a valid address, then shows the methods. It never computes a rate.
+- **Built-in carriers first.** The built-in adapter covers `flatrate`, `tablerate` and `freeshipping`: title, carrier title and price from Magento, no extra UI.
+- **Payment methods can depend on shipping** (for example cash on delivery limited to some methods). The storefront re-reads `available_payment_methods` after the shipping method changes.
+- **Tracking** uses Magento's shipment tracks: core GraphQL returns title, carrier and number per track on `customer { orders { shipments } }` and on the guest order. The order page shows them. The tracking link in Magento's shipment e-mail opens `/shipping/tracking/popup` (spec 05, section 3); core GraphQL has no query for that hash, so `Shubo_HeadlessGraphQl` adds `shipmentTrackingByHash(hash)` returning the same track fields.
+
+### 4.1 Shipping adapter interface
+
+A shipping adapter adds carrier-specific behaviour on top of what Magento returns. Design, in `lib/checkout/shipping/`:
+
+| Part | What it is |
+|---|---|
+| `manifest.ts` | Plain data with no imports: adapter id, the Magento carrier codes it handles, the image hosts it adds to the Content Security Policy (for example carrier logos), and the webhook path prefixes it declares (section 6). |
+| Extra method fields | An optional GraphQL fragment on `AvailableShippingMethod` for fields its companion module adds (for example a logo URL). |
+| Method label | An optional server component that renders one method (logo, delivery estimate). Default: Magento's carrier and method titles. |
+| Rate timeout | An optional timeout for `setShippingAddressesOnCart` when the carrier prices slowly (for example by geocoding the address). The delivery step shows a pending state while it runs; the checkout routes allow 60 s (spec 09, section 6). |
+| Tracking link | An optional function from a track (carrier code and number) to a tracking URL and a delivery status. Without it the order page shows the number only. |
+
+A carrier code Magento returns with no registered adapter falls back to the built-in adapter's plain rendering.
+
+## 5. Payment
+
+Every payment method the shopper sees is a method Magento returns in `available_payment_methods`, rendered by the adapter registered for its code. A method Magento returns with no registered adapter is not shown, and an error is logged. Adapters are registered in code in `lib/checkout/payment/`; Magento's configuration decides which of their methods are active for a store.
+
+Payment adapters are of three kinds, by when money moves:
+
+- **No payment step** (offline methods): `setPaymentMethodOnCart` with the code, then `placeOrder`.
+- **Pay first:** the shopper pays (an authorisation is held) in the PSP's form, then the order is placed. An order exists only once money is held.
+- **Order first:** the order is placed, then the shopper completes the payment (for example a 3-D Secure challenge), and the PSP module updates the order. The order exists before it is paid.
+
+Which kind the global PSP's module is, is to be verified by P6-14.
+
+### 5.1 Payment adapter interface and session rules
+
+Design, in `lib/checkout/payment/<adapter id>/`:
+
+| Part | Runs | What it is |
+|---|---|---|
+| `manifest.ts` | build and server | Plain data with no imports: adapter id; the Magento payment method codes it handles; its kind (none, pay first, order first); the hosts it adds to the Content Security Policy on `/checkout`, per directive (`script-src`, `frame-src`, `connect-src`, `img-src`); the callback path prefixes it declares (section 6). |
+| Session step | server, `operations.ts` | Create or refresh the PSP session or token for a cart. Returns the data the client form needs (never a secret) and the amount and currency it was made for; or the payment state when a session of this cart is already paid. The storefront holds no PSP secret key: sessions are created by Magento, through the PSP module's GraphQL or a companion module. |
+| Payment state | server, `operations.ts`, optional | Ask Magento for the PSP's state of the cart's payment: `none`, `unpaid`, `paid`, `blocked`, `unknown`. Used to resume after a reload and by the state machine (section 5.2). |
+| Result schema and mapping | server, `action.ts` | A strict Zod schema for what the client form reports (rule 13 of spec 00), and a function that maps the parsed result to Magento's `PaymentMethodInput` for `setPaymentMethodOnCart`. |
+| After placement | server, optional | For an order-first adapter: what the client must still do after `placeOrder` (for example a challenge), and how a payment that fails after placement is handled. |
+| Payment form | client, `'use client'` | A component that mounts the PSP's form or wallet button in the PSP's own frame. Props: the session data, the method code, a disabled flag, and callbacks for a result or an error. It never imports Magento code (rule 12 of spec 00). Card data never touches storefront scripts. |
+| Test fixtures | tests | The names of the test-mode credentials in `.env.example` or Magento's test configuration, and the test cards: a success, a 3-D Secure challenge, a decline. Used by the browser tests of sections 8 and 9. |
+
+The first adapters:
+
+1. **Offline** (`checkmo`, `banktransfer`, `cashondelivery`, `purchaseorder`, `free`): no session step, no payment state, no callback, no hosts; the only client form is `purchaseorder`'s PO number input, sent as `purchase_order_number` in the payment input. Bank transfer and check instructions are shown where GraphQL exposes them (checked in P6-15).
+2. **Global PSP**: one adapter for the provider chosen in P6-0. Its session step, payment state, kind, hosts, callback prefixes and test cards are filled in from what P6-14 records.
+
+Session rules, for adapters that have a session step:
+
+1. **Never create a new session while the payment state is `paid`.** Show "Payment confirmed" and go to order placement.
+2. The session must match the cart's final totals. Request it when the payment step opens and whenever totals change in this tab (shipping method, coupon). Changes made elsewhere (another tab) are caught twice: the client re-requests the session when the tab regains focus and just before enabling the pay button, and the placement action compares the cart's grand total with the amount the session was made for before calling `placeOrder`.
+3. A declined payment keeps the same form retryable. A reload after a decline gets a new session.
+4. Switching between methods of the same adapter (card, wallet, saved card) reuses the session when the PSP allows it.
+
+### 5.2 Order placement: one state machine
+
+The placement Server Action is the only code that calls `placeOrder`, for every payment adapter. It records a state per cart in Redis (24 h): `placing`, `placed`, `failed`, `unknown`.
+
+| From | Event | To | What the shopper sees |
+|---|---|---|---|
+| (none) or `failed` | Shopper presses "Place order" (or a pay-first form reports success); the action takes the Redis lock for this cart (expires after 90 s) | `placing` | Progress indicator |
+| `placing` | Magento returns the order | `placed` | Redirect to the confirmation page; for an order-first adapter, its after-placement step first |
+| `placing` | Magento returns a definite error (for example an item went out of stock) | `failed` | The error; if the payment state is `paid`, "Your payment is safe; it will be released if the order cannot be completed", and "Place order" is available again |
+| `placing` | Timeout (40 s, inside a function allowed 60 s) or transport error | `unknown` | "We are confirming your order" |
+| `unknown` | `orderByCartId` answers `PLACED` (polled every few seconds while the page is open, and on every later visit) | `placed` | Redirect to the confirmation page |
+| `unknown` | The adapter's payment state reports the session is no longer `paid` (the hold was released) and `orderByCartId` answers `NOT_PLACED` | `failed` | "The order was not completed and your payment was released" |
+| `placed` | any | `placed` | Confirmation page |
+
+Rules:
+
+- **`placeOrder` is never retried automatically and is never sent while the outcome of an earlier call is unknown** (rule 16 of spec 00). A new call happens only from `(none)` or `failed`, only on the shopper's action, and only under the lock.
+- A second caller that finds the lock held (double click, second tab) does not call Magento; it reads the state and waits for it to settle.
+- While the state is `unknown`, nothing in the storefront calls `placeOrder`. Either the storefront finds the order, or the Magento side settles it: for a pay-first PSP, its module places the order or releases the hold (through its webhook or a reconciler; which one is to be verified by P6-14).
+- The `unknown` → `failed` row needs the adapter's payment state. For an adapter without one (offline methods, or a PSP without such a query), `unknown` resolves only through `orderByCartId`: it becomes `failed` after 30 minutes of `NOT_PLACED` answers while the cart is still active.
+- **If Redis is unreachable, order placement is refused** with a "try again in a moment" message, and an alert is raised. Without the lock and the state record the single-placement guarantee cannot be kept.
+- Placement, and only placement, ends in a redirect (post/redirect/get): to `/checkout/confirmation/[number]` on success.
+- **Order first, payment fails after placement:** Magento has deactivated the cart. Whether the shopper retries payment on the existing order, or the order is cancelled and the cart restored, depends on the PSP module and is to be verified by P6-14. The storefront never places a second order for the same cart to work around it.
+
+### 5.3 Further requirements
+
+- **Agreements before paying:** for a pay-first adapter, acceptance is required before the payment form or wallet button is enabled, and is re-checked in the session action; for the others, before "Place order" is enabled. Whether core GraphQL validates agreement IDs at `placeOrder` is checked in P6-14; the storefront does not rely on it.
+- **Bot check:** the placement action runs the bot check before anything else (spec 05, section 3).
+- **Content Security Policy:** the site-wide static policy (spec 10, section 4) additionally allows, on `/checkout`, the union of the hosts declared by the registered payment and shipping adapters. It is built from the manifests at build time. There is no nonce (D-025).
+- **Wallets and saved cards** come through the PSP, as methods of the PSP adapter, if its module supports them through GraphQL (to be verified by P6-14). Saved cards are listed and deleted through core GraphQL (`customerPaymentTokens`, `deletePaymentToken`) when the PSP module stores them in Magento's vault; saving one needs a consent checkbox, unticked by default. A wallet may need the storefront domain registered with the PSP or the wallet provider, and a domain-association file served by the storefront under `/.well-known/`; what exactly is recorded by P6-14.
+- **Branding:** whatever the PSP's terms require while its method is selected (a "processed by" note, card scheme logos) is part of the adapter's payment form.
+- **Local development:** the storefront runs on a real hostname locally (`shop.test` in `/etc/hosts`), because some PSP forms and wallets refuse `localhost` and IP addresses. PSP test mode is used everywhere, including the demo's production deployment on Vercel Hobby; live mode only for a paying shop (backlog task P7-12, D-042).
+- **Hosted payment page** (the shopper leaves for the PSP's page and comes back) is a fallback for an adapter, not the plan. It would need a mutation returning the hosted-page URL and a storefront return handler that accepts the PSP's cross-site return without cookies and passes the signed fields to Magento for verification (research G8).
+
+## 6. Callback and webhook addresses
+
+Payment and carrier callbacks are built by their Magento modules from the store's link base URL, which is the storefront domain. So:
+
+- Each adapter declares the path prefixes its callbacks use, in its `manifest.ts`. No path is hard-coded anywhere else.
+- The proxy matcher's exclusion is written as **literals** in `proxy.ts` (a Next.js `config.matcher` is read statically, and `proxy.ts` may not import the adapters: spec 00, section 3). `check:rules` compares those literals, the platform rewrite in `vercel.ts` and the firewall bypass list in `docs/` with the union of the prefixes in the adapters' manifests, and fails on any difference (task P6-15). Spec 09, section 4; spec 02, section 5.The firewall bypass rule cannot be expressed in the config file (spec 09, section 4): it is set from the same list, and updated whenever the list changes.
+- Match by prefix, never by exact path. A pass-through check records each provider's exact path.
+- These callers cannot add a header, so the environment they call must be publicly reachable: production, and the staging environment, which is a deployment-protection exception for this reason (spec 09, section 5).
+- The provider's signature or key check, inside its Magento module, remains the real authentication of those calls.
+- The global PSP's webhook path is to be verified by P6-14. Offline methods and the built-in carriers declare no prefix.
+
+## 7. Order confirmation
+
+- Route: `/checkout/confirmation/[number]`.
+- Both success paths (`placeOrder` returning the order, and recovery through `orderByCartId`) clear `sf_cart` and, for guests, write the short-lived `sf_guest_order` cookie holding the order number and the guest order token.
+- A guest with that cookie sees the order. Without it the page shows only the order number from the URL and points to the guest order lookup. A signed-in customer's order is loaded by number through `customer { orders }`.
+- For an order-first adapter, the page shows the order's payment status from Magento ("awaiting payment" until the PSP module marks it paid).
+- With the Analytics pack (D-037), the purchase analytics event is de-duplicated by order number, and matches the ID the Meta module uses server-side (`purchase-<order number>`). The GA4 purchase is never sent from the browser; Magento sends it.
+
+## 8. Edge cases to cover with tests
+
+The full list is in `research/06-cart-checkout-auth.md`, section 9. The ones specific to this stack:
+
+1. Totals change after the payment session was created (coupon applied in another tab) → new session, the form remounts, no stale amount; if it slips through, the placement action refuses on the amount mismatch.
+2. Placement fails after paying (for example an item went out of stock; forced in the test) → state `failed`, the payment state reports `paid`, the shopper sees the message in section 5.2, and the PSP module releases the hold.
+3. Reload after paying, before placement → "Payment confirmed" and a working "Place order"; no second charge.
+4. Browser closed after paying → the Magento side completes the order (the PSP module's webhook or reconciler); the customer gets the confirmation e-mail; the storefront later shows the order.
+5. Double click on pay or place order / two tabs → one order.
+6. No shipping method is available for the address → a clear message, the address form stays editable, no dead end.
+7. Wallet payment through the PSP (for example Google Pay or Apple Pay in test mode) → one order, paid; switching between card and wallet creates no second session where the PSP allows reuse.
+8. Saved-card payment through the PSP (signed-in customer) → one order, paid; a card saved only with consent; a deleted card is no longer offered.
+9. Guest checkout with an e-mail that belongs to an existing account → allowed, no forced login.
+10. Deploy during checkout → the next step's action reaches the new deployment; if it is rejected, the page reloads and continues from the quote, and the order is placed once (on Pro with Skew Protection, backlog task VP-2, the open checkout stays on the old deployment instead).
+11. `placeOrder` times out but Magento placed the order → state `unknown`, then `placed` through `orderByCartId`; no second `placeOrder` is sent.
+12. Redis unreachable at placement → placement is refused with the message; nothing is sent to Magento.
+13. Offline method on a cart whose total changed in another tab → the order is placed with Magento's current total; the confirmation shows it.
+14. Order-first adapter, payment declined or challenge abandoned after placement → no second order for the cart; the shopper sees what to do next, as P6-14 records for the module.
+
+Cases 2–4 and 7 assume a pay-first PSP. If P6-14 finds the chosen module is order-first, their wording is adjusted at the same numbers in the same change that records the finding.
+
+## 9. Acceptance checks for the phase
+
+With the PSP's test mode, on staging (callbacks cannot reach a laptop):
+
+1. A guest places an order paid with a test card in the PSP's test mode, including a 3-D Secure challenge; the order is invoiced in Magento, and a shipment is created for it.
+2. A guest places an order with an offline method (`checkmo` or `cashondelivery`) and a built-in carrier; the order appears in Magento with the chosen method and rate, and on the confirmation page.
+3. A tracking number added to the shipment in Magento appears on the order page and on the tracking-link page from the shipment e-mail.
+4. A PSP webhook (and a carrier webhook, if a registered shipping adapter declares one) reaches Magento through the staging storefront domain unchanged, and is accepted.
+5. Each edge case in section 8 has a passing browser test or a written manual test result.

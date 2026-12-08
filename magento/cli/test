@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# PHPUnit for the custom modules, inside the php container.
+#   cli/test                 unit, then integration
+#   cli/test unit [args]     app/code/Shubo/*/Test/Unit and the Shubo packages' (vendor/shubo/*/Test/Unit)
+#   cli/test integration [args]
+#                            app/code/Shubo/*/Test/Integration, vendor/shubo/*/Test/Integration and
+#                            dev/tests/integration/testsuite/Shubo,
+#                            against the second database (the first run installs Magento there)
+set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
+TTY_FLAG=(-T) # output is captured or piped; a TTY would add \r to it
+cd "$MAGENTO_DIR"
+
+[ -f app/etc/env.php ] || die "Magento is not installed; run cli/setup first."
+[ -f dev/tests/integration/etc/install-config-mysql.php ] || die "No integration-test configuration; run cli/setup."
+
+run_unit() {
+    info "Unit tests"
+    # One run per module's Test/Unit: given all of app/code/Shubo, PHPUnit would load the integration tests too.
+    local dir dirs=() status=0
+    for dir in app/code/Shubo/*/Test/Unit vendor/shubo/*/Test/Unit; do
+        [ -d "$dir" ] && dirs+=("$dir")
+    done
+    if [ "${#dirs[@]}" -eq 0 ]; then
+        echo "No unit tests under app/code/Shubo or vendor/shubo yet."
+        return 0
+    fi
+    for dir in "${dirs[@]}"; do
+        php_exec php -d memory_limit=-1 vendor/bin/phpunit -c dev/tests/unit/phpunit.xml.dist --no-extensions "$@" "$dir" || status=1
+    done
+    return "$status"
+}
+
+run_integration() {
+    info "Integration tests"
+    php_exec sh -c 'cd dev/tests/integration && exec php -d memory_limit=-1 ../../../vendor/bin/phpunit -c phpunit.shubo.xml.dist "$@"' sh "$@"
+}
+
+suite="${1:-all}"
+[ $# -gt 0 ] && shift
+case "$suite" in
+    unit) run_unit "$@" ;;
+    integration) run_integration "$@" ;;
+    all)
+        run_unit "$@"
+        run_integration "$@"
+        ;;
+    *) die "Unknown suite '$suite' (unit, integration)." ;;
+esac

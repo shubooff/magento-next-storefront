@@ -1,0 +1,360 @@
+{
+  "operationName": "ProductRails",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "W-SHO-01"
+  },
+  "documentHash": "2e98a98debd65717",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "uid": "ODgy",
+            "sku": "W-SHO-01",
+            "related_products": [
+              {
+                "uid": "OTIx",
+                "sku": "W-SHO-04",
+                "name": "Strappy Sandals",
+                "url_key": "strappy-sandals",
+                "listing_attributes": [
+                  {
+                    "code": "material",
+                    "label": "Material",
+                    "value": "Leather"
+                  }
+                ],
+                "small_image": {
+                  "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-04-sand-front-db23d2a7_6.jpg",
+                  "label": "Strappy Sandals"
+                },
+                "price_range": {
+                  "minimum_price": {
+                    "regular_price": {
+                      "value": 119
+                    },
+                    "final_price": {
+                      "value": 119
+                    }
+                  },
+                  "maximum_price": {
+                    "final_price": {
+                      "value": 119
+                    }
+                  }
+                },
+                "configurable_options": [
+                  {
+                    "attribute_code": "color",
+                    "label": "Colour",
+                    "position": 1,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                        "label": "Black",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#1C1C1C"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzc=",
+                        "label": "Sand",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#D8C3A0"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "attribute_code": "shoe_size",
+                    "label": "Shoe size (EU)",
+                    "position": 0,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzOC8zNg==",
+                        "label": "36",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "36"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzOC8zNw==",
+                        "label": "37",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "37"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzOC8zOA==",
+                        "label": "38",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "38"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzOC8zOQ==",
+                        "label": "39",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "39"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzOC80MA==",
+                        "label": "40",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "40"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzOC80MQ==",
+                        "label": "41",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "41"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "uid": "OTA4",
+                "sku": "W-SHO-03",
+                "name": "Chelsea Boots",
+                "url_key": "chelsea-boots",
+                "listing_attributes": [
+                  {
+                    "code": "material",
+                    "label": "Material",
+                    "value": "Leather"
+                  }
+                ],
+                "small_image": {
+                  "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-03-black-front-76de2a78_6.jpg",
+                  "label": "Chelsea Boots"
+                },
+                "price_range": {
+                  "minimum_price": {
+                    "regular_price": {
+                      "value": 189
+                    },
+                    "final_price": {
+                      "value": 189
+                    }
+                  },
+                  "maximum_price": {
+                    "final_price": {
+                      "value": 189
+                    }
+                  }
+                },
+                "configurable_options": [
+                  {
+                    "attribute_code": "color",
+                    "label": "Colour",
+                    "position": 1,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzQ=",
+                        "label": "Black",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#1C1C1C"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzk=",
+                        "label": "Brown",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#6B4A32"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "attribute_code": "shoe_size",
+                    "label": "Shoe size (EU)",
+                    "position": 0,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzOC8zNg==",
+                        "label": "36",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "36"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzOC8zNw==",
+                        "label": "37",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "37"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzOC8zOA==",
+                        "label": "38",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "38"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzOC8zOQ==",
+                        "label": "39",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "39"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzOC80MA==",
+                        "label": "40",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "40"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzOC80MQ==",
+                        "label": "41",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "41"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "uid": "ODk1",
+                "sku": "W-SHO-02",
+                "name": "Canvas Trainers",
+                "url_key": "canvas-trainers",
+                "listing_attributes": [
+                  {
+                    "code": "material",
+                    "label": "Material",
+                    "value": "Organic cotton"
+                  }
+                ],
+                "small_image": {
+                  "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-sho-02-white-front-ec7be1c7_6.jpg",
+                  "label": "Canvas Trainers"
+                },
+                "price_range": {
+                  "minimum_price": {
+                    "regular_price": {
+                      "value": 79
+                    },
+                    "final_price": {
+                      "value": 79
+                    }
+                  },
+                  "maximum_price": {
+                    "final_price": {
+                      "value": 79
+                    }
+                  }
+                },
+                "configurable_options": [
+                  {
+                    "attribute_code": "color",
+                    "label": "Colour",
+                    "position": 1,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzU=",
+                        "label": "White",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#F7F7F5"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzkzLzEz",
+                        "label": "Navy",
+                        "swatch_data": {
+                          "__typename": "ColorSwatchData",
+                          "value": "#1F2A44"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "attribute_code": "shoe_size",
+                    "label": "Shoe size (EU)",
+                    "position": 0,
+                    "values": [
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzOC8zNg==",
+                        "label": "36",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "36"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzOC8zNw==",
+                        "label": "37",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "37"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzOC8zOA==",
+                        "label": "38",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "38"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzOC8zOQ==",
+                        "label": "39",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "39"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzOC80MA==",
+                        "label": "40",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "40"
+                        }
+                      },
+                      {
+                        "uid": "Y29uZmlndXJhYmxlLzEzOC80MQ==",
+                        "label": "41",
+                        "swatch_data": {
+                          "__typename": "TextSwatchData",
+                          "value": "41"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "upsell_products": []
+          }
+        ]
+      }
+    }
+  }
+}

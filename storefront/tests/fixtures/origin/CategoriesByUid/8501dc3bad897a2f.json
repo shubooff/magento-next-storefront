@@ -1,0 +1,29 @@
+{
+  "operationName": "CategoriesByUid",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "uids": ["Mzc=", "Mzg="]
+  },
+  "documentHash": "595459b85f925caf",
+  "response": {
+    "data": {
+      "categories": {
+        "items": [
+          {
+            "uid": "Mzc=",
+            "name": "E2E product types",
+            "url_path": "e2e/types",
+            "image": null
+          },
+          {
+            "uid": "Mzg=",
+            "name": "E2E paging",
+            "url_path": "e2e/paging",
+            "image": null
+          }
+        ]
+      }
+    }
+  }
+}

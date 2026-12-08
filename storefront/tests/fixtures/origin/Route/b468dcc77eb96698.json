@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "shirt-dress"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "ConfigurableProduct",
+        "type": "PRODUCT",
+        "relative_url": "shirt-dress",
+        "redirect_code": 0,
+        "uid": "Mzc5",
+        "sku": "W-DRS-03",
+        "url_key": "shirt-dress"
+      }
+    }
+  }
+}

@@ -1,0 +1,232 @@
+{
+  "operationName": "ProductPrices",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "M-TRS-03"
+  },
+  "documentHash": "cc47a3f685d2a51e",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "ConfigurableProduct",
+            "uid": "Mjc4",
+            "sku": "M-TRS-03",
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 79
+                },
+                "final_price": {
+                  "value": 63.2
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 63.2
+                }
+              }
+            },
+            "price_tiers": [],
+            "variants": [
+              {
+                "product": {
+                  "sku": "M-TRS-03-SAND-S",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 79
+                      },
+                      "final_price": {
+                        "value": 63.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-TRS-03-SAND-M",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 79
+                      },
+                      "final_price": {
+                        "value": 63.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-TRS-03-SAND-L",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 79
+                      },
+                      "final_price": {
+                        "value": 63.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-TRS-03-SAND-XL",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 79
+                      },
+                      "final_price": {
+                        "value": 63.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-TRS-03-NAVY-S",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 79
+                      },
+                      "final_price": {
+                        "value": 63.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-TRS-03-NAVY-M",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 79
+                      },
+                      "final_price": {
+                        "value": 63.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-TRS-03-NAVY-L",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 79
+                      },
+                      "final_price": {
+                        "value": 63.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-TRS-03-NAVY-XL",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 79
+                      },
+                      "final_price": {
+                        "value": 63.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-TRS-03-OLIVE-S",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 79
+                      },
+                      "final_price": {
+                        "value": 63.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-TRS-03-OLIVE-M",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 79
+                      },
+                      "final_price": {
+                        "value": 63.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-TRS-03-OLIVE-L",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 79
+                      },
+                      "final_price": {
+                        "value": 63.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              },
+              {
+                "product": {
+                  "sku": "M-TRS-03-OLIVE-XL",
+                  "price_range": {
+                    "minimum_price": {
+                      "regular_price": {
+                        "value": 79
+                      },
+                      "final_price": {
+                        "value": 63.2
+                      }
+                    }
+                  },
+                  "price_tiers": []
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

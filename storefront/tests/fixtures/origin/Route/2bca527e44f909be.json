@@ -1,0 +1,21 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "lookbook"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "CmsPage",
+        "type": "CMS_PAGE",
+        "relative_url": "lookbook",
+        "redirect_code": 0,
+        "identifier": "lookbook",
+        "page_id": 8
+      }
+    }
+  }
+}

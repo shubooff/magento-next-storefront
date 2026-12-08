@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <preference for="Shubo\E2eFixtures\Api\ControlInterface" type="Shubo\E2eFixtures\Model\Control"/>
+    <preference for="Shubo\E2eFixtures\Api\Data\ProductStateInterface" type="Shubo\E2eFixtures\Model\Data\ProductState"/>
+    <preference for="Shubo\E2eFixtures\Api\Data\BridgeStatusInterface" type="Shubo\E2eFixtures\Model\Data\BridgeStatus"/>
+    <preference for="Shubo\E2eFixtures\Api\Data\BridgeTargetInterface" type="Shubo\E2eFixtures\Model\Data\BridgeTarget"/>
+
+    <!-- #258: the test-only port of the cache bridge's primary target, in every area (cron delivers). -->
+    <type name="Shubo\NextCache\Model\Config">
+        <plugin name="shubo_e2efixtures_bridge_target_port" type="Shubo\E2eFixtures\Plugin\BridgeTargetPort"/>
+    </type>
+
+    <!-- #360: the test-only account confirmation switch, in every area (registration runs in graphql). -->
+    <type name="Magento\Customer\Model\AccountConfirmation">
+        <plugin name="shubo_e2efixtures_forced_account_confirmation" type="Shubo\E2eFixtures\Plugin\ForcedAccountConfirmation"/>
+    </type>
+
+    <!-- P5-4: the fixture order's own quote, saved from the control route (REST). -->
+    <type name="Magento\Quote\Api\ChangeQuoteControlInterface">
+        <plugin name="shubo_e2efixtures_fixture_order_quote_access" type="Shubo\E2eFixtures\Plugin\FixtureOrderQuoteAccess"/>
+    </type>
+
+    <type name="Magento\Framework\Console\CommandList">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="shubo_e2efixtures_install" xsi:type="object">Shubo\E2eFixtures\Console\Command\InstallCommand</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Shubo\E2eFixtures\Console\Command\InstallCommand">
+        <arguments>
+            <argument name="installer" xsi:type="object">Shubo\E2eFixtures\Model\Installer\Proxy</argument>
+        </arguments>
+    </type>
+</config>

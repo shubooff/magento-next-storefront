@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "women/clothing"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "CategoryTree",
+        "type": "CATEGORY",
+        "relative_url": "women/clothing",
+        "redirect_code": 0,
+        "uid": "NA==",
+        "url_key": "clothing",
+        "url_path": "women/clothing"
+      }
+    }
+  }
+}

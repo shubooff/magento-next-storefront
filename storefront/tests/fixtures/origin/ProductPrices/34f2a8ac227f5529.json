@@ -1,0 +1,38 @@
+{
+  "operationName": "ProductPrices",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "E2E-SOLDOUT"
+  },
+  "documentHash": "cc47a3f685d2a51e",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "SimpleProduct",
+            "uid": "OTI2",
+            "sku": "E2E-SOLDOUT",
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 30
+                },
+                "final_price": {
+                  "value": 30
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 30
+                }
+              }
+            },
+            "price_tiers": []
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "e2e/paging"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "CategoryTree",
+        "type": "CATEGORY",
+        "relative_url": "e2e/paging",
+        "redirect_code": 0,
+        "uid": "Mzg=",
+        "url_key": "paging",
+        "url_path": "e2e/paging"
+      }
+    }
+  }
+}

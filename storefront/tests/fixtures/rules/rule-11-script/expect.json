@@ -1,0 +1,1 @@
+{"tool": "script", "rule": 11, "files": ["components/footer/version.tsx", "lib/store/request.ts", "lib/config/env.ts", "lib/catalog/request.ts", "lib/catalog/ambient.ts", "lib/platform/context.ts"]}

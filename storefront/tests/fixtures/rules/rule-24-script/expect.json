@@ -1,0 +1,1 @@
+{"tool": "script", "rule": 24, "files": ["components/cart/badge.tsx", "lib/catalog/format.ts", "lib/catalog/price.ts", "lib/graphql/client.ts"]}

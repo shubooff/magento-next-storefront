@@ -1,0 +1,23 @@
+{
+  "operationName": "CmsPage",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "identifier": "customer-service"
+  },
+  "documentHash": "05a8ffd4930b118c",
+  "response": {
+    "data": {
+      "cmsPage": {
+        "page_id": 6,
+        "identifier": "customer-service",
+        "title": "Customer service",
+        "meta_title": null,
+        "content_heading": "",
+        "meta_description": null,
+        "blocks_json": "{\"root\":{\"props\":{}},\"content\":[{\"type\":\"RichText\",\"props\":{\"id\":\"customer-service-text\",\"body\":\"<h2>Customer service</h2><h3>Delivery</h3><p>Orders leave our studio within two working days.</p><h3>Returns</h3><p>Return anything unworn within 30 days.</p><h3>Contact</h3><p>Write to hello@example.com.</p>\"}}]}",
+        "blocks_version": 1
+      }
+    }
+  }
+}
