@@ -19,7 +19,7 @@
             "name": "E2E Downloadable",
             "url_key": "e2e-download",
             "small_image": {
-              "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "url": "http://api.shop.test:8180/static/version1795816955/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
               "label": "E2E Downloadable"
             }
           }

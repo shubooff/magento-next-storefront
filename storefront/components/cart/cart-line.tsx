@@ -192,7 +192,10 @@ const TEXT_LINK =
   "text-[13px] leading-5 text-foreground underline underline-offset-3 outline-none focus-visible:focus-ring disabled:opacity-50";
 
 function optionText(line: ViewLine): string {
-  return line.options.map((option) => `${option.label}: ${option.value}`).join(" · ");
+  // An option without a label is a downloadable line's links: their titles alone.
+  return line.options
+    .map((option) => (option.label ? `${option.label}: ${option.value}` : option.value))
+    .join(" · ");
 }
 
 /** "Change colour or size": the line's option names, back on the product page. */

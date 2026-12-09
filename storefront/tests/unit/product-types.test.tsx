@@ -234,8 +234,12 @@ describe("toDownloadableOptions", () => {
         { uid: "l3", title: " ", sort_order: 3 },
       ],
       [
-        { title: "Fabric guide", sort_order: 2 },
-        { title: "Preview", sort_order: 1 },
+        {
+          title: "Fabric guide",
+          sort_order: 2,
+          sample_url: "http://shop.test:3000/downloadable/download/sample/sample_id/2/",
+        },
+        { title: "Preview", sort_order: 1, sample_url: "https://elsewhere.example/sample.pdf" },
       ],
     );
     expect(options).toEqual({
@@ -246,7 +250,10 @@ describe("toDownloadableOptions", () => {
         { uid: "l1", title: "Size S" },
         { uid: "l2", title: "Size M" },
       ],
-      samples: ["Preview", "Fabric guide"],
+      samples: [
+        { title: "Preview", path: null },
+        { title: "Fabric guide", path: "/downloadable/download/sample/sample_id/2/" },
+      ],
     });
     expect(toDownloadableOptions(null, 0, [], null).separately).toBe(false);
   });
@@ -319,7 +326,9 @@ describe("parseQuantity", () => {
   it("accepts whole numbers only", () => {
     expect(parseQuantity(" 3 ")).toBe(3);
     expect(parseQuantity("0")).toBe(0);
-    for (const text of ["", "-1", "1.5", "2e3", "abc", "10001"])
+    // The cart's limit for one line, which the add-to-cart schema keeps.
+    expect(parseQuantity("999")).toBe(999);
+    for (const text of ["", "-1", "1.5", "2e3", "abc", "1000", "10001"])
       expect(parseQuantity(text)).toBeNull();
   });
 });
@@ -458,7 +467,10 @@ const downloadable: DownloadableOptions = {
     { uid: "l1", title: "Size S" },
     { uid: "l2", title: "Size M" },
   ],
-  samples: ["Preview"],
+  samples: [
+    { title: "Preview", path: "/downloadable/download/sample/sample_id/1/" },
+    { title: "Fabric guide", path: null },
+  ],
 };
 
 describe("downloadableState", () => {
@@ -528,21 +540,32 @@ describe("option forms", () => {
     expect(html).toContain("Mini, +$2.00");
     expect(html).toMatch(/checked="" value="tee-white"/);
     expect(html).toMatch(/type="checkbox"[^>]*value="socks-merino"/);
-    expect(html).toContain(en.product.optionRequired);
+    expect(html).toContain("Bag · required");
+    // A multi-select item is the board's native multi-select, without the drop-down's chevron.
+    expect(html).toMatch(
+      /<select data-slot="native-select" class="[^"]*h-16[^"]*" id="[^"]+" multiple=""/,
+    );
+    expect(html).toContain("Jewellery · optional, choose any");
+    expect(html).toContain(en.product.bundlePriceNote);
   });
 
-  it("renders a grouped product's children with their own prices and quantity fields", () => {
+  it("renders a grouped product's children with their own prices and quantity steppers", () => {
     const html = render(grouped, initialGroupedChoice(grouped));
     expect(html).toContain("$15.00");
     expect(html).toContain("<s");
-    expect(html.match(/data-slot="quantity"/g)).toHaveLength(2);
+    expect(html.match(/data-slot="quantity-stepper"/g)).toHaveLength(2);
   });
 
   it("renders a downloadable product's link checkboxes with prices, and its samples", () => {
     const html = render(downloadable, []);
     expect(html.match(/type="checkbox"/g)).toHaveLength(2);
     expect(html).toContain("+$12.00");
-    expect(html).toContain("Preview");
+    // A sample the storefront serves is a download link (D-145); one it does not, its title alone.
+    expect(html).toMatch(
+      /<a href="\/downloadable\/download\/sample\/sample_id\/1\/" download=""[^>]*>Preview<\/a>/,
+    );
+    expect(html).toContain("Fabric guide");
+    expect(html).not.toMatch(/<a[^>]*>Fabric guide/);
   });
 });
 
@@ -567,7 +590,7 @@ describe("ProductPurchase", () => {
   });
 
   it.each([
-    ["bundle", bundle, en.product.chooseOptions],
+    ["bundle", bundle, en.product.chooseBundle],
     [
       "grouped",
       { ...grouped, children: grouped.children.map((c) => ({ ...c, quantity: 0 })) },
@@ -607,6 +630,8 @@ describe("ProductPurchase", () => {
         />,
       );
       expect(html).toContain(en.product.notAvailable);
+      // The board's way to order it anyway: the contact page.
+      expect(html).toMatch(/<a [^>]*href="\/contact"[^>]*>Contact us<\/a>/);
     }
   });
 });

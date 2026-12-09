@@ -5,7 +5,7 @@
   "variables": {
     "urlKey": "chore-jacket-sewing-pattern"
   },
-  "documentHash": "9f31e2e399a33f45",
+  "documentHash": "08899cc9e214e9bf",
   "response": {
     "data": {
       "products": {
@@ -103,11 +103,13 @@
             "downloadable_product_samples": [
               {
                 "title": "Instructions preview",
-                "sort_order": 1
+                "sort_order": 1,
+                "sample_url": "http://shop.test:3000/downloadable/download/sample/sample_id/3/"
               },
               {
                 "title": "Fabric guide",
-                "sort_order": 2
+                "sort_order": 2,
+                "sample_url": "http://shop.test:3000/downloadable/download/sample/sample_id/4/"
               }
             ]
           }

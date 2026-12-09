@@ -12,19 +12,22 @@ import { en } from "@/messages/en";
 // only visible elements: while the response streams, React keeps a boundary's content hidden beside
 // its fallback until it swaps them.
 
-const QUANTITY_BUNDLE = en.product.quantityInvalidBundle.replace("{max}", "10,000");
-const QUANTITY_GROUPED = en.product.quantityInvalidGrouped.replace("{max}", "10,000");
-
 const box = (page: Page) => page.locator('[data-slot="buy-box"]:visible');
 const button = (page: Page) => box(page).locator('[data-slot="add-to-cart"]');
 const status = (page: Page) => box(page).locator('[data-slot="stock-status"]');
+/** What the buy box says is missing, under its button. */
+const note = (page: Page) => box(page).locator('[data-slot="stock-note"]');
 const form = (page: Page) => page.locator('[data-slot="product-options"]:visible');
+/** A bundle item by its title: a fieldset's legend, or a drop-down's or multi-select's label. */
 const item = (page: Page, title: string) =>
   form(page)
     .locator('[data-slot="bundle-item"]')
     .filter({
-      has: page.locator("legend", { hasText: title }),
+      has: page.locator("legend, label[for]", { hasText: new RegExp(`^${title} · `) }),
     });
+/** A quantity stepper's buttons, by the group's name. */
+const stepper = (scope: ReturnType<Page["locator"]>, name: string) =>
+  scope.getByRole("group", { name: en.product.quantityOf.replace("{name}", name) });
 
 /**
  * The options' checkboxes are the design system's `nl-check` (D-121): the native input visually
@@ -61,11 +64,17 @@ test("a bundle offers each item as Magento defines it, starting from its default
   }
   // Every required item has a default in the demo catalogue, so the box is ready at once (the
   // missing-choice state is covered by unit tests, tests/unit/product-types.test.tsx).
+  await expect(item(page, "Bag").locator("label")).toHaveText("Bag · required");
+  await expect(item(page, "Jewellery").locator("label")).toHaveText(
+    "Jewellery · optional, choose any",
+  );
+  await expect(form(page)).toContainText(en.product.bundlePriceNote);
   const bag = item(page, "Bag").locator("select");
   await expect(bag.locator("option:checked")).toHaveText("Leather Tote");
   await expect(item(page, "Tee").getByLabel("Capsule Tee, white")).toBeChecked();
   await expect(status(page)).toHaveText(en.product.inStock);
   await expect(button(page)).toBeEnabled();
+  await expect(button(page)).toHaveText(en.product.addSetToCart);
 
   await once(
     () => bag.selectOption({ label: "Canvas Weekender" }).then(() => undefined),
@@ -73,28 +82,30 @@ test("a bundle offers each item as Magento defines it, starting from its default
   );
   await expect(button(page)).toBeEnabled();
 
-  // A quantity the shopper sets appears once the selection is chosen, starting at Magento's.
+  // A quantity the shopper sets appears once the selection is chosen, starting at Magento's, and
+  // its stepper stays between 1 and the limit.
   const socks = item(page, "Socks");
-  await socks.getByLabel("Merino Hiking Socks").check(CHOICE);
-  const quantity = socks.getByLabel(en.product.quantityOf.replace("{name}", "Merino Hiking Socks"));
-  await expect(quantity).toHaveValue("2");
-  await quantity.fill("0");
-  await expect(status(page)).toHaveText(QUANTITY_BUNDLE);
-  await expect(button(page)).toBeDisabled();
-  await quantity.fill("3");
+  await socks.getByLabel("Merino Hiking Socks", { exact: true }).check(CHOICE);
+  const merino = stepper(socks, "Merino Hiking Socks");
+  await expect(merino.getByRole("textbox")).toHaveValue("2");
+  await merino.getByRole("button", { name: en.product.stepUp }).click();
+  await expect(merino.getByRole("textbox")).toHaveValue("3");
+  await merino.getByRole("button", { name: en.product.stepDown }).click();
+  await merino.getByRole("button", { name: en.product.stepDown }).click();
+  await expect(merino.getByRole("textbox")).toHaveValue("1");
+  await expect(merino.getByRole("button", { name: en.product.stepDown })).toBeDisabled();
   await expect(button(page)).toBeEnabled();
 
-  // A sold-out selection says so and can be chosen, and then the bundle is sold out.
-  const earrings = item(page, "Jewellery").locator('[data-slot="option-value"]', {
-    hasText: "Arc Earrings",
-  });
-  await expect(earrings).toHaveAttribute("data-state", "sold-out");
-  await expect(earrings).toContainText(en.product.soldOut);
-  await earrings.getByRole("checkbox").check(CHOICE);
+  // A sold-out selection says so in the multi-select and can be chosen, and then the bundle is
+  // sold out.
+  const jewellery = item(page, "Jewellery").locator("select");
+  await expect(jewellery.locator("option", { hasText: "Arc Earrings" })).toHaveText(
+    `Arc Earrings, ${en.product.soldOut}`,
+  );
+  await jewellery.selectOption({ label: `Arc Earrings, ${en.product.soldOut}` });
   await expect(box(page)).toHaveAttribute("data-stock", "sold-out");
   await expect(button(page)).toBeDisabled();
-  await earrings.getByRole("checkbox").uncheck(CHOICE);
-  await item(page, "Jewellery").getByLabel("Signet Ring").check(CHOICE);
+  await jewellery.selectOption({ label: "Signet Ring" });
   await expect(button(page)).toBeEnabled();
 });
 
@@ -124,23 +135,27 @@ test("a grouped product lists its children with their own prices and quantities"
   await expect(page.locator('[data-slot="product-price"]:visible')).toContainText(
     en.product.priceFrom,
   );
-  // Magento's default quantities (1 each) make the box ready.
+  // Magento's default quantities (1 each) make the box ready; it has no stepper of its own.
   await expect(status(page)).toHaveText(en.product.inStock);
   await expect(button(page)).toBeEnabled();
+  await expect(box(page).locator('[data-slot="quantity-stepper"]')).toHaveCount(0);
 
-  const fields = children.locator('[data-slot="quantity"]');
+  // Every child down to 0 leaves nothing to add.
+  const steppers = children.locator('[data-slot="quantity-stepper"]');
+  await expect(steppers).toHaveCount(3);
   await once(
     async () => {
-      for (const field of await fields.all()) await field.fill("0");
+      for (const one of await steppers.all()) {
+        const down = one.getByRole("button", { name: en.product.stepDown });
+        while (await down.isEnabled()) await down.click();
+      }
     },
-    () => expect(status(page)).toHaveText(en.product.chooseQuantity, { timeout: 1000 }),
+    () => expect(note(page)).toHaveText(en.product.chooseQuantity, { timeout: 1000 }),
   );
   await expect(button(page)).toBeDisabled();
-  await fields.nth(1).fill("2");
+  await steppers.nth(1).getByRole("button", { name: en.product.stepUp }).click();
+  await expect(steppers.nth(1).getByRole("textbox")).toHaveValue("1");
   await expect(button(page)).toBeEnabled();
-  await fields.nth(2).fill("1.5");
-  await expect(status(page)).toHaveText(QUANTITY_GROUPED);
-  await expect(button(page)).toBeDisabled();
 });
 
 test("a downloadable product with links bought separately asks for one", async ({ page }) => {
@@ -149,14 +164,20 @@ test("a downloadable product with links bought separately asks for one", async (
   const links = form(page).getByRole("checkbox");
   await expect(links).toHaveCount(3);
   await expect(form(page).locator("legend")).toHaveText("Sizes");
-  await expect(form(page).locator('[data-slot="option-value"]').first()).toContainText(
-    "Size S+$12.00",
-  );
-  await expect(form(page).locator('[data-slot="downloadable-samples"] li')).toHaveText([
-    "Instructions preview",
-    "Fabric guide",
-  ]);
-  await expect(status(page)).toHaveText(en.product.chooseLinks);
+  await expect(form(page).locator('[data-slot="option-value"]').first()).toHaveText("Size S");
+  await expect(form(page).locator('[data-slot="option-price"]').first()).toHaveText("+$12.00");
+  // The samples are links to Magento's sample paths, which the storefront serves (D-145).
+  const samples = form(page).locator('[data-slot="downloadable-sample"]');
+  await expect(samples).toHaveText(["Instructions preview", "Fabric guide"]);
+  for (const sample of await samples.all()) {
+    await expect(sample).toHaveAttribute(
+      "href",
+      /^\/downloadable\/download\/(?:sample\/sample_id|linkSample\/link_id)\/\d+\/$/,
+    );
+    await expect(sample).toHaveAttribute("download", "");
+  }
+  await expect(box(page).locator('[data-slot="quantity-stepper"]')).toHaveCount(0);
+  await expect(note(page)).toHaveText(en.product.chooseLinks);
   await expect(button(page)).toBeDisabled();
   await once(
     () =>

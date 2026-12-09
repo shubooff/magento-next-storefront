@@ -108,14 +108,26 @@ export type AddedProduct = {
   readonly options: readonly CartLineOption[];
 };
 
+/** A bundle selection as the buy box adds it: a quantity only where the shopper sets one. */
+export type BuySelection = { readonly uid: string; readonly quantity?: number };
+
 /**
- * What the buy box adds: the action's input without the quantity (the stepper's), and what the
- * line shows until Magento answers.
+ * What the buy box adds, as the action takes it (`addToCartSchema`) without the line's quantity,
+ * which is the stepper's. A grouped product has no stepper: each child carries its own quantity.
  */
+export type BuyInput =
+  | { readonly kind: "simple"; readonly sku: string }
+  | { readonly kind: "configurable"; readonly sku: string; readonly selected: readonly string[] }
+  | { readonly kind: "bundle"; readonly sku: string; readonly selections: readonly BuySelection[] }
+  | { readonly kind: "downloadable"; readonly sku: string; readonly links: readonly string[] }
+  | {
+      readonly kind: "grouped";
+      readonly children: readonly { readonly sku: string; readonly quantity: number }[];
+    };
+
+/** What the buy box adds, and what the line shows until Magento answers. */
 export type BuyItem = {
-  readonly input:
-    | { readonly kind: "simple"; readonly sku: string }
-    | { readonly kind: "configurable"; readonly sku: string; readonly selected: readonly string[] };
+  readonly input: BuyInput;
   readonly product: AddedProduct;
 };
 

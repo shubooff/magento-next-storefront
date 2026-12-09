@@ -19,7 +19,7 @@ import type { CartCookie, CustomerSession } from "@/lib/session/cookies";
 import type { StoreContext } from "@/lib/store/request";
 
 import { isCartGone, isCartRefusal } from "./errors";
-import { addToCartSchema, couponCodeSchema, quantitySchema, toCartItem } from "./input";
+import { addToCartSchema, couponCodeSchema, quantitySchema, toCartItems } from "./input";
 import {
   fetchAddToCart,
   fetchApplyCoupon,
@@ -232,8 +232,8 @@ const INVALID: CartActionResult = { ok: false, reason: "invalid", cart: null, er
 export async function addToCart(input: unknown): Promise<CartActionResult> {
   const parsed = addToCartSchema.safeParse(input);
   if (!parsed.success) return INVALID;
-  const item = toCartItem(parsed.data);
-  return mutate("addToCart", true, (access, cartId) => fetchAddToCart(access, cartId, item));
+  const items = toCartItems(parsed.data);
+  return mutate("addToCart", true, (access, cartId) => fetchAddToCart(access, cartId, items));
 }
 
 /** Sets a line's quantity: the last quantity the shopper chose (spec 05, section 4.2). */

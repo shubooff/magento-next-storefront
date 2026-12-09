@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 
 import { categoryParam, hasListingParams, resolveRoute } from "@/lib/catalog/request";
 import { env } from "@/lib/config/env";
+import { DOWNLOAD_PREFIX, parseSamplePath } from "@/lib/downloads/request";
 import {
   isSearchable,
   normaliseQuery,
@@ -179,6 +180,12 @@ export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
   if (EMAIL_LINK_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
+    return rewrite(request, store, pathname);
+  }
+
+  // Magento's sample files, on the paths it builds (D-145): unchanged, to the route that streams
+  // them. Any other path under it (a purchased link's, #262) goes on like any path, to a 404.
+  if (pathname.startsWith(DOWNLOAD_PREFIX) && parseSamplePath(pathname)) {
     return rewrite(request, store, pathname);
   }
 

@@ -5,7 +5,7 @@
   "variables": {
     "cartId": "e2e-board-cart-nocoupon"
   },
-  "documentHash": "8fc58c1a846ce9e7",
+  "documentHash": "3d81bceb31cfa943",
   "response": {
     "data": {
       "cart": {
@@ -14,7 +14,7 @@
         "itemsV2": {
           "items": [
             {
-              "uid": "MjQ3",
+              "uid": "NjI2",
               "quantity": 1,
               "errors": null,
               "not_available_message": null,
@@ -54,7 +54,7 @@
               }
             },
             {
-              "uid": "MjQ1",
+              "uid": "NjI0",
               "quantity": 1,
               "errors": null,
               "not_available_message": null,
@@ -94,7 +94,7 @@
               }
             },
             {
-              "uid": "MjQ0",
+              "uid": "NjIz",
               "quantity": 2,
               "errors": [
                 {
@@ -107,7 +107,7 @@
                 "name": "E2E Low stock",
                 "url_key": "e2e-lowstock",
                 "small_image": {
-                  "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+                  "url": "http://api.shop.test:8180/static/version1795816955/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
                   "label": "E2E Low stock"
                 }
               },

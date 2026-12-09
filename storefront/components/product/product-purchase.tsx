@@ -1,5 +1,7 @@
 import { InfoIcon } from "lucide-react";
 
+import { Link } from "@/components/ui/link";
+
 import { BuyBoxView } from "@/components/product/buy-box-view";
 import { OptionPicker } from "@/components/product/option-picker";
 import { PricedOptions } from "@/components/product/priced-options";
@@ -91,8 +93,17 @@ export function ProductPurchase({
         <Hole fallback={<PurchaseOptionsForm options={options} prices={null} money={null} />}>
           <PricedOptions store={store} sku={product.sku} options={options} />
         </Hole>
-        <Hole fallback={<PurchaseBuyBox options={options} stock={null} />}>
-          <ChoiceStockBox store={store} sku={product.sku} options={options} />
+        <Hole
+          fallback={
+            <PurchaseBuyBox options={options} stock={null} product={cartProduct(product)} />
+          }
+        >
+          <ChoiceStockBox
+            store={store}
+            sku={product.sku}
+            options={options}
+            product={cartProduct(product)}
+          />
         </Hole>
       </PurchaseChoiceProvider>
     );
@@ -144,12 +155,18 @@ function NotAvailableOnline({ t }: { t: Translate }) {
     <div
       data-slot="not-available-online"
       role="status"
-      className="flex gap-2.5 rounded-lg border bg-card p-4 text-sm text-card-foreground"
+      className="flex items-start gap-2.5 border bg-card p-3.5 text-sm text-card-foreground"
     >
       <InfoIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
       <div className="flex flex-col gap-1">
-        <p className="font-medium">{t("product.notAvailable")}</p>
+        <p className="font-semibold">{t("product.notAvailable")}</p>
         <p className="text-muted-foreground">{t("product.notAvailableBody")}</p>
+        <Link
+          href="/contact"
+          className="w-fit text-foreground underline underline-offset-3 hover:decoration-2"
+        >
+          {t("product.contactUs")}
+        </Link>
       </div>
     </div>
   );

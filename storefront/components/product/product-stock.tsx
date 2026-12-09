@@ -67,16 +67,18 @@ export async function ChoiceStockBox({
   store,
   sku,
   options,
+  product,
 }: {
   store: StoreContext;
   sku: string;
   options: BundleOptions | GroupedOptions | DownloadableOptions;
+  product: AddedProduct;
 }) {
   const stock = await getProductStock(store, sku);
   return (
     <>
       <PublishStock variants={stock.children} />
-      <PurchaseBuyBox options={options} stock={stock} />
+      <PurchaseBuyBox options={options} stock={stock} product={product} />
     </>
   );
 }

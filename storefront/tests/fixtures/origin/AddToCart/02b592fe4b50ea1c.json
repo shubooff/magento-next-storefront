@@ -12,7 +12,7 @@
       }
     ]
   },
-  "documentHash": "6e052027f2f145ab",
+  "documentHash": "1868a9165de2f39b",
   "response": {
     "data": {
       "addProductsToCart": {
@@ -27,7 +27,7 @@
           "itemsV2": {
             "items": [
               {
-                "uid": "MjU1",
+                "uid": "NjM0",
                 "quantity": 1,
                 "errors": null,
                 "not_available_message": null,
@@ -67,7 +67,7 @@
                 }
               },
               {
-                "uid": "MjUz",
+                "uid": "NjMy",
                 "quantity": 1,
                 "errors": null,
                 "not_available_message": null,
@@ -107,7 +107,7 @@
                 }
               },
               {
-                "uid": "MjUy",
+                "uid": "NjMx",
                 "quantity": 2,
                 "errors": null,
                 "not_available_message": null,

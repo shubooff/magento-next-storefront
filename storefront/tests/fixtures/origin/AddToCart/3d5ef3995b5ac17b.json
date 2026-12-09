@@ -3,15 +3,15 @@
   "store": "default",
   "currency": "USD",
   "variables": {
-    "cartId": "BXQAU6YgCx5Md6QuZYB1lqEfFyzJmON2",
+    "cartId": "e2e-cart-grouped",
     "items": [
       {
-        "sku": "E2E-SIMPLE",
+        "sku": "E2E-PART-A",
         "quantity": 1
       }
     ]
   },
-  "documentHash": "6e052027f2f145ab",
+  "documentHash": "1868a9165de2f39b",
   "response": {
     "data": {
       "addProductsToCart": {
@@ -22,25 +22,25 @@
           "itemsV2": {
             "items": [
               {
-                "uid": "MTUz",
+                "uid": "NjE1",
                 "quantity": 1,
                 "errors": null,
                 "not_available_message": null,
                 "product": {
-                  "sku": "E2E-SIMPLE",
-                  "name": "E2E Simple",
-                  "url_key": "e2e-simple",
+                  "sku": "E2E-PART-A",
+                  "name": "E2E Part A",
+                  "url_key": "e2e-part-a",
                   "small_image": {
-                    "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
-                    "label": "E2E Simple"
+                    "url": "http://api.shop.test:8180/static/version1795816955/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+                    "label": "E2E Part A"
                   }
                 },
                 "prices": {
                   "price_including_tax": {
-                    "value": 25
+                    "value": 10
                   },
                   "row_total_including_tax": {
-                    "value": 25
+                    "value": 10
                   }
                 },
                 "customizable_options": []
@@ -49,11 +49,11 @@
           },
           "prices": {
             "subtotal_including_tax": {
-              "value": 25
+              "value": 10
             },
             "discounts": null,
             "grand_total": {
-              "value": 25
+              "value": 10
             }
           }
         }

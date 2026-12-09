@@ -1,6 +1,6 @@
 # 05 — Session, cart and customer account
 
-Decisions: D-007, D-048, D-087, D-111, D-116, D-128, D-132, D-135, D-136, D-138, D-139. Research: `research/06-cart-checkout-auth.md` (operations, known Magento bugs, the edge-case checklist in its section 9), `research/10-integration-gaps.md` (G2, G5), `research/11-vercel-shop.md` (section 9), `research/14-magento-headless-modules.md` (sections 3.2, 3.3).
+Decisions: D-007, D-048, D-087, D-111, D-116, D-128, D-132, D-135, D-136, D-138, D-139, D-144, D-146. Research: `research/06-cart-checkout-auth.md` (operations, known Magento bugs, the edge-case checklist in its section 9), `research/10-integration-gaps.md` (G2, G5), `research/11-vercel-shop.md` (section 9), `research/14-magento-headless-modules.md` (sections 3.2, 3.3).
 
 ## 1. Principles
 
@@ -97,7 +97,17 @@ Magento's quote-cleanup cron removes abandoned guest carts; the storefront never
 
 ### 4.4 Product input
 
-`addToCart` takes a SKU, quantity and, per product type, the selected options (configurable: the parent's SKU with the chosen values' `selected_options` UIDs, since a child's SKU would be added as a plain simple line; custom options: `entered_options`, not built). The mapping from the product form to Magento's `CartItemInput` lives in one function with a test per product type.
+`addToCart` takes one strict input per product type (`addToCartSchema` in `lib/cart/input.ts`, D-144), and one function, `toCartItems`, turns it into Magento's `CartItemInput`s, with a test per type. P5-10's wishlist reuses both.
+
+| Kind | Input | `CartItemInput`s |
+|---|---|---|
+| `simple` (virtual too) | SKU, quantity | one: the SKU and quantity |
+| `configurable` | the parent's SKU, the chosen values' uids, quantity | one: the parent's SKU with the uids in `selected_options` (a child's SKU would be added as a plain simple line) |
+| `bundle` | the bundle's SKU, 1 to 50 selections (a uid, and a quantity where the shopper sets one), the set's quantity | one: selections without a quantity in `selected_options`, each with one in `entered_options` (its uid and the quantity, which Magento reads as the selection's quantity) |
+| `grouped` | 1 to 50 children, each a SKU and a quantity above zero | one per child: its SKU and quantity (Magento has no grouped buy request in `addProductsToCart`) |
+| `downloadable` | the SKU, up to 50 link uids, quantity | one: the SKU with the links in `selected_options` (none when links are not bought separately) |
+
+Custom options (`entered_options` for a product's own options) are not built. Magento decides whether a uid belongs to the product; its refusal shows on the form.
 
 ## 5. Account
 
@@ -111,7 +121,7 @@ Built by P5-4 (D-132): `/account` (the overview: the newest three orders, the de
 - **The address form is provisional** until P6-5 (spec 06 section 3): React Hook Form (D-121) over Magento's `countries` in the store's locale, its default country and its street line count (one cached read, `config`), the region a list where Magento has one, else a field; the region is optional in the browser, because GraphQL does not say which countries require one, and Magento's refusal is shown.
 - **Never in a shared cache:** every account route is a request-time page, which Next.js answers with `Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate`; a browser test checks each route, as a document and as RSC, for `private` and `no-store` and no `public` or `s-maxage`.
 - **Back after signing out** (check 4): a page the browser restores from its back-forward cache loads again (`BackGuard`), so the proxy sends it to sign-in.
-- **Not built here:** an order's cancellation (#401), a shipment's progress and a carrier's tracking link (P6-11), and the purchased downloads (#262, with #205 in P5-8; spec 03 section 4).
+- **Not built here:** an order's cancellation (#401), a shipment's progress and a carrier's tracking link (P6-11), and the purchased downloads (#441: Magento's purchased-link download needs its own frontend session, so the list waits for a token-authenticated download endpoint; D-146, spec 03 section 4.1).
 
 | Page | Magento operations |
 |---|---|

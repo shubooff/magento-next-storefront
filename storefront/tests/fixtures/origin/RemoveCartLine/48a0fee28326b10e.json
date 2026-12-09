@@ -3,10 +3,10 @@
   "store": "default",
   "currency": "USD",
   "variables": {
-    "cartId": "9dhdRVNJ1fxIOPhKuV5MfZ8gHQk5O6FO",
-    "uid": "MjU5"
+    "cartId": "MiSueH1xVej4npYgzLUJm7P08WOCcyIu",
+    "uid": "NjM4"
   },
-  "documentHash": "e031f67a927c0d22",
+  "documentHash": "0911e9c28ad0aa66",
   "response": {
     "data": {
       "removeItemFromCart": {

@@ -1,4 +1,5 @@
 import { addToCart, applyCoupon, removeCoupon, removeLine, updateLine } from "@/lib/cart/action";
+import { addedQuantity, raisesLine } from "@/lib/cart/buy-item";
 import type { AddToCartInput } from "@/lib/cart/input";
 import { EMPTY_CART_SUMMARY } from "@/lib/cart/types";
 import type { AddedProduct, Cart, CartActionResult, CartLine, CartSummary } from "@/lib/cart/types";
@@ -102,6 +103,37 @@ async function settle(action: Promise<CartActionResult>): Promise<CartActionResu
 
 function sameChoice(line: CartLine, product: AddedProduct): boolean {
   return line.sku === product.sku && line.variantSku === product.variantSku;
+}
+
+/**
+ * The line an add went to: for a simple or configurable product the line of the same choice; for
+ * a bundle, grouped or downloadable product, whose choice the line does not name, the newest line
+ * that is new or holds more than before (D-144). With no cart read before the add, every line looks
+ * new, so only a line of the SKU added counts.
+ */
+function addedLineOf(
+  before: Cart | null,
+  after: Cart | null,
+  input: AddToCartInput,
+  product: AddedProduct,
+): string | null {
+  if (!after) return null;
+  if (raisesLine(input)) {
+    return after.lines.find((line) => sameChoice(line, product))?.uid ?? null;
+  }
+  if (!before) {
+    const skus = new Set(
+      input.kind === "grouped" ? input.children.map((child) => child.sku) : [input.sku],
+    );
+    return after.lines.find((line) => skus.has(line.sku))?.uid ?? null;
+  }
+  const earlier = new Map(before.lines.map((line) => [line.uid, line.quantity]));
+  return (
+    after.lines.find((line) => {
+      const quantity = earlier.get(line.uid);
+      return quantity === undefined || line.quantity > quantity;
+    })?.uid ?? null
+  );
 }
 
 /** The lines the views draw, newest first, with the pending overlay applied. */
@@ -284,11 +316,14 @@ export function createCartStore(messages: CartMessages, onExpired: () => void = 
       // One add at a time (the button is disabled meanwhile): a second one would lose the first's
       // pending line.
       if (snapshot.adding !== null) return;
-      const existing = snapshot.cart?.lines.find((line) => sameChoice(line, product));
+      const before = snapshot.cart;
+      const existing = raisesLine(input)
+        ? before?.lines.find((line) => sameChoice(line, product))
+        : undefined;
       set({
         ...snapshot,
         open: true,
-        adding: { product, quantity: input.quantity, line: existing?.uid ?? null },
+        adding: { product, quantity: addedQuantity(input), line: existing?.uid ?? null },
         added: null,
         inFlight: snapshot.inFlight + 1,
       });
@@ -297,8 +332,7 @@ export function createCartStore(messages: CartMessages, onExpired: () => void = 
         confirm(result);
         return;
       }
-      const cart = result.cart ?? snapshot.cart;
-      const line = cart?.lines.find((candidate) => sameChoice(candidate, product))?.uid ?? null;
+      const line = addedLineOf(before, result.cart ?? snapshot.cart, input, product);
       confirm(result);
       set({
         ...snapshot,

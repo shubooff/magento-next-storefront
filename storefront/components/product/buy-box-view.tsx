@@ -17,7 +17,9 @@ import type { ClientTranslate } from "@/lib/i18n/translate";
  * a disabled "Sold out" button instead (#243) and `note` under it; `reserveNote` keeps that line
  * in every state of a box that may get one (a product the catalogue last saw sold out), so it does
  * not move. In stock, the row is the quantity stepper and Add to cart (P5-1; the wishlist button
- * joins with P5-7), which adds `item`.
+ * joins with P5-7), which adds `item`; without `item` (an option still to choose) the button is
+ * disabled. `stepper` false leaves the stepper out (a grouped or downloadable product, P5-8) and
+ * `label` names the button otherwise ("Add set to cart" for a bundle).
  */
 export function BuyBoxView({
   stock,
@@ -27,9 +29,13 @@ export function BuyBoxView({
   note,
   reserveNote = false,
   item = null,
+  stepper = true,
+  label,
 }: {
   stock: StockState | null;
   item?: BuyItem | null;
+  stepper?: boolean;
+  label?: string;
   locale: string;
   t: ClientTranslate;
   hint?: string;
@@ -44,6 +50,15 @@ export function BuyBoxView({
         : stock.onlyLeft !== null
           ? "low"
           : "in-stock";
+  const addToCart = (
+    <AddToCart
+      item={item}
+      disabled={stock === null || item === null}
+      max={stock?.onlyLeft ?? null}
+      stepper={stepper}
+      label={label}
+    />
+  );
   return (
     <div data-slot="buy-box" data-stock={state} className="flex flex-col gap-3 border-t pt-4">
       <div className="flex min-h-5 flex-wrap items-center gap-x-3 gap-y-2">
@@ -70,8 +85,11 @@ export function BuyBoxView({
           >
             {t("product.soldOut")}
           </button>
+        ) : reserveNote || note ? (
+          // Over a note, the stepper and the button keep their own row, as the type boards draw it.
+          <div className="flex flex-wrap gap-2">{addToCart}</div>
         ) : (
-          <AddToCart item={item} disabled={stock === null} max={stock?.onlyLeft ?? null} />
+          addToCart
         )}
         {(note || reserveNote) && (
           <p data-slot="stock-note" className="min-h-5 text-muted-foreground">

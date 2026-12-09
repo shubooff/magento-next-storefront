@@ -343,6 +343,16 @@ export type DownloadableLink = {
   readonly title: string;
 };
 
+/** A downloadable product's sample file. */
+export type DownloadableSample = {
+  readonly title: string;
+  /**
+   * The storefront path that streams it from Magento (`/downloadable/download/sample/…`, D-145);
+   * null when Magento gave no sample URL the storefront serves (the sample is listed unlinked).
+   */
+  readonly path: string | null;
+};
+
 export type DownloadableOptions = {
   readonly kind: "downloadable";
   /** Magento's heading for the links (`links_title`); empty when it has none. */
@@ -350,11 +360,8 @@ export type DownloadableOptions = {
   /** Whether each link is bought on its own (checkboxes) or all come with the product. */
   readonly separately: boolean;
   readonly links: readonly DownloadableLink[];
-  /**
-   * The titles of its sample files. Listed without a link: Magento's sample URLs are on the
-   * storefront's host, which does not pass them through to Magento yet.
-   */
-  readonly samples: readonly string[];
+  /** Its sample files, in Magento's order. */
+  readonly samples: readonly DownloadableSample[];
 };
 
 /**
