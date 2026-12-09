@@ -326,7 +326,9 @@ describe("parseQuantity", () => {
   it("accepts whole numbers only", () => {
     expect(parseQuantity(" 3 ")).toBe(3);
     expect(parseQuantity("0")).toBe(0);
-    for (const text of ["", "-1", "1.5", "2e3", "abc", "10001"])
+    // The cart's limit for one line, which the add-to-cart schema keeps.
+    expect(parseQuantity("999")).toBe(999);
+    for (const text of ["", "-1", "1.5", "2e3", "abc", "1000", "10001"])
       expect(parseQuantity(text)).toBeNull();
   });
 });

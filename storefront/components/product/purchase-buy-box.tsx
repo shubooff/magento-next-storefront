@@ -1,7 +1,7 @@
 "use client";
 
 import { BuyBoxView } from "@/components/product/buy-box-view";
-import { purchaseStock, useChildSoldOut, useChoice } from "@/components/product/purchase-choice";
+import { purchaseStock, useChoice } from "@/components/product/purchase-choice";
 import { useLocale, useTranslator } from "@/components/shell/locale-provider";
 import { bundleItem, downloadableItem, groupedItem } from "@/lib/cart/buy-item";
 import type { AddedProduct, BuyItem } from "@/lib/cart/types";
@@ -55,9 +55,10 @@ export function PurchaseBuyBox({
   const t = useTranslator();
   const locale = useLocale();
   const [choice] = useChoice<unknown>();
-  const soldOut = useChildSoldOut();
   const entry = purchaseStock(stock);
   const state = purchaseState(options, choice, entry);
+  // The same stock as the state's, so a child the state skips as sold out is never in the item.
+  const soldOut = (sku: string) => (entry ? !(entry.bySku.get(sku)?.inStock ?? false) : false);
   const item = state.kind === "ready" ? buyItem(options, choice, product, soldOut) : null;
   const hint =
     state.kind === "quantity"
@@ -103,13 +104,13 @@ function buyItem(
   options: ChoiceOptions,
   choice: unknown,
   product: AddedProduct,
-  soldOut: (sku: string) => boolean | null,
+  soldOut: (sku: string) => boolean,
 ): BuyItem | null {
   switch (options.kind) {
     case "bundle":
       return bundleItem(product, options, choice as BundleChoice);
     case "grouped":
-      return groupedItem(product, options, choice as GroupedChoice, (sku) => soldOut(sku) === true);
+      return groupedItem(product, options, choice as GroupedChoice, soldOut);
     case "downloadable":
       return downloadableItem(product, options, choice as DownloadableChoice);
   }

@@ -108,7 +108,8 @@ function sameChoice(line: CartLine, product: AddedProduct): boolean {
 /**
  * The line an add went to: for a simple or configurable product the line of the same choice; for
  * a bundle, grouped or downloadable product, whose choice the line does not name, the newest line
- * that is new or holds more than before (D-144).
+ * that is new or holds more than before (D-144). With no cart read before the add, every line looks
+ * new, so only a line of the SKU added counts.
  */
 function addedLineOf(
   before: Cart | null,
@@ -120,7 +121,13 @@ function addedLineOf(
   if (raisesLine(input)) {
     return after.lines.find((line) => sameChoice(line, product))?.uid ?? null;
   }
-  const earlier = new Map((before?.lines ?? []).map((line) => [line.uid, line.quantity]));
+  if (!before) {
+    const skus = new Set(
+      input.kind === "grouped" ? input.children.map((child) => child.sku) : [input.sku],
+    );
+    return after.lines.find((line) => skus.has(line.sku))?.uid ?? null;
+  }
+  const earlier = new Map(before.lines.map((line) => [line.uid, line.quantity]));
   return (
     after.lines.find((line) => {
       const quantity = earlier.get(line.uid);

@@ -166,6 +166,50 @@ describe("add (D-087)", () => {
   });
 });
 
+describe("the added line of a bundle, grouped or downloadable product (D-144)", () => {
+  const bundle = { ...product, sku: "E2E-BUNDLE", name: "E2E Bundle", urlKey: "e2e-bundle" };
+  const input = {
+    kind: "bundle" as const,
+    sku: "E2E-BUNDLE",
+    selections: [{ uid: "YnVuZGxlLzEvMS8x" }],
+    quantity: 1,
+  };
+
+  it("marks the line that grew, with the cart known before the add", async () => {
+    const store = createCartStore({ unavailable: "Try again" });
+    store.seed(cart(line("B", 1, "OTHER"), line("A", 1, "E2E-BUNDLE")), 0);
+    actions.addToCart.mockResolvedValue(
+      ok(cart(line("B", 1, "OTHER"), line("A", 2, "E2E-BUNDLE"))),
+    );
+    await store.add(input, bundle);
+    expect(store.get().added).toMatchObject({ ok: true, line: "A" });
+  });
+
+  it("marks a line of the SKU added, not the newest, when the cart was not read before (#447)", async () => {
+    const store = createCartStore({ unavailable: "Try again" });
+    // Magento merged the set into its older line; another product's line is newer.
+    actions.addToCart.mockResolvedValue(
+      ok(cart(line("B", 1, "OTHER"), line("A", 2, "E2E-BUNDLE"))),
+    );
+    await store.add(input, bundle);
+    expect(store.get().added).toMatchObject({ ok: true, line: "A" });
+  });
+
+  it("marks a grouped product's child, and no line when none of its SKUs is there", async () => {
+    const store = createCartStore({ unavailable: "Try again" });
+    const grouped = { kind: "grouped" as const, children: [{ sku: "E2E-PART-A", quantity: 2 }] };
+    actions.addToCart.mockResolvedValue(
+      ok(cart(line("B", 1, "OTHER"), line("A", 2, "E2E-PART-A"))),
+    );
+    await store.add(grouped, { ...product, sku: "E2E-GROUPED" });
+    expect(store.get().added).toMatchObject({ ok: true, line: "A" });
+    const other = createCartStore({ unavailable: "Try again" });
+    actions.addToCart.mockResolvedValue(ok(cart(line("B", 1, "OTHER"))));
+    await other.add(grouped, { ...product, sku: "E2E-GROUPED" });
+    expect(other.get().added).toMatchObject({ ok: true, line: null });
+  });
+});
+
 describe("an expired session (P5-3, spec 05 check 5)", () => {
   it("sends the browser to sign-in once an action answers `expired`, and back afterwards", async () => {
     const onExpired = vi.fn();

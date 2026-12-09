@@ -1,3 +1,4 @@
+import { MAX_LINE_QUANTITY } from "@/lib/cart/types";
 import type {
   BundleOptions,
   DownloadableOptions,
@@ -11,8 +12,12 @@ import type {
 // `parseQuantity`; nothing here computes a price or decides stock (rule 17): stock is Magento's,
 // by SKU, from the stock entry.
 
-/** Whole numbers from 0 to this; above it the field is invalid. */
-export const MAX_QUANTITY = 10_000;
+/**
+ * Whole numbers from 0 to this; above it the field is invalid. The cart's own limit for one line,
+ * which the add-to-cart schema caps each child's and selection's quantity at, so the form never
+ * builds an input the action refuses.
+ */
+export const MAX_QUANTITY = MAX_LINE_QUANTITY;
 
 /** A field's quantity: a whole number from 0 to MAX_QUANTITY, else null. */
 export function parseQuantity(text: string): number | null {

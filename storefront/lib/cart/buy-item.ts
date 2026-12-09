@@ -127,11 +127,6 @@ export function downloadableItem(
   };
 }
 
-/** Whether the buy box offers a quantity for the whole line: not a grouped product's children. */
-export function hasLineQuantity(input: BuyInput): boolean {
-  return input.kind !== "grouped";
-}
-
 /** The action's input: the buy item with the stepper's quantity, where it has one. */
 export function withQuantity(input: BuyInput, quantity: number): AddToCartInput {
   switch (input.kind) {

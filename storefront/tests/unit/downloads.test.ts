@@ -1,7 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { attachmentDisposition, fileNameOf, sampleHeaders } from "@/lib/downloads/file";
+import { fetchSampleFile } from "@/lib/downloads/operations";
 import { parseSamplePath, samplePath, sampleUrlPath } from "@/lib/downloads/request";
+import { storeFromCode } from "@/lib/store/request";
 
 // Magento's sample files through the storefront (D-145).
 
@@ -97,5 +99,65 @@ describe("the file's headers", () => {
         contentDisposition: null,
       }).has("content-length"),
     ).toBe(false);
+  });
+});
+
+describe("fetchSampleFile", () => {
+  const sent: { url: string; headers: Headers }[] = [];
+  let answer: () => Response;
+  const sample = parseSamplePath("/downloadable/download/sample/sample_id/3/")!;
+
+  beforeEach(() => {
+    sent.length = 0;
+    vi.stubEnv("MAGENTO_ORIGIN", "http://api.shop.test:8180");
+    vi.stubEnv("ORIGIN_SECRET", "a".repeat(64));
+    vi.stubGlobal("fetch", async (url: URL, init: RequestInit) => {
+      sent.push({ url: String(url), headers: new Headers(init.headers) });
+      return answer();
+    });
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("asks for the file uncompressed, in the store's view, with the origin secret", async () => {
+    answer = () => new Response("%PDF-1.4", { headers: { "Content-Length": "8" } });
+    const file = await fetchSampleFile(storeFromCode("default"), sample);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]!.url).toBe(
+      "http://api.shop.test:8180/downloadable/download/sample/sample_id/3/?___store=default",
+    );
+    expect(sent[0]!.headers.get("accept-encoding")).toBe("identity");
+    expect(sent[0]!.headers.get("x-origin-secret")).toBe("a".repeat(64));
+    expect(file.kind === "file" && file.contentLength).toBe("8");
+  });
+
+  it("drops the length of a text sample Magento compressed anyway, so the body is whole", async () => {
+    // fetch hands over the decompressed body but keeps the compressed answer's headers.
+    answer = () =>
+      new Response("<svg xmlns='http://www.w3.org/2000/svg'/>", {
+        headers: {
+          "Content-Type": "image/svg+xml",
+          "Content-Encoding": "gzip",
+          "Content-Length": "12",
+        },
+      });
+    const file = await fetchSampleFile(storeFromCode("default"), sample);
+    expect(file.kind).toBe("file");
+    if (file.kind !== "file") return;
+    expect(file.contentLength).toBeNull();
+    const headers = sampleHeaders(file);
+    expect(headers.get("content-length")).toBeNull();
+    expect(headers.get("content-type")).toBe("image/svg+xml");
+    expect(await new Response(file.body).text()).toBe("<svg xmlns='http://www.w3.org/2000/svg'/>");
+  });
+
+  it("is missing on a redirect and unavailable on a 5xx", async () => {
+    answer = () => new Response(null, { status: 302, headers: { Location: "/" } });
+    expect((await fetchSampleFile(storeFromCode("default"), sample)).kind).toBe("missing");
+    answer = () => new Response("", { status: 503 });
+    expect((await fetchSampleFile(storeFromCode("default"), sample)).kind).toBe("unavailable");
   });
 });
