@@ -31,7 +31,7 @@ use Magento\Store\Model\StoreManagerInterface;
  * The cart fixtures (P5-1, spec 05 section 6): two customers, a coupon of the fixtures' own, and the guest carts the
  * Cart boards show (spec 11), each under a fixed masked ID so a test's cart cookie can name it and the fixture origin's
  * recordings stay the same from run to run. The boards draw the demo catalogue's products and its coupon WELCOME10,
- * so the board carts hold them; their line that needs attention is the fixtures' E2E-LOWSTOCK, two in a cart where
+ * so the board carts hold them (and the empty carts the product types are added to, P5-8); their line that needs attention is the fixtures' E2E-LOWSTOCK, two in a cart where
  * one is in stock (the demo's socks have plenty, and the fixtures never change the demo's stock).
  */
 class CartFixtures
@@ -77,6 +77,12 @@ class CartFixtures
             ],
             'coupon' => 'WELCOME10',
         ],
+        // The empty carts the fixture-origin tests add each product type to (P5-8): one per type, so a
+        // recording of an add answers the same cart from run to run.
+        'e2e-cart-virtual' => ['lines' => [], 'coupon' => null],
+        'e2e-cart-download' => ['lines' => [], 'coupon' => null],
+        'e2e-cart-grouped' => ['lines' => [], 'coupon' => null],
+        'e2e-cart-bundle' => ['lines' => [], 'coupon' => null],
     ];
 
     private const BOARD_LINES = [

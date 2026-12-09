@@ -10,7 +10,8 @@ import { fixtures } from "../support/magento";
 // B) and E2E-BUNDLE (one required radio item of the two parts), and the demo catalogue's Weekend
 // Capsule Set (W-BND-01) for a checkbox item with two selections, and the Chore Jacket Sewing
 // Pattern's sample files (#205; D-145). Each test starts with no cookie, so each has its own guest
-// cart. Bundle selections are picked by their labels, never by a pinned uid.
+// cart. Bundle selections are picked by their labels, never by a pinned uid; the announcement names
+// the bundle with them.
 
 test.beforeAll(async () => {
   await fixtures.reset();
@@ -24,8 +25,15 @@ const addButton = (page: Page) => box(page).locator('[data-slot="add-to-cart"]')
 const form = (page: Page) => page.locator('[data-slot="product-options"]:visible');
 const stepper = (page: Page, name: string) =>
   form(page).getByRole("group", { name: en.product.quantityOf.replace("{name}", name) });
-/** The design system's checkboxes and radios hide the native input; the click lands on the label. */
-const CHOICE = { force: true } as const;
+
+/**
+ * Chooses a bundle selection by its label. The design system's checkboxes and radios hide the native
+ * input, whose own change the control does not see, so the click lands on the label's text.
+ */
+async function choose(page: Page, label: string) {
+  await form(page).getByText(label, { exact: true }).click();
+  await expect(form(page).getByLabel(label, { exact: true })).toBeChecked();
+}
 
 /** Presses Add to cart once the box is ready, and waits for Magento's answer in the drawer. */
 async function add(page: Page) {
@@ -77,9 +85,9 @@ test("a bundle is added with the selection chosen, which Magento shows on the li
   page,
 }) => {
   await page.goto("/e2e-bundle");
-  await form(page).getByLabel("E2E Part B", { exact: true }).check(CHOICE);
+  await choose(page, "E2E Part B");
   await add(page);
-  await expect(announcement(page)).toHaveText(added("E2E Bundle"));
+  await expect(announcement(page)).toHaveText(added("E2E Bundle, E2E Part B"));
   await expect(lines(page)).toHaveCount(1);
   await expect(lines(page).first()).toContainText("E2E Bundle");
   await expect(lines(page).first()).toContainText("E2E Part B");
@@ -89,8 +97,8 @@ test("a bundle's checkbox item with two selections adds both, each at its quanti
   page,
 }) => {
   await page.goto("/weekend-capsule-set");
-  await form(page).getByLabel("Merino Hiking Socks", { exact: true }).check(CHOICE);
-  await form(page).getByLabel("Cotton Ankle Socks", { exact: true }).check(CHOICE);
+  await choose(page, "Merino Hiking Socks");
+  await choose(page, "Cotton Ankle Socks");
   await add(page);
   await expect(lines(page)).toHaveCount(1);
   await expect(lines(page).first()).toContainText("Merino Hiking Socks");
@@ -113,11 +121,11 @@ test("a selection that is not the bundle's is refused by Magento, with the brows
     return route.continue({ postData: JSON.stringify(body) });
   });
   await page.goto("/e2e-bundle");
-  await form(page).getByLabel("E2E Part A", { exact: true }).check(CHOICE);
+  await choose(page, "E2E Part A");
   await expect(addButton(page)).toBeEnabled();
   await addButton(page).click();
   await expect(announcement(page)).toBeVisible();
-  await expect(announcement(page)).not.toHaveText(added("E2E Bundle"));
+  await expect(announcement(page)).not.toHaveText(added("E2E Bundle, E2E Part A"));
   await expect(lines(page)).toHaveCount(0);
 });
 
