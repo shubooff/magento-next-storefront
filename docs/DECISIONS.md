@@ -1927,6 +1927,26 @@ Rejected: **sharding the design job** over several runners for pull requests. It
 
 Known limits: a pull request that breaks a board outside its smoke set or past the cap merges, and the nightly run finds it within a day.
 
+## D-148 · 2026-12-09 · Accepted · Claude (#432), the coordinator (no inline script)
+
+**The Faq shows its native `<details>` frame until the accordion has hydrated, and the accordion takes over with the frame's open answer.** No inline script: an inline script is what D-123 leaves to the owner for the cart's pre-paint, and each one is a hash spec 10's Content Security Policy would have to carry.
+
+Why the frame: before hydration the browser can reveal a closed answer only in the frame. React writes the accordion's closed answers as a boolean `hidden=""`, which the browser never searches (Base UI makes them `until-found` once hydrated). React also writes the accordion's server HTML out of place and swaps it in before hydration, so an answer a text fragment had opened in the frame was lost (spec 04 section 4.4).
+
+- `LazyFaq` renders the frame beside the accordion's Suspense boundary (fallback `null`) until the accordion reports it is ready. The accordion is hidden until then (`not-data-ready:hidden`).
+- At hydration, or on mount after a client-side navigation, the accordion reads the frame's open `<details>` in a layout effect, opens that item, and is shown. The frame is removed in the same commit, before the first paint.
+- Without the app's JavaScript the frame stays and works.
+- Keyboard focus on a frame question moves to the same question in the accordion when it takes over.
+
+Known limits:
+- A text fragment's highlight and an open find-in-page match are drawn on the frame's text, which goes at the hand-over: the answer stays open but the highlight goes, and "find next" starts again from the top. Accepted: keeping the frame's found item until the shopper acts would mean two copies of it on screen to keep in step.
+- The page's HTML holds the questions and answers twice, in the frame and in the hidden accordion. So did `main`'s before this change (the frame in place, the accordion outlined in a hidden `S:` segment). Measured on the e2e build (fixture origin), this change adds 90 to 168 bytes of HTML on the three FAQ pages (2 to 4 items), 27 to 36 bytes gzipped.
+
+Rejected:
+- **Inline scripts** that make the accordion's answers `until-found` and carry the frame's state over: the first version of #442, replaced for the reason above.
+- **Making the test wait for hydration** alone: a shopper following a link to a closed answer would still see it close.
+- **Relying on Chrome's retry** of a failed search after load: it fires only within about a second of load (tried, 2026-12-09).
+
 ## D-149 · 2026-12-09 · Accepted · Claude (owner may override)
 
 **The product card's image is rendered inside a `<picture>` (with no `<source>`) at every position, so React's server renderer adds no preload hint for the eager images of a category's first row; they still load eagerly, at their own priority, and the page's one preloaded image keeps the hint its `preload()` call sends.** Spec 03 section 1's "exactly one image per page gets `preload`" now holds on every category page, and the static-shell tests count every image preload (#395).
