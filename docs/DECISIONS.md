@@ -1940,7 +1940,7 @@ Why: Magento already has the type logic in its buy-request providers, and one ma
 
 Rejected: **the deprecated per-type mutations** (`addBundleProductsToCart`, `addDownloadableProductsToCart`): Magento marks them for removal, and they would split the action into four calls with four error shapes.
 
-Known limits: Magento's `BundleDataProvider` keeps one selection per option in `bundle_option`, so a checkbox or multi-select item with two selections chosen may add only the last; P5-8's browser test against local Magento checks it, and a fix (a small plugin, or the selections sent another way) follows there if it does. A bundle whose items are all optional can fail to add in Magento 2.4.9 (magento/magento2#40573); Magento's refusal is shown. A multi-select chooses several values with a modifier key on a desktop browser, as on Magento's own page.
+Checked against local Magento 2.4.9 (the demo's Weekend Capsule Set): two selections of one checkbox item are both kept, whether both go in `selected_options` or both in `entered_options` with their quantities, and a mix of the two; so no plugin or deprecated mutation is needed. Known limits: a selection's product's own quantity rules still apply (the demo's Cotton Ankle Socks sell in steps of 2), and the stepper steps by 1, so Magento's refusal ("You can buy this product only in quantities of 2 at a time.") is what the shopper sees. A bundle whose items are all optional can fail to add in Magento 2.4.9 (magento/magento2#40573); Magento's refusal is shown. A multi-select chooses several values with a modifier key on a desktop browser, as on Magento's own page.
 
 ## D-145 · 2026-12-09 · Accepted · Claude
 
