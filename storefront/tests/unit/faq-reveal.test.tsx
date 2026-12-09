@@ -1,14 +1,16 @@
 // @vitest-environment happy-dom
-import { act } from "react";
+import { act, useState } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { FaqAccordion } from "@/blocks/Faq/accordion";
+import { FaqFrame } from "@/blocks/Faq/frame";
 
-// #432: an answer the browser reveals before the accordion hydrates (a text fragment, find-in-page)
-// stays open through hydration. The browser half (the scripts, the frame, Chrome's search) is in
-// tests/e2e/cms-acceptance.spec.ts; here the accordion's hydration, against the server's markup.
+// #432: an answer the browser opens before the accordion hydrates (a text fragment, find-in-page)
+// stays open. Until then the frame's native <details> are shown, and the accordion takes over with
+// the frame's open answer. The browser half (Chrome's search, the held chunks) is in
+// tests/e2e/cms-acceptance.spec.ts; here the hand-over, against the server's markup.
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -18,63 +20,84 @@ const ITEMS = [
   { question: "Do you ship abroad?", answer: "Not yet." },
 ];
 
+/** `LazyFaq` without next/dynamic: the frame until the accordion is ready, then the accordion. */
+function Faq() {
+  const [ready, setReady] = useState(false);
+  return (
+    <>
+      {ready ? null : <FaqFrame items={ITEMS} />}
+      <FaqAccordion items={ITEMS} ready={ready} onReady={setReady} />
+    </>
+  );
+}
+
 let container: HTMLElement;
 afterEach(() => container?.remove());
 
-const panels = () => [...container.querySelectorAll('[data-slot="accordion-content"]')];
+const details = () => [...container.querySelectorAll("details")];
+const accordion = () => container.querySelector('[data-slot="accordion"][data-orientation]');
 const expanded = () =>
-  [...container.querySelectorAll('[data-slot="accordion-trigger"]')].map((trigger) =>
+  [...container.querySelectorAll('button[data-slot="accordion-trigger"]')].map((trigger) =>
     trigger.getAttribute("aria-expanded"),
+  );
+const hidden = () =>
+  [...accordion()!.querySelectorAll('[data-slot="accordion-content"]')].map((panel) =>
+    panel.getAttribute("hidden"),
   );
 
 /** The server's markup, changed as the browser would change it, then hydrated. */
-async function hydrate(change: (closed: Element[]) => void) {
+async function hydrate(change: () => void) {
   container = document.createElement("section");
-  container.innerHTML = renderToString(<FaqAccordion items={ITEMS} />);
+  container.innerHTML = renderToString(<Faq />);
   document.body.append(container);
-  change(panels().filter((panel) => panel.hasAttribute("data-closed")));
+  change();
   await act(async () => {
-    hydrateRoot(container, <FaqAccordion items={ITEMS} />);
+    hydrateRoot(container, <Faq />);
   });
 }
 
-describe("FaqAccordion at hydration (#432)", () => {
-  it("has the server-only script right after the accordion in the server's markup", () => {
-    const markup = renderToString(<FaqAccordion items={ITEMS} />);
-    expect(markup).toMatch(/<\/div><script>document\.currentScript\.previousElementSibling/);
-    expect(markup).toContain('"until-found"');
+describe("the Faq at hydration (#432)", () => {
+  it("shows the frame and hides the accordion in the server's markup", () => {
+    const markup = renderToString(<Faq />);
+    expect(markup).toMatch(/<details[^>]*open=""/);
+    expect(markup).toMatch(/data-slot="accordion"[^>]*class="[^"]*not-data-ready:hidden/);
+    expect(markup).not.toMatch(/ data-ready=/);
   });
 
-  it("opens the answer the browser revealed before it hydrated, one open at a time", async () => {
-    await hydrate((closed) => closed[0]!.removeAttribute("hidden"));
+  it("opens the answer the browser opened in the frame before it hydrated", async () => {
+    await hydrate(() => {
+      // A text fragment's or find-in-page's reveal: the browser opens the item, and its exclusive
+      // group (one `name`) closes the first.
+      details()[1]!.open = true;
+      details()[0]!.open = false;
+    });
+    expect(details()).toHaveLength(0);
+    expect(accordion()!.hasAttribute("data-ready")).toBe(true);
     expect(expanded()).toEqual(["false", "true", "false"]);
-    expect(panels().map((panel) => panel.getAttribute("hidden"))).toEqual([
-      "until-found",
-      null,
-      "until-found",
-    ]);
-    // Its script has run in the server's HTML; hydration takes it out.
-    expect(container.querySelector("script")).toBeNull();
+    expect(hidden()).toEqual(["until-found", null, "until-found"]);
   });
 
-  it("keeps the first answer open, and the closed ones findable, when nothing was revealed", async () => {
-    await hydrate((closed) =>
-      closed.forEach((panel) => panel.setAttribute("hidden", "until-found")),
-    );
+  it("closes every answer when the frame had none open", async () => {
+    await hydrate(() => {
+      details()[0]!.open = false;
+    });
+    expect(expanded()).toEqual(["false", "false", "false"]);
+  });
+
+  it("keeps the first answer open, and the closed ones findable, when nothing changed", async () => {
+    await hydrate(() => {});
+    expect(details()).toHaveLength(0);
     expect(expanded()).toEqual(["true", "false", "false"]);
-    expect(panels().map((panel) => panel.getAttribute("hidden"))).toEqual([
-      null,
-      "until-found",
-      "until-found",
-    ]);
+    expect(hidden()).toEqual([null, "until-found", "until-found"]);
   });
 
-  it("writes no script in a render on the client (a client-side navigation)", async () => {
+  it("takes over from the frame when it mounts on the client (a client-side navigation)", async () => {
     container = document.createElement("section");
     document.body.append(container);
     const root = createRoot(container);
-    await act(async () => root.render(<FaqAccordion items={ITEMS} />));
-    expect(container.querySelector("script")).toBeNull();
+    await act(async () => root.render(<Faq />));
+    expect(details()).toHaveLength(0);
+    expect(accordion()!.hasAttribute("data-ready")).toBe(true);
     expect(expanded()).toEqual(["true", "false", "false"]);
     await act(async () => root.unmount());
   });

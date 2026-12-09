@@ -137,12 +137,13 @@ for (const [where, PAGE] of [
       await expect(faq.getByText(ACCEPTANCE.faqAnswer)).toBeVisible();
     });
 
-    // A text fragment reveals a closed answer (hidden="until-found", or a closed <details> in the
-    // frame) by the same rule as find-in-page, which a test cannot drive directly. The browser looks
-    // for it when the page is parsed and when it has loaded; the accordion hydrates later, so on a
-    // first load the reveal comes first (#432). Each order is forced here.
+    // A text fragment reveals a closed answer by the same rule as find-in-page, which a test cannot
+    // drive directly. The browser looks for it when the page is parsed and when it has loaded; the
+    // accordion hydrates later, so on a first load the reveal comes first, in the frame's native
+    // <details> (#432). Each order is forced here.
     const FOUND = "Yes, until it ships.";
     const FRAGMENT = `#:~:text=${encodeURIComponent("until it ships")}`;
+    const ACCORDION = '[data-slot="accordion"][data-orientation]';
 
     test("a closed answer the browser finds before the accordion hydrates stays open", async ({
       page,
@@ -158,17 +159,22 @@ for (const [where, PAGE] of [
       await page.goto(`${PAGE}${FRAGMENT}`, { waitUntil: "commit" });
       const faq = page.locator('[data-block="faq"]');
       const answer = faq.getByText(FOUND);
-      const question = faq.getByRole("button", { name: "Can I change my order?" });
-      await expect(answer).toBeVisible();
-      // React swaps the accordion in for the frame (an inline script, not held): the answer is
-      // carried over, still before hydration.
-      await expect(faq.locator('[data-slot="accordion"][data-orientation]')).toHaveCount(1);
-      await expect(question).toHaveAttribute("aria-expanded", "false");
-      await expect(answer).toBeVisible();
+      // Shown in the frame, which the browser opened (the accordion's copy is hidden).
+      const inFrame = faq.locator("details").getByText(FOUND);
+      await expect(inFrame).toBeVisible();
+      // React has put the accordion's server HTML in (an inline script of its own, not held); it
+      // stays hidden until it hydrates, and the frame with the found answer stays.
+      await expect(faq.locator(ACCORDION)).toHaveCount(1);
+      await expect(faq.locator(ACCORDION)).toBeHidden();
+      await expect(inFrame).toBeVisible();
       release();
-      // Hydrated: the accordion has opened the answer the browser revealed, and it stays open.
-      await expect(question).toHaveAttribute("aria-expanded", "true");
-      await expect(faq.locator("script")).toHaveCount(0);
+      // Hydrated: the accordion has taken over with the answer open, and the first closed.
+      await expect(faq.locator(ACCORDION)).toBeVisible();
+      await expect(faq.locator("details")).toHaveCount(0);
+      await expect(faq.getByRole("button", { name: "Can I change my order?" })).toHaveAttribute(
+        "aria-expanded",
+        "true",
+      );
       await expect(answer).toBeVisible();
       await expect(faq.getByText(ACCEPTANCE.faqAnswer)).toBeHidden();
     });
@@ -179,9 +185,9 @@ for (const [where, PAGE] of [
       await page.goto(PAGE);
       const faq = page.locator('[data-block="faq"]');
       const answer = faq.getByText(FOUND);
-      // Hydrated: the accordion is in place and its server-only script gone (script.tsx).
-      await expect(faq.locator('[data-slot="accordion"][data-orientation]')).toHaveCount(1);
-      await expect(faq.locator("script")).toHaveCount(0);
+      // Hydrated: the accordion has taken the frame's place.
+      await expect(faq.locator(ACCORDION)).toBeVisible();
+      await expect(faq.locator("details")).toHaveCount(0);
       await expect(answer).toBeHidden();
       // The same document: only the fragment changes, so the browser looks for it again.
       await page.goto(`${PAGE}${FRAGMENT}`);

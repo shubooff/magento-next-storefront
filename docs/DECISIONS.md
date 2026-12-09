@@ -1927,13 +1927,17 @@ Rejected: **sharding the design job** over several runners for pull requests. It
 
 Known limits: a pull request that breaks a board outside its smoke set or past the cap merges, and the nightly run finds it within a day.
 
-## D-148 · 2026-12-09 · Accepted · Claude (#432)
+## D-148 · 2026-12-09 · Accepted · Claude (#432), the coordinator (no inline script)
 
-**A block may write a small inline script into the server's HTML to keep what the browser does before hydration, when no attribute or element can.** The first is the Faq's (#432, spec 04 section 4.4): React writes a boolean `hidden`, which the browser never searches, and the server's HTML has the `<details>` frame in place with the accordion out of place, so a text fragment's reveal was lost on most first loads.
+**The Faq shows its native `<details>` frame until the accordion has hydrated, and the accordion takes over with the frame's open answer.** No inline script: an inline script is what D-123 leaves to the owner for the cart's pre-paint, and each one is a hash spec 10's Content Security Policy would have to carry.
 
-- **Server HTML only:** `blocks/Faq/script.tsx` (`ServerScript`) renders the script while rendering the server's HTML and hydrating it, and nothing in a render on the client, where a script never runs and React warns about one. Hydration then removes it.
-- **Static code:** no value from the request, the store or the content in the script, so spec 10's hash-based Content Security Policy (P7-4) can allow each one by its hash. P7-4 lists them with React's own.
-- **Its code as a prop** from the component that needs it, not a constant of `script.tsx`: the code is then in the HTML of the pages that render the block and not in a chunk every CMS route loads (#277).
-- **No state of its own:** a script changes only what the browser would change itself (the `hidden` attribute) and leaves the rest to the component at hydration.
+Why the frame: before hydration the browser can reveal a closed answer only in the frame. React writes the accordion's closed answers as a boolean `hidden=""`, which the browser never searches (Base UI makes them `until-found` once hydrated). React also writes the accordion's server HTML out of place and swaps it in before hydration, so an answer a text fragment had opened in the frame was lost (spec 04 section 4.4).
 
-Rejected: **making the test wait for hydration** alone: a shopper following a link to a closed answer would still see it close. **Reading the DOM in render** to start the accordion open: the server's and the client's first render would differ.
+- `LazyFaq` renders the frame beside the accordion's Suspense boundary (fallback `null`) until the accordion reports it is ready. The accordion is hidden until then (`not-data-ready:hidden`).
+- At hydration, or on mount after a client-side navigation, the accordion reads the frame's open `<details>` in a layout effect, opens that item, and is shown. The frame is removed in the same commit, before the first paint.
+- Without the app's JavaScript the frame stays and works.
+
+Rejected:
+- **Inline scripts** that make the accordion's answers `until-found` and carry the frame's state over: the first version of #442, replaced for the reason above.
+- **Making the test wait for hydration** alone: a shopper following a link to a closed answer would still see it close.
+- **Relying on Chrome's retry** of a failed search after load: it fires only within about a second of load (tried, 2026-12-09).

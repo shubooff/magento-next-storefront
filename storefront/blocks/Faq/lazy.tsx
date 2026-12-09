@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import type { ReactNode } from "react";
 
 import type { FaqItem } from "@/blocks/Faq/answer";
@@ -15,15 +15,20 @@ const Accordion = dynamic(() =>
 );
 
 /**
- * The Faq's accordion, its code loaded where a Faq is. Until it is there, `frame` (the same
- * questions without client code, rendered by the server): on a client-side navigation until the
- * code has loaded, and in the server's HTML, which has the accordion out of place for React to swap
- * in a moment later (what the browser reveals meanwhile: `frame.tsx`, #432).
+ * The Faq's accordion, its code loaded where a Faq is, and `frame` (the same questions without
+ * client code, rendered by the server) until the accordion has hydrated or, on a client-side
+ * navigation, mounted. The accordion is hidden until then (`accordion.tsx`): before it hydrates,
+ * the frame's native `<details>` are what find-in-page and a text fragment open, and the accordion
+ * takes over with the frame's open answer (#432). It is never shown out of date in the meantime.
  */
 export function LazyFaq({ items, frame }: { items: readonly FaqItem[]; frame: ReactNode }) {
+  const [ready, setReady] = useState(false);
   return (
-    <Suspense fallback={frame}>
-      <Accordion items={items} />
-    </Suspense>
+    <>
+      {ready ? null : frame}
+      <Suspense fallback={null}>
+        <Accordion items={items} ready={ready} onReady={setReady} />
+      </Suspense>
+    </>
   );
 }

@@ -1,8 +1,7 @@
-import { useId, useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 import { Answer } from "@/blocks/Faq/answer";
 import type { FaqItem } from "@/blocks/Faq/answer";
-import { ServerScript } from "@/blocks/Faq/script";
 import {
   Accordion,
   AccordionContent,
@@ -16,56 +15,56 @@ import {
  * (`hidden="until-found"`), so search engines and find-in-page see them. Its own chunk, loaded where
  * a Faq is (`lazy.tsx`, #277).
  *
- * Before hydration (#432): React writes the boolean `hidden=""`, which the browser never searches,
- * and Base UI makes it `until-found` only once it has hydrated, after the browser has looked for a
- * text fragment (when the page is parsed and when it has loaded). The script after the accordion
- * makes the closed answers `until-found` while the page is parsed. An answer the browser reveals
- * before hydration (a text fragment, find-in-page, or one carried over from the frame, `frame.tsx`)
- * loses its `hidden` with no listener to open its item: `Revealed` opens it at hydration.
+ * Until it has hydrated (or mounted), the frame before it is shown and the accordion is not (#432).
+ * Its server HTML could not take the frame's place: React writes a closed answer's `hidden` as a
+ * boolean, which the browser never searches (Base UI makes it `until-found` once hydrated), and it
+ * writes the accordion out of place and swaps it in before hydration, which lost an answer a text
+ * fragment had opened in the frame. When it takes over it opens the answer open in the frame,
+ * whether the browser, a text fragment or the shopper opened it, before the first paint.
  */
-export function FaqAccordion({ items }: { items: readonly FaqItem[] }) {
-  const id = useId();
+export function FaqAccordion({
+  items,
+  ready,
+  onReady,
+}: {
+  items: readonly FaqItem[];
+  ready: boolean;
+  onReady: (ready: true) => void;
+}) {
+  const root = useRef<HTMLDivElement>(null);
   const [value, setValue] = useState<number[]>([0]);
-  return (
-    <>
-      <Revealed id={id} open={setValue} />
-      <Accordion
-        id={id}
-        value={value}
-        onValueChange={(next: number[]) => setValue(next)}
-        hiddenUntilFound
-      >
-        {items.map((item, index) => (
-          <AccordionItem key={index} value={index}>
-            <AccordionTrigger>{item.question}</AccordionTrigger>
-            <AccordionContent>
-              <Answer text={item.answer} />
-            </AccordionContent>
-          </AccordionItem>
-        ))}
-      </Accordion>
-      <ServerScript code={UNTIL_FOUND} />
-    </>
-  );
-}
-
-const UNTIL_FOUND = `document.currentScript.previousElementSibling.querySelectorAll(':scope>[data-slot="accordion-item"]>[data-closed][hidden]').forEach(function(p){p.setAttribute("hidden","until-found")})`;
-
-/**
- * Opens, at hydration, the answer the browser revealed before it (a closed item's panel without its
- * `hidden` attribute), as Base UI's `beforematch` listener would have: one open at a time. Rendered
- * before the accordion, so its layout effect runs before the panels' own, which put
- * `hidden="until-found"` back on every closed panel. Nothing to do on a client-side navigation.
- */
-function Revealed({ id, open }: { id: string; open: (value: number[]) => void }) {
   useLayoutEffect(() => {
-    const panels = document.querySelectorAll(
-      `[id="${CSS.escape(id)}"]>[data-slot="accordion-item"]>[data-slot="accordion-content"]`,
-    );
-    const revealed = Array.from(panels).findLastIndex(
-      (panel) => panel.hasAttribute("data-closed") && !panel.hasAttribute("hidden"),
-    );
-    if (revealed !== -1) open([revealed]);
-  }, [id, open]);
-  return null;
+    // The frame is the element before the accordion: its items are `<details>`. The last open one:
+    // a browser without exclusive `<details name>` groups (Safari before 17.2) leaves the first
+    // open beside the one it revealed.
+    const frame = root.current?.previousElementSibling?.querySelectorAll(":scope > details");
+    if (frame?.length) {
+      let open = -1;
+      frame.forEach((item, index) => {
+        if ((item as HTMLDetailsElement).open) open = index;
+      });
+      // oxlint-disable-next-line react/set-state-in-effect -- the state the browser gave the frame's DOM before hydration; read in render, the client's first render would differ from the server's
+      if (open !== 0) setValue(open === -1 ? [] : [open]);
+    }
+    onReady(true);
+  }, [onReady]);
+  return (
+    <Accordion
+      ref={root}
+      value={value}
+      onValueChange={(next: number[]) => setValue(next)}
+      hiddenUntilFound
+      data-ready={ready ? "" : undefined}
+      className="not-data-ready:hidden"
+    >
+      {items.map((item, index) => (
+        <AccordionItem key={index} value={index}>
+          <AccordionTrigger>{item.question}</AccordionTrigger>
+          <AccordionContent>
+            <Answer text={item.answer} />
+          </AccordionContent>
+        </AccordionItem>
+      ))}
+    </Accordion>
+  );
 }
