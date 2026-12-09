@@ -1,0 +1,67 @@
+{
+  "operationName": "AddToCart",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "cartId": "e2e-cart-download",
+    "items": [
+      {
+        "sku": "E2E-DOWNLOAD",
+        "quantity": 1
+      }
+    ]
+  },
+  "documentHash": "1868a9165de2f39b",
+  "response": {
+    "data": {
+      "addProductsToCart": {
+        "user_errors": [],
+        "cart": {
+          "total_quantity": 1,
+          "applied_coupons": null,
+          "itemsV2": {
+            "items": [
+              {
+                "uid": "NjE0",
+                "quantity": 1,
+                "errors": null,
+                "not_available_message": null,
+                "product": {
+                  "sku": "E2E-DOWNLOAD",
+                  "name": "E2E Downloadable",
+                  "url_key": "e2e-download",
+                  "small_image": {
+                    "url": "http://api.shop.test:8180/static/version1795816955/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+                    "label": "E2E Downloadable"
+                  }
+                },
+                "prices": {
+                  "price_including_tax": {
+                    "value": 15
+                  },
+                  "row_total_including_tax": {
+                    "value": 15
+                  }
+                },
+                "links": [
+                  {
+                    "title": "File"
+                  }
+                ]
+              }
+            ]
+          },
+          "prices": {
+            "subtotal_including_tax": {
+              "value": 15
+            },
+            "discounts": null,
+            "grand_total": {
+              "value": 15
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -12,7 +12,7 @@
       }
     ]
   },
-  "documentHash": "6e052027f2f145ab",
+  "documentHash": "1868a9165de2f39b",
   "response": {
     "data": {
       "addProductsToCart": {
@@ -27,7 +27,7 @@
           "itemsV2": {
             "items": [
               {
-                "uid": "MjU3",
+                "uid": "NjM2",
                 "quantity": 1,
                 "errors": null,
                 "not_available_message": null,
@@ -67,7 +67,7 @@
                 }
               },
               {
-                "uid": "MjUw",
+                "uid": "NjI5",
                 "quantity": 1,
                 "errors": null,
                 "not_available_message": null,
@@ -107,7 +107,7 @@
                 }
               },
               {
-                "uid": "MjQ5",
+                "uid": "NjI4",
                 "quantity": 2,
                 "errors": [
                   {
@@ -120,7 +120,7 @@
                   "name": "E2E Low stock",
                   "url_key": "e2e-lowstock",
                   "small_image": {
-                    "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+                    "url": "http://api.shop.test:8180/static/version1795816955/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
                     "label": "E2E Low stock"
                   }
                 },

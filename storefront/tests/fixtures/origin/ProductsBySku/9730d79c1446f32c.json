@@ -18,7 +18,7 @@
             "url_key": "e2e-page-02",
             "listing_attributes": [],
             "small_image": {
-              "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "url": "http://api.shop.test:8180/static/version1795816955/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
               "label": "E2E Paging 02"
             },
             "price_range": {
@@ -44,7 +44,7 @@
             "url_key": "e2e-page-01",
             "listing_attributes": [],
             "small_image": {
-              "url": "http://api.shop.test:8180/static/version1795123739/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "url": "http://api.shop.test:8180/static/version1795816955/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
               "label": "E2E Paging 01"
             },
             "price_range": {

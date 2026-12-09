@@ -5,7 +5,7 @@
   "variables": {
     "urlKey": "harrington-jacket"
   },
-  "documentHash": "9f31e2e399a33f45",
+  "documentHash": "08899cc9e214e9bf",
   "response": {
     "data": {
       "products": {
@@ -18,7 +18,7 @@
             "url_key": "harrington-jacket",
             "image": {
               "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-out-03-sand-front-16c94463_4.jpg",
-              "label": "Harrington Jacket"
+              "label": "Harrington Jacket, sand, front view"
             },
             "media_gallery": [
               {
@@ -287,7 +287,7 @@
                   "sku": "M-OUT-03-SAND-M",
                   "image": {
                     "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-out-03-sand-front-16c94463_1.jpg",
-                    "label": "Harrington Jacket - Sand / M"
+                    "label": "Harrington Jacket, sand, front view"
                   }
                 }
               },
@@ -309,7 +309,7 @@
                   "sku": "M-OUT-03-SAND-L",
                   "image": {
                     "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-out-03-sand-front-16c94463_2.jpg",
-                    "label": "Harrington Jacket - Sand / L"
+                    "label": "Harrington Jacket, sand, front view"
                   }
                 }
               },
@@ -331,7 +331,7 @@
                   "sku": "M-OUT-03-SAND-XL",
                   "image": {
                     "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-out-03-sand-front-16c94463_3.jpg",
-                    "label": "Harrington Jacket - Sand / XL"
+                    "label": "Harrington Jacket, sand, front view"
                   }
                 }
               },
@@ -375,7 +375,7 @@
                   "sku": "M-OUT-03-NAVY-M",
                   "image": {
                     "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-out-03-navy-front-26b06266_1.jpg",
-                    "label": "Harrington Jacket - Navy / M"
+                    "label": "Harrington Jacket, navy, front view"
                   }
                 }
               },
@@ -397,7 +397,7 @@
                   "sku": "M-OUT-03-NAVY-L",
                   "image": {
                     "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-out-03-navy-front-26b06266_2.jpg",
-                    "label": "Harrington Jacket - Navy / L"
+                    "label": "Harrington Jacket, navy, front view"
                   }
                 }
               },
@@ -419,7 +419,7 @@
                   "sku": "M-OUT-03-NAVY-XL",
                   "image": {
                     "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-out-03-navy-front-26b06266_3.jpg",
-                    "label": "Harrington Jacket - Navy / XL"
+                    "label": "Harrington Jacket, navy, front view"
                   }
                 }
               }
