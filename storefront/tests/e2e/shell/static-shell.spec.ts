@@ -205,14 +205,13 @@ test("a category page's static shell holds its header, filters and page 1 of the
 });
 
 /**
- * `image` is the page's preloaded image (spec 03, section 1): the one image preload with high fetch
- * priority names its sources, and the image itself is eager with high fetch priority. React's server
- * renderer also preloads, without a priority, every other eager image in the shell (a category's
- * first row; #395), so those are not counted here.
+ * `image` is the page's preloaded image (spec 03, section 1): the shell's one image preload, with
+ * high fetch priority, names its sources, and the image itself is eager with high fetch priority.
  */
 async function expectPreloaded(page: Page, image: Locator) {
-  const preloads = page.locator('link[rel="preload"][as="image"][fetchpriority="high"]');
+  const preloads = page.locator('link[rel="preload"][as="image"]');
   await expect(preloads).toHaveCount(1);
+  await expect(preloads).toHaveAttribute("fetchpriority", "high");
   const sources = (await image.getAttribute("srcset")) ?? (await image.getAttribute("src"));
   expect(sources).toBeTruthy();
   expect(
@@ -243,6 +242,8 @@ test("a category's block that leads with an image holds the page's preloaded ima
   await expect(firstCard).not.toHaveAttribute("fetchpriority", "high");
 });
 
+// The rest of the first row loads at once but is not preloaded: React's server renderer would add
+// a preload for every eager <img> outside a <picture> (#395, D-149).
 test("a category without a leading image preloads its first card's image", async ({
   page,
   request,
@@ -250,14 +251,16 @@ test("a category without a leading image preloads its first card's image", async
   await loadStaticShell(page, request, "/women/clothing", { warm: true });
   const main = page.locator('main[data-template="category"]');
   await expect(main.locator('[data-slot="category-block"]')).toHaveCount(0);
-  await expectPreloaded(
-    page,
-    main
-      .getByRole("list", { name: en.listing.products })
-      .locator('[data-slot="product-card"]')
-      .first()
-      .locator('[data-slot="product-card-image"] img'),
-  );
+  const cards = main
+    .getByRole("list", { name: en.listing.products })
+    .locator('[data-slot="product-card"]');
+  const image = (index: number) => cards.nth(index).locator('[data-slot="product-card-image"] img');
+  await expectPreloaded(page, image(0));
+  for (const index of [1, 2, 3]) {
+    await expect(image(index)).toHaveAttribute("loading", "eager");
+    await expect(image(index)).not.toHaveAttribute("fetchpriority", "high");
+  }
+  await expect(image(4)).toHaveAttribute("loading", "lazy");
 });
 
 // The search page without a query is static: the heading, an empty box and the prompt
