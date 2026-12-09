@@ -72,7 +72,7 @@ Machine-specific notes (the owner's paths, tools and accounts) are in `CLAUDE.lo
 
 ## Commands
 
-- `python3 tools/sync_roadmap_issues.py` — after changing `docs/ROADMAP.md`: creates issues for new tasks (and adds them to the project with Kind, Area and Status) and updates the body of changed ones. It never closes or reopens an issue. `--dry` shows what would change.
+- `python3 tools/sync_roadmap_issues.py` — after changing `docs/ROADMAP.md`: creates issues for new tasks (and adds them to the project with Kind, Area and Status) and updates the body of changed open ones (a closed task's issue is left as it is). It never closes or reopens an issue. `--dry` shows what would change.
 - `python3 tools/project_item.py <issue> --status "In review"` — add an issue to the project and set its Status, Kind or Area.
 - `gh issue list --state open --milestone "Phase 3 — CMS"` — open tasks of a phase (the milestone is the phase's title in `ROADMAP.md`).
 

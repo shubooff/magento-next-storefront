@@ -1961,3 +1961,26 @@ Known limits: a sample takes a function's time while it streams, within the plan
 - **What it needs:** an endpoint that takes the customer's token, checks the purchased link belongs to that customer and has downloads left, counts the download as Magento's controller does, and streams the file; then the account page lists `customerDownloadableProducts` and a route handler streams that endpoint's answer, as D-145's does. That is Magento-lane work of its own: #441, which replaces #262.
 
 Rejected: **a shareable link** for every product (Magento's per-link setting): anyone with the URL could download a paid file.
+
+## D-149 · 2026-12-09 · Accepted · Claude (owner may override)
+
+**The product card's image is rendered inside a `<picture>` (with no `<source>`) at every position, so React's server renderer adds no preload hint for the eager images of a category's first row; they still load eagerly, at their own priority, and the page's one preloaded image keeps the hint its `preload()` call sends.** Spec 03 section 1's "exactly one image per page gets `preload`" now holds on every category page, and the static-shell tests count every image preload (#395).
+
+React DOM's server renderer adds a preload hint for every `<img>` of the shell that is not `loading="lazy"`, not `fetchPriority="low"`, has a `src` or `srcset`, and is not inside a `<picture>` or `<noscript>` (`pushImg`). `/women/clothing` had 4 image preloads and `/sale` 5. The product card now wraps its image in `<picture>`; the `<img>` and its attributes are unchanged. It does so at every position, not only for `eager`, so a card that moves between positions (a sort or filter in the browser) keeps its `<img>` element (the review of #440).
+
+Measured before deciding, in a throwaway Playwright spec against the fixture-origin build of `main` (`0acde7c8`) and then of this change, `/women/clothing`, local Chromium, seven cold loads per variant, alternating, a proxy in front of `next start` gzipping every text response (as a host does) and serving the product images from local JPEGs at the ladder's widths. Medians:
+
+| | Cards 2–4 start | First row loaded | First image loaded | LCP |
+|---|---|---|---|---|
+| Desktop (1440 px, 40 ms, 10 Mbps), `main` | 47 ms | 283 ms | 203 ms | 300 ms |
+| Desktop, this change | 59 ms | 282 ms | 202 ms | 300 ms |
+| Mobile (390 px, Lighthouse's throttling), `main` | 166 ms | 1559 ms | 966 ms | 1080 ms |
+| Mobile, this change | 245 ms | 1560 ms | 971 ms | 1096 ms |
+
+The hints only start the three images earlier (12 ms on desktop, 80 ms on mobile, the time until the parser reaches their `<img>` tags, about 17 KB into the 63 KB compressed shell); the row finishes at the same time because the link, not discovery, decides it, and the LCP image is not affected either way. Another session's design run was going on the machine during both runs, so the numbers are a comparison of two variants run back to back, not lab budgets.
+
+Rejected:
+- **`fetchPriority="low"` on the other first-row images**, which React also skips: it would keep the browser from raising them to high priority once they are seen in the viewport, a cost the `<picture>` does not have.
+- **Keeping the hints and documenting them**: they buy nothing measurable, and they break the one-preload rule that the shell tests check.
+
+Known limits: the rule is kept by the card alone. Any other component that renders an eager, not preloaded image on the server has to do the same. One does today: the product gallery's main image when a variant is chosen in the URL (`preloadFirst={false}`), which probably adds a second preload on such a URL. It is #444, left for after P5-8, whose area it is. The static-shell tests count every image preload on the URLs they load, which carry no selection.

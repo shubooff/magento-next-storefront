@@ -129,3 +129,9 @@ Its agents bind their pull requests where the desktop app's tools reach them; th
 ## 8. Issue numbers
 
 This repository started from a fresh history on 2026-12-08. Every issue and pull request number the private archive repository used is taken in this one by a placeholder that points to the archive, where the original issues and pull requests, with their discussion, are kept; the open ones were recreated under their own numbers. So a `#N` anywhere in the docs or code means the same task as before.
+
+- **A placeholder for a finished archive issue** carries that issue's title, milestone and `bug` label, and sits in the project as Done with its Kind and Area, so each phase's milestone and the project count the work done before publishing. Its body names the archive issue. `tools/sync_roadmap_issues.py` finds a finished roadmap task by its title and never rewrites a closed issue.
+- **A placeholder for an archive pull request** keeps the title "Archive #N", with no milestone, and is not in the project.
+- **The project "M2 Storefront"** is linked to this repository. The archive's own items are archived in it (restorable from the project's archive), so the board shows this repository's issues only.
+
+**Where to see progress:** each phase's milestone (closed against open issues), and the project's views "By phase" (grouped by milestone) and "Board" (by Status). A task's own progress is its issue, its pull request and its file in `docs/log/`.

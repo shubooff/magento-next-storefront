@@ -17,6 +17,7 @@ import { uploadProblem, imageOf } from "@/components/editor/fields/image-field";
 import { linkOf } from "@/components/editor/fields/link-field";
 import { productRefsOf, toProductRef } from "@/components/editor/fields/product-picker";
 import { move } from "@/components/editor/fields/reference-list";
+import { videoUploadProblem } from "@/components/editor/fields/video-field";
 import { imageUrl } from "@/lib/image/url";
 
 // The stored values of the editor's custom fields (spec 04, sections 4.3 and 4.5): references only,
@@ -162,6 +163,23 @@ describe("the fields' helpers", () => {
     );
     expect(uploadProblem({ size: 10, type: "image/svg+xml" })).toBe(
       "Use a JPEG, PNG, GIF or WebP image.",
+    );
+  });
+
+  // #399: both fields round a size down, so it is never shown as more than it is, and a file over the
+  // limit (a whole tenth of a megabyte) never reads as under it; the server's refusal shows the same
+  // message.
+  it("show a size just under the next tenth rounded down, in both upload fields", () => {
+    const size = Math.round(3.96 * 1024 * 1024);
+    expect(uploadProblem({ size, type: "image/webp" })).toBe(
+      "This image is 3.9 MB. Images must be smaller than 3.5 MB.",
+    );
+    expect(videoUploadProblem({ size, type: "video/mp4" })).toBe(
+      "This video is 3.9 MB. Videos must be smaller than 3.5 MB.",
+    );
+    expect(videoUploadProblem({ size: MAX_UPLOAD_BYTES - 1, type: "video/webm" })).toBeNull();
+    expect(videoUploadProblem({ size: MAX_UPLOAD_BYTES, type: "video/webm" })).toBe(
+      "This video is 3.5 MB. Videos must be smaller than 3.5 MB.",
     );
   });
 });
