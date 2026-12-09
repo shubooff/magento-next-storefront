@@ -6,6 +6,7 @@ import { useId, useMemo, useRef, useState, useTransition } from "react";
 import { MAX_UPLOAD_BYTES, VIDEO_UPLOAD_TYPES, videoSchema } from "@/blocks/fields/schema";
 import type { CmsVideo } from "@/blocks/fields/schema";
 import { Button } from "@/components/ui/button";
+import { formatMegabytes } from "@/lib/format/file-size";
 import { createTranslator } from "@/lib/i18n/translate";
 import { en } from "@/messages/en";
 
@@ -23,7 +24,9 @@ export function videoOf(value: unknown): CmsVideo | null {
   return parsed.success ? parsed.data : null;
 }
 
-const megabytes = (bytes: number) => (Math.floor((bytes / (1024 * 1024)) * 10) / 10).toFixed(1);
+/** The message for a file over the limit, the same whether this field or the server refuses it. */
+const tooLarge = (bytes: number) =>
+  t("editor.fields.videoTooLarge", { size: formatMegabytes(bytes, "en") });
 
 /** Why a video is refused before it is sent, or null when it may be uploaded. */
 export function videoUploadProblem(file: {
@@ -32,9 +35,7 @@ export function videoUploadProblem(file: {
 }): string | null {
   if (!(VIDEO_UPLOAD_TYPES as readonly string[]).includes(file.type))
     return en.editor.fields.videoWrongType;
-  if (file.size >= MAX_UPLOAD_BYTES) {
-    return t("editor.fields.videoTooLarge", { size: megabytes(file.size) });
-  }
+  if (file.size >= MAX_UPLOAD_BYTES) return tooLarge(file.size);
   return null;
 }
 
@@ -69,7 +70,7 @@ export function VideoField({
       }
       setProblem(
         result.error === "tooLarge"
-          ? t("editor.fields.videoTooLarge", { size: megabytes(file.size) })
+          ? tooLarge(file.size)
           : result.error === "invalid" && result.message
             ? t("editor.fields.videoRefused", { reason: result.message })
             : result.error === "invalid"
