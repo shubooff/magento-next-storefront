@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Keep GitHub issues in step with docs/ROADMAP.md (D-028).
 
-Creates an issue for every roadmap task that has none, and updates the title-matched
-issue's body when the task's text changed. It never closes, reopens or deletes an issue:
-task status lives only in the issue state.
+Creates an issue for every roadmap task that has none, and updates the title-matched open
+issue's body when the task's text changed (keeping the note an issue recreated from the archive
+ends with). A closed issue is a done task's record and is never rewritten. It never closes,
+reopens or deletes an issue: task status lives only in the issue state.
 
 A new issue is also added to the GitHub Project "M2 Storefront" (D-046) with its Kind, Area
 and Status set: Todo when its phase number is the current one (the lowest phase number with
@@ -186,6 +187,33 @@ def add_to_project(proj, issue_url, values):
     return ok
 
 
+# The note an issue recreated from the archive ends with (WORKFLOW section 8); a body saved from
+# GitHub's web page has \r\n line ends.
+ARCHIVE_NOTE = re.compile(r"\r?\n\r?\n---\r?\nRecreated from the private archive's")
+ISSUE_LIMIT = 5000
+
+
+def own_body(body):
+    """An issue's body without the archive note, with \n line ends."""
+    m = ARCHIVE_NOTE.search(body)
+    return (body[: m.start()] if m else body).replace("\r\n", "\n").strip()
+
+
+def archive_note(body):
+    """That note, kept when the body is rewritten; empty for an issue made here."""
+    m = ARCHIVE_NOTE.search(body)
+    return body[m.start():].replace("\r\n", "\n").rstrip() + "\n" if m else ""
+
+
+def task_issues(existing):
+    """Each task ID's issue: the one whose title starts with the ID. Where several do (a follow-up such
+    as "P0-3 follow-up: …"), the task's own issue is the oldest, which the sync created first."""
+    by_id = {}
+    for i in sorted(existing, key=lambda i: i["number"], reverse=True):
+        by_id[i["title"].split(" ")[0]] = i
+    return by_id
+
+
 def phase_number(title):
     m = re.match(r"Phase (\d+) ", title or "")
     return int(m.group(1)) if m else None
@@ -199,9 +227,11 @@ def current_phase(existing):
 
 
 def main():
-    existing = json.loads(gh("issue", "list", "--repo", REPO, "--state", "all", "--limit", "500",
+    existing = json.loads(gh("issue", "list", "--repo", REPO, "--state", "all", "--limit", str(ISSUE_LIMIT),
                              "--json", "number,title,body,state,milestone") or "[]")
-    by_id = {i["title"].split(" ")[0]: i for i in existing}
+    if len(existing) >= ISSUE_LIMIT:
+        sys.exit(f"{len(existing)} issues read, the limit: raise ISSUE_LIMIT, or a task's issue may be missed")
+    by_id = task_issues(existing)
     milestones = {m["title"] for m in json.loads(gh("api", f"repos/{REPO}/milestones?state=all") or "[]")}
     proj = project()
     now = current_phase(existing)
@@ -226,13 +256,17 @@ def main():
             if proj and url:
                 add_to_project(proj, url, values)
             time.sleep(1.2)
-        elif cur["body"].strip() != t["body"].strip() or cur["title"] != t["title"]:
+        elif cur["state"] == "CLOSED":
+            # A done task's issue is its record: never rewritten when the roadmap's text moves on.
+            continue
+        elif own_body(cur["body"]) != t["body"].strip() or cur["title"] != t["title"]:
             print("update", f"#{cur['number']}", t["title"])
             updated += 1
             if DRY:
                 continue
+            body = t["body"].strip() + archive_note(cur["body"])
             gh("issue", "edit", str(cur["number"]), "--repo", REPO, "--title", t["title"], "--body-file", "-",
-               stdin=t["body"])
+               stdin=body)
             time.sleep(0.8)
     print(f"{'would create' if DRY else 'created'} {created}, {'would update' if DRY else 'updated'} {updated}")
 

@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/input";
 import { FieldDescription, FieldError } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { formatMegabytes } from "@/lib/format/file-size";
 import { createTranslator } from "@/lib/i18n/translate";
 import { imageUrl } from "@/lib/image/url";
 import { en } from "@/messages/en";
@@ -69,6 +70,10 @@ const NO_ASPECTS: readonly ImageAspect[] = [];
 
 const clamp = (value: number) => Math.min(100, Math.max(0, Math.round(value)));
 
+/** The message for a file over the limit, the same whether this field or the server refuses it. */
+const tooLarge = (bytes: number) =>
+  t("editor.fields.imageTooLarge", { size: formatMegabytes(bytes, "en") });
+
 /** Why a file is refused before it is sent, or null when it may be uploaded. */
 export function uploadProblem(file: {
   readonly size: number;
@@ -76,10 +81,7 @@ export function uploadProblem(file: {
 }): string | null {
   if (!(UPLOAD_TYPES as readonly string[]).includes(file.type))
     return en.editor.fields.imageWrongType;
-  if (file.size >= MAX_UPLOAD_BYTES) {
-    const size = (Math.floor((file.size / (1024 * 1024)) * 10) / 10).toFixed(1);
-    return t("editor.fields.imageTooLarge", { size });
-  }
+  if (file.size >= MAX_UPLOAD_BYTES) return tooLarge(file.size);
   return null;
 }
 
@@ -141,7 +143,7 @@ export function ImageField({
       }
       setProblem(
         result.error === "tooLarge"
-          ? t("editor.fields.imageTooLarge", { size: (file.size / (1024 * 1024)).toFixed(1) })
+          ? tooLarge(file.size)
           : result.error === "invalid" && result.message
             ? t("editor.fields.imageRefused", { reason: result.message })
             : result.error === "invalid"

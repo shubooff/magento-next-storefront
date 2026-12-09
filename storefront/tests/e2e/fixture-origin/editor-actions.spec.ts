@@ -309,22 +309,62 @@ test("a revision's preview shows it read-only and keeps the draft", async ({ pag
   await expect(preview).toBeHidden();
   await expect(heroHeading(page)).toHaveText("Unsaved three");
 
-  // Restoring from the preview loads the revision into the draft.
+  // Restoring from the preview loads the revision into the draft. The edit is saved first, so the
+  // restore runs without asking whenever the 2 s autosave lands (#402); the question it asks with
+  // unsaved edits is the next test's.
+  await editor.save.click();
+  await expect(editor.notice).toHaveText(en.editor.saved);
   await editor.revisions.click();
   await list.getByRole("button", { name: `${en.editor.preview} 1` }).click();
   await preview.getByRole("button", { name: en.editor.restoreThis }).click();
-  // "Unsaved three" is autosaved 2 s after the edit (AUTOSAVE_DELAY_MS). On a slow runner that
-  // lands during the preview round trip, and then there is nothing unsaved to ask about: the
-  // restore runs without the dialog (CI, #430). The dialog itself is tested above.
-  const drop = page
-    .getByRole("dialog", { name: en.editor.dropUnsavedTitle })
-    .getByRole("button", { name: en.editor.dropUnsavedConfirm });
-  const restored = editor.notice.filter({ hasText: en.editor.restored });
-  await expect(drop.or(restored)).toBeVisible();
-  if (await drop.isVisible()) await drop.click();
+  await expect(editor.notice).toHaveText(en.editor.restored);
+  await expect(page.getByRole("dialog", { name: en.editor.dropUnsavedTitle })).toHaveCount(0);
+  await expect(preview).toBeHidden();
+  await expect(heroHeading(page)).toHaveText("Version one");
+});
+
+// Restoring from a revision's preview over unsaved edits asks first (spec 04, section 6). Every save
+// of the edited tree is refused on the way, so the edit stays unsaved however long the steps take:
+// the autosave may run at any point, and fails (#402).
+test("restoring from a revision's preview asks first while the draft has unsaved edits", async ({
+  page,
+}) => {
+  const editor = await openEditor(page, 9118, "Version one");
+  await editor.publish.click();
+  await expect(editor.notice).toHaveText(`${en.editor.publishedAs} 1.`);
+
+  const unsaved = "Never saved";
+  await page.route("**/*", (route) => {
+    const request = route.request();
+    return request.method() === "POST" &&
+      request.headers()["next-action"] &&
+      (request.postData() ?? "").includes(unsaved)
+      ? route.abort("internetdisconnected")
+      : route.fallback();
+  });
+  await setHeroTitle(page, unsaved);
+
+  await editor.revisions.click();
+  const list = page.getByRole("region", { name: en.editor.revisions });
+  await list.getByRole("button", { name: `${en.editor.preview} 1` }).click();
+  const preview = page.locator('[data-slot="revision-preview"]');
+  await expect(preview).toHaveAttribute("data-revision", "1");
+
+  // No: the preview stays, and the edit is still on the canvas behind it.
+  await preview.getByRole("button", { name: en.editor.restoreThis }).click();
+  const drop = page.getByRole("dialog", { name: en.editor.dropUnsavedTitle });
+  await expect(drop).toContainText(en.editor.dropUnsaved);
+  await drop.getByRole("button", { name: en.editor.cancel }).click();
+  await expect(drop).toBeHidden();
+  await expect(preview).toHaveAttribute("data-revision", "1");
+
+  // Yes: the revision replaces the edit.
+  await preview.getByRole("button", { name: en.editor.restoreThis }).click();
+  await drop.getByRole("button", { name: en.editor.dropUnsavedConfirm }).click();
   await expect(editor.notice).toHaveText(en.editor.restored);
   await expect(preview).toBeHidden();
   await expect(heroHeading(page)).toHaveText("Version one");
+  await expect(editor.saveState).toHaveText(en.editor.allSaved);
 });
 
 test("a block the code does not know stops the publish", async ({ page }) => {
