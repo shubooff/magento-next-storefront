@@ -6,11 +6,11 @@ import { Disclosure, DisclosureIcon, DisclosureTrigger } from "@/components/ui/d
 
 /**
  * The Faq's questions without client code: the Disclosure primitive (native `<details>` and
- * `<summary>`) drawn to the Accordion primitive's boxes, the first open, one open at a time (a shared `name`). Rendered by the
- * server as the frame shown until the accordion's code has loaded on a client-side navigation
- * (`lazy.tsx`, #277), so nothing moves; the server's HTML has the accordion itself. The questions
- * are headings only in the accordion: in a `<summary>`, which screen readers treat as a button, a
- * heading is flattened.
+ * `<summary>`) drawn to the Accordion primitive's boxes, the first open, one open at a time (a
+ * shared `name`). Rendered by the server and shown, so nothing moves, until the accordion has
+ * hydrated or, on a client-side navigation, its code has loaded (`lazy.tsx`, #277, #432); the
+ * accordion then takes over with the answer open here. The questions are headings only in the
+ * accordion: in a `<summary>`, which screen readers treat as a button, a heading is flattened.
  */
 export function FaqFrame({ items }: { items: readonly FaqItem[] }) {
   // Names each answer's region by its question, and groups the items into one exclusive set.
@@ -22,6 +22,9 @@ export function FaqFrame({ items }: { items: readonly FaqItem[] }) {
           key={index}
           data-slot="accordion-item"
           open={index === 0}
+          // The browser opens and closes it before hydration (find-in-page, a text fragment, a
+          // click; #432), which the accordion takes over: not a mismatch.
+          suppressHydrationWarning
           name={id}
           className="border-b"
         >

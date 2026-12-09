@@ -137,15 +137,67 @@ for (const [where, PAGE] of [
       await expect(faq.getByText(ACCEPTANCE.faqAnswer)).toBeVisible();
     });
 
-    // Off until #432 is fixed: a text fragment that reveals a closed answer before the accordion
-    // has hydrated can be undone by the hydration, so this fails on about every other CI run.
-    test.fixme("a closed answer is shown when the browser finds its text", async ({ page }) => {
-      // A text fragment reveals a closed answer (hidden="until-found") by the same rule as
-      // find-in-page, which a test cannot drive directly.
-      await page.goto(`${PAGE}#:~:text=${encodeURIComponent("until it ships")}`);
-      await expect(
-        page.locator('[data-block="faq"]').getByText("Yes, until it ships."),
-      ).toBeVisible();
+    // A text fragment reveals a closed answer by the same rule as find-in-page, which a test cannot
+    // drive directly. The browser looks for it when the page is parsed and when it has loaded; the
+    // accordion hydrates later, so on a first load the reveal comes first, in the frame's native
+    // <details> (#432). Each order is forced here.
+    const FOUND = "Yes, until it ships.";
+    const FRAGMENT = `#:~:text=${encodeURIComponent("until it ships")}`;
+    const ACCORDION = '[data-slot="accordion"][data-orientation]';
+
+    test("a closed answer the browser finds before the accordion hydrates stays open", async ({
+      page,
+    }) => {
+      // The app's scripts wait until the answer is shown, so nothing hydrates before the reveal.
+      let release = () => {};
+      const held = new Promise<void>((resolve) => (release = resolve));
+      await page.route(/\/_next\/static\/chunks\/.+\.js(\?|$)/, async (route) => {
+        await held;
+        await route.continue();
+      });
+      // The load event waits for the held scripts.
+      await page.goto(`${PAGE}${FRAGMENT}`, { waitUntil: "commit" });
+      const faq = page.locator('[data-block="faq"]');
+      const answer = faq.getByText(FOUND);
+      // Shown in the frame, which the browser opened (the accordion's copy is hidden).
+      const inFrame = faq.locator("details").getByText(FOUND);
+      await expect(inFrame).toBeVisible();
+      // React has put the accordion's server HTML in (an inline script of its own, not held); it
+      // stays hidden until it hydrates, and the frame with the found answer stays.
+      await expect(faq.locator(ACCORDION)).toHaveCount(1);
+      await expect(faq.locator(ACCORDION)).toBeHidden();
+      await expect(inFrame).toBeVisible();
+      // The shopper's keyboard focus is on the found item's question in the frame.
+      await faq.locator("summary").nth(1).focus();
+      release();
+      // Hydrated: the accordion has taken over with the answer open, the first closed, and the
+      // focus on the same question.
+      await expect(faq.locator(ACCORDION)).toBeVisible();
+      await expect(faq.locator("details")).toHaveCount(0);
+      const question = faq.getByRole("button", { name: "Can I change my order?" });
+      await expect(question).toHaveAttribute("aria-expanded", "true");
+      await expect(question).toBeFocused();
+      await expect(answer).toBeVisible();
+      await expect(faq.getByText(ACCEPTANCE.faqAnswer)).toBeHidden();
+    });
+
+    test("a closed answer the browser finds after the accordion has hydrated opens", async ({
+      page,
+    }) => {
+      await page.goto(PAGE);
+      const faq = page.locator('[data-block="faq"]');
+      const answer = faq.getByText(FOUND);
+      // Hydrated: the accordion has taken the frame's place.
+      await expect(faq.locator(ACCORDION)).toBeVisible();
+      await expect(faq.locator("details")).toHaveCount(0);
+      await expect(answer).toBeHidden();
+      // The same document: only the fragment changes, so the browser looks for it again.
+      await page.goto(`${PAGE}${FRAGMENT}`);
+      await expect(faq.getByRole("button", { name: "Can I change my order?" })).toHaveAttribute(
+        "aria-expanded",
+        "true",
+      );
+      await expect(answer).toBeVisible();
     });
 
     test("the video loads nothing from its host until played", async ({ page }) => {

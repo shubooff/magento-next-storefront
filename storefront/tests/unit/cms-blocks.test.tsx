@@ -25,8 +25,9 @@ vi.mock("@/blocks/Video/lazy", async () => {
 vi.mock("@/blocks/Faq/lazy", async () => {
   const { FaqAccordion } = await import("@/blocks/Faq/accordion");
   return {
-    LazyFaq: ({ frame: _frame, ...props }: Record<string, unknown>) => (
-      <FaqAccordion {...(props as Parameters<typeof FaqAccordion>[0])} />
+    // As the accordion is once it has hydrated: shown, the frame gone.
+    LazyFaq: ({ items }: Pick<Parameters<typeof FaqAccordion>[0], "items">) => (
+      <FaqAccordion items={items} ready onReady={() => {}} />
     ),
   };
 });
