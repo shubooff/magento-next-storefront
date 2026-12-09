@@ -20,7 +20,8 @@ import {
  * boolean, which the browser never searches (Base UI makes it `until-found` once hydrated), and it
  * writes the accordion out of place and swaps it in before hydration, which lost an answer a text
  * fragment had opened in the frame. When it takes over it opens the answer open in the frame,
- * whether the browser, a text fragment or the shopper opened it, before the first paint.
+ * whether the browser, a text fragment or the shopper opened it, before the first paint, and moves
+ * keyboard focus from the frame's question to its own.
  */
 export function FaqAccordion({
   items,
@@ -33,6 +34,9 @@ export function FaqAccordion({
 }) {
   const root = useRef<HTMLDivElement>(null);
   const [value, setValue] = useState<number[]>([0]);
+  // The item whose question or answer had keyboard focus in the frame: the frame goes in the commit
+  // that shows the accordion, so focus would fall to the body.
+  const focused = useRef(-1);
   useLayoutEffect(() => {
     // The frame is the element before the accordion: its items are `<details>`. The last open one:
     // a browser without exclusive `<details name>` groups (Safari before 17.2) leaves the first
@@ -42,12 +46,19 @@ export function FaqAccordion({
       let open = -1;
       frame.forEach((item, index) => {
         if ((item as HTMLDetailsElement).open) open = index;
+        if (item.contains(document.activeElement)) focused.current = index;
       });
       // oxlint-disable-next-line react/set-state-in-effect -- the state the browser gave the frame's DOM before hydration; read in render, the client's first render would differ from the server's
       if (open !== 0) setValue(open === -1 ? [] : [open]);
     }
     onReady(true);
   }, [onReady]);
+  useLayoutEffect(() => {
+    if (!ready || focused.current === -1) return;
+    const triggers = root.current?.querySelectorAll<HTMLElement>('[data-slot="accordion-trigger"]');
+    triggers?.[focused.current]?.focus();
+    focused.current = -1;
+  }, [ready]);
   return (
     <Accordion
       ref={root}

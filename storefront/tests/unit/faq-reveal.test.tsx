@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { act, useState } from "react";
 import { createRoot, hydrateRoot } from "react-dom/client";
+import type { Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -32,7 +33,12 @@ function Faq() {
 }
 
 let container: HTMLElement;
-afterEach(() => container?.remove());
+let root: Root | undefined;
+afterEach(async () => {
+  await act(async () => root?.unmount());
+  root = undefined;
+  container?.remove();
+});
 
 const details = () => [...container.querySelectorAll("details")];
 const accordion = () => container.querySelector('[data-slot="accordion"][data-orientation]');
@@ -52,7 +58,7 @@ async function hydrate(change: () => void) {
   document.body.append(container);
   change();
   await act(async () => {
-    hydrateRoot(container, <Faq />);
+    root = hydrateRoot(container, <Faq />);
   });
 }
 
@@ -94,11 +100,27 @@ describe("the Faq at hydration (#432)", () => {
   it("takes over from the frame when it mounts on the client (a client-side navigation)", async () => {
     container = document.createElement("section");
     document.body.append(container);
-    const root = createRoot(container);
-    await act(async () => root.render(<Faq />));
+    root = createRoot(container);
+    await act(async () => root!.render(<Faq />));
     expect(details()).toHaveLength(0);
     expect(accordion()!.hasAttribute("data-ready")).toBe(true);
     expect(expanded()).toEqual(["true", "false", "false"]);
-    await act(async () => root.unmount());
+  });
+
+  it("moves keyboard focus from the frame's question to the accordion's", async () => {
+    await hydrate(() => {
+      container.querySelectorAll("summary")[2]!.focus();
+    });
+    expect(document.activeElement).toBe(
+      container.querySelectorAll('button[data-slot="accordion-trigger"]')[2],
+    );
+  });
+
+  it("leaves focus alone when it was not in the frame", async () => {
+    const outside = document.createElement("button");
+    document.body.append(outside);
+    await hydrate(() => outside.focus());
+    expect(document.activeElement).toBe(outside);
+    outside.remove();
   });
 });

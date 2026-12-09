@@ -167,14 +167,16 @@ for (const [where, PAGE] of [
       await expect(faq.locator(ACCORDION)).toHaveCount(1);
       await expect(faq.locator(ACCORDION)).toBeHidden();
       await expect(inFrame).toBeVisible();
+      // The shopper's keyboard focus is on the found item's question in the frame.
+      await faq.locator("summary").nth(1).focus();
       release();
-      // Hydrated: the accordion has taken over with the answer open, and the first closed.
+      // Hydrated: the accordion has taken over with the answer open, the first closed, and the
+      // focus on the same question.
       await expect(faq.locator(ACCORDION)).toBeVisible();
       await expect(faq.locator("details")).toHaveCount(0);
-      await expect(faq.getByRole("button", { name: "Can I change my order?" })).toHaveAttribute(
-        "aria-expanded",
-        "true",
-      );
+      const question = faq.getByRole("button", { name: "Can I change my order?" });
+      await expect(question).toHaveAttribute("aria-expanded", "true");
+      await expect(question).toBeFocused();
       await expect(answer).toBeVisible();
       await expect(faq.getByText(ACCEPTANCE.faqAnswer)).toBeHidden();
     });

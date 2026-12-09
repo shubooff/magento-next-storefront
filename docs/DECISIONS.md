@@ -1936,6 +1936,11 @@ Why the frame: before hydration the browser can reveal a closed answer only in t
 - `LazyFaq` renders the frame beside the accordion's Suspense boundary (fallback `null`) until the accordion reports it is ready. The accordion is hidden until then (`not-data-ready:hidden`).
 - At hydration, or on mount after a client-side navigation, the accordion reads the frame's open `<details>` in a layout effect, opens that item, and is shown. The frame is removed in the same commit, before the first paint.
 - Without the app's JavaScript the frame stays and works.
+- Keyboard focus on a frame question moves to the same question in the accordion when it takes over.
+
+Known limits:
+- A text fragment's highlight and an open find-in-page match are drawn on the frame's text, which goes at the hand-over: the answer stays open but the highlight goes, and "find next" starts again from the top. Accepted: keeping the frame's found item until the shopper acts would mean two copies of it on screen to keep in step.
+- The page's HTML holds the questions and answers twice, in the frame and in the hidden accordion. So did `main`'s before this change (the frame in place, the accordion outlined in a hidden `S:` segment). Measured on the e2e build (fixture origin), this change adds 90 to 168 bytes of HTML on the three FAQ pages (2 to 4 items), 27 to 36 bytes gzipped.
 
 Rejected:
 - **Inline scripts** that make the accordion's answers `until-found` and carry the frame's state over: the first version of #442, replaced for the reason above.
