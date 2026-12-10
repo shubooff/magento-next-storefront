@@ -124,6 +124,14 @@ test("the palette shows each product's thumbnail, a category's parent and the ke
   page,
 }) => {
   // The query and the results the canvas's Search boards draw (DS-9).
+  // Each page's full prefetch (Next.js 16.4's segment-prefetch protocol), by path, once its response
+  // has been received in full.
+  const prefetched = new Set<string>();
+  page.on("requestfinished", (request) => {
+    if ((request.headers()["next-router-segment-prefetch"] ?? "").endsWith("/__PAGE__")) {
+      prefetched.add(new URL(request.url()).pathname);
+    }
+  });
   await page.goto("/");
   await expect(async () => {
     await page.keyboard.press("ControlOrMeta+k");
@@ -172,13 +180,41 @@ test("the palette shows each product's thumbnail, a category's parent and the ke
   await dialog.getByRole("option", { name: fill(en.search.seeAll, { query: "linen" }) }).click();
   await expect(page).toHaveURL(/\/search\?q=linen$/);
   const main = page.locator('main[data-template="search"]');
-  await expect(main.locator('[data-slot="product-grid"] [data-slot="product-card"]')).toHaveCount(
-    6,
-  );
+  const cards = main.locator('[data-slot="product-grid"] [data-slot="product-card"]');
+  await expect(cards).toHaveCount(6);
   // Every card in view once, so the product pages its links prefetch are recorded too (the design
-  // tests' lab run loads this page with prefetching on).
+  // tests' lab run loads this page with prefetching on). The first row's links prefetch in full at
+  // once, the last row's once scrolling stops with them in view (spec 02, section 7). The test waits
+  // for each card's own prefetch and image, bounded only by the test's timeout, not for the network
+  // to fall quiet, which in-view prefetches on a loaded machine can put off past it (#355).
   await main.locator('[data-slot="product-grid"] > li').last().scrollIntoViewIfNeeded();
-  await page.waitForLoadState("networkidle");
+  const paths = await cards
+    .locator("h3 a")
+    .evaluateAll((links) =>
+      links.map((link) => new URL((link as HTMLAnchorElement).href).pathname),
+    );
+  expect(paths).toHaveLength(6);
+  await expect
+    .poll(() => paths.filter((path) => !prefetched.has(path)), {
+      message: "the product pages not yet prefetched in full",
+      timeout: test.info().timeout,
+    })
+    .toEqual([]);
+  await expect
+    .poll(
+      () =>
+        cards
+          .locator("img")
+          .evaluateAll((images) =>
+            images.every(
+              (image) =>
+                (image as HTMLImageElement).complete &&
+                (image as HTMLImageElement).naturalWidth > 0,
+            ),
+          ),
+      { message: "every card's image loaded", timeout: test.info().timeout },
+    )
+    .toBe(true);
 });
 
 test("the command palette finds a product by its exact SKU", async ({ page }) => {

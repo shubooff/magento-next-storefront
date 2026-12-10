@@ -84,7 +84,7 @@ A pull request never runs every board (D-142): a shared foundation (tokens, `com
 
 The merge command is `gh pr merge <N> --merge --match-head-commit <SHA>`. The ruleset on `main` enforces the jobs and the pull request; `--match-head-commit` keeps a push that lands during the merge out of it.
 
-- **Flaky tests** accepted when they fail outside a diff and pass when re-run alone: #355 (the cms-acceptance FAQ test) and #402 (the editor's revision preview autosave race). Each sighting is logged on its issue.
+- **Flaky tests** accepted when they fail outside a diff and pass when re-run alone: none at present (#355's tests now wait on the page's state, and #439 fixed #402). A test that does gets its own issue, which lists it here, and each sighting is logged on that issue.
 - **A local-Magento row "not this head's Magento code"** (a module copied into the main checkout to test) is fine when the copied module is byte-identical to the head's.
 
 ## 5. Local checks

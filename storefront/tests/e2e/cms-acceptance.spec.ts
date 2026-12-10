@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import type { Locator } from "@playwright/test";
 
 import { en } from "@/messages/en";
 import { ACCEPTANCE } from "@/tests/fixtures/cms/acceptance-tree";
@@ -114,23 +115,30 @@ for (const [where, PAGE] of [
       await expect(columns).toContainText(ACCEPTANCE.columnEnd);
     });
 
+    // Until the accordion's own chunk (#277) has loaded and hydrated, the block is its server frame
+    // of native <details>, with no button, and the accordion is hidden (#442). On the server's first
+    // requests after `next start`, or on a loaded machine, that takes longer than an assertion's
+    // 5 s (#355), so the tests wait for the hand-over itself, bounded only by the test's timeout.
+    const ACCORDION = '[data-slot="accordion"][data-orientation]';
+    const handedOver = async (faq: Locator) => {
+      await expect(faq.locator(ACCORDION)).toBeVisible({ timeout: test.info().timeout });
+      await expect(faq.locator("details")).toHaveCount(0);
+    };
+
     test("the first question is open and the questions open and close by keyboard", async ({
       page,
     }) => {
       await page.goto(PAGE);
       const faq = page.locator('[data-block="faq"]');
+      await handedOver(faq);
       const question = faq.getByRole("button", { name: ACCEPTANCE.faqQuestion });
       // The first is open, as the CmsPage boards draw it (D-108).
       await expect(question).toHaveAttribute("aria-expanded", "true");
       await expect(faq.getByText(ACCEPTANCE.faqAnswer)).toBeVisible();
-      // The accordion answers once its block has hydrated: its code is its own chunk (#277).
-      await expect(async () => {
-        if ((await question.getAttribute("aria-expanded")) === "true") {
-          await question.focus();
-          await page.keyboard.press("Enter");
-        }
-        await expect(question).toHaveAttribute("aria-expanded", "false", { timeout: 500 });
-      }).toPass();
+      // The accordion is shown only once it has hydrated, so it answers the first key.
+      await question.focus();
+      await page.keyboard.press("Enter");
+      await expect(question).toHaveAttribute("aria-expanded", "false");
       await expect(faq.getByText(ACCEPTANCE.faqAnswer)).toBeHidden();
       await page.keyboard.press("Space");
       await expect(question).toHaveAttribute("aria-expanded", "true");
@@ -143,7 +151,6 @@ for (const [where, PAGE] of [
     // <details> (#432). Each order is forced here.
     const FOUND = "Yes, until it ships.";
     const FRAGMENT = `#:~:text=${encodeURIComponent("until it ships")}`;
-    const ACCORDION = '[data-slot="accordion"][data-orientation]';
 
     test("a closed answer the browser finds before the accordion hydrates stays open", async ({
       page,
@@ -172,8 +179,7 @@ for (const [where, PAGE] of [
       release();
       // Hydrated: the accordion has taken over with the answer open, the first closed, and the
       // focus on the same question.
-      await expect(faq.locator(ACCORDION)).toBeVisible();
-      await expect(faq.locator("details")).toHaveCount(0);
+      await handedOver(faq);
       const question = faq.getByRole("button", { name: "Can I change my order?" });
       await expect(question).toHaveAttribute("aria-expanded", "true");
       await expect(question).toBeFocused();
@@ -188,8 +194,7 @@ for (const [where, PAGE] of [
       const faq = page.locator('[data-block="faq"]');
       const answer = faq.getByText(FOUND);
       // Hydrated: the accordion has taken the frame's place.
-      await expect(faq.locator(ACCORDION)).toBeVisible();
-      await expect(faq.locator("details")).toHaveCount(0);
+      await handedOver(faq);
       await expect(answer).toBeHidden();
       // The same document: only the fragment changes, so the browser looks for it again.
       await page.goto(`${PAGE}${FRAGMENT}`);
