@@ -2004,3 +2004,48 @@ Rejected:
 - **Keeping the hints and documenting them**: they buy nothing measurable, and they break the one-preload rule that the shell tests check.
 
 Known limits: the rule is kept by the card alone. Any other component that renders an eager, not preloaded image on the server has to do the same. One does today: the product gallery's main image when a variant is chosen in the URL (`preloadFirst={false}`), which probably adds a second preload on such a URL. It is #444, left for after P5-8, whose area it is. The static-shell tests count every image preload on the URLs they load, which carry no selection.
+
+## D-156 · 2026-12-10 · Accepted · Owner (Magento on GitHub, keys in the repository's secrets, once per batch), Claude (the workflows, the snapshot, the tokens)
+
+**Local Magento runs on GitHub-hosted runners for the two jobs that needed the owner's Mac: the batch check (`magento-batch.yml`) and the recording run (`magento-record.yml`). Both are started by hand from `main`, in the environment `magento-ci`, which holds the secrets and admits `main` alone. The runner's Magento is the one source of recordings.** It supersedes D-141's rejection of "Local Magento in CI" (#454); D-141's per-pull-request CI, its levels of `check:local` and its batch check stand, now run on GitHub.
+
+The owner, 2026-12-10: the keys go in the repository's GitHub secrets, which only the owner can see, and Magento runs once per batch, so the cold install's time is acceptable.
+
+- **The stack** is `magento/compose.yaml`, installed by `magento/cli/setup` unchanged (`.github/actions/magento-stack`): the hostnames in `/etc/hosts`, `COMPOSER_AUTH` from the environment, then `storefront/.env.local` written from `magento/.env` as a developer copies it. No CI mode was needed in `magento/cli/`: `cli/setup` already reads `COMPOSER_AUTH` from its environment and runs without a terminal. It runs on `ubuntu-24.04-arm` (4 vCPU, 16 GB), like the owner's Mac and staging: it measured within about 10 % of `ubuntu-24.04` (x64) in every phase below, and keeps the stack on the architecture of the owner's Mac, staging and CI's `design` job.
+- **The batch check** (`gh workflow run magento-batch.yml --ref main -f since=<main before the batch>`) runs `check:local --batch` on the runner, which files its failures as before ("Batch check: …", the table on the issue "Batch checks") with `GITHUB_TOKEN`. That token cannot reach the user-owned project, so the coordinator sets the project fields, unless the owner adds `PROJECT_TOKEN`. `-f dry-run=true` prints the plan with no Magento and no secrets.
+- **The recording run** (`gh workflow run magento-record.yml --ref main -f branch=<branch>`) records with the branch's code and pushes the changed recordings to the branch as one commit, authored by `github-actions[bot]`. Any session whose change adds or changes a Magento request starts it, not only the Magento lane (WORKFLOW section 2); `Shubo_E2eFixtures` and the stack stay the Magento lane's.
+- **The pushing token** is `RECORDINGS_PUSH_TOKEN`, a fine-grained token of the owner's with *Contents: Read and write* on this repository alone. A push made with `GITHUB_TOKEN` starts no workflow, so the pull request's four jobs would not run on the recordings. It cannot loop: the workflow's only trigger is `workflow_dispatch`, so its own push starts the pull request's CI and nothing else. The push is never forced: a branch that moved during the run fails the push, and the run is repeated. Without the token, or with `-f push=false`, the commit is the run's artifact, applied with `git am`.
+- **Secrets** (`magento/README.md`, "Magento on GitHub Actions", has the owner's steps): `COMPOSER_AUTH` (the `repo.magento.com` keys and a fine-grained read-only token on the catalogue's repository, not the owner's `gh` token), `STACK_SNAPSHOT_KEY`, `RECORDINGS_PUSH_TOKEN` and, optionally, `PROJECT_TOKEN`. No pull request reaches them: the workflows have no pull-request trigger, the environment admits `main` only, and only collaborators can dispatch a workflow. `COMPOSER_AUTH` is in the environment of `cli/setup`'s step alone, and each credential inside it is masked (GitHub masks a secret's whole value, not its parts). A recording run executes the named branch's code with the secrets present, so it is for this repository's branches only; the workflow's actions come from `main` (a second, sparse checkout), so a branch can be recorded before it has merged them.
+- **The snapshot.** A cold install measured about 4.5 minutes without the demo catalogue (below); the catalogue, about 900 products with every resized image, was most of staging's first 75-minute setup on 2 vCPU, so a cold run with it takes a good part of an hour (not measured: it needs the owner's token). So the first run on `main` saves the installed stack in the Actions cache, and later runs start from it: the database (`mariadb-dump`), `magento/.env` and every git-ignored file Composer deployed or Magento wrote, except `var/` and `generated/`. `cli/setup` then upgrades and installs the fixtures, as a second local run does: about 3.5 minutes measured without the catalogue, two of them building the PHP image and pulling the others, which every run does; the catalogue's and the fixtures' idempotent passes add their own time, not measured. A cache saved on `main` can be restored by every run in the repository, a fork's pull request included, so it is encrypted (AES-256-CBC, PBKDF2, key `STACK_SNAPSHOT_KEY`): it holds the private catalogue package, its data and the run's generated secrets. It is keyed by `composer.lock`, `patches/`, `compose.yaml` and `docker/`, and a miss starts from the newest older snapshot. A recording run for a branch whose `magento/` differs from `main`'s (notes aside) never saves one, so a branch's modules never reach `main`'s database. A snapshot that does not decrypt (a rotated key) is set aside, and the run installs cold.
+- **What stays on the Mac:** the release check, whose lab timing budgets need a machine with nothing else running, which a shared runner is not, and local Magento for trying things out. No merge depends on it. `check:local --batch` on the Mac stays for when GitHub cannot run.
+
+Measured (#454) on GitHub's runners (4 vCPU, 16 GB), installing the same `composer.lock` from the public Mage-OS mirror, because no run can use the owner's keys before the owner adds them. The mirror had every package of the lock; the runs left out the private catalogue, the demo content and `Shubo_E2eFixtures`, which need the catalogue:
+
+| Phase (seconds; x64 / ARM) | Cold | From the snapshot |
+|---|---|---|
+| Build the PHP image, pull and start the services | 115 / 123 | 108 / 123 |
+| Restore the snapshot (files, then the database's import) | — | 25 / 22 |
+| `composer install` | 66 / 51 | 2 / 2 |
+| Adobe's patches | 9 / 8 | 3 / 2 |
+| `setup:install`, or `setup:upgrade` | 18 / 32 | 12 / 21 |
+| The configuration of spec 08 section 2 | 31 / 34 | 31 / 34 |
+| Reindex, then web, Varnish, edge and cron | 15 / 15 | 15 / 15 |
+| **`cli/setup` in all** (three runs: 293 / 284, 251 / 259, 255 / 264) | **about 255 / 264** | **197 / 219** |
+| Snapshot: dump, archive and encrypt | 2 / 2 | — |
+| Until GraphQL answers through edge (Varnish's probe) | 5 / 5 | 5 / 5 |
+
+The snapshot without the catalogue is 124 KB of database and 125 MB of files, compressed; `cli/test unit` takes 3 s. Runs 48598877948, 48600953972 and 48602656402 on the scratch branch `claude/454-measure`, which is never merged.
+
+Rejected:
+- **Caching the stack unencrypted, or only `vendor/`:** an Actions cache saved on `main` is readable by a fork's pull request run, and `vendor/` holds the private catalogue package.
+- **Caching the PHP image as well:** it would save about 1.5 of the 3.5 minutes; left for later, since the batch check and the recordings run a few times a day at most.
+- **`GITHUB_TOKEN` for the push, then dispatching `ci.yml` on the branch:** a dispatched run of `ci.yml` runs every design board (84 minutes, D-142), and the pull request's own `pull_request` run would still never start.
+- **A GitHub App for the push:** no expiry and its own identity, but more set-up (an App, its installation, a private key) for one push per recording run; the fine-grained token can be replaced by one later without changing the workflow's shape.
+- **Running the batch check per pull request:** as D-141 says, it would put a cold Magento on every review round.
+- **x64 runners:** no faster (the table), and ARM is the architecture the stack is developed and staged on.
+
+Known limits:
+- **Not verified end to end:** the full runs need the owner's secrets. Until the owner adds them (README's steps), the workflows were run only without them: the refusal naming the missing secret, the batch check's plan and the recording run's dry run (#454's pull request has the runs).
+- The first recording run changes many recordings: the runner's fresh Magento has other IDs, timestamps and generated values than the owner's local Magento.
+- Filed issues get no project fields without `PROJECT_TOKEN`.
+- The tokens expire (a year at most); the run then fails at the push or at Composer, naming the step.

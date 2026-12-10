@@ -11,8 +11,7 @@
 # 3. The snapshot: Actions caches on main can be restored by every branch's runs, forks' pull
 #    requests included, so it holds the private catalogue package and the run's generated secrets
 #    only encrypted (AES-256, key STACK_SNAPSHOT_KEY). It is the Magento database, magento/.env and
-#    every file Composer deployed or Magento wrote that git ignores, except var/, generated/ and
-#    pub/static/. A hit skips the install, the catalogue and the demo content; cli/setup then
+#    every file Composer deployed or Magento wrote that git ignores, except var/ and generated/. A hit skips the install, the catalogue and the demo content; cli/setup then
 #    upgrades, applies the configuration and installs the fixtures as on any second run. Keyed by what
 #    decides the installed code (composer.lock, the patches, the stack); a miss restores the newest
 #    snapshot of this architecture, which cli/setup brings up to date like an older local install.
@@ -124,6 +123,8 @@ runs:
         fi
         zstd -q -dc "$DIR/files.tar.zst" | tar -xf -
         cd magento
+        # Left out of the snapshot; setup:config:set checks that Magento can write them.
+        mkdir -p var generated
         docker compose up -d --wait db >/dev/null
         pw="$(grep '^DB_ROOT_PASSWORD=' .env | cut -d= -f2-)"
         zstd -q -dc "$DIR/db.sql.zst" | docker compose exec -T db mariadb -uroot -p"$pw"
@@ -141,6 +142,26 @@ runs:
         cli/setup
         echo "cli/setup: ${SECONDS}s" >> "$GITHUB_STEP_SUMMARY"
 
+    # Varnish answers 503 until its health probe has seen web healthy, a few seconds after cli/setup
+    # ends; check:local would then report the Magento steps as not run.
+    - name: Magento answers
+      shell: bash
+      working-directory: magento
+      run: |
+        secret="$(grep '^ORIGIN_SECRET=' .env | cut -d= -f2-)"
+        api="http://$(grep '^API_HOST=' .env | cut -d= -f2-):$(grep '^API_PORT=' .env | cut -d= -f2-)/graphql"
+        SECONDS=0
+        while [ "$SECONDS" -lt 300 ]; do
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H "X-Origin-Secret: $secret" -H 'content-type: application/json' \
+            --data '{"query":"{ storeConfig { store_code } }"}' "$api" || true)
+          if [ "$code" = 200 ]; then echo "Magento answers after ${SECONDS}s."; exit 0; fi
+          sleep 2
+        done
+        echo "::error::Magento did not answer through edge within 5 minutes (last status $code)."
+        docker compose ps
+        docker compose logs --tail 40 edge varnish web php
+        exit 1
+
     - name: Make the snapshot
       id: make
       if: ${{ steps.restore.outputs.cache-hit != 'true' && inputs.save-snapshot == 'true' }}
@@ -154,7 +175,7 @@ runs:
         (cd magento && docker compose exec -T db mariadb-dump -uroot -p"$pw" --single-transaction --databases magento) |
           zstd -q -T0 -3 | openssl enc -aes-256-cbc -pbkdf2 -pass env:SNAPSHOT_KEY > "$DIR/db.sql.zst.enc"
         git ls-files -oi --exclude-standard --directory magento | grep -vE '^magento/(var|generated)/$' > "$RUNNER_TEMP/snapshot-files"
-        tar --exclude=magento/pub/static -cf - -T "$RUNNER_TEMP/snapshot-files" | zstd -q -T0 -3 |
+        tar -cf - -T "$RUNNER_TEMP/snapshot-files" | zstd -q -T0 -3 |
           openssl enc -aes-256-cbc -pbkdf2 -pass env:SNAPSHOT_KEY > "$DIR/files.tar.zst.enc"
         echo "Snapshot: $(du -sh "$DIR" | cut -f1)"
 

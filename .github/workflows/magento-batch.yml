@@ -66,7 +66,8 @@ jobs:
     environment: magento-ci
     # ARM, like the owner's Mac and staging (measurements in D-156).
     runs-on: ubuntu-24.04-arm
-    # A cold install (no snapshot) takes about MEASURED; the specs and PHPUnit about an hour.
+    # cli/setup takes about 3.5 minutes from the snapshot, a good part of an hour cold (the demo
+    # catalogue; D-156); then the specs and PHPUnit the batch selects.
     timeout-minutes: 240
     permissions:
       contents: read
