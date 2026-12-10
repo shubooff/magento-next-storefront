@@ -41,6 +41,8 @@ test("the options are added with the product, and the line shows them at Magento
   page,
 }) => {
   await page.goto("/e2e-custom");
+  // An enabled button means the page has hydrated: text typed before that is not React's.
+  await expect(addButton(page)).toBeEnabled();
   await monogram(page).fill("ABC");
   await options(page)
     .getByLabel(/^Gift wrap/)
@@ -95,6 +97,8 @@ test("Magento refuses a missing required option, with the browser's checks bypas
     return route.continue({ postData: JSON.stringify(body) });
   });
   await page.goto("/e2e-custom");
+  // An enabled button means the page has hydrated: text typed before that is not React's.
+  await expect(addButton(page)).toBeEnabled();
   await monogram(page).fill("ABC");
   await options(page)
     .getByLabel(/^Gift wrap/)
