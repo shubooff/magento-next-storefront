@@ -2034,7 +2034,7 @@ Measured (#454) on GitHub's runners (4 vCPU, 16 GB), installing the same `compos
 | Snapshot: dump, archive and encrypt | 2 / 2 | — |
 | Until GraphQL answers through edge (Varnish's probe) | 5 / 5 | 5 / 5 |
 
-The snapshot without the catalogue is 124 KB of database and 125 MB of files, compressed; `cli/test unit` takes 3 s. Runs 48598877948, 48600953972 and 48602656402 on the scratch branch `claude/454-measure`, which is never merged.
+The snapshot without the catalogue is 124 KB of database and 125 MB of files, compressed; `cli/test unit` takes 3 s. Runs 48598877948, 48600953972 and 48602656402 on the scratch branch `claude/454-measure`, which is never merged; run 48605070226 there ran `.github/actions/magento-stack` itself twice, a cold install that saved the encrypted snapshot to the Actions cache and a second job that restored it as `hit` (26 s) and answered GraphQL after `cli/setup`.
 
 Rejected:
 - **Caching the stack unencrypted, or only `vendor/`:** an Actions cache saved on `main` is readable by a fork's pull request run, and `vendor/` holds the private catalogue package.
