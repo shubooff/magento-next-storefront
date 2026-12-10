@@ -88,7 +88,7 @@ The merge command is `gh pr merge <N> --merge --match-head-commit <SHA>`. The ru
 - **Flaky tests** accepted when they fail outside a diff and pass when re-run alone: none at present (#355's tests now wait on the page's state, and #439 fixed #402). A test that does gets its own issue and is listed here; each sighting is logged on that issue.
 - **A local-Magento row "not this head's Magento code"** (a module copied into the main checkout to test) is fine when the copied module is byte-identical to the head's.
 
-Two workflows run local Magento on a runner (D-156; `magento/README.md`, "Magento on GitHub Actions"). Neither is a merge check: they start by hand, from `main`, in the environment `magento-ci`, whose secrets (the `repo.magento.com` keys, the catalogue's read token, the snapshot's key, the token that pushes recordings) no pull request reaches.
+Two workflows run local Magento on a runner (D-156; `magento/README.md`, "Magento on GitHub Actions"). Neither is a merge check: they start by hand, from `main`, and their secrets (the `repo.magento.com` keys, the catalogue's read token, the snapshot's keys, the token that pushes recordings) are in three environments that admit `main` alone, so no pull request reaches them: `magento-batch` for the batch check, `magento-record` for the recording run's job that runs the branch's code, `recordings-push` for its job that pushes. A recording run is only for a branch of this repository with an open pull request, never `main` or `staging`.
 
 | Workflow | Started by | What it runs |
 |---|---|---|

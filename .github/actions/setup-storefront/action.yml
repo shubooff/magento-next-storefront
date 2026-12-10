@@ -1,8 +1,18 @@
 # Shared setup for the storefront jobs of ci.yml (P1-11, D-050): Node from `engines.node` in
 # storefront/package.json, pnpm through Corepack at the `packageManager` version, the pnpm store
 # cached by lockfile, and a frozen install. Third-party actions are pinned to a full commit SHA.
+#
+# The cache input (D-156): ci.yml keeps the default. Any job of a run on main can write to main's
+# cache, so the recording run, which runs a branch's code, only restores it, and the batch check, which
+# holds secrets, never restores it.
 name: Set up the storefront
 description: Node, pnpm through Corepack, and the storefront's dependencies.
+
+inputs:
+  cache:
+    description: "The pnpm store's cache: read-write (restore, and save on a miss), read (restore only), or none."
+    required: false
+    default: read-write
 
 runs:
   using: composite
@@ -21,10 +31,27 @@ runs:
         echo "pnpm $(pnpm --version) on Node $(node --version)"
         echo "PNPM_STORE=$(pnpm store path --silent)" >> "$GITHUB_ENV"
 
-    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+    - name: The cache mode
+      shell: bash
+      env:
+        MODE: ${{ inputs.cache }}
+      run: |
+        case "$MODE" in
+          read-write | read | none) ;;
+          *) echo "::error::setup-storefront: cache must be read-write, read or none, not \"$MODE\""; exit 1 ;;
+        esac
+
+    - if: ${{ inputs.cache == 'read-write' }}
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ env.PNPM_STORE }}
         # No restore-keys: a changed lockfile starts a fresh store instead of growing the old one.
+        key: pnpm-store-${{ runner.os }}-${{ hashFiles('storefront/pnpm-lock.yaml') }}
+
+    - if: ${{ inputs.cache == 'read' }}
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ env.PNPM_STORE }}
         key: pnpm-store-${{ runner.os }}-${{ hashFiles('storefront/pnpm-lock.yaml') }}
 
     - name: Install dependencies

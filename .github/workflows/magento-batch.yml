@@ -7,8 +7,11 @@
 #
 # Run by the coordinator once a batch has merged:
 #   gh workflow run magento-batch.yml --ref main -f since=<main before the batch>
-# Only on main: the environment "magento-ci", which holds the secrets, admits main alone, and this
-# workflow has no other trigger, so no pull request (and no fork) reaches its secrets.
+# Only on main: the environment "magento-batch", which holds the secrets, admits main alone, and this
+# workflow has no other trigger, so no pull request (and no fork) reaches its secrets. Its secrets are
+# in an environment of their own, which no job that runs a branch's code enters (the recording run's
+# jobs use "magento-record" and "recordings-push"), and the job restores no cache but the signed
+# snapshot: any job of a run on main can write to main's cache.
 name: Magento batch check
 
 on:
@@ -63,7 +66,7 @@ jobs:
   batch:
     name: batch check
     if: ${{ github.ref == 'refs/heads/main' && !inputs.dry-run }}
-    environment: magento-ci
+    environment: magento-batch
     # ARM, like the owner's Mac and staging (measurements in D-156).
     runs-on: ubuntu-24.04-arm
     # cli/setup takes about 3.5 minutes from the snapshot, a good part of an hour cold (the demo
@@ -93,10 +96,12 @@ jobs:
         env:
           SIGNING_KEY: ${{ secrets.STACK_SNAPSHOT_SIGNING_KEY }}
         run: |
-          [ -n "$SIGNING_KEY" ] || { echo "::error title=Magento secrets missing::STACK_SNAPSHOT_SIGNING_KEY not set: this job needs the environment \"magento-ci\" with its secrets (magento/README.md, \"Magento on GitHub Actions\")."; exit 1; }
+          [ -n "$SIGNING_KEY" ] || { echo "::error title=Magento secrets missing::STACK_SNAPSHOT_SIGNING_KEY not set: this job needs the environment \"magento-batch\" with its secrets (magento/README.md, \"Magento on GitHub Actions\")."; exit 1; }
 
       - id: setup
         uses: ./.github/actions/setup-storefront
+        with:
+          cache: none
 
       - name: Browser for the local-Magento specs
         working-directory: storefront
@@ -115,8 +120,8 @@ jobs:
         env:
           SINCE: ${{ inputs.since }}
           FILE: ${{ inputs.file }}
-          # Issues and comments; PROJECT_TOKEN (optional, a classic token with the project scope) also
-          # sets the filed issues' fields in the user-owned project, which GITHUB_TOKEN cannot reach.
+          # Issues and comments; PROJECT_TOKEN (optional, a classic token with the public_repo and project
+          # scopes: it files the issues too) also sets the filed issues' fields in the user-owned project, which GITHUB_TOKEN cannot reach.
           GH_TOKEN: ${{ secrets.PROJECT_TOKEN || github.token }}
         run: |
           args=(--batch --since "$SINCE")

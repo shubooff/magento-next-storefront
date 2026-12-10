@@ -1,8 +1,9 @@
 # Local Magento on a GitHub-hosted runner (D-156, #454): the Docker stack of magento/compose.yaml,
 # installed by magento/cli/setup exactly as on the owner's Mac, for the workflows magento-batch.yml
 # and magento-record.yml. Only those two use it: they run on workflow_dispatch from main, in the
-# environment "magento-ci", which holds the secrets and admits main alone (docs/WORKFLOW.md
-# section 4; the owner's set-up is in magento/README.md, "Magento on GitHub Actions").
+# environments "magento-batch" and "magento-record", which hold the secrets and admit main alone
+# (docs/WORKFLOW.md section 4; the owner's set-up is in magento/README.md, "Magento on GitHub
+# Actions").
 #
 # Steps:
 # 1. Refuse clearly when a secret is missing, and mask every credential inside COMPOSER_AUTH (GitHub
@@ -20,7 +21,8 @@
 #    STACK_SNAPSHOT_PUBLIC_KEY). Keyed by a fingerprint of both keys (rotating either starts a new
 #    series instead of failing on the old entries forever) and by what decides the installed code
 #    (composer.lock, the patches, the stack); a miss restores the newest snapshot of this series,
-#    which cli/setup brings up to date like an older local install.
+#    which cli/setup brings up to date like an older local install. The signature covers the key the
+#    snapshot was made for, so only a snapshot signed for this run's exact key counts as a hit.
 # 4. cli/setup, with COMPOSER_AUTH in its environment (the check of step 1 sees it too). In a
 #    recording run that is the branch's own cli/setup: COMPOSER_AUTH holds read-only keys only.
 # 5. When the snapshot was not the exact one (a miss, an older one, or one refused), the new one is
@@ -66,7 +68,7 @@ runs:
         [ -n "$SNAPSHOT_KEY" ] || missing+=(STACK_SNAPSHOT_KEY)
         [ -n "$PUBLIC_KEY" ] || missing+=("STACK_SNAPSHOT_PUBLIC_KEY (a variable)")
         if [ "${#missing[@]}" -gt 0 ]; then
-          echo "::error title=Magento secrets missing::${missing[*]} not set: this job needs the environment \"magento-ci\" with its secrets and variable (magento/README.md, \"Magento on GitHub Actions\")."
+          echo "::error title=Magento secrets missing::${missing[*]} not set: this job needs its environment (\"magento-batch\" or \"magento-record\") with its secrets and variable (magento/README.md, \"Magento on GitHub Actions\")."
           exit 1
         fi
         printf '%s\n' "$PUBLIC_KEY" | openssl pkey -pubin -noout 2>/dev/null ||
@@ -124,7 +126,7 @@ runs:
         SNAPSHOT_KEY: ${{ inputs.snapshot-key }}
         PUBLIC_KEY: ${{ inputs.public-key }}
         DIR: ${{ steps.key.outputs.dir }}
-        HIT: ${{ steps.restore.outputs.cache-hit }}
+        PRIMARY: ${{ steps.restore.outputs.cache-primary-key }}
         MATCHED: ${{ steps.restore.outputs.cache-matched-key }}
       run: |
         if [ -z "$MATCHED" ] || [ ! -f "$DIR/files.tar.zst.enc" ]; then
@@ -135,11 +137,13 @@ runs:
         SECONDS=0
         # Signed by the batch check's key, and the files are the ones signed; checked before anything
         # is decrypted. Anything else (a snapshot some other job wrote into main's cache) is refused.
+        # The manifest's first line is the key it was made for, then the files' SHA-256.
         printf '%s\n' "$PUBLIC_KEY" > "$RUNNER_TEMP/snapshot-public.pem"
+        tail -n +2 "$DIR/manifest" > "$RUNNER_TEMP/snapshot-hashes" 2>/dev/null || true
         if ! openssl pkeyutl -verify -pubin -inkey "$RUNNER_TEMP/snapshot-public.pem" -rawin \
             -in "$DIR/manifest" -sigfile "$DIR/manifest.sig" >/dev/null 2>&1 ||
-          ! [ "$(cut -d' ' -f3- "$DIR/manifest" | sort | tr '\n' ' ')" = "db.sql.zst.enc files.tar.zst.enc " ] ||
-          ! (cd "$DIR" && sha256sum --quiet -c manifest); then
+          ! [ "$(cut -d' ' -f3- "$RUNNER_TEMP/snapshot-hashes" | sort | tr '\n' ' ')" = "db.sql.zst.enc files.tar.zst.enc " ] ||
+          ! (cd "$DIR" && sha256sum --quiet --strict -c "$RUNNER_TEMP/snapshot-hashes"); then
           echo "::warning::Snapshot $MATCHED is not signed by STACK_SNAPSHOT_SIGNING_KEY's pair: a cold install."
           rm -rf "$DIR"
           echo "state=none" >> "$GITHUB_OUTPUT"
@@ -163,7 +167,10 @@ runs:
         pw="$(grep '^DB_ROOT_PASSWORD=' .env | cut -d= -f2-)"
         zstd -q -dc "$DIR/db.sql.zst" | docker compose exec -T db mariadb -uroot -p"$pw"
         rm -f "$DIR/files.tar.zst" "$DIR/db.sql.zst"
-        echo "state=$([ "$HIT" = true ] && echo hit || echo older)" >> "$GITHUB_OUTPUT"
+        # A hit only when the snapshot was signed for this run's exact key: an older signed snapshot
+        # saved again under the current key is loaded as older, and a new one is made.
+        signed_for="$(head -1 "$DIR/manifest")"
+        echo "state=$([ "$MATCHED" = "$PRIMARY" ] && [ "$signed_for" = "key $PRIMARY" ] && echo hit || echo older)" >> "$GITHUB_OUTPUT"
         echo "Snapshot $MATCHED loaded in ${SECONDS}s."
 
     - name: cli/setup
@@ -186,7 +193,7 @@ runs:
         api="http://$(grep '^API_HOST=' .env | cut -d= -f2-):$(grep '^API_PORT=' .env | cut -d= -f2-)/graphql"
         SECONDS=0
         while [ "$SECONDS" -lt 300 ]; do
-          code=$(curl -s -o /dev/null -w '%{http_code}' -H "X-Origin-Secret: $secret" -H 'content-type: application/json' \
+          code=$(curl -s --connect-timeout 5 --max-time 10 -o /dev/null -w '%{http_code}' -H "X-Origin-Secret: $secret" -H 'content-type: application/json' \
             --data '{"query":"{ storeConfig { store_code } }"}' "$api" || true)
           if [ "$code" = 200 ]; then echo "Magento answers after ${SECONDS}s."; exit 0; fi
           sleep 2
@@ -205,15 +212,19 @@ runs:
         SIGNING_KEY: ${{ inputs.signing-key }}
         PUBLIC_KEY: ${{ inputs.public-key }}
         DIR: ${{ steps.key.outputs.dir }}
+        PRIMARY: ${{ steps.restore.outputs.cache-primary-key }}
       run: |
         rm -rf "$DIR" && mkdir -p "$DIR"
         pw="$(grep '^DB_ROOT_PASSWORD=' magento/.env | cut -d= -f2-)"
-        (cd magento && docker compose exec -T db mariadb-dump -uroot -p"$pw" --single-transaction --databases magento) |
+        # compose.yaml: MARIADB_DATABASE is DB_NAME, magento when unset.
+        db="$(grep '^DB_NAME=' magento/.env | cut -d= -f2-)"
+        (cd magento && docker compose exec -T db mariadb-dump -uroot -p"$pw" --single-transaction --databases "${db:-magento}") |
           zstd -q -T0 -3 | openssl enc -aes-256-cbc -pbkdf2 -pass env:SNAPSHOT_KEY > "$DIR/db.sql.zst.enc"
         git ls-files -oi --exclude-standard --directory magento | grep -vE '^magento/(var|generated)/$' > "$RUNNER_TEMP/snapshot-files"
         tar -cf - -T "$RUNNER_TEMP/snapshot-files" | zstd -q -T0 -3 |
           openssl enc -aes-256-cbc -pbkdf2 -pass env:SNAPSHOT_KEY > "$DIR/files.tar.zst.enc"
-        (cd "$DIR" && sha256sum db.sql.zst.enc files.tar.zst.enc > manifest)
+        { echo "key $PRIMARY"; (cd "$DIR" && sha256sum db.sql.zst.enc files.tar.zst.enc); } > "$RUNNER_TEMP/manifest"
+        mv "$RUNNER_TEMP/manifest" "$DIR/manifest"
         key="$(mktemp)"
         printf '%s\n' "$SIGNING_KEY" > "$key"
         openssl pkeyutl -sign -inkey "$key" -rawin -in "$DIR/manifest" -out "$DIR/manifest.sig" ||
@@ -231,7 +242,7 @@ runs:
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ steps.key.outputs.dir }}
-        key: ${{ steps.key.outputs.prefix }}${{ hashFiles('magento/composer.lock', 'magento/patches/**', 'magento/compose.yaml', 'magento/docker/**') }}
+        key: ${{ steps.restore.outputs.cache-primary-key }}
 
     - name: storefront/.env.local
       shell: bash

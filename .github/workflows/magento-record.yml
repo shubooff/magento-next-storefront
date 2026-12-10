@@ -5,17 +5,22 @@
 #
 # Run by the session whose pull request changed a Magento request (or by the coordinator):
 #   gh workflow run magento-record.yml --ref main -f branch=<branch> [-f prune=true] [-f push=false]
-# The workflow itself always comes from main, whose environment "magento-ci" holds the secrets; the
-# branch's own code (the storefront, the tests, magento/) is what runs. The branch must be in this
-# repository, so only collaborators' code ever runs here.
+# The workflow itself always comes from main; the branch's own code (the storefront, the tests,
+# magento/) is what runs. The branch must be a branch of this repository (not main or staging, not a
+# commit, a tag or a fork's pull request head) with an open pull request from this repository, so
+# only collaborators' code ever runs here, and only for a pull request.
 #
-# What the branch's code can reach: the job `record` runs it, and holds only COMPOSER_AUTH's
-# read-only keys (its own cli/setup needs them). The stack action runs first, so the snapshot's key
-# is used before any of the branch's code; the job never saves a snapshot, and one it could write into
-# main's cache anyway is refused by every later run for want of the batch check's signature. The job
-# `push` runs none of the branch's code: a fresh checkout of the commit recorded, the recordings'
-# diff applied (only files under storefront/tests/fixtures/origin/, plain files), git's hooks off,
-# and RECORDINGS_PUSH_TOKEN in that job alone. A token of the owner's, because a push made with
+# What the branch's code can reach: the job `record` runs it, as a user with sudo, so it can read
+# anything the job's runner holds. That job enters the environment "magento-record", which holds
+# only COMPOSER_AUTH's read-only keys (its own cli/setup needs them), STACK_SNAPSHOT_KEY and the
+# public key; the signing key is in "magento-batch" and the push token in "recordings-push", which
+# this job never enters. The stack action runs first, so the snapshot's key is used before any of
+# the branch's code. The job saves no cache, and anything its code writes into main's cache is
+# refused (the snapshot, for want of the batch check's signature) or never restored where secrets
+# are (the batch check restores no pnpm store). The job `push` runs none of the branch's code: a
+# fresh checkout of the commit recorded, the recordings' diff applied (only files under
+# storefront/tests/fixtures/origin/, plain files), git's hooks off, and RECORDINGS_PUSH_TOKEN in
+# that job and its environment alone. A token of the owner's, because a push made with
 # GITHUB_TOKEN starts no workflow, so the pull request's CI would not run on the recordings. It
 # cannot loop: this workflow has no push or pull_request trigger. Without push, without the token,
 # or when a spec failed, the recordings are only in the artifact `recordings`, a diff to apply with
@@ -63,17 +68,29 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
+      pull-requests: read
     steps:
-      - name: The branch
+      - &branch
+        name: The branch
         env:
           BRANCH: ${{ inputs.branch }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SERVER: ${{ github.server_url }}
         run: |
+          refuse() { echo "::error title=Not a branch to record for::$1"; exit 1; }
           case "$BRANCH" in
-            main | refs/* | -* | *..* | *" "* | "") echo "::error::Record for a branch of this repository other than main, not \"$BRANCH\""; exit 1 ;;
+            main | staging | refs/* | -* | *..* | *" "* | "") refuse "Record for a branch of this repository other than main and staging, not \"$BRANCH\"." ;;
           esac
+          # A branch, by its exact name: a commit, a tag or a fork's pull request head is refused.
+          [ "$(git ls-remote --heads "$SERVER/$REPOSITORY.git" "refs/heads/$BRANCH" | cut -f2)" = "refs/heads/$BRANCH" ] ||
+            refuse "$BRANCH is not a branch of $REPOSITORY."
+          # With an open pull request from this repository (root CLAUDE.md rule 10).
+          prs="$(gh pr list --repo "$REPOSITORY" --head "$BRANCH" --state open --json isCrossRepository --jq '[.[] | select(.isCrossRepository | not)] | length')"
+          [ "${prs:-0}" -ge 1 ] || refuse "$BRANCH has no open pull request from this repository."
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.branch }}
+          ref: refs/heads/${{ inputs.branch }}
           persist-credentials: false
       - name: What a run would do
         env:
@@ -92,26 +109,21 @@ jobs:
   record:
     name: record
     if: ${{ github.ref == 'refs/heads/main' && !inputs.dry-run }}
-    environment: magento-ci
+    environment: magento-record
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 180
     permissions:
       contents: read
+      pull-requests: read
     outputs:
       head: ${{ steps.head.outputs.sha }}
       changed: ${{ steps.diff.outputs.changed }}
     steps:
-      - name: The branch
-        env:
-          BRANCH: ${{ inputs.branch }}
-        run: |
-          case "$BRANCH" in
-            main | refs/* | -* | *..* | *" "* | "") echo "::error::Record for a branch of this repository other than main, not \"$BRANCH\""; exit 1 ;;
-          esac
+      - *branch
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.branch }}
+          ref: refs/heads/${{ inputs.branch }}
           persist-credentials: false
 
       # The actions from main, whatever the branch has (a branch made before D-156 has neither).
@@ -137,8 +149,11 @@ jobs:
           snapshot-key: ${{ secrets.STACK_SNAPSHOT_KEY }}
           public-key: ${{ vars.STACK_SNAPSHOT_PUBLIC_KEY }}
 
+      # Restore only: a store saved after the branch's code ran would be main's.
       - id: setup
         uses: ./.ci/.github/actions/setup-storefront
+        with:
+          cache: read
 
       - name: Browser for the recording run
         working-directory: storefront
@@ -206,22 +221,17 @@ jobs:
     name: push the recordings
     needs: record
     if: ${{ github.ref == 'refs/heads/main' && !inputs.dry-run && inputs.push && needs.record.outputs.changed == 'true' }}
-    environment: magento-ci
+    environment: recordings-push
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
+      pull-requests: read
     steps:
-      - name: The branch
-        env:
-          BRANCH: ${{ inputs.branch }}
-        run: |
-          case "$BRANCH" in
-            main | refs/* | -* | *..* | *" "* | "") echo "::error::Record for a branch of this repository other than main, not \"$BRANCH\""; exit 1 ;;
-          esac
+      - *branch
 
-      # The commit the recordings were made on; when the branch has moved since, the push below is
-      # refused (not a fast-forward) and the run is repeated.
+      # The commit the recordings were made on; when the branch has moved since (forward, or reset),
+      # the push below is refused and the run is repeated.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.record.outputs.head }}
@@ -253,19 +263,21 @@ jobs:
         env:
           TOKEN: ${{ secrets.RECORDINGS_PUSH_TOKEN }}
           BRANCH: ${{ inputs.branch }}
+          RECORDED: ${{ needs.record.outputs.head }}
           REPOSITORY: ${{ github.repository }}
           SERVER: ${{ github.server_url }}
         run: |
           if [ -z "$TOKEN" ]; then
-            echo "::error::RECORDINGS_PUSH_TOKEN is not set (magento/README.md, \"Magento on GitHub Actions\"). The recordings are in the artifact \"recordings\": gh run download $GITHUB_RUN_ID -n recordings, then git apply --index recordings.diff and commit."
+            echo "::error::RECORDINGS_PUSH_TOKEN is not set in the environment \"recordings-push\" (magento/README.md, \"Magento on GitHub Actions\"). The recordings are in the artifact \"recordings\": gh run download $GITHUB_RUN_ID -n recordings, then git apply --index recordings.diff and commit."
             exit 1
           fi
           # The header through git's environment, never on a command line or in .git/config.
           export GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_0="http.$SERVER/.extraheader" GIT_CONFIG_KEY_1=core.hooksPath GIT_CONFIG_VALUE_1=/dev/null
           GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
           export GIT_CONFIG_VALUE_0
-          # Not forced: when the branch moved during the run, the push fails and the run is repeated.
-          git push "$SERVER/$REPOSITORY.git" "HEAD:refs/heads/$BRANCH"
+          # Only onto the commit recorded: when the branch moved during the run, forward or back, the
+          # push fails and the run is repeated.
+          git push --force-with-lease="refs/heads/$BRANCH:$RECORDED" "$SERVER/$REPOSITORY.git" "HEAD:refs/heads/$BRANCH"
           echo "Pushed $(git rev-parse --short HEAD) to $BRANCH; its pull request's CI runs on it." | tee -a "$GITHUB_STEP_SUMMARY"
 
   refused:
