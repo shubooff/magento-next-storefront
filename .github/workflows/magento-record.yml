@@ -78,7 +78,9 @@ jobs:
         env:
           BRANCH: ${{ inputs.branch }}
         run: |
-          same=no; [ "$(git rev-parse HEAD:magento)" = "$(git -C .ci rev-parse HEAD:magento)" ] && same=yes
+          # Everything in magento/ but its notes (*.md), on both sides.
+          sig() { git -C "$1" ls-tree -r HEAD -- magento | grep -v '\.md$' | git hash-object --stdin; }
+          same=no; [ "$(sig .)" = "$(sig .ci)" ] && same=yes
           {
             echo "### Recording run (dry run) for $BRANCH at $(git rev-parse --short HEAD)"
             echo
@@ -121,8 +123,10 @@ jobs:
         run: |
           echo "/.ci/" >> .git/info/exclude
           # A branch that changes magento/ must not leave its database in main's snapshot.
+          # Everything in magento/ but its notes (*.md), on both sides.
+          sig() { git -C "$1" ls-tree -r HEAD -- magento | grep -v '\.md$' | git hash-object --stdin; }
           same=false
-          [ "$(git rev-parse HEAD:magento)" = "$(git -C .ci rev-parse HEAD:magento)" ] && same=true
+          [ "$(sig .)" = "$(sig .ci)" ] && same=true
           echo "same-magento=$same" >> "$GITHUB_OUTPUT"
 
       - id: setup
