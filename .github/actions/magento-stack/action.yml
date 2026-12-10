@@ -184,8 +184,9 @@ runs:
         SECONDS=0
         # The snapshot holds what git ignored when it was made; a file the checkout tracks keeps the
         # checkout's copy (an older snapshot, or main's restored for a branch, may hold another one).
+        before="$(git diff -- magento | sha256sum)"
         zstd -q -dc "$DIR/files.tar.zst" | tar --skip-old-files -xf -
-        if ! git diff --quiet -- magento; then
+        if [ "$(git diff -- magento | sha256sum)" != "$before" ]; then
           echo "::error::Unpacking the snapshot changed tracked files under magento/:"
           git diff --stat -- magento
           exit 1
