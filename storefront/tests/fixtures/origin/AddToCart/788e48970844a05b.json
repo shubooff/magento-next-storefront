@@ -11,7 +11,7 @@
       }
     ]
   },
-  "documentHash": "1868a9165de2f39b",
+  "documentHash": "41e879b9c52b80af",
   "response": {
     "data": {
       "addProductsToCart": {
@@ -22,7 +22,7 @@
           "itemsV2": {
             "items": [
               {
-                "uid": "NjEz",
+                "uid": "ODYw",
                 "quantity": 1,
                 "errors": null,
                 "not_available_message": null,
@@ -42,7 +42,8 @@
                   "row_total_including_tax": {
                     "value": 40
                   }
-                }
+                },
+                "customizable_options": []
               }
             ]
           },

@@ -64,6 +64,13 @@ export const CART_FIELDS_FRAGMENT = graphql(`
               label
             }
           }
+          customizable_options {
+            label
+            values {
+              label
+              value
+            }
+          }
         }
         ... on BundleCartItem {
           bundle_options {
@@ -73,13 +80,36 @@ export const CART_FIELDS_FRAGMENT = graphql(`
               quantity
             }
           }
+          customizable_options {
+            label
+            values {
+              label
+              value
+            }
+          }
         }
         ... on DownloadableCartItem {
           links {
             title
           }
+          customizable_options {
+            label
+            values {
+              label
+              value
+            }
+          }
         }
         ... on SimpleCartItem {
+          customizable_options {
+            label
+            values {
+              label
+              value
+            }
+          }
+        }
+        ... on VirtualCartItem {
           customizable_options {
             label
             values {

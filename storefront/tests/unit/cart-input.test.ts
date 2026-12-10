@@ -7,6 +7,7 @@ import {
   groupedItem,
   raisesLine,
   variantItem,
+  withCustomOptions,
   withQuantity,
 } from "@/lib/cart/buy-item";
 import { addToCartSchema, toCartItems } from "@/lib/cart/input";
@@ -24,6 +25,11 @@ import type {
 const TOTE = "YnVuZGxlLzEwLzIwLzE="; // bundle/10/20/1
 const MERINO = "YnVuZGxlLzEyLzI1LzI="; // bundle/12/25/2
 const SIZE_M = "ZG93bmxvYWRhYmxlLzU="; // downloadable/5
+// Custom options (P5-10, D-150): `custom-option/<option>` typed, `custom-option/<option>/<value>` chosen.
+const MONOGRAM = "Y3VzdG9tLW9wdGlvbi82"; // custom-option/6
+const LINEN = "Y3VzdG9tLW9wdGlvbi84Lzg="; // custom-option/8/8
+const STAR = "Y3VzdG9tLW9wdGlvbi8xMS8xMw=="; // custom-option/11/13
+const CUSTOM = { selected: [LINEN, STAR], entered: [{ uid: MONOGRAM, value: "ABC" }] };
 
 const swatch = { kind: "none" } as never;
 
@@ -109,6 +115,114 @@ describe("toCartItems", () => {
       quantity: 1,
     });
     expect(toCartItems(all)).toEqual([{ sku: "E2E-DOWNLOAD", quantity: 1 }]);
+  });
+
+  it("adds a simple product's custom options: chosen values selected, typed ones entered", () => {
+    expect(
+      toCartItems(
+        addToCartSchema.parse({ kind: "simple", sku: "E2E-CUSTOM", quantity: 2, custom: CUSTOM }),
+      ),
+    ).toEqual([
+      {
+        sku: "E2E-CUSTOM",
+        quantity: 2,
+        selected_options: [LINEN, STAR],
+        entered_options: [{ uid: MONOGRAM, value: "ABC" }],
+      },
+    ]);
+  });
+
+  it("adds a configurable product's custom options after its values' UIDs", () => {
+    const input = addToCartSchema.parse({
+      kind: "configurable",
+      sku: "W-DRS-01",
+      selected: ["Y29uZmlndXJhYmxlLzkzLzUw"],
+      quantity: 1,
+      custom: { selected: [], entered: [{ uid: MONOGRAM, value: "AB" }] },
+    });
+    expect(toCartItems(input)).toEqual([
+      {
+        sku: "W-DRS-01",
+        quantity: 1,
+        selected_options: ["Y29uZmlndXJhYmxlLzkzLzUw"],
+        entered_options: [{ uid: MONOGRAM, value: "AB" }],
+      },
+    ]);
+  });
+
+  it("adds a bundle's custom options to its selections and their entered quantities", () => {
+    const input = addToCartSchema.parse({
+      kind: "bundle",
+      sku: "E2E-BUNDLE",
+      selections: [{ uid: TOTE }, { uid: MERINO, quantity: 3 }],
+      quantity: 1,
+      custom: CUSTOM,
+    });
+    expect(toCartItems(input)).toEqual([
+      {
+        sku: "E2E-BUNDLE",
+        quantity: 1,
+        selected_options: [TOTE, LINEN, STAR],
+        entered_options: [
+          { uid: MERINO, value: "3" },
+          { uid: MONOGRAM, value: "ABC" },
+        ],
+      },
+    ]);
+  });
+
+  it("adds a downloadable product's custom options, with or without its links", () => {
+    const input = (links: string[]) =>
+      addToCartSchema.parse({
+        kind: "downloadable",
+        sku: "E2E-DOWNLOAD",
+        links,
+        quantity: 1,
+        custom: { selected: [LINEN], entered: [] },
+      });
+    expect(toCartItems(input([SIZE_M]))).toEqual([
+      { sku: "E2E-DOWNLOAD", quantity: 1, selected_options: [SIZE_M, LINEN] },
+    ]);
+    expect(toCartItems(input([]))).toEqual([
+      { sku: "E2E-DOWNLOAD", quantity: 1, selected_options: [LINEN] },
+    ]);
+  });
+
+  it("refuses custom options on a grouped product, an empty or overlong typed value and a bad UID", () => {
+    for (const input of [
+      {
+        kind: "grouped",
+        children: [{ sku: "E2E-PART-A", quantity: 1 }],
+        custom: { selected: [], entered: [] },
+      },
+      { kind: "simple", sku: "E2E-CUSTOM", quantity: 1, custom: { selected: [] } },
+      {
+        kind: "simple",
+        sku: "E2E-CUSTOM",
+        quantity: 1,
+        custom: { selected: [], entered: [{ uid: MONOGRAM, value: "" }] },
+      },
+      {
+        kind: "simple",
+        sku: "E2E-CUSTOM",
+        quantity: 1,
+        custom: { selected: [], entered: [{ uid: MONOGRAM, value: "x".repeat(2001) }] },
+      },
+      {
+        kind: "simple",
+        sku: "E2E-CUSTOM",
+        quantity: 1,
+        custom: { selected: ["custom-option/8/8"], entered: [] },
+      },
+      {
+        kind: "simple",
+        sku: "E2E-CUSTOM",
+        quantity: 1,
+        custom: { selected: [], entered: [{ uid: MONOGRAM, value: "A", price: 0 }] },
+      },
+    ]) {
+      expect(addToCartSchema.safeParse(input).success).toBe(false);
+    }
   });
 
   it("refuses an unknown kind, an extra field, a missing choice and a value that is not a UID", () => {
@@ -321,7 +435,45 @@ describe("downloadableItem", () => {
   });
 });
 
+describe("withCustomOptions", () => {
+  const product = {
+    sku: "E2E-CUSTOM",
+    variantSku: null,
+    name: "E2E Custom options",
+    urlKey: "e2e-custom",
+    image: null,
+    options: [],
+  };
+  const labels = [{ label: "Monogram", value: "ABC" }];
+
+  it("adds the options to the input and their labels to the line", () => {
+    expect(
+      withCustomOptions({ kind: "simple", sku: "E2E-CUSTOM", quantity: 1 }, product, {
+        input: CUSTOM,
+        labels,
+      }),
+    ).toEqual({
+      input: { kind: "simple", sku: "E2E-CUSTOM", quantity: 1, custom: CUSTOM },
+      product: { ...product, options: labels },
+    });
+  });
+
+  it("sends no custom part when nothing was filled in", () => {
+    expect(
+      withCustomOptions({ kind: "simple", sku: "E2E-CUSTOM", quantity: 1 }, product, {
+        input: { selected: [], entered: [] },
+        labels: [],
+      }).input,
+    ).toEqual({ kind: "simple", sku: "E2E-CUSTOM", quantity: 1 });
+  });
+});
+
 describe("raisesLine", () => {
+  it("does not raise a line for an add with custom options, which the line does not name", () => {
+    expect(raisesLine({ kind: "simple", custom: CUSTOM })).toBe(false);
+    expect(raisesLine({ kind: "configurable", custom: CUSTOM })).toBe(false);
+  });
+
   it("raises an existing line only for a choice the line names", () => {
     expect(raisesLine({ kind: "simple" })).toBe(true);
     expect(raisesLine({ kind: "configurable" })).toBe(true);

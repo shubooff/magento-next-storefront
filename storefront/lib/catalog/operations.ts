@@ -36,6 +36,8 @@ import {
   toChildPrices,
   toChildStock,
   toConfigurableOptions,
+  toCustomOptionPrices,
+  toCustomOptions,
   toDownloadableOptions,
   toGallery,
   toGroupedOptions,
@@ -410,6 +412,61 @@ const PRODUCT_DOCUMENT = graphql(`
             }
           }
         }
+        ... on CustomizableProductInterface {
+          options {
+            __typename
+            uid
+            title
+            required
+            sort_order
+            ... on CustomizableFieldOption {
+              value {
+                uid
+                max_characters
+              }
+            }
+            ... on CustomizableAreaOption {
+              value {
+                uid
+                max_characters
+              }
+            }
+            ... on CustomizableDateOption {
+              value {
+                uid
+                type
+              }
+            }
+            ... on CustomizableDropDownOption {
+              choices: value {
+                uid
+                title
+                sort_order
+              }
+            }
+            ... on CustomizableRadioOption {
+              choices: value {
+                uid
+                title
+                sort_order
+              }
+            }
+            ... on CustomizableCheckboxOption {
+              choices: value {
+                uid
+                title
+                sort_order
+              }
+            }
+            ... on CustomizableMultipleOption {
+              choices: value {
+                uid
+                title
+                sort_order
+              }
+            }
+          }
+        }
         ... on DownloadableProduct {
           links_title
           links_purchased_separately
@@ -556,6 +613,59 @@ const PRODUCT_PRICES_DOCUMENT = graphql(`
           downloadable_product_links {
             uid
             price
+          }
+        }
+        ... on CustomizableProductInterface {
+          options {
+            ... on CustomizableFieldOption {
+              value {
+                uid
+                price
+                price_type
+              }
+            }
+            ... on CustomizableAreaOption {
+              value {
+                uid
+                price
+                price_type
+              }
+            }
+            ... on CustomizableDateOption {
+              value {
+                uid
+                price
+                price_type
+              }
+            }
+            ... on CustomizableDropDownOption {
+              choices: value {
+                uid
+                price
+                price_type
+              }
+            }
+            ... on CustomizableRadioOption {
+              choices: value {
+                uid
+                price
+                price_type
+              }
+            }
+            ... on CustomizableCheckboxOption {
+              choices: value {
+                uid
+                price
+                price_type
+              }
+            }
+            ... on CustomizableMultipleOption {
+              choices: value {
+                uid
+                price
+                price_type
+              }
+            }
           }
         }
       }
@@ -851,6 +961,7 @@ export async function fetchProduct(store: StoreContext, urlKey: string): Promise
     breadcrumbs: toProductBreadcrumbs(item.categories),
     attributes: toAttributeInputs(item.custom_attributesV2?.items, options),
     options: toProductOptions(item),
+    ...toCustomOptions("options" in item ? item.options : null),
     contentBlock: item.content_block?.identifier
       ? {
           id: item.content_block.block_id ?? null,
@@ -913,12 +1024,14 @@ export async function fetchProductPrices(store: StoreContext, sku: string): Prom
     variants: "variants" in item ? toVariantPrices(item.variants) : [],
     children:
       item.__typename === "GroupedProduct" && "items" in item ? toChildPrices(item.items) : [],
-    options:
-      "dynamic_price" in item
+    options: [
+      ...("dynamic_price" in item
         ? toBundlePrices(item.dynamic_price, item.items)
         : "downloadable_product_links" in item
           ? toLinkPrices(item.downloadable_product_links)
-          : [],
+          : []),
+      ...toCustomOptionPrices("options" in item ? item.options : null),
+    ],
   };
 }
 

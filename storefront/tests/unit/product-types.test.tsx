@@ -586,6 +586,8 @@ describe("ProductPurchase", () => {
     breadcrumbs: [],
     attributes: [],
     options,
+    customOptions: [],
+    unsupportedOption: false,
     contentBlock: null,
   });
 

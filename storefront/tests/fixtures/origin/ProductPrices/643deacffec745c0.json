@@ -5,7 +5,7 @@
   "variables": {
     "sku": "E2E-BUNDLE"
   },
-  "documentHash": "cc47a3f685d2a51e",
+  "documentHash": "f01214423d64a717",
   "response": {
     "data": {
       "products": {
@@ -46,7 +46,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "options": null
           }
         ]
       }

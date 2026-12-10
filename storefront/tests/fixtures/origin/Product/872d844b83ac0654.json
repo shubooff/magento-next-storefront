@@ -5,7 +5,7 @@
   "variables": {
     "urlKey": "pinstripe-overshirt"
   },
-  "documentHash": "08899cc9e214e9bf",
+  "documentHash": "5a02adb662aa38b4",
   "response": {
     "data": {
       "products": {
@@ -347,7 +347,8 @@
                   }
                 }
               }
-            ]
+            ],
+            "options": null
           }
         ]
       }

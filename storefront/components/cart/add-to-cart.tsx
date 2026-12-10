@@ -9,9 +9,10 @@ import {
   useOptionalCartSnapshot,
 } from "@/components/cart/cart-provider";
 import { QuantityStepper } from "@/components/cart/quantity-stepper";
-import { useTranslator } from "@/components/shell/locale-provider";
+import { useCustomOptions } from "@/components/product/custom-options-context";
+import { useLocale, useTranslator } from "@/components/shell/locale-provider";
 import { buttonVariants } from "@/components/ui/button-variants";
-import { withQuantity } from "@/lib/cart/buy-item";
+import { withCustomOptions, withQuantity } from "@/lib/cart/buy-item";
 import { MAX_LINE_QUANTITY } from "@/lib/cart/types";
 import type { BuyItem } from "@/lib/cart/types";
 
@@ -21,7 +22,9 @@ import type { BuyItem } from "@/lib/cart/types";
  * (D-087) and sends the add; the drawer's code starts loading when the button is pointed at or
  * focused. `disabled` while stock is not read yet or an option is still to choose. `max` is the
  * stock's "only n left", when Magento reports one. `stepper` false leaves the stepper out (a
- * grouped or downloadable product, P5-8); `label` replaces "Add to cart".
+ * grouped or downloadable product, P5-8); `label` replaces "Add to cart". A product's custom
+ * options join the add when they can be sent; otherwise pressing it shows what is missing on their
+ * form and adds nothing (D-150).
  */
 export function AddToCart({
   item,
@@ -37,7 +40,9 @@ export function AddToCart({
   label?: string;
 }) {
   const t = useTranslator();
+  const locale = useLocale();
   const cart = useOptionalCart();
+  const custom = useCustomOptions();
   // One add at a time: the button waits for the add on its way.
   const adding = useOptionalCartSnapshot().adding !== null;
   const [quantity, setQuantity] = useState(1);
@@ -66,7 +71,15 @@ export function AddToCart({
         onFocus={preloadCartDrawer}
         onClick={() => {
           if (!item || !cart) return;
-          void cart.store.add(withQuantity(item.input, shown), item.product);
+          const input = withQuantity(item.input, shown);
+          if (!custom) {
+            void cart.store.add(input, item.product);
+            return;
+          }
+          const options = custom.check(locale);
+          if (!options) return;
+          const added = withCustomOptions(input, item.product, options);
+          void cart.store.add(added.input, added.product);
         }}
         className={buttonVariants({ size: "lg", className: "flex-[1_1_220px]" })}
       >

@@ -365,6 +365,43 @@ export type DownloadableOptions = {
 };
 
 /**
+ * How a custom option is filled in (D-150): Magento's `field`, `area` and `date` (a date without a
+ * time) are typed; `drop_down` (`select`), `radio`, `checkbox` and `multiple` (`multi`) choose among
+ * values. Magento's `file`, `date_time` and `time` are not sold here.
+ */
+export type CustomOptionInput =
+  | "field"
+  | "area"
+  | "date"
+  | "select"
+  | "radio"
+  | "checkbox"
+  | "multi";
+
+/** One value of a custom option the shopper chooses from. */
+export type CustomOptionValue = {
+  /** Magento's value UID (`custom-option/<option>/<value>`): what `selected_options` carries. */
+  readonly uid: string;
+  readonly title: string;
+};
+
+/** A product's own option (Magento's customizable option), in Magento's sort order (spec 05, 4.4). */
+export type CustomOption = {
+  /**
+   * Magento's UID: for a typed option its value's (`custom-option/<option>`), which
+   * `entered_options` carries; for a chosen one the option's, which keys its values.
+   */
+  readonly uid: string;
+  readonly title: string;
+  readonly required: boolean;
+  readonly input: CustomOptionInput;
+  /** A field's or text area's character limit; 0 for none or another input. */
+  readonly maxCharacters: number;
+  /** The values to choose from; empty for a typed option. */
+  readonly values: readonly CustomOptionValue[];
+};
+
+/**
  * What a product offers to choose before it goes into the cart, by type (spec 03, sections 4 and
  * 4.1). Content only: prices and stock are read apart, with the price and stock entries.
  */
@@ -409,6 +446,16 @@ export type Product = {
   readonly attributes: readonly ProductAttributeInput[];
   /** The options to choose, by type; null for a simple or virtual product. */
   readonly options: ProductOptions | null;
+  /**
+   * Its own options (Magento's custom options) that the storefront takes, in Magento's order;
+   * empty when it has none (D-150). An optional one of a type not sold here is left out.
+   */
+  readonly customOptions: readonly CustomOption[];
+  /**
+   * True when a required custom option is of a type not sold here (a file, a time): the product
+   * cannot be added, and the page shows "not available online" (D-150).
+   */
+  readonly unsupportedOption: boolean;
   /**
    * True when an image of its descriptions' HTML could not be measured (D-117): `settle()` then keeps
    * the entry briefly, so the sizes are read again a minute later. Absent otherwise.
@@ -455,15 +502,17 @@ export type ProductPrices = {
   /** A grouped product's children's own prices, by SKU; empty for other types. */
   readonly children: readonly ChildPrice[];
   /**
-   * Magento's price of each bundle selection of a fixed-price bundle and of each downloadable
-   * link, by the option's uid, as Magento lists it (never added to anything); else empty.
+   * Magento's price of each bundle selection of a fixed-price bundle, of each downloadable link
+   * and of each custom option or custom option value, by its uid, as Magento lists it (never added
+   * to anything); else empty.
    */
   readonly options: readonly OptionPrice[];
 };
 
 /**
- * A bundle selection's or downloadable link's price as Magento lists it: an amount, or for a
- * fixed-price bundle's percent-priced selection, a percentage of the bundle's price.
+ * A bundle selection's, downloadable link's or custom option's price as Magento lists it: an
+ * amount, or for a fixed-price bundle's selection or a custom option priced in percent, a
+ * percentage of the product's price.
  */
 export type OptionPrice = {
   readonly uid: string;

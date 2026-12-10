@@ -86,7 +86,8 @@ export const fixtures = {
   cacheBridgePort: (port: number, expected: number) =>
     control<number>("PUT", "cache-bridge/port", { port, expected }),
   /** P5-1: the board carts (`e2e-board-cart`, …) written again as their definition says. */
-  resetCarts: () => control<string[]>("POST", "carts/reset"),
+  /** Writes the board carts again: those named (a spec's own, so a parallel spec's stay), or all. */
+  resetCarts: (cartIds: string[] = []) => control<string[]>("POST", "carts/reset", { cartIds }),
   /** P5-1: a fixture customer's token, as `generateCustomerToken` makes one. */
   customerToken: (email: string) => control<string>("POST", "customers/token", { email }),
   /**

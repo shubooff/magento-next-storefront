@@ -5,7 +5,7 @@
   "variables": {
     "cartId": "e2e-board-cart"
   },
-  "documentHash": "3d81bceb31cfa943",
+  "documentHash": "8ef5c6201865d6c2",
   "response": {
     "data": {
       "cart": {
@@ -18,7 +18,7 @@
         "itemsV2": {
           "items": [
             {
-              "uid": "NjIx",
+              "uid": "ODQ3",
               "quantity": 1,
               "errors": null,
               "not_available_message": null,
@@ -55,10 +55,11 @@
                   "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-drs-01-olive-front-7df9cd18_1.jpg",
                   "label": "Linen Wrap Dress - Olive / S"
                 }
-              }
+              },
+              "customizable_options": []
             },
             {
-              "uid": "NjE5",
+              "uid": "ODQ1",
               "quantity": 1,
               "errors": null,
               "not_available_message": null,
@@ -95,10 +96,11 @@
                   "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-w-skt-04-charcoal-front-49a27912_2.jpg",
                   "label": "Wool Mini Skirt - Charcoal / M"
                 }
-              }
+              },
+              "customizable_options": []
             },
             {
-              "uid": "NjE4",
+              "uid": "ODQ0",
               "quantity": 2,
               "errors": [
                 {

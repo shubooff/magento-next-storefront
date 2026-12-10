@@ -5,7 +5,12 @@ import type { ReactNode } from "react";
 
 import { QuantityStepper } from "@/components/cart/quantity-stepper";
 import { useChildSoldOut, useChoice } from "@/components/product/purchase-choice";
-import { OptionExtra, optionPriceText, SoldOutMark } from "@/components/product/option-parts";
+import {
+  ChoiceRow,
+  OptionExtra,
+  optionPriceText,
+  SoldOutMark,
+} from "@/components/product/option-parts";
 import { useLocale, useTranslator } from "@/components/shell/locale-provider";
 import {
   chooseBundle,
@@ -20,10 +25,8 @@ import { formatNumber } from "@/lib/format/number";
 import type { ClientTranslate } from "@/lib/i18n/translate";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldLabel } from "@/components/ui/field";
-import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { RadioGroupItem } from "@/components/ui/radio-group";
-import { cn } from "@/lib/utils";
 
 const NONE = "";
 
@@ -77,12 +80,10 @@ function itemLabel(item: BundleItem, t: ClientTranslate): string {
   const title = { title: item.title };
   if (item.input === "multi") {
     return item.required
-      ? t("product.bundleItemAnyRequired", title)
-      : t("product.bundleItemAnyOptional", title);
+      ? t("product.itemAnyRequired", title)
+      : t("product.itemAnyOptional", title);
   }
-  return item.required
-    ? t("product.bundleItemRequired", title)
-    : t("product.bundleItemOptional", title);
+  return item.required ? t("product.itemRequired", title) : t("product.itemOptional", title);
 }
 
 function BundleItemField({
@@ -290,32 +291,6 @@ function BundleItemField({
         ),
       )}
     </fieldset>
-  );
-}
-
-/** A checkbox or radio and its text, in one `choice` label (the design system's `nl-check`). */
-function ChoiceRow({
-  value,
-  soldOut,
-  control,
-  children,
-}: {
-  value?: string;
-  soldOut?: boolean | null;
-  control: ReactNode;
-  children: ReactNode;
-}) {
-  return (
-    <Label
-      variant="choice"
-      data-slot="option-value"
-      data-value={value}
-      data-state={soldOut ? "sold-out" : "available"}
-      className={cn(soldOut && "text-muted-foreground")}
-    >
-      {control}
-      {children}
-    </Label>
   );
 }
 

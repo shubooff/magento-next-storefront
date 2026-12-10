@@ -5,7 +5,7 @@
   "variables": {
     "sku": "ACC-JWL-02"
   },
-  "documentHash": "cc47a3f685d2a51e",
+  "documentHash": "f01214423d64a717",
   "response": {
     "data": {
       "products": {
@@ -29,7 +29,28 @@
                 }
               }
             },
-            "price_tiers": []
+            "price_tiers": [],
+            "options": [
+              {
+                "choices": [
+                  {
+                    "uid": "Y3VzdG9tLW9wdGlvbi81LzQ=",
+                    "price": 0,
+                    "price_type": "FIXED"
+                  },
+                  {
+                    "uid": "Y3VzdG9tLW9wdGlvbi81LzU=",
+                    "price": 4,
+                    "price_type": "FIXED"
+                  },
+                  {
+                    "uid": "Y3VzdG9tLW9wdGlvbi81LzY=",
+                    "price": 9,
+                    "price_type": "FIXED"
+                  }
+                ]
+              }
+            ]
           }
         ]
       }

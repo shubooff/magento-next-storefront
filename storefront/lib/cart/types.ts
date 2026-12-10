@@ -125,6 +125,18 @@ export type BuyInput =
       readonly children: readonly { readonly sku: string; readonly quantity: number }[];
     };
 
+/**
+ * A product's own options (Magento's custom options) as an add carries them (D-150): the chosen
+ * values' UIDs, and the typed values by their option's UID.
+ */
+export type CustomOptionsInput = {
+  readonly selected: readonly string[];
+  readonly entered: readonly { readonly uid: string; readonly value: string }[];
+};
+
+/** The longest typed custom option value the action takes (Magento checks the option's own limit). */
+export const MAX_ENTERED_LENGTH = 2000;
+
 /** What the buy box adds, and what the line shows until Magento answers. */
 export type BuyItem = {
   readonly input: BuyInput;

@@ -11,7 +11,7 @@
   "response": {
     "data": {
       "storefrontUrls": {
-        "last_id": 394,
+        "last_id": 490,
         "has_more": false,
         "items": [
           {
@@ -487,6 +487,12 @@
           },
           {
             "id": 394
+          },
+          {
+            "id": 489
+          },
+          {
+            "id": 490
           }
         ]
       }

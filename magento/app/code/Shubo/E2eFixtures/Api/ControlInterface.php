@@ -144,12 +144,14 @@ interface ControlInterface
     public function setCacheBridgePort(int $port, int $expected = 0): int;
 
     /**
-     * Writes the board carts (CartFixtures::CARTS) again under their fixed masked IDs, as the definition says (P5-1).
-     * Not part of `reset`: only the cart tests change them.
+     * Writes the board carts (CartFixtures::CARTS) again under their fixed masked IDs, as the definition says (P5-1):
+     * those `cartIds` names, or all of them. Not part of `reset`: only the cart tests change them. A spec names its
+     * own carts, so a reset in one spec never empties a cart another spec, running beside it, is reading (#418).
      *
+     * @param string[] $cartIds
      * @return string[] the masked cart IDs written
      */
-    public function resetCarts(): array;
+    public function resetCarts(array $cartIds = []): array;
 
     /**
      * A customer token for a fixture customer (CartFixtures::CUSTOMERS), as generateCustomerToken makes one, so a
@@ -219,4 +221,20 @@ interface ControlInterface
      * @return bool
      */
     public function sendNewsletterIssue(string $email): bool;
+
+    /**
+     * Marks the catalogue-rule index invalid, as the daily `catalogrule_apply_all` job does, for the every-minute cron
+     * job `indexer_reindex_all_invalid` to rebuild (#446, D-151; `pnpm fixtures:record` calls it first, then waits for
+     * `catalogRulePricesStatus` to be `valid`).
+     *
+     * @return string the rule index's status
+     */
+    public function refreshCatalogRulePrices(): string;
+
+    /**
+     * The catalogue-rule index's status: `invalid`, `working` while the cron job rebuilds it, then `valid`.
+     *
+     * @return string
+     */
+    public function catalogRulePricesStatus(): string;
 }
