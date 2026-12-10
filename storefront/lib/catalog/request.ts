@@ -217,10 +217,27 @@ function isTimeout(error: unknown): boolean {
   return false;
 }
 
-/** `serverError`: a 500 with a JSON body, which may be a passing fault (#120). */
-type Fetched =
-  | (Lookup & { serverError?: true })
-  | { route: { kind: "unavailable" }; timeout: boolean };
+/**
+ * `fault`: Magento answered, but with what may be a passing fault rather than an answer about this
+ * URL: a 500 with a JSON body (#120), or a 200 whose `errors[]` are not all no-such-entity (#308).
+ */
+type Fetched = (Lookup & { fault?: true }) | { route: { kind: "unavailable" }; timeout: boolean };
+
+/**
+ * Magento's answer that this URL has no entity (the hop limit, a non-entity rewrite): every entry is
+ * no-such-entity and belongs to `route` itself. One from a nested field's resolver, beside route
+ * data, says nothing about the URL.
+ */
+function isNoSuchEntity(error: MagentoGraphQLError): boolean {
+  return (
+    error.errors.length > 0 &&
+    error.errors.every(
+      (e) =>
+        e.category === "graphql-no-such-entity" &&
+        (e.path === undefined || (e.path.length === 1 && e.path[0] === "route")),
+    )
+  );
+}
 
 async function fetchRoute(store: StoreContext, path: string): Promise<Fetched> {
   try {
@@ -233,11 +250,16 @@ async function fetchRoute(store: StoreContext, path: string): Promise<Fetched> {
   } catch (error) {
     if (error instanceof MagentoServerError) {
       console.error("route query: Magento answered 500 with a GraphQL body", { path, error });
-      return { ...NOT_FOUND, serverError: true };
+      return { ...NOT_FOUND, fault: true };
     }
     if (error instanceof MagentoGraphQLError) {
+      if (isNoSuchEntity(error)) {
+        console.error("route query: Magento answered no such entity", { path, error });
+        return NOT_FOUND;
+      }
+      // "Internal server error" with no category, or any other category: not about this URL.
       console.error("route query: Magento answered with a GraphQL error", { path, error });
-      return NOT_FOUND;
+      return { ...NOT_FOUND, fault: true };
     }
     if (!(error instanceof MagentoUnavailable)) {
       console.error("route query failed; treating Magento as unavailable", { path, error });
@@ -329,8 +351,8 @@ async function lookUp(store: StoreContext, path: string, key: string): Promise<R
   }
 
   markAvailable();
-  // A 500 may be a passing fault: it must not replace a stored entry that keeps the URL reachable.
-  if ("serverError" in fetched && stored) {
+  // A fault may be passing: it must not replace a stored entry that keeps the URL reachable.
+  if ("fault" in fetched && stored) {
     remember(key, stored.route, UNAVAILABLE_LIFETIME_MS);
     return stored.route;
   }
