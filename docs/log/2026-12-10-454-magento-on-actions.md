@@ -32,6 +32,6 @@ The third review of #456 changed four things:
 - **A failed snapshot** (a full disk, a file read while it changed; `cron` is now stopped while the files are read) no longer fails the batch check.
 - **Who starts a recording run:** sessions start it only for their own pull request with Auto-fix on (WORKFLOW section 2; the rule 10 line for the owner is in the pull request).
 
-- The stack action after these changes: RUN_THIRD_LOG
+- The stack action after these changes: run 48632545976 on `claude/454-measure` repeated every case and passed: a cold save, a restored `hit` with and without the signing key, a forged entry refused, and a snapshot saved again under another key loaded as `older`. Each restore unpacked over a checkout whose tracked files the test had changed (the mirror's lock), and the check found them unchanged.
 
 **Not verified until the owner adds the secrets:** a full batch check or recording run (the catalogue, the demo content, the fixtures, the specs, the filing, the push job and the owner's real keys), and the catalogue's install time on a runner. `check:local --commit` ran locally on this branch.
