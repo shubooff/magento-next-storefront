@@ -8,16 +8,24 @@
 # 1. Refuse clearly when a secret is missing, and mask every credential inside COMPOSER_AUTH (GitHub
 #    masks a secret's whole value, not the keys inside it).
 # 2. The hostnames of magento/README.md in /etc/hosts.
-# 3. The snapshot: Actions caches on main can be restored by every branch's runs, forks' pull
-#    requests included, so it holds the private catalogue package and the run's generated secrets
-#    only encrypted (AES-256, key STACK_SNAPSHOT_KEY). It is the Magento database, magento/.env and
-#    every file Composer deployed or Magento wrote that git ignores, except var/ and generated/. A hit skips the install, the catalogue and the demo content; cli/setup then
-#    upgrades, applies the configuration and installs the fixtures as on any second run. Keyed by what
-#    decides the installed code (composer.lock, the patches, the stack); a miss restores the newest
-#    snapshot of this architecture, which cli/setup brings up to date like an older local install.
-# 4. cli/setup, with COMPOSER_AUTH in its environment only.
-# 5. On a miss, the new snapshot is saved (before any test changes the database), unless the caller
-#    says magento/ is not main's (a recording run for a branch that changes Magento).
+# 3. The snapshot: the Magento database, magento/.env and every file Composer deployed or Magento
+#    wrote that git ignores, except var/ and generated/. A hit skips the install, the catalogue and
+#    the demo content; cli/setup then upgrades, applies the configuration and installs the fixtures
+#    as on any second run. Actions caches on main can be restored by every branch's runs, forks' pull
+#    requests included, so it is encrypted (AES-256, key STACK_SNAPSHOT_KEY): it holds the private
+#    catalogue package and the run's generated secrets. And any job of a run on main can write to
+#    main's cache, a recording run whose branch code has run included, so a snapshot is used only
+#    when it carries a signature by the batch check's key (Ed25519, private key
+#    STACK_SNAPSHOT_SIGNING_KEY, given to the batch check alone; public key the variable
+#    STACK_SNAPSHOT_PUBLIC_KEY). Keyed by a fingerprint of both keys (rotating either starts a new
+#    series instead of failing on the old entries forever) and by what decides the installed code
+#    (composer.lock, the patches, the stack); a miss restores the newest snapshot of this series,
+#    which cli/setup brings up to date like an older local install.
+# 4. cli/setup, with COMPOSER_AUTH in its environment (the check of step 1 sees it too). In a
+#    recording run that is the branch's own cli/setup: COMPOSER_AUTH holds read-only keys only.
+# 5. When the snapshot was not the exact one (a miss, an older one, or one refused), the new one is
+#    made, signed and saved, before any test changes the database: only when the caller gives the
+#    signing key, which only the batch check on main does.
 # 6. storefront/.env.local from magento/.env, as a developer copies it locally (.env.example's
 #    comments), with a session secret made for the run.
 name: Local Magento on the runner
@@ -30,10 +38,13 @@ inputs:
   snapshot-key:
     description: The passphrase that encrypts the stack's snapshot in the Actions cache.
     required: true
-  save-snapshot:
-    description: Save a new snapshot on a miss. Only when magento/ is main's, so a branch's modules never reach main's database.
+  public-key:
+    description: The Ed25519 public key (PEM) that a snapshot's signature must match, from the variable STACK_SNAPSHOT_PUBLIC_KEY.
+    required: true
+  signing-key:
+    description: The Ed25519 private key (PEM) that signs a new snapshot. Only the batch check on main gives it; without it no snapshot is saved.
     required: false
-    default: "true"
+    default: ""
 
 outputs:
   snapshot:
@@ -48,14 +59,18 @@ runs:
       env:
         COMPOSER_AUTH: ${{ inputs.composer-auth }}
         SNAPSHOT_KEY: ${{ inputs.snapshot-key }}
+        PUBLIC_KEY: ${{ inputs.public-key }}
       run: |
         missing=()
         [ -n "$COMPOSER_AUTH" ] || missing+=(COMPOSER_AUTH)
         [ -n "$SNAPSHOT_KEY" ] || missing+=(STACK_SNAPSHOT_KEY)
+        [ -n "$PUBLIC_KEY" ] || missing+=("STACK_SNAPSHOT_PUBLIC_KEY (a variable)")
         if [ "${#missing[@]}" -gt 0 ]; then
-          echo "::error title=Magento secrets missing::${missing[*]} not set: this job needs the environment \"magento-ci\" with its secrets (magento/README.md, \"Magento on GitHub Actions\")."
+          echo "::error title=Magento secrets missing::${missing[*]} not set: this job needs the environment \"magento-ci\" with its secrets and variable (magento/README.md, \"Magento on GitHub Actions\")."
           exit 1
         fi
+        printf '%s\n' "$PUBLIC_KEY" | openssl pkey -pubin -noout 2>/dev/null ||
+          { echo "::error title=STACK_SNAPSHOT_PUBLIC_KEY::not a PEM public key (magento/README.md, \"Magento on GitHub Actions\")"; exit 1; }
         # Every credential inside the JSON, so none can appear in a log even printed alone.
         python3 -c '
         import json, os, sys
@@ -84,9 +99,15 @@ runs:
     - name: Snapshot key
       id: key
       shell: bash
+      env:
+        SNAPSHOT_KEY: ${{ inputs.snapshot-key }}
+        PUBLIC_KEY: ${{ inputs.public-key }}
       run: |
+        # A fingerprint of both keys, which says nothing of either: after a rotation the old entries
+        # are no longer restored (Actions caches cannot be overwritten under the same key).
+        series="$({ printf '%s\n' "$PUBLIC_KEY"; printf '%s' "$SNAPSHOT_KEY" | sha256sum; } | sha256sum | cut -c1-12)"
         echo "dir=$RUNNER_TEMP/magento-snapshot" >> "$GITHUB_OUTPUT"
-        echo "prefix=magento-stack-v1-$RUNNER_OS-$RUNNER_ARCH-" >> "$GITHUB_OUTPUT"
+        echo "prefix=magento-stack-v2-$RUNNER_OS-$RUNNER_ARCH-$series-" >> "$GITHUB_OUTPUT"
 
     - name: Restore the snapshot
       id: restore
@@ -101,6 +122,7 @@ runs:
       shell: bash
       env:
         SNAPSHOT_KEY: ${{ inputs.snapshot-key }}
+        PUBLIC_KEY: ${{ inputs.public-key }}
         DIR: ${{ steps.key.outputs.dir }}
         HIT: ${{ steps.restore.outputs.cache-hit }}
         MATCHED: ${{ steps.restore.outputs.cache-matched-key }}
@@ -111,12 +133,24 @@ runs:
           exit 0
         fi
         SECONDS=0
-        # Decrypted to files first: a snapshot made with another key (STACK_SNAPSHOT_KEY rotated) is
-        # refused whole, and the run installs cold instead of extracting garbage.
+        # Signed by the batch check's key, and the files are the ones signed; checked before anything
+        # is decrypted. Anything else (a snapshot some other job wrote into main's cache) is refused.
+        printf '%s\n' "$PUBLIC_KEY" > "$RUNNER_TEMP/snapshot-public.pem"
+        if ! openssl pkeyutl -verify -pubin -inkey "$RUNNER_TEMP/snapshot-public.pem" -rawin \
+            -in "$DIR/manifest" -sigfile "$DIR/manifest.sig" >/dev/null 2>&1 ||
+          ! [ "$(cut -d' ' -f3- "$DIR/manifest" | sort | tr '\n' ' ')" = "db.sql.zst.enc files.tar.zst.enc " ] ||
+          ! (cd "$DIR" && sha256sum --quiet -c manifest); then
+          echo "::warning::Snapshot $MATCHED is not signed by STACK_SNAPSHOT_SIGNING_KEY's pair: a cold install."
+          rm -rf "$DIR"
+          echo "state=none" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        # Decrypted to files first: one that does not decrypt is refused whole, and the run installs
+        # cold instead of extracting garbage.
         if ! openssl enc -d -aes-256-cbc -pbkdf2 -pass env:SNAPSHOT_KEY -in "$DIR/files.tar.zst.enc" -out "$DIR/files.tar.zst" 2>/dev/null ||
           ! openssl enc -d -aes-256-cbc -pbkdf2 -pass env:SNAPSHOT_KEY -in "$DIR/db.sql.zst.enc" -out "$DIR/db.sql.zst" 2>/dev/null ||
           ! zstd -q -t "$DIR/files.tar.zst" "$DIR/db.sql.zst"; then
-          echo "::warning::Snapshot $MATCHED does not decrypt with STACK_SNAPSHOT_KEY (a rotated key?): a cold install."
+          echo "::warning::Snapshot $MATCHED does not decrypt with STACK_SNAPSHOT_KEY: a cold install."
           rm -rf "$DIR"
           echo "state=none" >> "$GITHUB_OUTPUT"
           exit 0
@@ -164,10 +198,12 @@ runs:
 
     - name: Make the snapshot
       id: make
-      if: ${{ steps.restore.outputs.cache-hit != 'true' && inputs.save-snapshot == 'true' }}
+      if: ${{ steps.snapshot.outputs.state != 'hit' && inputs.signing-key != '' }}
       shell: bash
       env:
         SNAPSHOT_KEY: ${{ inputs.snapshot-key }}
+        SIGNING_KEY: ${{ inputs.signing-key }}
+        PUBLIC_KEY: ${{ inputs.public-key }}
         DIR: ${{ steps.key.outputs.dir }}
       run: |
         rm -rf "$DIR" && mkdir -p "$DIR"
@@ -177,10 +213,21 @@ runs:
         git ls-files -oi --exclude-standard --directory magento | grep -vE '^magento/(var|generated)/$' > "$RUNNER_TEMP/snapshot-files"
         tar -cf - -T "$RUNNER_TEMP/snapshot-files" | zstd -q -T0 -3 |
           openssl enc -aes-256-cbc -pbkdf2 -pass env:SNAPSHOT_KEY > "$DIR/files.tar.zst.enc"
+        (cd "$DIR" && sha256sum db.sql.zst.enc files.tar.zst.enc > manifest)
+        key="$(mktemp)"
+        printf '%s\n' "$SIGNING_KEY" > "$key"
+        openssl pkeyutl -sign -inkey "$key" -rawin -in "$DIR/manifest" -out "$DIR/manifest.sig" ||
+          { rm -f "$key"; echo "::error title=STACK_SNAPSHOT_SIGNING_KEY::the key does not sign (magento/README.md, \"Magento on GitHub Actions\")"; exit 1; }
+        rm -f "$key"
+        printf '%s\n' "$PUBLIC_KEY" > "$RUNNER_TEMP/snapshot-public.pem"
+        openssl pkeyutl -verify -pubin -inkey "$RUNNER_TEMP/snapshot-public.pem" -rawin -in "$DIR/manifest" -sigfile "$DIR/manifest.sig" >/dev/null ||
+          { echo "::error title=Snapshot keys::STACK_SNAPSHOT_SIGNING_KEY and the variable STACK_SNAPSHOT_PUBLIC_KEY are not a pair (magento/README.md)"; exit 1; }
         echo "Snapshot: $(du -sh "$DIR" | cut -f1)"
 
+    # An entry already under this key (one refused above) cannot be replaced; the save then warns and
+    # the next run installs from an older snapshot or cold, until the keys or the stack change.
     - name: Save the snapshot
-      if: ${{ steps.restore.outputs.cache-hit != 'true' && inputs.save-snapshot == 'true' }}
+      if: ${{ steps.make.outcome == 'success' }}
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ${{ steps.key.outputs.dir }}

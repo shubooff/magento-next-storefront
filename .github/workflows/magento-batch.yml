@@ -88,6 +88,13 @@ jobs:
           # The cause-finding's temporary worktrees, which the owner's Mac excludes in .git/info/exclude.
           echo "/.claude/worktrees/" >> .git/info/exclude
 
+      # Only this job signs and saves the stack's snapshot (the recording runs only restore it).
+      - name: Signing key present
+        env:
+          SIGNING_KEY: ${{ secrets.STACK_SNAPSHOT_SIGNING_KEY }}
+        run: |
+          [ -n "$SIGNING_KEY" ] || { echo "::error title=Magento secrets missing::STACK_SNAPSHOT_SIGNING_KEY not set: this job needs the environment \"magento-ci\" with its secrets (magento/README.md, \"Magento on GitHub Actions\")."; exit 1; }
+
       - id: setup
         uses: ./.github/actions/setup-storefront
 
@@ -100,6 +107,8 @@ jobs:
         with:
           composer-auth: ${{ secrets.COMPOSER_AUTH }}
           snapshot-key: ${{ secrets.STACK_SNAPSHOT_KEY }}
+          public-key: ${{ vars.STACK_SNAPSHOT_PUBLIC_KEY }}
+          signing-key: ${{ secrets.STACK_SNAPSHOT_SIGNING_KEY }}
 
       - name: Batch check (check:local --batch)
         working-directory: storefront
@@ -124,7 +133,7 @@ jobs:
             echo
             echo "Magento: snapshot ${SNAPSHOT:-not reached}."
             echo
-            [ -f storefront/.local-checks/summary.md ] && cat storefront/.local-checks/summary.md
+            if [ -f storefront/.local-checks/summary.md ]; then cat storefront/.local-checks/summary.md; fi
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload the step logs
