@@ -1,0 +1,220 @@
+# The recording run on GitHub (D-156, #454; docs/WORKFLOW.md section 2): local Magento on the
+# runner (.github/actions/magento-stack), `pnpm fixtures:record` on a branch, and the recordings that
+# changed committed and pushed to that branch, so its pull request's CI (the four jobs of ci.yml)
+# runs on them. The runner's Magento is the one source of recordings.
+#
+# Run by the session whose pull request changed a Magento request (or by the coordinator):
+#   gh workflow run magento-record.yml --ref main -f branch=<branch> [-f prune=true] [-f push=false]
+# The workflow itself always comes from main, whose environment "magento-ci" holds the secrets; the
+# branch's own code (the storefront, the tests, magento/) is what runs. The branch must be in this
+# repository, so only collaborators' code ever runs with the secrets.
+#
+# The push uses RECORDINGS_PUSH_TOKEN, a token of the owner's: a push made with GITHUB_TOKEN starts
+# no workflow, so the pull request's CI would not run on the recordings. It cannot loop: this
+# workflow has no push or pull_request trigger. Without push (or without the token), the recordings
+# are only in the artifact `recordings`, as a patch to apply with `git am`.
+name: Magento recordings
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "The branch to record for (not main)"
+        required: true
+        type: string
+      prune:
+        description: "fixtures:record --prune (removes the recordings shown to be stale)"
+        required: false
+        type: boolean
+        default: false
+      push:
+        description: "Commit and push the recordings to the branch"
+        required: false
+        type: boolean
+        default: true
+      dry-run:
+        description: "Check the branch only: no Magento, no secrets, no push"
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: magento-record-${{ inputs.branch }}
+  cancel-in-progress: false
+
+permissions: {}
+
+env:
+  COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+
+jobs:
+  # The branch's checks without Magento or the environment's secrets.
+  check:
+    name: record (dry run)
+    if: ${{ github.ref == 'refs/heads/main' && inputs.dry-run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: The branch
+        env:
+          BRANCH: ${{ inputs.branch }}
+        run: |
+          case "$BRANCH" in
+            main | refs/* | -* | *..* | *" "* | "") echo "::error::Record for a branch of this repository other than main, not \"$BRANCH\""; exit 1 ;;
+          esac
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.branch }}
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: .ci
+          sparse-checkout: .github/actions
+          persist-credentials: false
+      - name: What a run would do
+        env:
+          BRANCH: ${{ inputs.branch }}
+        run: |
+          same=no; [ "$(git rev-parse HEAD:magento)" = "$(git -C .ci rev-parse HEAD:magento)" ] && same=yes
+          {
+            echo "### Recording run (dry run) for $BRANCH at $(git rev-parse --short HEAD)"
+            echo
+            echo "- magento/ equals main's: $same (a real run saves a new snapshot only then)"
+            echo "- recordings in the branch: $(git ls-files storefront/tests/fixtures/origin | wc -l)"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+  record:
+    name: record
+    if: ${{ github.ref == 'refs/heads/main' && !inputs.dry-run }}
+    environment: magento-ci
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 180
+    permissions:
+      contents: read
+    steps:
+      - name: The branch
+        env:
+          BRANCH: ${{ inputs.branch }}
+        run: |
+          case "$BRANCH" in
+            main | refs/* | -* | *..* | *" "* | "") echo "::error::Record for a branch of this repository other than main, not \"$BRANCH\""; exit 1 ;;
+          esac
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.branch }}
+          persist-credentials: false
+
+      # The actions from main, whatever the branch has (a branch made before D-156 has neither).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: .ci
+          sparse-checkout: .github/actions
+          persist-credentials: false
+
+      - name: Keep .ci out of the branch
+        id: head
+        run: |
+          echo "/.ci/" >> .git/info/exclude
+          # A branch that changes magento/ must not leave its database in main's snapshot.
+          same=false
+          [ "$(git rev-parse HEAD:magento)" = "$(git -C .ci rev-parse HEAD:magento)" ] && same=true
+          echo "same-magento=$same" >> "$GITHUB_OUTPUT"
+
+      - id: setup
+        uses: ./.ci/.github/actions/setup-storefront
+
+      - name: Browser for the recording run
+        working-directory: storefront
+        run: pnpm exec playwright install --with-deps chromium
+
+      - id: magento
+        uses: ./.ci/.github/actions/magento-stack
+        with:
+          composer-auth: ${{ secrets.COMPOSER_AUTH }}
+          snapshot-key: ${{ secrets.STACK_SNAPSHOT_KEY }}
+          save-snapshot: ${{ steps.head.outputs.same-magento }}
+
+      - name: Record (fixtures:record)
+        id: record
+        working-directory: storefront
+        env:
+          PRUNE: ${{ inputs.prune }}
+        run: |
+          args=(--workers=1)
+          [ "$PRUNE" = true ] && args+=(--prune)
+          pnpm fixtures:record "${args[@]}"
+
+      - name: Commit the recordings
+        id: commit
+        if: ${{ !cancelled() && steps.record.outcome == 'success' }}
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$(git status --porcelain -- storefront/tests/fixtures/origin)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "The recordings are unchanged." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git add -A -- storefront/tests/fixtures/origin
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Recordings from the runner's Magento" -m "Run: $RUN_URL"
+          git format-patch -1 --stdout > "$RUNNER_TEMP/recordings.patch"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Recordings"
+            echo
+            git show --stat --format= HEAD
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the recordings
+        if: ${{ steps.commit.outputs.changed == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: recordings
+          path: ${{ runner.temp }}/recordings.patch
+          retention-days: 14
+
+      - name: Push to the branch
+        if: ${{ steps.commit.outputs.changed == 'true' && inputs.push }}
+        env:
+          TOKEN: ${{ secrets.RECORDINGS_PUSH_TOKEN }}
+          BRANCH: ${{ inputs.branch }}
+          REPOSITORY: ${{ github.repository }}
+          SERVER: ${{ github.server_url }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::error::RECORDINGS_PUSH_TOKEN is not set (magento/README.md, \"Magento on GitHub Actions\"). The recordings are in the artifact \"recordings\": gh run download $GITHUB_RUN_ID -n recordings, then git am recordings.patch."
+            exit 1
+          fi
+          # The header through git's environment, never on a command line or in .git/config.
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0="http.$SERVER/.extraheader"
+          GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          export GIT_CONFIG_VALUE_0
+          # Not forced: when the branch moved during the run, the push fails and the run is repeated.
+          git push "$SERVER/$REPOSITORY.git" "HEAD:refs/heads/$BRANCH"
+          echo "Pushed $(git rev-parse --short HEAD) to $BRANCH; its pull request's CI runs on it." | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the run's logs
+        if: ${{ failure() && steps.setup.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: record-test-results
+          path: storefront/test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  refused:
+    name: record
+    if: ${{ github.ref != 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: |
+          echo "::error::Dispatch from main: gh workflow run magento-record.yml --ref main -f branch=<branch>."
+          exit 1

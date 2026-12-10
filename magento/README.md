@@ -67,6 +67,7 @@ Run from `magento/`:
 - `cli/docker/magento shubo:nextcache:status` / `shubo:nextcache:send <tag…> | --all` / `shubo:nextcache:drain [--once] [--retry-now] [--max-runtime=<s>]` — the cache bridge (below). Its log is `var/log/shubo_nextcache.log`.
 - `cli/docker/magento shubo:e2e-fixtures:install [--reset | --remove]` — the browser-test fixtures (below): install or update and reset price and stock; `--reset` only puts the fixture products' price and stock back and enables them again; `--remove` deletes them all.
 - `gh auth token | cli/github-token` — once per machine: the GitHub token Composer needs for the private catalogue package (First run, step 1).
+- On GitHub: the batch check and the recording runs (below, "Magento on GitHub Actions").
 
 ## Varnish
 
@@ -105,6 +106,53 @@ Magento's sample data is not installed (D-044). The owner's modules from the ref
 ## What is committed
 
 `composer.json`, `composer.lock`, `compose.yaml` and `compose.staging.yaml`, `app/etc/config.php`, `app/code/`, Adobe's security patches (`patches/`, below), the Docker and CLI files, and the integration-test files in `dev/tests/integration/`. Everything Composer deploys (`vendor/`, `bin/`, `pub/`, `lib/`, `setup/`, the rest of `app/etc/` and `dev/`) and everything generated (`.env`, `app/etc/env.php`, `generated/`, `var/`, `pub/media/`, `pub/static/`) is git-ignored (`magento/.gitignore`).
+
+## Magento on GitHub Actions
+
+The batch check and the recording runs install this same stack on a GitHub-hosted runner (D-156, #454): `.github/actions/magento-stack` runs `cli/setup` as on the Mac, then writes `storefront/.env.local` from `.env`. Two workflows use it, both started by hand from `main` and never by a pull request:
+
+- `.github/workflows/magento-batch.yml`, the batch check (`check:local --batch`; `docs/WORKFLOW.md` section 3): `gh workflow run magento-batch.yml --ref main -f since=<main before the batch>`. `-f file=false` keeps the results off GitHub (`--no-github`); `-f dry-run=true` prints the plan without Magento.
+- `.github/workflows/magento-record.yml`, the recordings (`fixtures:record`; `docs/WORKFLOW.md` section 2): `gh workflow run magento-record.yml --ref main -f branch=<branch>`. It records with the branch's code and pushes the changed recordings to the branch as one commit, so its pull request's CI runs on them. `-f prune=true` adds `--prune`; `-f push=false` leaves the commit in the run's artifact `recordings` (`gh run download <run> -n recordings`, then `git am recordings.patch`); `-f dry-run=true` checks the branch only.
+
+**The snapshot.** A cold install takes most of an hour, nearly all of it the demo catalogue, so the first run on `main` saves the installed stack in the Actions cache and later runs start from it (`cli/setup` then upgrades and installs the fixtures, as a second local run does). A cache saved on `main` can be restored by any run in the repository, a fork's pull request included, so the snapshot is encrypted with `STACK_SNAPSHOT_KEY`: it holds the private catalogue package, its data and the run's generated secrets. It is keyed by `composer.lock`, `patches/`, `compose.yaml` and `docker/`; a change to one of them starts from the newest older snapshot and saves a new one. A recording run for a branch that changes `magento/` never saves one, so a branch's modules never reach `main`'s database.
+
+**Trust.** The secrets are in the environment `magento-ci`, which admits `main` only, and the workflows have no trigger but `workflow_dispatch`, which only the repository's collaborators can use. A recording run executes the named branch's code with them, so it is only ever run for a branch of this repository. `COMPOSER_AUTH` reaches `cli/setup` alone, through its environment; each key inside it is masked in the logs. The runner's own secrets (`.env`, made by `cli/setup`) guard a Magento that listens only on that runner's `127.0.0.1`.
+
+### The owner's set-up (once)
+
+Not done yet: the workflows fail at their first step, naming the missing secret, until these exist. Run from the Mac, in iTerm (the desktop app's `!` prompt masks pasted values); nothing is printed.
+
+1. **The environment**, admitting `main` only (no reviewers, so the batch check runs unattended). Before any run: a run creates a missing environment itself, without this rule.
+
+   ```bash
+   gh api -X PUT repos/shubooff/magento-next-storefront/environments/magento-ci --input - <<< '{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}'
+   ```
+
+   ```bash
+   gh api -X POST repos/shubooff/magento-next-storefront/environments/magento-ci/deployment-branch-policies -f name=main -f type=branch
+   ```
+
+2. **A read-only token for the catalogue**: a fine-grained personal access token (GitHub → Settings → Developer settings → Fine-grained tokens), resource owner `shubooff`, only the repository `magento2-sample-catalog`, permission *Contents: Read-only*, expiry one year. Not the `gh` token in `~/.composer/auth.json`, which can do far more. Copy it, then build `COMPOSER_AUTH` from it and the Mac's `repo.magento.com` keys:
+
+   ```bash
+   pbpaste | python3 -c 'import json, os, sys; a = json.load(open(os.path.expanduser("~/.composer/auth.json"))); print(json.dumps({"http-basic": {"repo.magento.com": a["http-basic"]["repo.magento.com"]}, "github-oauth": {"github.com": sys.stdin.read().strip()}}))' | gh secret set COMPOSER_AUTH --env magento-ci --repo shubooff/magento-next-storefront
+   ```
+
+3. **The snapshot's key**, which nobody needs to know (a new one only makes the next run cold):
+
+   ```bash
+   openssl rand -hex 32 | gh secret set STACK_SNAPSHOT_KEY --env magento-ci --repo shubooff/magento-next-storefront
+   ```
+
+4. **The token that pushes recordings.** A push made with the workflow's own `GITHUB_TOKEN` starts no workflow, so the pull request's CI would never run on the recordings. A fine-grained token, resource owner `shubooff`, only `magento-next-storefront`, *Contents: Read and write*, expiry one year; its pushes show as the owner's. Copy it, then:
+
+   ```bash
+   pbpaste | gh secret set RECORDINGS_PUSH_TOKEN --env magento-ci --repo shubooff/magento-next-storefront
+   ```
+
+5. **Optional: the project fields of filed issues.** The batch check files its issues with `GITHUB_TOKEN`, which cannot reach the user-owned project, so their Status, Kind and Area are left for the coordinator (`tools/project_item.py`). A classic token with the `public_repo` and `project` scopes, saved as `PROJECT_TOKEN` the same way, sets them in the run.
+
+Then, to check it: `gh workflow run magento-batch.yml --ref main -f since=<a recent commit on main> -f file=false`. The first run installs cold and saves the snapshot; the second starts from it. When a token expires, make a new one and run its step again.
 
 ## Security patches
 

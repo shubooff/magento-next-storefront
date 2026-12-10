@@ -1,0 +1,148 @@
+# The batch check on GitHub (D-156, #454; docs/WORKFLOW.md sections 3 and 5): local Magento on the
+# runner (.github/actions/magento-stack), then `check:local --batch --since <main before the batch>`
+# on main, as the coordinator ran it on the owner's Mac (D-141): the static checks, the unit tests,
+# every local-Magento spec and Magento's PHPUnit the batch's changes select, each failure re-run,
+# traced to the merge that caused it and filed as "Batch check: …" with the table on the issue
+# "Batch checks".
+#
+# Run by the coordinator once a batch has merged:
+#   gh workflow run magento-batch.yml --ref main -f since=<main before the batch>
+# Only on main: the environment "magento-ci", which holds the secrets, admits main alone, and this
+# workflow has no other trigger, so no pull request (and no fork) reaches its secrets.
+name: Magento batch check
+
+on:
+  workflow_dispatch:
+    inputs:
+      since:
+        description: "main before the batch (a commit on main)"
+        required: true
+        type: string
+      file:
+        description: "File failures on GitHub (off: --no-github, the table only)"
+        required: false
+        type: boolean
+        default: true
+      dry-run:
+        description: "Print the plan only (check:local --dry-run): no Magento, no secrets"
+        required: false
+        type: boolean
+        default: false
+
+# One batch check at a time; a second waits instead of filing the same failures twice.
+concurrency:
+  group: magento-batch
+  cancel-in-progress: false
+
+permissions: {}
+
+env:
+  COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+
+jobs:
+  # What the batch check would run, without Magento or the environment's secrets.
+  plan:
+    name: batch check plan
+    if: ${{ github.ref == 'refs/heads/main' && inputs.dry-run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-storefront
+      - name: Plan (check:local --batch --dry-run)
+        working-directory: storefront
+        env:
+          SINCE: ${{ inputs.since }}
+        run: node scripts/check-local.mjs --batch --since "$SINCE" --dry-run | tee -a "$GITHUB_STEP_SUMMARY"
+
+  batch:
+    name: batch check
+    if: ${{ github.ref == 'refs/heads/main' && !inputs.dry-run }}
+    environment: magento-ci
+    # ARM, like the owner's Mac and staging (measurements in D-156).
+    runs-on: ubuntu-24.04-arm
+    # A cold install (no snapshot) takes about MEASURED; the specs and PHPUnit about an hour.
+    timeout-minutes: 240
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The whole history: the plan diffs from `since`, and the cause-finding checks out older merges.
+          fetch-depth: 0
+
+      - name: since is on main
+        env:
+          SINCE: ${{ inputs.since }}
+        run: |
+          git rev-parse --verify --quiet "$SINCE^{commit}" >/dev/null || { echo "::error::$SINCE is not a commit"; exit 1; }
+          git merge-base --is-ancestor "$SINCE" HEAD || { echo "::error::$SINCE is not on main"; exit 1; }
+          # The cause-finding's temporary worktrees, which the owner's Mac excludes in .git/info/exclude.
+          echo "/.claude/worktrees/" >> .git/info/exclude
+
+      - id: setup
+        uses: ./.github/actions/setup-storefront
+
+      - name: Browser for the local-Magento specs
+        working-directory: storefront
+        run: pnpm exec playwright install --with-deps chromium
+
+      - id: magento
+        uses: ./.github/actions/magento-stack
+        with:
+          composer-auth: ${{ secrets.COMPOSER_AUTH }}
+          snapshot-key: ${{ secrets.STACK_SNAPSHOT_KEY }}
+
+      - name: Batch check (check:local --batch)
+        working-directory: storefront
+        env:
+          SINCE: ${{ inputs.since }}
+          FILE: ${{ inputs.file }}
+          # Issues and comments; PROJECT_TOKEN (optional, a classic token with the project scope) also
+          # sets the filed issues' fields in the user-owned project, which GITHUB_TOKEN cannot reach.
+          GH_TOKEN: ${{ secrets.PROJECT_TOKEN || github.token }}
+        run: |
+          args=(--batch --since "$SINCE")
+          [ "$FILE" = true ] || args+=(--no-github)
+          node scripts/check-local.mjs "${args[@]}"
+
+      - name: Report
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        env:
+          SNAPSHOT: ${{ steps.magento.outputs.snapshot }}
+        run: |
+          {
+            echo "### Magento batch check"
+            echo
+            echo "Magento: snapshot ${SNAPSHOT:-not reached}."
+            echo
+            [ -f storefront/.local-checks/summary.md ] && cat storefront/.local-checks/summary.md
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the step logs
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: batch-check
+          path: |
+            storefront/.local-checks/
+            storefront/test-results/
+          retention-days: 14
+          if-no-files-found: ignore
+
+  refused:
+    name: batch check
+    if: ${{ github.ref != 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: |
+          echo "::error::The batch check runs on main only (gh workflow run magento-batch.yml --ref main -f since=<sha>)."
+          exit 1
