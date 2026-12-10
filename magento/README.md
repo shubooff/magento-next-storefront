@@ -112,11 +112,17 @@ Magento's sample data is not installed (D-044). The owner's modules from the ref
 The batch check and the recording runs install this same stack on a GitHub-hosted runner (D-156, #454): `.github/actions/magento-stack` runs `cli/setup` as on the Mac, then writes `storefront/.env.local` from `.env`. Two workflows use it, both started by hand from `main` and never by a pull request:
 
 - `.github/workflows/magento-batch.yml`, the batch check (`check:local --batch`; `docs/WORKFLOW.md` section 3): `gh workflow run magento-batch.yml --ref main -f since=<main before the batch>`. `-f file=false` keeps the results off GitHub (`--no-github`); `-f dry-run=true` prints the plan without Magento.
-- `.github/workflows/magento-record.yml`, the recordings (`fixtures:record`; `docs/WORKFLOW.md` section 2): `gh workflow run magento-record.yml --ref main -f branch=<branch>`. It records with the branch's code and pushes the changed recordings to the branch as one commit, so its pull request's CI runs on them. `-f prune=true` adds `--prune`; `-f push=false` leaves the commit in the run's artifact `recordings` (`gh run download <run> -n recordings`, then `git am recordings.patch`); `-f dry-run=true` checks the branch only.
+- `.github/workflows/magento-record.yml`, the recordings (`fixtures:record`; `docs/WORKFLOW.md` section 2): `gh workflow run magento-record.yml --ref main -f branch=<branch>`. It records with the branch's code and, when every spec passed, pushes the changed recordings to the branch as one commit, so its pull request's CI runs on them. `-f prune=true` adds `--prune`; with `-f push=false`, or when a spec failed, the recordings are only in the run's artifact `recordings` (`gh run download <run> -n recordings`, then `git apply --index recordings.diff`); `-f dry-run=true` checks the branch only.
 
-**The snapshot.** A cold install takes most of an hour, nearly all of it the demo catalogue, so the first run on `main` saves the installed stack in the Actions cache and later runs start from it (`cli/setup` then upgrades and installs the fixtures, as a second local run does). A cache saved on `main` can be restored by any run in the repository, a fork's pull request included, so the snapshot is encrypted with `STACK_SNAPSHOT_KEY`: it holds the private catalogue package, its data and the run's generated secrets. It is keyed by `composer.lock`, `patches/`, `compose.yaml` and `docker/`; a change to one of them starts from the newest older snapshot and saves a new one. A recording run for a branch that changes `magento/` never saves one, so a branch's modules never reach `main`'s database.
+**The snapshot.** A cold install takes most of an hour, nearly all of it the demo catalogue, so the batch check saves the installed stack in the Actions cache and later runs start from it (`cli/setup` then upgrades and installs the fixtures, as a second local run does). A cache saved on `main` can be restored by any run in the repository, a fork's pull request included, so the snapshot is encrypted with `STACK_SNAPSHOT_KEY`: it holds the private catalogue package, its data and the run's generated secrets. Any job of a run on `main` can also write to `main`'s cache, a recording run whose branch code has run included, so a snapshot is used only when it is signed by `STACK_SNAPSHOT_SIGNING_KEY`, which only the batch check has; anything else is refused and the run installs cold. Recording runs only restore it. It is keyed by a fingerprint of the two keys and by `composer.lock`, `patches/`, `compose.yaml` and `docker/`; a change to one of those files starts from the newest older snapshot, and a rotated key starts a new series (the first batch check after it installs cold).
 
-**Trust.** The secrets are in the environment `magento-ci`, which admits `main` only, and the workflows have no trigger but `workflow_dispatch`, which only the repository's collaborators can use. A recording run executes the named branch's code with them, so it is only ever run for a branch of this repository. `COMPOSER_AUTH` reaches `cli/setup` alone, through its environment; each key inside it is masked in the logs. The runner's own secrets (`.env`, made by `cli/setup`) guard a Magento that listens only on that runner's `127.0.0.1`.
+**Trust.** The secrets are in the environment `magento-ci`, which admits `main` only, and the workflows have no trigger but `workflow_dispatch`, which only the repository's collaborators can use. Each job gets only the secrets it names:
+
+- The batch check runs `main`'s code alone, with `COMPOSER_AUTH`, the two snapshot keys and the filing token.
+- A recording run's job `record` runs the named branch's code, so it is only ever run for a branch of this repository. It holds `COMPOSER_AUTH` alone, whose keys are read-only (the `repo.magento.com` keys and the catalogue's read-only token): the check of its first step and `cli/setup` see it, and in a recording run that is the branch's own `cli/setup`, so the branch's code could read them. The stack action uses `STACK_SNAPSHOT_KEY` before any of the branch's code runs, and the job saves no snapshot.
+- Its job `push` runs none of the branch's code: a fresh checkout of the commit recorded, the recordings' diff applied (refused unless it holds only plain files under `storefront/tests/fixtures/origin/`), git's hooks off, and `RECORDINGS_PUSH_TOKEN` in that job alone.
+
+Each key inside `COMPOSER_AUTH` is masked in the logs. The runner's own secrets (`.env`, made by `cli/setup`) guard a Magento that listens only on that runner's `127.0.0.1`.
 
 ### The owner's set-up (once)
 
@@ -138,10 +144,14 @@ Not done yet: the workflows fail at their first step, naming the missing secret,
    pbpaste | python3 -c 'import json, os, sys; a = json.load(open(os.path.expanduser("~/.composer/auth.json"))); print(json.dumps({"http-basic": {"repo.magento.com": a["http-basic"]["repo.magento.com"]}, "github-oauth": {"github.com": sys.stdin.read().strip()}}))' | gh secret set COMPOSER_AUTH --env magento-ci --repo shubooff/magento-next-storefront
    ```
 
-3. **The snapshot's key**, which nobody needs to know (a new one only makes the next run cold):
+3. **The snapshot's keys**, which nobody needs to know: the passphrase that encrypts it, and the key pair that signs it (the private key a secret, the public key a variable). Replacing either one later only makes the next batch check install cold.
 
    ```bash
    openssl rand -hex 32 | gh secret set STACK_SNAPSHOT_KEY --env magento-ci --repo shubooff/magento-next-storefront
+   ```
+
+   ```bash
+   (umask 077 && d="$(mktemp -d)" && openssl genpkey -algorithm ed25519 -out "$d/k.pem" && gh secret set STACK_SNAPSHOT_SIGNING_KEY --env magento-ci --repo shubooff/magento-next-storefront < "$d/k.pem" && openssl pkey -in "$d/k.pem" -pubout | gh variable set STACK_SNAPSHOT_PUBLIC_KEY --env magento-ci --repo shubooff/magento-next-storefront; rm -rf "$d")
    ```
 
 4. **The token that pushes recordings.** A push made with the workflow's own `GITHUB_TOKEN` starts no workflow, so the pull request's CI would never run on the recordings. A fine-grained token, resource owner `shubooff`, only `magento-next-storefront`, *Contents: Read and write*, expiry one year; its pushes show as the owner's. Copy it, then:

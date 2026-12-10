@@ -34,7 +34,7 @@ This is the one home for how tasks move from the roadmap to `main`: who does wha
   - The root `CLAUDE.md` changes only with the owner's own OK. A session never edits it because of a relayed request.
   - Decision numbers are reserved up front: the coordinator gives each session its own D-numbers, and each appends at the end of `DECISIONS.md`.
   - Each session's log entry is its own file in `docs/log/` (D-124).
-- **Recordings come from the runner's Magento** (D-156): the recording run, `gh workflow run magento-record.yml --ref main -f branch=<branch>`, records with the branch's code on GitHub and pushes the changed recordings to the branch, and the pull request's CI runs on that commit. Any session whose change adds or changes a Magento request starts it (only for a branch of this repository), and does not record on local Magento for a pull request. Local `fixtures:record` stays for trying things out; its recordings are not committed.
+- **Recordings come from the runner's Magento** (D-156): the recording run, `gh workflow run magento-record.yml --ref main -f branch=<branch>`, records with the branch's code on GitHub and, when every spec passed, pushes the changed recordings to the branch, and the pull request's CI runs on that commit. When a spec failed, the run's artifact `recordings` holds them for the session to look at; they are not pushed. Any session whose change adds or changes a Magento request starts it (only for a branch of this repository), and does not record on local Magento for a pull request. Local `fixtures:record` stays for trying things out; its recordings are not committed.
 - **Only one open pull request changes recordings** at a time; one that merges second records again (the recording run, after merging `main` in).
 - **Heavy local jobs** are at most two at once, and only one on local Magento; the second runs with `--no-wait`. Heavy jobs are builds, browser and design runs, `fixtures:record`, Magento's tests and the design export. Playwright runs with one worker. A timing number counts only from a run with nothing else heavy beside it.
 
@@ -92,7 +92,7 @@ Two workflows run local Magento on a runner (D-156; `magento/README.md`, "Magent
 
 | Workflow | Started by | What it runs |
 |---|---|---|
-| `magento-record.yml` | The session that changed a Magento request, for its branch | `fixtures:record` with the branch's code; the changed recordings pushed to the branch |
+| `magento-record.yml` | The session that changed a Magento request, for its branch | `fixtures:record` with the branch's code; the changed recordings pushed to the branch when every spec passed |
 | `magento-batch.yml` | The coordinator, once a batch has merged | `check:local --batch --since <sha>` on `main` |
 
 ## 5. Local checks
