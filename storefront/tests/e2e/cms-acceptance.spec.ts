@@ -3,12 +3,18 @@ import type { Locator } from "@playwright/test";
 
 import { en } from "@/messages/en";
 import { ACCEPTANCE } from "@/tests/fixtures/cms/acceptance-tree";
+import { timeLeft } from "@/tests/e2e/support/time-left";
 
 // The block set on the live site (P3-6; spec 04, sections 4.3 and 4.4), in both projects: the
 // acceptance examples as a published tree, on Shubo_E2eFixtures' CMS page `e2e-cms-blocks` through
 // the CMS route, and on the test-only page tests/e2e/pages/cms-acceptance.test, which renders the
 // storefront's copy of the tree with the same renderer. Links, products and categories are read from
 // Magento at render. Their static shells: shell/static-shell.spec.ts.
+
+let started = 0;
+test.beforeEach(() => {
+  started = Date.now();
+});
 
 for (const [where, PAGE] of [
   ["the CMS page", "/e2e-cms-blocks"],
@@ -118,10 +124,10 @@ for (const [where, PAGE] of [
     // Until the accordion's own chunk (#277) has loaded and hydrated, the block is its server frame
     // of native <details>, with no button, and the accordion is hidden (#442). On the server's first
     // requests after `next start`, or on a loaded machine, that takes longer than an assertion's
-    // 5 s (#355), so the tests wait for the hand-over itself, bounded only by the test's timeout.
+    // 5 s (#355), so the tests wait for the hand-over itself, for as long as the test has left.
     const ACCORDION = '[data-slot="accordion"][data-orientation]';
     const handedOver = async (faq: Locator) => {
-      await expect(faq.locator(ACCORDION)).toBeVisible({ timeout: test.info().timeout });
+      await expect(faq.locator(ACCORDION)).toBeVisible({ timeout: timeLeft(started) });
       await expect(faq.locator("details")).toHaveCount(0);
     };
 
