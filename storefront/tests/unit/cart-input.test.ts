@@ -454,7 +454,7 @@ describe("withCustomOptions", () => {
       }),
     ).toEqual({
       input: { kind: "simple", sku: "E2E-CUSTOM", quantity: 1, custom: CUSTOM },
-      product: { ...product, options: labels },
+      product: { ...product, options: labels, customOptions: true },
     });
   });
 
@@ -469,16 +469,34 @@ describe("withCustomOptions", () => {
 });
 
 describe("raisesLine", () => {
+  const plain = {};
   it("does not raise a line for an add with custom options, which the line does not name", () => {
-    expect(raisesLine({ kind: "simple", custom: CUSTOM })).toBe(false);
-    expect(raisesLine({ kind: "configurable", custom: CUSTOM })).toBe(false);
+    expect(raisesLine({ kind: "simple", custom: CUSTOM }, plain)).toBe(false);
+    expect(raisesLine({ kind: "configurable", custom: CUSTOM }, plain)).toBe(false);
+  });
+
+  it("does not raise a line for a product with custom options left empty, whose lines may have some", () => {
+    const product = {
+      sku: "E2E-CUSTOM",
+      variantSku: null,
+      name: "E2E Custom options",
+      urlKey: "e2e-custom",
+      image: null,
+      options: [],
+    };
+    const added = withCustomOptions({ kind: "simple", sku: "E2E-CUSTOM", quantity: 1 }, product, {
+      input: { selected: [], entered: [] },
+      labels: [],
+    });
+    expect(added.input).not.toHaveProperty("custom");
+    expect(raisesLine(added.input, added.product)).toBe(false);
   });
 
   it("raises an existing line only for a choice the line names", () => {
-    expect(raisesLine({ kind: "simple" })).toBe(true);
-    expect(raisesLine({ kind: "configurable" })).toBe(true);
-    expect(raisesLine({ kind: "bundle" })).toBe(false);
-    expect(raisesLine({ kind: "grouped" })).toBe(false);
-    expect(raisesLine({ kind: "downloadable" })).toBe(false);
+    expect(raisesLine({ kind: "simple" }, plain)).toBe(true);
+    expect(raisesLine({ kind: "configurable" }, plain)).toBe(true);
+    expect(raisesLine({ kind: "bundle" }, plain)).toBe(false);
+    expect(raisesLine({ kind: "grouped" }, plain)).toBe(false);
+    expect(raisesLine({ kind: "downloadable" }, plain)).toBe(false);
   });
 });

@@ -232,7 +232,8 @@ function localEnv(name) {
 // `catalogrule_apply_all` job marks the rule index invalid and the every-minute cron job
 // `indexer_reindex_all_invalid` rebuilds it; a stack that was down at that hour keeps yesterday's
 // rule prices, or none, and recording would write a product without its rule price. So local Magento
-// marks the index invalid as the nightly job does, and this waits for its cron to rebuild it (a
+// marks the index invalid as the nightly job does, which invalidates the price and search indexes
+// after it, and this waits until its cron has rebuilt all of them (a
 // rebuild in the web request would lose the configurable children's rule prices).
 async function refreshCatalogRulePrices() {
   const origin = localEnv("MAGENTO_ORIGIN").replace(/\/$/, "");

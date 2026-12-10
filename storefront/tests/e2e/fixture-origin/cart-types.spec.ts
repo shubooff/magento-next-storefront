@@ -4,6 +4,7 @@ import type { Page } from "@playwright/test";
 import { en } from "@/messages/en";
 
 import { setCartCookie } from "../support/cart";
+import { hydrated } from "../support/hydration";
 import { fixtures, recording } from "../support/magento";
 
 // Each product type added to the cart from its own form (P5-8, #58; D-144), against the fixture
@@ -36,6 +37,7 @@ const added = (name: string) => en.cart.added.replace("{product}", name);
  * input, whose own change the control does not see, so the click lands on the label's text.
  */
 async function choose(page: Page, label: string) {
+  await hydrated(form(page).getByLabel(label, { exact: true }));
   await form(page).getByText(label, { exact: true }).click();
   await expect(form(page).getByLabel(label, { exact: true })).toBeChecked();
 }

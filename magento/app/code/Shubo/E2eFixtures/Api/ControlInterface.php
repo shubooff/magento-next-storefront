@@ -232,7 +232,8 @@ interface ControlInterface
     public function refreshCatalogRulePrices(): string;
 
     /**
-     * The catalogue-rule index's status: `invalid`, `working` while the cron job rebuilds it, then `valid`.
+     * `valid` once the catalogue-rule indexes and every indexer that depends on them (the price and search indexes)
+     * are valid; `working` while the cron job rebuilds one; otherwise `invalid`.
      *
      * @return string
      */

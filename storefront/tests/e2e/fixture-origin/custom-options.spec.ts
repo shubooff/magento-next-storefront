@@ -4,6 +4,7 @@ import type { Page } from "@playwright/test";
 import { en } from "@/messages/en";
 
 import { setCartCookie } from "../support/cart";
+import { hydrated } from "../support/hydration";
 import { fixtures, recording } from "../support/magento";
 
 // A product's custom options in the cart (P5-10, #418; D-150), against the fixture origin's
@@ -35,6 +36,7 @@ test("a required option is asked for, then the product is added with its options
   await expect(monogram(page)).toHaveAttribute("aria-invalid", "true");
   await expect(announcement(page)).toHaveCount(0);
 
+  await hydrated(monogram(page));
   await monogram(page).fill("ABC");
   await expect(monogram(page)).not.toHaveAttribute("aria-invalid", "true");
   await options(page)

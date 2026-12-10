@@ -106,6 +106,11 @@ export type AddedProduct = {
   readonly urlKey: string;
   readonly image: { readonly url: string; readonly label: string } | null;
   readonly options: readonly CartLineOption[];
+  /**
+   * The product has custom options (D-150), filled in or not: its lines are not told apart by SKU
+   * and variant alone, so an add never raises an existing line before Magento answers.
+   */
+  readonly customOptions?: true;
 };
 
 /** A bundle selection as the buy box adds it: a quantity only where the shopper sets one. */

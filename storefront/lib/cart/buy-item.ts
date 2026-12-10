@@ -171,7 +171,7 @@ export function withCustomOptions(
             entered: custom.input.entered.map((option) => ({ ...option })),
           },
         },
-    product: { ...product, options: [...product.options, ...custom.labels] },
+    product: { ...product, options: [...product.options, ...custom.labels], customOptions: true },
   };
 }
 
@@ -186,11 +186,16 @@ export function addedQuantity(input: AddToCartInput): number {
  * Whether the add raises the line of the same product and choice, which the line names by its
  * SKU and variant: a simple or configurable product without custom options. A bundle's, grouped
  * child's or downloadable product's line does not name its choice, nor does a line's custom
- * options, so such an add shows as a new line until Magento answers.
+ * options, so such an add shows as a new line until Magento answers. That holds for a product
+ * with custom options even when none is filled in: the cart may hold a line of it that has some.
  */
-export function raisesLine(input: {
-  readonly kind: AddToCartInput["kind"];
-  readonly custom?: CustomOptionsInput;
-}): boolean {
-  return (input.kind === "simple" || input.kind === "configurable") && !input.custom;
+export function raisesLine(
+  input: { readonly kind: AddToCartInput["kind"]; readonly custom?: CustomOptionsInput },
+  product: { readonly customOptions?: true },
+): boolean {
+  return (
+    (input.kind === "simple" || input.kind === "configurable") &&
+    !input.custom &&
+    !product.customOptions
+  );
 }

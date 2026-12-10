@@ -148,6 +148,13 @@ describe("toCustomOptions", () => {
       toCustomOptions([{ ...time, required: true, value: { uid: "t", type: "DATE_TIME" } }])
         .unsupportedOption,
     ).toBe(true);
+    // A required option without a title, or a typed one without a uid, could never be sent.
+    expect(toCustomOptions([{ ...magentoOptions[1], title: " " }]).unsupportedOption).toBe(true);
+    expect(
+      toCustomOptions([{ ...magentoOptions[1], value: { uid: "", max_characters: 3 } }])
+        .unsupportedOption,
+    ).toBe(true);
+    expect(toCustomOptions([{ ...magentoOptions[2], title: "" }]).unsupportedOption).toBe(false);
     // A required choice without a value could never be filled in.
     expect(
       toCustomOptions([{ ...magentoOptions[0], required: true, choices: [] }]).unsupportedOption,

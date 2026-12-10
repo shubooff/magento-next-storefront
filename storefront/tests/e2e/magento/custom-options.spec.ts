@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 
 import { en } from "@/messages/en";
 
+import { hydrated } from "../support/hydration";
 import { fixtures } from "../support/magento";
 
 // A product's custom options in the cart (P5-10, #418; spec 05 section 4.4, D-150), against local
@@ -33,6 +34,7 @@ async function add(page: Page) {
 
 /** A checkbox or radio by its value's title: the design system hides the native input. */
 async function choose(page: Page, title: string) {
+  await hydrated(options(page).getByLabel(new RegExp(`^${title}`)));
   await options(page).getByText(title, { exact: true }).click();
   await expect(options(page).getByLabel(new RegExp(`^${title}`))).toBeChecked();
 }
@@ -41,8 +43,8 @@ test("the options are added with the product, and the line shows them at Magento
   page,
 }) => {
   await page.goto("/e2e-custom");
-  // An enabled button means the page has hydrated: text typed before that is not React's.
-  await expect(addButton(page)).toBeEnabled();
+  // Text typed before the field has hydrated is not React's.
+  await hydrated(monogram(page));
   await monogram(page).fill("ABC");
   await options(page)
     .getByLabel(/^Gift wrap/)
@@ -97,8 +99,8 @@ test("Magento refuses a missing required option, with the browser's checks bypas
     return route.continue({ postData: JSON.stringify(body) });
   });
   await page.goto("/e2e-custom");
-  // An enabled button means the page has hydrated: text typed before that is not React's.
-  await expect(addButton(page)).toBeEnabled();
+  // Text typed before the field has hydrated is not React's.
+  await hydrated(monogram(page));
   await monogram(page).fill("ABC");
   await options(page)
     .getByLabel(/^Gift wrap/)

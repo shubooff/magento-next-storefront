@@ -614,8 +614,8 @@ const CHOICE_INPUTS: Readonly<Record<string, CustomOptionInput>> = {
  * A product's custom options as the storefront takes them (D-150), in Magento's sort order: a text
  * field, a text area, a date without a time, and the four kinds of choice. Any other (a file, a
  * date with a time, a time) is left out, and `unsupportedOption` says whether one of those is
- * required, which makes the product one the storefront cannot sell. A choice without a value and
- * an option without a title are left out too.
+ * required, which makes the product one the storefront cannot sell. A choice without a value, a
+ * typed option without a uid and an option without a title are left out the same way.
  */
 export function toCustomOptions(options: ReadonlyArray<MagentoCustomOption> | null | undefined): {
   customOptions: CustomOption[];
@@ -633,9 +633,16 @@ export function toCustomOptions(options: ReadonlyArray<MagentoCustomOption> | nu
       unsupportedOption ||= required;
       continue;
     }
-    if (!title) continue;
+    // An option the form could not show or send: if it is required, Magento refuses every add.
+    if (!title) {
+      unsupportedOption ||= required;
+      continue;
+    }
     if (input === "field" || input === "area" || input === "date") {
-      if (!option.value?.uid) continue;
+      if (!option.value?.uid) {
+        unsupportedOption ||= required;
+        continue;
+      }
       customOptions.push({
         uid: option.value.uid,
         title,

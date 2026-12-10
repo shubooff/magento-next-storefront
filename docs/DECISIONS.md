@@ -2025,7 +2025,7 @@ Rejected:
 
 ## D-151 · 2026-12-10 · Accepted · Claude (owner may override)
 
-**`pnpm fixtures:record` first has local Magento mark its catalogue-rule index invalid, as the nightly `catalogrule_apply_all` job does, through the control route `POST /rest/V1/shubo-e2e/catalog-rule-prices` of `Shubo_E2eFixtures`, and waits (`GET` on the same route, up to 5 minutes) until Magento's every-minute cron job `indexer_reindex_all_invalid` has rebuilt it; it stops if that fails. The stack's cron schedule is left as it is.**
+**`pnpm fixtures:record` first has local Magento mark its catalogue-rule index invalid, as the nightly `catalogrule_apply_all` job does, through the control route `POST /rest/V1/shubo-e2e/catalog-rule-prices` of `Shubo_E2eFixtures`, and waits (`GET` on the same route, up to 5 minutes) until Magento's every-minute cron job `indexer_reindex_all_invalid` has rebuilt it and every indexer that depends on it (`catalog_product_price`, then `catalogsearch_fulltext`, found from Magento's indexer configuration); it stops if that fails. The stack's cron schedule is left as it is.**
 
 Magento writes a catalogue rule's prices for yesterday, today and tomorrow only when the nightly job (01:00 in the store's time zone) marks the rule index invalid and the every-minute job rebuilds it and cleans the caches of what it indexed. A local stack stopped at that hour misses the job (local `cron_schedule` showed it `missed` on 2026-12-10), and two days later a product shows no rule price; a recording made then loses it (#446). Staging's cron runs every minute and its index held the current dates when checked, read-only, on 2026-12-10.
 
