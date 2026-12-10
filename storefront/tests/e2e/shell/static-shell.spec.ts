@@ -171,8 +171,9 @@ test("a configurable product's static shell holds its options with nothing chose
 // segment, which is enough to read its tags.
 test("a product URL with a colour chosen sends one image preload", async ({ page, request }) => {
   const path = "/linen-wrap-dress?color=4";
-  // The whole document, as served: the prelude and the render resumed for the request.
+  // Warms the path (a product generated on its first request), as readStaticShell's `warm` does.
   expect((await request.get(path)).status()).toBe(200);
+  // The whole document, as served: the prelude and the render resumed for the request.
   await page.goto(path);
   const preloads = page.locator('link[rel="preload"][as="image"]');
   await expect(preloads).toHaveCount(1);
