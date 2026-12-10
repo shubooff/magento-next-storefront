@@ -1,0 +1,319 @@
+# Local Magento on a GitHub-hosted runner (D-156, #454): the Docker stack of magento/compose.yaml,
+# installed by magento/cli/setup exactly as on the owner's Mac, for the workflows magento-batch.yml
+# and magento-record.yml. Only those two use it: they run on workflow_dispatch from main, in the
+# environments "magento-batch" and "magento-record", which hold the secrets and admit main alone
+# (docs/WORKFLOW.md section 4; the owner's set-up is in magento/README.md, "Magento on GitHub
+# Actions").
+#
+# Steps:
+# 1. Refuse clearly when a secret is missing, and mask every credential inside COMPOSER_AUTH (GitHub
+#    masks a secret's whole value, not the keys inside it).
+# 2. The hostnames of magento/README.md in /etc/hosts.
+# 3. The snapshot: the Magento database, magento/.env and every file Composer deployed or Magento
+#    wrote that git ignores, except var/ and generated/. A hit skips the install, the catalogue and
+#    the demo content; cli/setup then upgrades, applies the configuration and installs the fixtures
+#    as on any second run. Actions caches on main can be restored by every branch's runs, forks' pull
+#    requests included, so it is encrypted (AES-256, key STACK_SNAPSHOT_KEY): it holds the private
+#    catalogue package and the run's generated secrets. And any job of a run on main can write to
+#    main's cache, a recording run whose branch code has run included, so a snapshot is used only
+#    when it carries a signature by the batch check's key (Ed25519, private key
+#    STACK_SNAPSHOT_SIGNING_KEY, given to the batch check alone; public key the variable
+#    STACK_SNAPSHOT_PUBLIC_KEY). Keyed by a fingerprint of both keys (rotating either starts a new
+#    series instead of failing on the old entries forever) and by what decides the installed code
+#    (composer.lock, the patches, the stack); a miss restores the newest snapshot of this series,
+#    which cli/setup brings up to date like an older local install. The signature covers the key the
+#    snapshot was made for, so only a snapshot signed for this run's exact key counts as a hit.
+#    It is checked and decrypted in a step that runs nothing of the checkout's, then unpacked and
+#    imported by one without the keys (in a recording run, compose.yaml is the branch's); a file the
+#    checkout tracks keeps the checkout's copy.
+# 4. cli/setup, with COMPOSER_AUTH in its environment (the check of step 1 sees it too). In a
+#    recording run that is the branch's own cli/setup: COMPOSER_AUTH holds read-only keys only.
+# 5. When the snapshot was not the exact one (a miss, an older one, or one refused), the new one is
+#    made, signed and saved, before any test changes the database: only when the caller gives the
+#    signing key, which only the batch check on main does.
+# 6. storefront/.env.local from magento/.env, as a developer copies it locally (.env.example's
+#    comments), with a session secret made for the run.
+name: Local Magento on the runner
+description: Install or restore magento/'s Docker stack with cli/setup and write storefront/.env.local.
+
+inputs:
+  composer-auth:
+    description: COMPOSER_AUTH (repo.magento.com keys and the catalogue's read token), from the environment's secret.
+    required: true
+  snapshot-key:
+    description: The passphrase that encrypts the stack's snapshot in the Actions cache.
+    required: true
+  public-key:
+    description: The Ed25519 public key (PEM) that a snapshot's signature must match, from the variable STACK_SNAPSHOT_PUBLIC_KEY.
+    required: true
+  signing-key:
+    description: The Ed25519 private key (PEM) that signs a new snapshot. Only the batch check on main gives it; without it no snapshot is saved.
+    required: false
+    default: ""
+
+outputs:
+  snapshot:
+    description: hit (the exact snapshot), older (an older snapshot, brought up to date), or none (a cold install).
+    value: ${{ steps.snapshot.outputs.state }}
+
+runs:
+  using: composite
+  steps:
+    - name: Secrets present
+      shell: bash
+      env:
+        COMPOSER_AUTH: ${{ inputs.composer-auth }}
+        SNAPSHOT_KEY: ${{ inputs.snapshot-key }}
+        PUBLIC_KEY: ${{ inputs.public-key }}
+      run: |
+        missing=()
+        [ -n "$COMPOSER_AUTH" ] || missing+=(COMPOSER_AUTH)
+        [ -n "$SNAPSHOT_KEY" ] || missing+=(STACK_SNAPSHOT_KEY)
+        [ -n "$PUBLIC_KEY" ] || missing+=("STACK_SNAPSHOT_PUBLIC_KEY (a variable)")
+        if [ "${#missing[@]}" -gt 0 ]; then
+          echo "::error title=Magento secrets missing::${missing[*]} not set: this job needs its environment (\"magento-batch\" or \"magento-record\") with its secrets and variable (magento/README.md, \"Magento on GitHub Actions\")."
+          exit 1
+        fi
+        printf '%s\n' "$PUBLIC_KEY" | openssl pkey -pubin -noout 2>/dev/null ||
+          { echo "::error title=STACK_SNAPSHOT_PUBLIC_KEY::not a PEM public key (magento/README.md, \"Magento on GitHub Actions\")"; exit 1; }
+        # Every credential inside the JSON, so none can appear in a log even printed alone.
+        python3 -c '
+        import json, os, sys
+        try:
+            auth = json.loads(os.environ["COMPOSER_AUTH"])
+        except ValueError:
+            print("::error title=COMPOSER_AUTH::COMPOSER_AUTH is not JSON (magento/README.md, \"Magento on GitHub Actions\")")
+            sys.exit(1)
+        def walk(value):
+            if isinstance(value, dict):
+                for v in value.values():
+                    yield from walk(v)
+            elif isinstance(value, str) and len(value) >= 4:
+                yield value
+        for secret in walk(auth):
+            print(f"::add-mask::{secret}")
+        ok = "repo.magento.com" in auth.get("http-basic", {}) and "github.com" in auth.get("github-oauth", {})
+        if not ok:
+            print("::error title=COMPOSER_AUTH::COMPOSER_AUTH needs http-basic.repo.magento.com and github-oauth.github.com (magento/README.md)")
+            sys.exit(1)'
+
+    - name: Hostnames
+      shell: bash
+      run: echo "127.0.0.1 shop.test api.shop.test admin.shop.test" | sudo tee -a /etc/hosts >/dev/null
+
+    - name: Snapshot key
+      id: key
+      shell: bash
+      env:
+        SNAPSHOT_KEY: ${{ inputs.snapshot-key }}
+        PUBLIC_KEY: ${{ inputs.public-key }}
+      run: |
+        # A fingerprint of both keys, which says nothing of either: after a rotation the old entries
+        # are no longer restored (Actions caches cannot be overwritten under the same key).
+        series="$({ printf '%s\n' "$PUBLIC_KEY"; printf '%s' "$SNAPSHOT_KEY" | sha256sum; } | sha256sum | cut -c1-12)"
+        echo "dir=$RUNNER_TEMP/magento-snapshot" >> "$GITHUB_OUTPUT"
+        echo "prefix=magento-stack-v2-$RUNNER_OS-$RUNNER_ARCH-$series-" >> "$GITHUB_OUTPUT"
+
+    - name: Restore the snapshot
+      id: restore
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.key.outputs.dir }}
+        key: ${{ steps.key.outputs.prefix }}${{ hashFiles('magento/composer.lock', 'magento/patches/**', 'magento/compose.yaml', 'magento/docker/**') }}
+        restore-keys: ${{ steps.key.outputs.prefix }}
+
+    # The keys are in this step alone, which runs nothing of the checkout's: in a recording run,
+    # magento/compose.yaml is the branch's, and the next step runs it without them.
+    - name: Check and decrypt the snapshot
+      id: decrypt
+      shell: bash
+      env:
+        SNAPSHOT_KEY: ${{ inputs.snapshot-key }}
+        PUBLIC_KEY: ${{ inputs.public-key }}
+        DIR: ${{ steps.key.outputs.dir }}
+        PRIMARY: ${{ steps.restore.outputs.cache-primary-key }}
+        MATCHED: ${{ steps.restore.outputs.cache-matched-key }}
+      run: |
+        if [ -z "$MATCHED" ] || [ ! -f "$DIR/files.tar.zst.enc" ]; then
+          echo "state=none" >> "$GITHUB_OUTPUT"
+          echo "No snapshot: a cold install."
+          exit 0
+        fi
+        SECONDS=0
+        # Signed by the batch check's key, and the files are the ones signed; checked before anything
+        # is decrypted. Anything else (a snapshot some other job wrote into main's cache) is refused.
+        # The manifest's first line is the key it was made for, then the files' SHA-256.
+        printf '%s\n' "$PUBLIC_KEY" > "$RUNNER_TEMP/snapshot-public.pem"
+        tail -n +2 "$DIR/manifest" > "$RUNNER_TEMP/snapshot-hashes" 2>/dev/null || true
+        if ! openssl pkeyutl -verify -pubin -inkey "$RUNNER_TEMP/snapshot-public.pem" -rawin \
+            -in "$DIR/manifest" -sigfile "$DIR/manifest.sig" >/dev/null 2>&1 ||
+          ! [ "$(cut -d' ' -f3- "$RUNNER_TEMP/snapshot-hashes" | sort | tr '\n' ' ')" = "db.sql.zst.enc files.tar.zst.enc " ] ||
+          ! (cd "$DIR" && sha256sum --quiet --strict -c "$RUNNER_TEMP/snapshot-hashes"); then
+          echo "::warning::Snapshot $MATCHED is not signed by STACK_SNAPSHOT_SIGNING_KEY's pair: a cold install."
+          rm -rf "$DIR"
+          echo "state=none" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        # Decrypted to files first: one that does not decrypt is refused whole, and the run installs
+        # cold instead of extracting garbage.
+        if ! openssl enc -d -aes-256-cbc -pbkdf2 -pass env:SNAPSHOT_KEY -in "$DIR/files.tar.zst.enc" -out "$DIR/files.tar.zst" 2>/dev/null ||
+          ! openssl enc -d -aes-256-cbc -pbkdf2 -pass env:SNAPSHOT_KEY -in "$DIR/db.sql.zst.enc" -out "$DIR/db.sql.zst" 2>/dev/null ||
+          ! zstd -q -t "$DIR/files.tar.zst" "$DIR/db.sql.zst"; then
+          echo "::warning::Snapshot $MATCHED does not decrypt with STACK_SNAPSHOT_KEY: a cold install."
+          rm -rf "$DIR"
+          echo "state=none" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        # A hit only when the snapshot was signed for this run's exact key: an older signed snapshot
+        # saved again under the current key is loaded as older, and a new one is made.
+        signed_for="$(head -1 "$DIR/manifest")"
+        echo "state=$([ "$MATCHED" = "$PRIMARY" ] && [ "$signed_for" = "key $PRIMARY" ] && echo hit || echo older)" >> "$GITHUB_OUTPUT"
+        echo "Snapshot $MATCHED checked and decrypted in ${SECONDS}s."
+
+    - name: Load the snapshot
+      id: snapshot
+      shell: bash
+      env:
+        DIR: ${{ steps.key.outputs.dir }}
+        STATE: ${{ steps.decrypt.outputs.state }}
+      run: |
+        if [ "$STATE" != hit ] && [ "$STATE" != older ]; then
+          echo "state=none" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        SECONDS=0
+        # The snapshot holds what git ignored when it was made; a file the checkout tracks keeps the
+        # checkout's copy (an older snapshot, or main's restored for a branch, may hold another one).
+        before="$(git diff -- magento | sha256sum)"
+        zstd -q -dc "$DIR/files.tar.zst" | tar --skip-old-files -xf -
+        if [ "$(git diff -- magento | sha256sum)" != "$before" ]; then
+          echo "::error::Unpacking the snapshot changed tracked files under magento/:"
+          git diff --stat -- magento
+          exit 1
+        fi
+        cd magento
+        # Left out of the snapshot; setup:config:set checks that Magento can write them.
+        mkdir -p var generated
+        docker compose up -d --wait db >/dev/null
+        pw="$(grep '^DB_ROOT_PASSWORD=' .env | cut -d= -f2-)"
+        zstd -q -dc "$DIR/db.sql.zst" | docker compose exec -T db mariadb -uroot -p"$pw"
+        rm -f "$DIR/files.tar.zst" "$DIR/db.sql.zst"
+        echo "state=$STATE" >> "$GITHUB_OUTPUT"
+        echo "Snapshot loaded in ${SECONDS}s."
+
+    - name: cli/setup
+      shell: bash
+      working-directory: magento
+      env:
+        COMPOSER_AUTH: ${{ inputs.composer-auth }}
+      run: |
+        SECONDS=0
+        cli/setup
+        echo "cli/setup: ${SECONDS}s" >> "$GITHUB_STEP_SUMMARY"
+
+    # Varnish answers 503 until its health probe has seen web healthy, a few seconds after cli/setup
+    # ends; check:local would then report the Magento steps as not run.
+    - name: Magento answers
+      shell: bash
+      working-directory: magento
+      run: |
+        secret="$(grep '^ORIGIN_SECRET=' .env | cut -d= -f2-)"
+        api="http://$(grep '^API_HOST=' .env | cut -d= -f2-):$(grep '^API_PORT=' .env | cut -d= -f2-)/graphql"
+        SECONDS=0
+        while [ "$SECONDS" -lt 300 ]; do
+          code=$(curl -s --connect-timeout 5 --max-time 10 -o /dev/null -w '%{http_code}' -H "X-Origin-Secret: $secret" -H 'content-type: application/json' \
+            --data '{"query":"{ storeConfig { store_code } }"}' "$api" || true)
+          if [ "$code" = 200 ]; then echo "Magento answers after ${SECONDS}s."; exit 0; fi
+          sleep 2
+        done
+        echo "::error::Magento did not answer through edge within 5 minutes (last status $code)."
+        docker compose ps
+        docker compose logs --tail 40 edge varnish web php
+        exit 1
+
+    # Only a speed-up: a snapshot that cannot be made (a full disk, a file that changed while read)
+    # leaves the run going without one.
+    - name: Make the snapshot
+      id: make
+      if: ${{ steps.snapshot.outputs.state != 'hit' && inputs.signing-key != '' }}
+      continue-on-error: true
+      shell: bash
+      env:
+        SNAPSHOT_KEY: ${{ inputs.snapshot-key }}
+        SIGNING_KEY: ${{ inputs.signing-key }}
+        PUBLIC_KEY: ${{ inputs.public-key }}
+        DIR: ${{ steps.key.outputs.dir }}
+        PRIMARY: ${{ steps.restore.outputs.cache-primary-key }}
+      run: |
+        rm -rf "$DIR" && mkdir -p "$DIR"
+        pw="$(grep '^DB_ROOT_PASSWORD=' magento/.env | cut -d= -f2-)"
+        # compose.yaml: MARIADB_DATABASE is DB_NAME, magento when unset.
+        db="$(grep '^DB_NAME=' magento/.env | cut -d= -f2-)"
+        (cd magento && docker compose exec -T db mariadb-dump -uroot -p"$pw" --single-transaction --databases "${db:-magento}") |
+          zstd -q -T0 -3 | openssl enc -aes-256-cbc -pbkdf2 -pass env:SNAPSHOT_KEY > "$DIR/db.sql.zst.enc"
+        git ls-files -oi --exclude-standard --directory magento | grep -vE '^magento/(var|generated)/$' > "$RUNNER_TEMP/snapshot-files"
+        # cron writes under pub/ too; it is stopped while the files are read, and started again.
+        (cd magento && docker compose stop cron >/dev/null)
+        trap '(cd magento && docker compose start cron >/dev/null)' EXIT
+        tar -cf - -T "$RUNNER_TEMP/snapshot-files" | zstd -q -T0 -3 |
+          openssl enc -aes-256-cbc -pbkdf2 -pass env:SNAPSHOT_KEY > "$DIR/files.tar.zst.enc"
+        { echo "key $PRIMARY"; (cd "$DIR" && sha256sum db.sql.zst.enc files.tar.zst.enc); } > "$RUNNER_TEMP/manifest"
+        mv "$RUNNER_TEMP/manifest" "$DIR/manifest"
+        key="$(mktemp)"
+        printf '%s\n' "$SIGNING_KEY" > "$key"
+        openssl pkeyutl -sign -inkey "$key" -rawin -in "$DIR/manifest" -out "$DIR/manifest.sig" ||
+          { rm -f "$key"; echo "::error title=STACK_SNAPSHOT_SIGNING_KEY::the key does not sign (magento/README.md, \"Magento on GitHub Actions\")"; exit 1; }
+        rm -f "$key"
+        printf '%s\n' "$PUBLIC_KEY" > "$RUNNER_TEMP/snapshot-public.pem"
+        openssl pkeyutl -verify -pubin -inkey "$RUNNER_TEMP/snapshot-public.pem" -rawin -in "$DIR/manifest" -sigfile "$DIR/manifest.sig" >/dev/null ||
+          { echo "::error title=Snapshot keys::STACK_SNAPSHOT_SIGNING_KEY and the variable STACK_SNAPSHOT_PUBLIC_KEY are not a pair (magento/README.md)"; exit 1; }
+        echo "Snapshot: $(du -sh "$DIR" | cut -f1)"
+
+    # An entry already under this key (one refused above) cannot be replaced; the save then warns and
+    # the next run installs from an older snapshot or cold, until the keys or the stack change.
+    - name: Save the snapshot
+      if: ${{ steps.make.outcome == 'success' }}
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ${{ steps.key.outputs.dir }}
+        key: ${{ steps.restore.outputs.cache-primary-key }}
+
+    - name: storefront/.env.local
+      shell: bash
+      run: |
+        [ ! -e storefront/.env.local ] || { echo "::error::storefront/.env.local exists already"; exit 1; }
+        python3 - <<'PY'
+        import os, secrets
+        env = {}
+        for line in open("magento/.env"):
+            if "=" in line and not line.lstrip().startswith("#"):
+                k, v = line.rstrip("\n").split("=", 1)
+                env[k] = v
+        api = f"http://{env['API_HOST']}:{env['API_PORT']}"
+        values = {
+            "MAGENTO_GRAPHQL_URL": f"{api}/graphql",
+            "MAGENTO_ORIGIN": api,
+            "MAGENTO_MEDIA_ORIGIN": api,
+            "ORIGIN_SECRET": env["ORIGIN_SECRET"],
+            "STORE_CURRENCY": env["STORE_CURRENCY"],
+            "STOREFRONT_ORIGIN": env["STOREFRONT_URL"].rstrip("/"),
+            "SESSION_SEAL_SECRET": secrets.token_hex(32),
+            "REDIS_URL": f"redis://127.0.0.1:{env['KV_PORT']}",
+            "REVALIDATE_HMAC_SECRET": env["REVALIDATE_HMAC_SECRET"],
+            "EDITOR_HMAC_SECRET": env["EDITOR_HMAC_SECRET"],
+            "E2E_CONTROL_TOKEN": env["E2E_CONTROL_TOKEN"],
+        }
+        # Every generated secret of magento/.env (cli/setup fills them) and the run's own.
+        generated = ("DB_PASSWORD", "DB_ROOT_PASSWORD", "ADMIN_PASSWORD", "ADMIN_FRONTNAME", "ADMIN_TOTP_SECRET",
+                     "ORIGIN_SECRET", "REVALIDATE_HMAC_SECRET", "EDITOR_HMAC_SECRET", "SAMPLE_CUSTOMER_PASSWORD",
+                     "E2E_CONTROL_TOKEN")
+        for secret in [env.get(name, "") for name in generated] + [values["SESSION_SEAL_SECRET"]]:
+            if secret:
+                print(f"::add-mask::{secret}")
+        fd = os.open("storefront/.env.local", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "w") as f:
+            f.write("# Written by .github/actions/magento-stack from magento/.env; never committed.\n")
+            for k, v in values.items():
+                f.write(f"{k}={v}\n")
+        PY
+        echo "storefront/.env.local written for local Magento on $(grep '^API_HOST=' magento/.env | cut -d= -f2-)"

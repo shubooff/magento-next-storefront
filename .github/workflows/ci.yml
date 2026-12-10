@@ -1,6 +1,7 @@
 # Storefront CI (roadmap P1-11, spec 10 section 1, D-050, D-127, D-140, D-141). Nothing here needs
-# Magento: Magento's own tests and the local-Magento browser specs run on the owner's machine once
-# per batch (`pnpm check:local --batch`, docs/WORKFLOW.md section 5), so CI needs no
+# Magento: Magento's own tests and the local-Magento browser specs run once per batch in
+# magento-batch.yml, and the recordings come from magento-record.yml (D-156), both started by hand
+# from main with the secrets of their own environments, so this workflow needs no
 # repo.magento.com keys and no token for the private catalogue package (#146).
 #
 # Per push (every pull request push and every push to main), the four jobs main's ruleset requires

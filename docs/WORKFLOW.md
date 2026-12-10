@@ -19,7 +19,7 @@ This is the one home for how tasks move from the roadmap to `main`: who does wha
 - **The Magento lane** holds one session at a time. That session alone may change:
   - `magento/`;
   - `Shubo_E2eFixtures`;
-  - the fixture recordings (`storefront/tests/fixtures/origin/`);
+  - the fixture recordings (`storefront/tests/fixtures/origin/`) by any means but the recording run (below);
   - the local Magento stack.
 
   The stack bind-mounts the main checkout, so it copies modules into the main checkout only to test. After every run it puts the stack back on `main`'s code:
@@ -28,13 +28,14 @@ This is the one home for how tasks move from the roadmap to `main`: who does wha
   - the main checkout clean.
   
   A stack left configured once broke another pull request's specs.
-- **The light lane** runs in worktrees, several sessions at once, each with a **disjoint file area** named in its brief beside the other sessions' areas. Work that changes recordings, `Shubo_E2eFixtures` or `Shubo_Content` waits for a Magento-lane gap, or folds into a Magento-lane task that touches the same files.
+- **The light lane** runs in worktrees, several sessions at once, each with a **disjoint file area** named in its brief beside the other sessions' areas. Work that changes `Shubo_E2eFixtures` or `Shubo_Content` waits for a Magento-lane gap, or folds into a Magento-lane task that touches the same files. Work that only adds or changes a Magento request stays in the light lane and gets its recordings from the recording run (D-156).
 - **Shared files have one editor per batch.**
   - The coordinator edits `docs/STATUS.md`, once after the batch.
   - The root `CLAUDE.md` changes only with the owner's own OK. A session never edits it because of a relayed request.
   - Decision numbers are reserved up front: the coordinator gives each session its own D-numbers, and each appends at the end of `DECISIONS.md`.
   - Each session's log entry is its own file in `docs/log/` (D-124).
-- **Only one open pull request changes recordings** at a time; one that merges second records again.
+- **Recordings come from the runner's Magento** (D-156): the recording run, `gh workflow run magento-record.yml --ref main -f branch=<branch>`, records with the branch's code on GitHub and, when every spec passed, pushes the changed recordings to the branch, and the pull request's CI runs on that commit. When a spec failed, the run's artifact `recordings` holds them for the session to look at; they are not pushed. Any session whose change adds or changes a Magento request starts it, only for its own pull request with Auto-fix on (root `CLAUDE.md` rule 10; the run commits to that branch; the workflow itself refuses any branch without an open pull request from this repository, and `main` and `staging`), and does not record on local Magento for a pull request. Local `fixtures:record` stays for trying things out; its recordings are not committed.
+- **Only one open pull request changes recordings** at a time; one that merges second records again (the recording run, after merging `main` in).
 - **Heavy local jobs** are at most two at once, and only one on local Magento; the second runs with `--no-wait`. Heavy jobs are builds, browser and design runs, `fixtures:record`, Magento's tests and the design export. Playwright runs with one worker. A timing number counts only from a run with nothing else heavy beside it.
 
 ## 3. A batch, start to end
@@ -52,9 +53,9 @@ This is the one home for how tasks move from the roadmap to `main`: who does wha
    - The review workflow reviews once, when the pull request is opened. When it doesn't run (a pull request that changes its workflow file, or no review comment after the jobs finish), the coordinator starts a fresh reviewer subagent with `/code-review high --comment <PR>`.
    - The session fixes each finding or answers why not, and resolves the thread. Auto-fix wakes it on CI failures, review comments and conflicts.
 5. **Merge, one at a time, in the planned order** (section 5). After each merge, only the next pull request in the queue merges `main` in and fixes conflicts. The others wait for the coordinator's "your turn", even when GitHub shows a conflict. A merged session is archived.
-6. **Batch check.** Once the batch is merged, the coordinator runs `pnpm check:local --batch --since <main before the batch>` on `main` (D-141). That covers what CI cannot: the local-Magento specs and Magento's PHPUnit that the batch's changes select. It ends in one of three ways:
+6. **Batch check.** Once the batch is merged, the coordinator starts it on GitHub (D-156): `gh workflow run magento-batch.yml --ref main -f since=<main before the batch>`. It installs Magento on a runner (from the encrypted snapshot after the first run) and runs `check:local --batch`, which covers what CI cannot: the local-Magento specs and Magento's PHPUnit that the batch's changes select. Its summary is the run's page; the coordinator reads it with `gh run view <run>`. When GitHub cannot run it, the coordinator runs `pnpm check:local --batch --since <sha>` on `main` on the Mac, as before (D-141). It ends in one of three ways:
    - a failure that passes when run again is listed as flaky;
-   - a real failure is traced to the merge that caused it and filed as an issue "Batch check: …" (label `bug`, Kind Bug);
+   - a real failure is traced to the merge that caused it and filed as an issue "Batch check: …" (label `bug`, Kind Bug; from GitHub, the coordinator sets the project fields with `tools/project_item.py` unless the owner added `PROJECT_TOKEN`);
    - a pass is noted in the STATUS pull request.
 7. **STATUS.** One small docs pull request from a temporary worktree updates `STATUS.md` (what merged, what is next, what waits on the owner) and adds the coordinator's log entry. Before it merges, a Sonnet subagent fact-checks every claim in it against GitHub: issue states, pull request numbers and merge commits, lanes, numbers.
 8. **Report** to the owner:
@@ -87,16 +88,23 @@ The merge command is `gh pr merge <N> --merge --match-head-commit <SHA>`. The ru
 - **Flaky tests** accepted when they fail outside a diff and pass when re-run alone: none at present (#355's tests now wait on the page's state, and #439 fixed #402). A test that does gets its own issue and is listed here; each sighting is logged on that issue.
 - **A local-Magento row "not this head's Magento code"** (a module copied into the main checkout to test) is fine when the copied module is byte-identical to the head's.
 
+Two workflows run local Magento on a runner (D-156; `magento/README.md`, "Magento on GitHub Actions"). Neither is a merge check: they start by hand, from `main`, and their secrets (the `repo.magento.com` keys, the catalogue's read token, the snapshot's keys, the token that pushes recordings) are in three environments that admit `main` alone, so no pull request reaches them: `magento-batch` for the batch check, `magento-record` for the recording run's job that runs the branch's code, `recordings-push` for its job that pushes. A recording run is only for a branch of this repository with an open pull request, never `main` or `staging`.
+
+| Workflow | Started by | What it runs |
+|---|---|---|
+| `magento-record.yml` | The session that changed a Magento request, for its branch | `fixtures:record` with the branch's code; the changed recordings pushed to the branch when every spec passed |
+| `magento-batch.yml` | The coordinator, once a batch has merged | `check:local --batch --since <sha>` on `main` |
+
 ## 5. Local checks
 
 | Level | Command | When |
 |---|---|---|
 | Per commit | `pnpm check:local --commit` (about 1 min) | During development and every review round, in every session |
 | What CI can't, for a diff | `pnpm check:local` | A Magento-lane session, for its own change: the local-Magento specs and PHPUnit the diff selects |
-| Batch | `pnpm check:local --batch --since <sha>` | The coordinator, on `main`, once a batch has merged |
-| Release | `pnpm check:local --release` | Before a staging release, on the owner's go-ahead, with the machine to itself |
+| Batch | `magento-batch.yml` on GitHub (`pnpm check:local --batch --since <sha>` on the Mac only when GitHub cannot run it) | The coordinator, on `main`, once a batch has merged |
+| Release | `pnpm check:local --release` | Before a staging release, on the owner's go-ahead, with the machine to itself: its lab timing budgets need a machine with nothing else running, which a shared runner is not |
 
-`CLAUDE.md`, "Commands", has each command's options. CI never calls Magento, so a pull request that adds or changes a Magento request records the fixtures first (`pnpm fixtures:record`).
+`CLAUDE.md`, "Commands", has each command's options. CI never calls Magento, so a pull request that adds or changes a Magento request gets its recordings from the recording run (`magento-record.yml`, section 2) before CI can pass. Local Magento stays for trying things out and for the release check; no merge depends on it.
 
 ## 6. The brief
 
