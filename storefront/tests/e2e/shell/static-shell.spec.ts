@@ -164,6 +164,36 @@ test("a configurable product's static shell holds its options with nothing chose
   await expect(page.locator('link[rel="preload"][as="image"]')).toHaveCount(1);
 });
 
+// Spec 03 sections 1 and 4: on a URL with a colour chosen, the request-time render puts the
+// variant's image first, eager but not preloaded, so the whole document, not only its shell, sends
+// the page's one image preload (#444, D-149). Linen Wrap Dress's colours each have an image of their
+// own (E2E-CONFIG's do not); 4 is Black. Without JavaScript the resumed gallery stays in its hidden
+// segment, which is enough to read its tags.
+test("a product URL with a colour chosen sends one image preload", async ({ page, request }) => {
+  const path = "/linen-wrap-dress?color=4";
+  // Warms the path (a product generated on its first request), as readStaticShell's `warm` does.
+  expect((await request.get(path)).status()).toBe(200);
+  // The whole document, as served: the prelude and the render resumed for the request.
+  await page.goto(path);
+  const preloads = page.locator('link[rel="preload"][as="image"]');
+  await expect(preloads).toHaveCount(1);
+  await expect(preloads).toHaveAttribute("fetchpriority", "high");
+  const lead = page.locator('[data-slot="gallery-image"] img[src*="black-front"]');
+  await expect(lead).toHaveCount(1);
+  await expect(lead).toHaveAttribute("loading", "eager");
+  await expect(lead).not.toHaveAttribute("fetchpriority", "high");
+  expect(
+    (await preloads.getAttribute("imagesrcset")) ?? (await preloads.getAttribute("href")),
+  ).not.toMatch(/black-front/);
+
+  // The shell's gallery has nothing chosen: its first image is the one preloaded.
+  await loadStaticShell(page, request, path);
+  await expectPreloaded(
+    page,
+    page.locator('[data-slot="product-gallery"] [data-slot="gallery-image"] img'),
+  );
+});
+
 test("a category page's static shell holds its header, filters and page 1 of the grid", async ({
   page,
   request,
