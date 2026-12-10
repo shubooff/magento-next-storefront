@@ -1,5 +1,6 @@
 import { unstable_rethrow } from "next/navigation";
 
+import { CustomOptionsForm } from "@/components/product/custom-options-form";
 import { PurchaseOptionsForm } from "@/components/product/purchase-options-form";
 import { getProductPrices } from "@/lib/catalog/server";
 import type { BundleOptions, DownloadableOptions, GroupedOptions } from "@/lib/catalog/types";
@@ -27,6 +28,17 @@ export async function PricedOptions({
       prices={priced?.prices ?? null}
       money={priced?.money ?? null}
     />
+  );
+}
+
+/**
+ * A product's custom options with the prices Magento lists for them (D-150), from the price entry
+ * like a bundle's: a failed price read shows them without.
+ */
+export async function PricedCustomOptions({ store, sku }: { store: StoreContext; sku: string }) {
+  const priced = await listedPrices(store, sku);
+  return (
+    <CustomOptionsForm prices={priced?.prices.options ?? null} money={priced?.money ?? null} />
   );
 }
 

@@ -106,6 +106,11 @@ export type AddedProduct = {
   readonly urlKey: string;
   readonly image: { readonly url: string; readonly label: string } | null;
   readonly options: readonly CartLineOption[];
+  /**
+   * The product has custom options (D-150), filled in or not: its lines are not told apart by SKU
+   * and variant alone, so an add never raises an existing line before Magento answers.
+   */
+  readonly customOptions?: true;
 };
 
 /** A bundle selection as the buy box adds it: a quantity only where the shopper sets one. */
@@ -124,6 +129,18 @@ export type BuyInput =
       readonly kind: "grouped";
       readonly children: readonly { readonly sku: string; readonly quantity: number }[];
     };
+
+/**
+ * A product's own options (Magento's custom options) as an add carries them (D-150): the chosen
+ * values' UIDs, and the typed values by their option's UID.
+ */
+export type CustomOptionsInput = {
+  readonly selected: readonly string[];
+  readonly entered: readonly { readonly uid: string; readonly value: string }[];
+};
+
+/** The longest typed custom option value the action takes (Magento checks the option's own limit). */
+export const MAX_ENTERED_LENGTH = 2000;
 
 /** What the buy box adds, and what the line shows until Magento answers. */
 export type BuyItem = {

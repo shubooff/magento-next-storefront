@@ -5,7 +5,7 @@
   "variables": {
     "urlKey": "leather-tote"
   },
-  "documentHash": "08899cc9e214e9bf",
+  "documentHash": "5a02adb662aa38b4",
   "response": {
     "data": {
       "products": {
@@ -229,7 +229,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "options": null
           },
           {
             "__typename": "SimpleProduct",
@@ -348,7 +349,20 @@
                   "value": "Wipe clean. Use a leather conditioner."
                 }
               ]
-            }
+            },
+            "options": [
+              {
+                "__typename": "CustomizableFieldOption",
+                "uid": "Y3VzdG9tLW9wdGlvbi80",
+                "title": "Monogram",
+                "required": false,
+                "sort_order": 1,
+                "value": {
+                  "uid": "Y3VzdG9tLW9wdGlvbi80",
+                  "max_characters": 3
+                }
+              }
+            ]
           }
         ]
       }

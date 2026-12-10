@@ -97,8 +97,9 @@ function VariantGallery({
 
 /**
  * The main image and the thumbnails. `preloadFirst` makes the first the page's preloaded image. A
- * chosen variant's image is loaded eagerly but without high priority, which would make React
- * preload it too when the selection is rendered on the server: the page keeps exactly one preload.
+ * chosen variant's image is loaded eagerly but without high priority and inside a `<picture>`, so
+ * React does not preload it when the selection is rendered on the server: the page keeps exactly
+ * one preload.
  * `pending`: the boundary's fallback until the gallery's chunk arrives, the same boxes with no
  * image in them (D-113), so its srcsets are not sent twice.
  * `morph`: the main image's view transition name. Only when this view renders for the card's
@@ -148,16 +149,21 @@ export function GalleryView({
   const main = (
     <span data-slot="gallery-image" className={SLOT}>
       {!pending && (
-        <Image
-          src={image.url}
-          alt={image.label}
-          fill
-          sizes={IMAGE_SIZES.gallery}
-          preload={preloadFirst && current === 0}
-          loading={!preloadFirst && current === 0 ? "eager" : undefined}
-          fetchPriority={preloadFirst && current === 0 ? "high" : undefined}
-          className="object-cover"
-        />
+        // React's server renderer adds a preload hint for every eager <img> outside a <picture>:
+        // a chosen variant's image, rendered for the request, would be a second preload (spec 03
+        // section 1, #444, D-149). The preloaded image keeps the one its own preload() sends.
+        <picture>
+          <Image
+            src={image.url}
+            alt={image.label}
+            fill
+            sizes={IMAGE_SIZES.gallery}
+            preload={preloadFirst && current === 0}
+            loading={!preloadFirst && current === 0 ? "eager" : undefined}
+            fetchPriority={preloadFirst && current === 0 ? "high" : undefined}
+            className="object-cover"
+          />
+        </picture>
       )}
     </span>
   );

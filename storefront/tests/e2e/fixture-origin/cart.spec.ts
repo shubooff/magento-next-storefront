@@ -13,7 +13,15 @@ import { fixtures, recording } from "../support/magento";
 // the board carts are put back first, since the drawer's tests add to them.
 
 test.beforeAll(async () => {
-  if (recording()) await fixtures.resetCarts();
+  if (recording()) {
+    // Its own carts only: the type specs beside it add to theirs.
+    await fixtures.resetCarts([
+      "e2e-board-cart",
+      "e2e-board-cart-nocoupon",
+      "e2e-board-updating",
+      "e2e-board-drawer",
+    ]);
+  }
 });
 
 const drawer = (page: Page) => page.locator('[data-slot="cart-drawer"]');

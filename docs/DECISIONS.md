@@ -2006,6 +2006,37 @@ Rejected:
 
 Known limits: the rule is kept by the card alone. Any other component that renders an eager, not preloaded image on the server has to do the same. One does today: the product gallery's main image when a variant is chosen in the URL (`preloadFirst={false}`), which probably adds a second preload on such a URL. It is #444, left for after P5-8, whose area it is. The static-shell tests count every image preload on the URLs they load, which carry no selection.
 
+## D-150 · 2026-12-10 · Accepted · Claude (owner may override)
+
+**A product's custom options are offered on the product page and sent with `addToCart` for the text field, text area, date, drop-down, radio, checkbox and multiple-select types; the file, date-and-time and time types are not offered. An optional option of those types is left out; a required one makes the product "not available online". The form is part of the buy box's choice, like the bundle form, with D-121's field parts but no form library, and the browser's check is a convenience: Magento's own check decides.**
+
+Magento 2.4.9 takes a product's custom options in `addProductsToCart` through `CustomizableOptionDataProvider` (module Quote): a value's uid (`custom-option/<option>/<value>`) in `selected_options` for the four choice types, the option's uid (`custom-option/<option>`) with the text in `entered_options` for the typed ones; spec 05 section 4.4 has the table. Checked against local Magento with `Shubo_E2eFixtures`' `E2E-CUSTOM` (one option of each offered type): all seven together add one line whose row total is Magento's sum; a required option missing or blank is refused and adds no line; a text over its limit and a value of another option are refused.
+
+- **File:** `addProductsToCart` has no way to upload a file; Magento's file option reads an upload from the request (`Option\Type\File` with the HTTP request's files). The storefront would need its own upload route into Magento's quote, for a type few shops use. Not offered.
+- **Date and time, time:** Magento's GraphQL date type (`CatalogGraphQl\Model\Product\Option\DateType`) takes only `Y-m-d H:i:s` and rewrites it into the date parts with a 24-hour hour and a `day_part`; under the default 12-hour time format (`catalog/custom_options/time_format`), `Option\Type\Date::prepareForCart` adds 12 hours again for a PM time, so 15:30 would be stored as the next day's 03:30 (read in the code, not run). A date alone has no time to misread: sent as `YYYY-MM-DD 00:00:00`, it is stored and shown on the line as Magento formats it ("Dec 24, 2026"). Not offered until the time can be sent right.
+- **Not available online** for a required option of those types: the product could never be added, so its page says so rather than showing a form that fails; an optional one is simply not shown.
+- **No form library:** the options are part of what Add to cart sends, as a bundle's selections are, not a form of their own sent to an action; React Hook Form would add about 14 KB to the product route, which had 16.7 KB of its 280 KB budget left after P5-8. The fields use D-121's parts (`Field`, `FieldLabel`, `aria-invalid`, `FieldError` with a catalogue message) and the first refused field takes the focus.
+- **The cart line** shows Magento's `customizable_options` after the type's own options (a configurable's values, a bundle's selections): a typed option's text, a choice's value labels.
+
+Known limit: two values sent for a drop-down or radio option (only a client that bypasses the form can) get Magento's own PHP message ("Cannot access offset of type array…") in place of a sentence of ours, and add nothing. The action passes Magento's refusal through as it does for every other type.
+
+Rejected:
+- **Dropping custom options from spec 05**: shops use them for engraving, gift notes and wrapping, and Magento already checks and prices them.
+- **Sending the date as `Y-m-d` alone**: Magento's GraphQL refuses it ("Please use 'Y-m-d H:i:s' format").
+
+## D-151 · 2026-12-10 · Accepted · Claude (owner may override)
+
+**`pnpm fixtures:record` first has local Magento mark its catalogue-rule index invalid, as the nightly `catalogrule_apply_all` job does, through the control route `POST /rest/V1/shubo-e2e/catalog-rule-prices` of `Shubo_E2eFixtures`, and waits (`GET` on the same route, up to 5 minutes) until Magento's every-minute cron job `indexer_reindex_all_invalid` has rebuilt it and every indexer that depends on it (`catalog_product_price`, then `catalogsearch_fulltext`, found from Magento's indexer configuration); it stops if that fails. The stack's cron schedule is left as it is.**
+
+Magento writes a catalogue rule's prices for yesterday, today and tomorrow only when the nightly job (01:00 in the store's time zone) marks the rule index invalid and the every-minute job rebuilds it and cleans the caches of what it indexed. A local stack stopped at that hour misses the job (local `cron_schedule` showed it `missed` on 2026-12-10), and two days later a product shows no rule price; a recording made then loses it (#446). Staging's cron runs every minute and its index held the current dates when checked, read-only, on 2026-12-10.
+
+The rebuild is left to cron rather than run in the request: tried first, a rebuild of `catalogrule_rule`, `catalogrule_product` and `catalog_product_price` inside the web API request left 22 rule prices a day where cron and the CLI write 204, because CatalogRuleConfigurable's `ConfigurableProductHandler`, which adds a configurable product's children to a rule's matches, is a plugin of the `crontab` and `adminhtml` areas only; the recordings then lost every configurable child's rule price. Checked after the change on local Magento: with today's and tomorrow's rule prices deleted, the route and cron's rebuild (53 seconds) wrote all 204 rows of each day again.
+
+Rejected:
+- **Rebuilding the indexes in the request**: loses the configurable children's rule prices, as above.
+- **Making cron run a missed rule job** (Magento's `missed` status or a shorter schedule for `catalogrule_apply_all`): it changes a core job's schedule for every environment, still leaves a stack that was off all night wrong until it runs, and does nothing for a recording started right after the stack starts.
+- **A step in `cli/setup`**: a recording is often made days after the last setup.
+
 ## D-155 · 2026-12-10 · Accepted · Claude (#414; owner may override the two `sizes` cases)
 
 **The Hero's image box takes its column's width (`w-full`): from md it still stretches to the height of its words, and its frame's ratio is only its least height. Block images keep the `sizes` of their column in the block's own frame, and under the Hero's stretch, although a wide image is drawn wider there; both cases of #414 were measured and are left as they are, so no stored page's LCP image gets heavier.** Amends D-137's Hero frame and known limits; spec 04 section 4.4.

@@ -5,7 +5,7 @@
   "variables": {
     "urlKey": "cotton-ankle-socks"
   },
-  "documentHash": "08899cc9e214e9bf",
+  "documentHash": "5a02adb662aa38b4",
   "response": {
     "data": {
       "products": {
@@ -229,7 +229,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "options": null
           },
           {
             "__typename": "GroupedProduct",
@@ -458,7 +459,8 @@
                   "value": "Machine wash at 30 °C. Tumble dry low."
                 }
               ]
-            }
+            },
+            "options": null
           }
         ]
       }

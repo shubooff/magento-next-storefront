@@ -1,10 +1,13 @@
 import { InfoIcon } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { Link } from "@/components/ui/link";
 
 import { BuyBoxView } from "@/components/product/buy-box-view";
+import { CustomOptionsProvider } from "@/components/product/custom-options-context";
+import { CustomOptionsForm } from "@/components/product/custom-options-form";
 import { OptionPicker } from "@/components/product/option-picker";
-import { PricedOptions } from "@/components/product/priced-options";
+import { PricedCustomOptions, PricedOptions } from "@/components/product/priced-options";
 import {
   ChoiceStockBox,
   ProductStockBox,
@@ -36,7 +39,8 @@ type ChoiceOptions = BundleOptions | GroupedOptions | DownloadableOptions;
  * The buy box below the price, by type (spec 03, sections 4 and 4.1): a simple or virtual
  * product's buy box; a configurable product's option picker above its buy box; a bundle, grouped
  * or downloadable product's option form above its buy box; otherwise the "not available online"
- * state instead of a form that could not work. The buy box's state comes from the stock hole;
+ * state instead of a form that could not work. A product's custom options (D-150) go right above
+ * the buy box, whatever its type. The buy box's state comes from the stock hole;
  * until it resolves, the shell shows the neutral, disabled buy box.
  */
 export function ProductPurchase({
@@ -50,16 +54,51 @@ export function ProductPurchase({
   locale: string;
   t: Translate;
 }) {
+  // A required custom option of a type the storefront does not take (D-150).
+  if (product.unsupportedOption) return <NotAvailableOnline t={t} />;
+  if (product.customOptions.length === 0) {
+    return <TypePurchase store={store} product={product} locale={locale} t={t} custom={null} />;
+  }
+  // The custom options' state spans their form and the buy box: Add to cart reads it (D-150).
+  const custom = (
+    <Hole fallback={<CustomOptionsForm prices={null} money={null} />}>
+      <PricedCustomOptions store={store} sku={product.sku} />
+    </Hole>
+  );
+  return (
+    <CustomOptionsProvider options={product.customOptions}>
+      <TypePurchase store={store} product={product} locale={locale} t={t} custom={custom} />
+    </CustomOptionsProvider>
+  );
+}
+
+/** The purchase by type, with the custom options' form (`custom`) right above the buy box. */
+function TypePurchase({
+  store,
+  product,
+  locale,
+  t,
+  custom,
+}: {
+  store: StoreContext;
+  product: Product;
+  locale: string;
+  t: Translate;
+  custom: ReactNode;
+}) {
   if (product.type === "simple" || product.type === "virtual") {
     return (
-      <Hole fallback={<BuyBoxView stock={null} locale={locale} t={t} />}>
-        <ProductStockBox
-          store={store}
-          sku={product.sku}
-          locale={locale}
-          item={simpleItem(product)}
-        />
-      </Hole>
+      <>
+        {custom}
+        <Hole fallback={<BuyBoxView stock={null} locale={locale} t={t} />}>
+          <ProductStockBox
+            store={store}
+            sku={product.sku}
+            locale={locale}
+            item={simpleItem(product)}
+          />
+        </Hole>
+      </>
     );
   }
   const options = product.options;
@@ -71,6 +110,7 @@ export function ProductPurchase({
     return (
       <>
         <OptionPicker />
+        {custom}
         <Hole fallback={<VariantBuyBox variants={null} reserveNote={reserveNote} />}>
           <VariantStockBox
             store={store}
@@ -93,6 +133,7 @@ export function ProductPurchase({
         <Hole fallback={<PurchaseOptionsForm options={options} prices={null} money={null} />}>
           <PricedOptions store={store} sku={product.sku} options={options} />
         </Hole>
+        {custom}
         <Hole
           fallback={
             <PurchaseBuyBox options={options} stock={null} product={cartProduct(product)} />

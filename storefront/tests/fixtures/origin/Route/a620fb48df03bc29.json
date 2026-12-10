@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "e2e-custom-file"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "SimpleProduct",
+        "type": "PRODUCT",
+        "relative_url": "e2e-custom-file",
+        "redirect_code": 0,
+        "uid": "OTkx",
+        "sku": "E2E-CUSTOM-FILE",
+        "url_key": "e2e-custom-file"
+      }
+    }
+  }
+}

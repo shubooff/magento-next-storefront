@@ -143,4 +143,16 @@ accepts only the fixtures' own SKUs.
             <resource ref="anonymous"/>
         </resources>
     </route>
+    <route url="/V1/shubo-e2e/catalog-rule-prices" method="POST">
+        <service class="Shubo\E2eFixtures\Api\ControlInterface" method="refreshCatalogRulePrices"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/shubo-e2e/catalog-rule-prices" method="GET">
+        <service class="Shubo\E2eFixtures\Api\ControlInterface" method="catalogRulePricesStatus"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
 </routes>

@@ -1,0 +1,171 @@
+{
+  "operationName": "Product",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "urlKey": "e2e-custom"
+  },
+  "documentHash": "5a02adb662aa38b4",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "SimpleProduct",
+            "uid": "OTkw",
+            "sku": "E2E-CUSTOM",
+            "name": "E2E Custom options",
+            "url_key": "e2e-custom",
+            "image": {
+              "url": "http://api.shop.test:8180/static/version1795816955/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/image.jpg",
+              "label": "E2E Custom options"
+            },
+            "media_gallery": [],
+            "description": {
+              "html": "<p>E2E Custom options is browser-test data (Shubo_E2eFixtures).</p>"
+            },
+            "short_description": {
+              "html": "E2E Custom options is browser-test data."
+            },
+            "meta_title": null,
+            "meta_description": null,
+            "stock_status": "IN_STOCK",
+            "content_block": null,
+            "categories": [],
+            "custom_attributesV2": {
+              "items": [
+                {
+                  "code": "color",
+                  "selected_options": [
+                    {
+                      "label": "Black"
+                    }
+                  ]
+                },
+                {
+                  "code": "size",
+                  "selected_options": [
+                    {
+                      "label": "One size"
+                    }
+                  ]
+                }
+              ]
+            },
+            "options": [
+              {
+                "__typename": "CustomizableFieldOption",
+                "uid": "Y3VzdG9tLW9wdGlvbi82",
+                "title": "Monogram",
+                "required": true,
+                "sort_order": 1,
+                "value": {
+                  "uid": "Y3VzdG9tLW9wdGlvbi82",
+                  "max_characters": 3
+                }
+              },
+              {
+                "__typename": "CustomizableAreaOption",
+                "uid": "Y3VzdG9tLW9wdGlvbi83",
+                "title": "Gift note",
+                "required": false,
+                "sort_order": 2,
+                "value": {
+                  "uid": "Y3VzdG9tLW9wdGlvbi83",
+                  "max_characters": 120
+                }
+              },
+              {
+                "__typename": "CustomizableDropDownOption",
+                "uid": "Y3VzdG9tLW9wdGlvbi84",
+                "title": "Gift wrap",
+                "required": false,
+                "sort_order": 3,
+                "choices": [
+                  {
+                    "uid": "Y3VzdG9tLW9wdGlvbi84Lzc=",
+                    "title": "Paper",
+                    "sort_order": 1
+                  },
+                  {
+                    "uid": "Y3VzdG9tLW9wdGlvbi84Lzg=",
+                    "title": "Linen pouch",
+                    "sort_order": 2
+                  }
+                ]
+              },
+              {
+                "__typename": "CustomizableRadioOption",
+                "uid": "Y3VzdG9tLW9wdGlvbi85",
+                "title": "Lining",
+                "required": false,
+                "sort_order": 4,
+                "choices": [
+                  {
+                    "uid": "Y3VzdG9tLW9wdGlvbi85Lzk=",
+                    "title": "Cotton",
+                    "sort_order": 1
+                  },
+                  {
+                    "uid": "Y3VzdG9tLW9wdGlvbi85LzEw",
+                    "title": "Silk",
+                    "sort_order": 2
+                  }
+                ]
+              },
+              {
+                "__typename": "CustomizableCheckboxOption",
+                "uid": "Y3VzdG9tLW9wdGlvbi8xMA==",
+                "title": "Extras",
+                "required": false,
+                "sort_order": 5,
+                "choices": [
+                  {
+                    "uid": "Y3VzdG9tLW9wdGlvbi8xMC8xMQ==",
+                    "title": "Spare strap",
+                    "sort_order": 1
+                  },
+                  {
+                    "uid": "Y3VzdG9tLW9wdGlvbi8xMC8xMg==",
+                    "title": "Dust bag",
+                    "sort_order": 2
+                  }
+                ]
+              },
+              {
+                "__typename": "CustomizableMultipleOption",
+                "uid": "Y3VzdG9tLW9wdGlvbi8xMQ==",
+                "title": "Charms",
+                "required": false,
+                "sort_order": 6,
+                "choices": [
+                  {
+                    "uid": "Y3VzdG9tLW9wdGlvbi8xMS8xMw==",
+                    "title": "Star",
+                    "sort_order": 1
+                  },
+                  {
+                    "uid": "Y3VzdG9tLW9wdGlvbi8xMS8xNA==",
+                    "title": "Moon",
+                    "sort_order": 2
+                  }
+                ]
+              },
+              {
+                "__typename": "CustomizableDateOption",
+                "uid": "Y3VzdG9tLW9wdGlvbi8xMg==",
+                "title": "Delivery date",
+                "required": false,
+                "sort_order": 7,
+                "value": {
+                  "uid": "Y3VzdG9tLW9wdGlvbi8xMg==",
+                  "type": "DATE"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -24,6 +24,7 @@
 //   operation. One that cannot be refreshed is kept and listed. --prune removes those shown to be
 //   stale (operation not sent, or Magento answers with errors), never one an outage kept from being
 //   refreshed, and only after a passing run of the whole suite (no arguments besides --workers).
+//   Before anything is built or recorded, local Magento rebuilds its catalogue-rule prices (#446).
 //
 // The test pages in tests/e2e/pages/ are copied into app/[store]/(shop)/(e2e-fixture)/e2e/, and those
 // in tests/e2e/editor-pages/ (editor code: Puck and the editor's fields, P3-7) into
@@ -216,11 +217,51 @@ function run(command, args, env = {}) {
   });
 }
 
-// The process environment wins over .env.local, as it does for Next.js.
+// The process environment wins over .env.local, as it does for Next.js; then (local only)
+// magento/.env, which cli/setup fills, as tests/e2e/support/env.ts reads it. Never printed.
 function localEnv(name) {
   if (process.env[name]) return process.env[name];
-  const file = path.join(APP, ".env.local");
-  return existsSync(file) ? parseEnv(readFileSync(file, "utf8"))[name] || "" : "";
+  for (const file of [path.join(APP, ".env.local"), path.join(APP, "../magento/.env")]) {
+    const value = existsSync(file) ? parseEnv(readFileSync(file, "utf8"))[name] : "";
+    if (value) return value;
+  }
+  return "";
+}
+
+// #446, D-151: Magento's catalogue rules reach the price index only when the nightly
+// `catalogrule_apply_all` job marks the rule index invalid and the every-minute cron job
+// `indexer_reindex_all_invalid` rebuilds it; a stack that was down at that hour keeps yesterday's
+// rule prices, or none, and recording would write a product without its rule price. So local Magento
+// marks the index invalid as the nightly job does, which invalidates the price and search indexes
+// after it, and this waits until its cron has rebuilt all of them (a
+// rebuild in the web request would lose the configurable children's rule prices).
+async function refreshCatalogRulePrices() {
+  const origin = localEnv("MAGENTO_ORIGIN").replace(/\/$/, "");
+  const token = localEnv("E2E_CONTROL_TOKEN");
+  if (!origin || !token) {
+    throw new Error(
+      "--record needs MAGENTO_ORIGIN and E2E_CONTROL_TOKEN (environment, .env.local or magento/.env)",
+    );
+  }
+  const url = `${origin}/rest/V1/shubo-e2e/catalog-rule-prices`;
+  const headers = { "X-Origin-Secret": localEnv("ORIGIN_SECRET"), "X-E2E-Token": token };
+  const send = async (method) => {
+    const response = await fetch(url, { method, headers, signal: AbortSignal.timeout(30_000) });
+    if (!response.ok) throw new Error(`${method} catalog-rule-prices: ${response.status}`);
+    return response.json();
+  };
+  await send("POST");
+  console.log("recording: waiting for Magento's cron to rebuild the catalogue-rule prices (#446)");
+  const deadline = Date.now() + 5 * 60_000;
+  while ((await send("GET")) !== "valid") {
+    if (Date.now() > deadline) {
+      throw new Error(
+        "the catalogue-rule index was not rebuilt within 5 minutes; is local Magento's `cron` service running?",
+      );
+    }
+    await new Promise((resolve) => setTimeout(resolve, 5_000));
+  }
+  console.log("recording: catalogue-rule prices rebuilt");
 }
 
 async function startFixtureServer(listenPort) {
@@ -340,6 +381,7 @@ try {
   const buildEnv = { NEXT_DIST_DIR: DIST_DIR, EXPOSE_TESTING_API: "1" };
   const testEnv = { E2E_ORIGIN: origin };
   const kept = reuse && origin === "fixtures" ? readStamp() : null;
+  if (record) await refreshCatalogRulePrices();
   if (origin === "fixtures") {
     // The kept build's port first, so its baked MAGENTO_GRAPHQL_URL still points at the origin.
     const preferred = ENV_FIXTURE_PORT ?? kept?.fixturePort ?? 0;

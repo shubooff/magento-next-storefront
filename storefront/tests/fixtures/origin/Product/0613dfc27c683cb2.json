@@ -5,7 +5,7 @@
   "variables": {
     "urlKey": "merino-hiking-socks"
   },
-  "documentHash": "08899cc9e214e9bf",
+  "documentHash": "5a02adb662aa38b4",
   "response": {
     "data": {
       "products": {
@@ -229,7 +229,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "options": null
           },
           {
             "__typename": "BundleProduct",
@@ -370,7 +371,8 @@
                   }
                 ]
               }
-            ]
+            ],
+            "options": null
           },
           {
             "__typename": "GroupedProduct",
@@ -599,7 +601,8 @@
                   "value": "Machine wash at 30 °C on a wool cycle. Dry flat."
                 }
               ]
-            }
+            },
+            "options": null
           }
         ]
       }

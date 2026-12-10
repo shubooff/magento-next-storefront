@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 
 import { en } from "@/messages/en";
 
+import { hydrated } from "../support/hydration";
 import { fixtures } from "../support/magento";
 
 // Each product type added to the cart from its own form (P5-8, #58; D-144), against local Magento:
@@ -31,6 +32,7 @@ const stepper = (page: Page, name: string) =>
  * input, whose own change the control does not see, so the click lands on the label's text.
  */
 async function choose(page: Page, label: string) {
+  await hydrated(form(page).getByLabel(label, { exact: true }));
   await form(page).getByText(label, { exact: true }).click();
   await expect(form(page).getByLabel(label, { exact: true })).toBeChecked();
 }

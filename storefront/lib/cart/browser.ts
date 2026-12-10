@@ -118,7 +118,7 @@ function addedLineOf(
   product: AddedProduct,
 ): string | null {
   if (!after) return null;
-  if (raisesLine(input)) {
+  if (raisesLine(input, product)) {
     return after.lines.find((line) => sameChoice(line, product))?.uid ?? null;
   }
   if (!before) {
@@ -317,7 +317,7 @@ export function createCartStore(messages: CartMessages, onExpired: () => void = 
       // pending line.
       if (snapshot.adding !== null) return;
       const before = snapshot.cart;
-      const existing = raisesLine(input)
+      const existing = raisesLine(input, product)
         ? before?.lines.find((line) => sameChoice(line, product))
         : undefined;
       set({

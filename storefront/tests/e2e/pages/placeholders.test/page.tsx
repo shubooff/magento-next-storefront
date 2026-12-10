@@ -19,10 +19,12 @@ import { ListingTotal, ListingTotalPlaceholder } from "@/components/listing/list
 import { ProductGridView } from "@/components/listing/product-grid";
 import { BuyBoxView } from "@/components/product/buy-box-view";
 import { OptionPicker, OptionPickerView } from "@/components/product/option-picker";
-import { PricedOptions } from "@/components/product/priced-options";
+import { PricedCustomOptions, PricedOptions } from "@/components/product/priced-options";
 import { GalleryView } from "@/components/product/product-gallery";
 import { priceDisplay, ProductPrice } from "@/components/product/product-price";
 import { ProductPriceView } from "@/components/product/product-price-view";
+import { CustomOptionsProvider } from "@/components/product/custom-options-context";
+import { CustomOptionsForm } from "@/components/product/custom-options-form";
 import { cartProduct, initialChoice } from "@/components/product/product-purchase";
 import { ProductSelectionProvider } from "@/components/product/product-selection";
 import { ChoiceStockBox, VariantStockBox } from "@/components/product/product-stock";
@@ -378,10 +380,11 @@ async function RecordedPairs({
   locale: string;
   t: Translate;
 }) {
-  const [simple, configurable, bundle, navigation, money] = await Promise.all([
+  const [simple, configurable, bundle, custom, navigation, money] = await Promise.all([
     getProduct(store, "e2e-simple"),
     getProduct(store, "e2e-config"),
     getProduct(store, "e2e-bundle"),
+    getProduct(store, "e2e-custom"),
     getNavigation(store),
     getStoreConfig(store),
   ]);
@@ -499,6 +502,31 @@ async function RecordedPairs({
                   <PurchaseBuyBox options={choices} stock={null} product={cartProduct(bundle)} />
                 </PurchaseChoiceProvider>
               </ProductSelectionProvider>
+            </div>
+          }
+        />
+      )}
+      {custom.customOptions.length > 0 && (
+        <Pair
+          name="custom-options"
+          fallbacks={["CustomOptionsForm"]}
+          // The listed prices are leaves beside a label or a value, on the same line, unknown until
+          // the price entry is read.
+          loose={["option-price", "field-label", "option-value"]}
+          content={
+            <div className="flex max-w-[440px] flex-col gap-5">
+              <CustomOptionsProvider options={custom.customOptions}>
+                <Suspense>
+                  <PricedCustomOptions store={store} sku={custom.sku} />
+                </Suspense>
+              </CustomOptionsProvider>
+            </div>
+          }
+          placeholder={
+            <div className="flex max-w-[440px] flex-col gap-5">
+              <CustomOptionsProvider options={custom.customOptions}>
+                <CustomOptionsForm prices={null} money={null} />
+              </CustomOptionsProvider>
             </div>
           }
         />

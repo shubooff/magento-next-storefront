@@ -49,6 +49,8 @@ const product: Product = {
   ],
   attributes: [],
   options: null,
+  customOptions: [],
+  unsupportedOption: false,
   contentBlock: null,
 };
 

@@ -1,6 +1,6 @@
 # 05 — Session, cart and customer account
 
-Decisions: D-007, D-048, D-087, D-111, D-116, D-128, D-132, D-135, D-136, D-138, D-139, D-144, D-146. Research: `research/06-cart-checkout-auth.md` (operations, known Magento bugs, the edge-case checklist in its section 9), `research/10-integration-gaps.md` (G2, G5), `research/11-vercel-shop.md` (section 9), `research/14-magento-headless-modules.md` (sections 3.2, 3.3).
+Decisions: D-007, D-048, D-087, D-111, D-116, D-128, D-132, D-135, D-136, D-138, D-139, D-144, D-146, D-150, D-151. Research: `research/06-cart-checkout-auth.md` (operations, known Magento bugs, the edge-case checklist in its section 9), `research/10-integration-gaps.md` (G2, G5), `research/11-vercel-shop.md` (section 9), `research/14-magento-headless-modules.md` (sections 3.2, 3.3).
 
 ## 1. Principles
 
@@ -97,7 +97,7 @@ Magento's quote-cleanup cron removes abandoned guest carts; the storefront never
 
 ### 4.4 Product input
 
-`addToCart` takes one strict input per product type (`addToCartSchema` in `lib/cart/input.ts`, D-144), and one function, `toCartItems`, turns it into Magento's `CartItemInput`s, with a test per type. P5-10's wishlist reuses both.
+`addToCart` takes one strict input per product type (`addToCartSchema` in `lib/cart/input.ts`, D-144), and one function, `toCartItems`, turns it into Magento's `CartItemInput`s, with a test per type. P5-7's wishlist reuses both.
 
 | Kind | Input | `CartItemInput`s |
 |---|---|---|
@@ -107,7 +107,17 @@ Magento's quote-cleanup cron removes abandoned guest carts; the storefront never
 | `grouped` | 1 to 50 children, each a SKU and a quantity above zero | one per child: its SKU and quantity (Magento has no grouped buy request in `addProductsToCart`) |
 | `downloadable` | the SKU, up to 50 link uids, quantity | one: the SKU with the links in `selected_options` (none when links are not bought separately) |
 
-Custom options (`entered_options` for a product's own options) are not built. Magento decides whether a uid belongs to the product; its refusal shows on the form.
+**Custom options (P5-10, D-150).** Every kind but `grouped` takes an optional `custom`: the uids of the values chosen and the text entered for the product's own options (at most 50 of each, a text of 1 to 2,000 characters). `toCartItems` adds them to the one `CartItemInput`, after the type's own uids. Which list an option goes in, read in Magento 2.4.9's `CustomizableOptionDataProvider` (module Quote) and the options' resolvers (module CatalogGraphQl), and checked against local Magento with `E2E-CUSTOM`:
+
+| Option type | Goes in | uid |
+|---|---|---|
+| Drop-down, radio buttons, checkbox, multiple select | `selected_options`, one uid per chosen value | the value's, base64 of `custom-option/<option id>/<value id>` |
+| Text field, text area | `entered_options`: the uid and the text | the option's, base64 of `custom-option/<option id>` |
+| Date | `entered_options`: the uid and `YYYY-MM-DD 00:00:00` (Magento's GraphQL date type takes only `Y-m-d H:i:s`; a bare date is refused) | the option's |
+| Date and time, time | not offered (D-150): Magento reads a 24-hour time as AM/PM under its default 12-hour time format, so an afternoon time would be stored wrong | |
+| File | not offered (D-150): `addProductsToCart` cannot upload a file | |
+
+Magento groups the values by option and checks them: a required option missing or blank is refused ("The product's required option(s) weren't entered…") and adds no line, as is a text longer than its limit or a value of another option; Magento decides whether a uid belongs to the product, and its refusal shows on the form. One gap: two values sent for a single-choice option (only a client bypassing the form can) get Magento's own PHP message, not a sentence of ours. A product with a required option the storefront does not offer is not sold online (spec 03 section 4). The cart line shows Magento's `customizable_options` after the type's own options: a typed option's text, a choice's value labels, a date as Magento formats it.
 
 ## 5. Account
 
@@ -152,6 +162,7 @@ Browser tests against a seeded local Magento:
 9. A cart action called with an extra, foreign cart ID in its payload is rejected by the strict schema, and no action accepts a cart ID at all: every action operates only on the cookie's cart.
 10. Every link in the account and newsletter e-mails opens a working storefront page (order and shipment e-mails are checked in Phase 6).
 11. The contact form sends the visitor's message, and Magento's e-mail with it reaches the shop's contact address; the action refuses input its strict schema does not take, with the form's checks bypassed, and a request the bot check refuses (section 7).
+12. A product with a required custom option (`E2E-CUSTOM`) is added with its options, which the cart line shows; with the browser's checks bypassed, the action sent without the required option adds nothing (section 4.4).
 
 ## 7. Contact form
 

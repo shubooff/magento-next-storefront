@@ -11,6 +11,8 @@ import type {
   CategoryLink,
   ConfigurableOption,
   ConfigurableOptions,
+  CustomOption,
+  CustomOptionInput,
   DownloadableOptions,
   GroupedChild,
   GroupedOptions,
@@ -580,6 +582,133 @@ export function toLinkPrices(
     link && link.price != null
       ? [{ uid: link.uid, kind: "amount" as const, value: link.price }]
       : [],
+  );
+}
+
+type MagentoCustomOption = {
+  readonly __typename?: string;
+  readonly uid: string;
+  readonly title: string | null;
+  readonly required: boolean | null;
+  readonly sort_order: number | null;
+  readonly value?: {
+    readonly uid: string;
+    readonly max_characters?: number | null;
+    readonly type?: string | null;
+  } | null;
+  readonly choices?: ReadonlyArray<{
+    readonly uid: string;
+    readonly title: string | null;
+    readonly sort_order: number | null;
+  } | null> | null;
+} | null;
+
+const CHOICE_INPUTS: Readonly<Record<string, CustomOptionInput>> = {
+  CustomizableDropDownOption: "select",
+  CustomizableRadioOption: "radio",
+  CustomizableCheckboxOption: "checkbox",
+  CustomizableMultipleOption: "multi",
+};
+
+/**
+ * A product's custom options as the storefront takes them (D-150), in Magento's sort order: a text
+ * field, a text area, a date without a time, and the four kinds of choice. Any other (a file, a
+ * date with a time, a time) is left out, and `unsupportedOption` says whether one of those is
+ * required, which makes the product one the storefront cannot sell. A choice without a value, a
+ * typed option without a uid and an option without a title are left out the same way.
+ */
+export function toCustomOptions(options: ReadonlyArray<MagentoCustomOption> | null | undefined): {
+  customOptions: CustomOption[];
+  unsupportedOption: boolean;
+} {
+  const bySortOrder = <T extends { readonly sort_order: number | null }>(a: T, b: T) =>
+    (a.sort_order ?? 0) - (b.sort_order ?? 0);
+  const customOptions: CustomOption[] = [];
+  let unsupportedOption = false;
+  for (const option of (options ?? []).flatMap((o) => (o ? [o] : [])).sort(bySortOrder)) {
+    const title = option.title?.trim() ?? "";
+    const required = option.required === true;
+    const input = customInput(option);
+    if (!input) {
+      unsupportedOption ||= required;
+      continue;
+    }
+    // An option the form could not show or send: if it is required, Magento refuses every add.
+    if (!title) {
+      unsupportedOption ||= required;
+      continue;
+    }
+    if (input === "field" || input === "area" || input === "date") {
+      if (!option.value?.uid) {
+        unsupportedOption ||= required;
+        continue;
+      }
+      customOptions.push({
+        uid: option.value.uid,
+        title,
+        required,
+        input,
+        maxCharacters: input === "date" ? 0 : Math.max(0, option.value.max_characters ?? 0),
+        values: [],
+      });
+      continue;
+    }
+    const values = (option.choices ?? [])
+      .flatMap((value) => (value?.uid && value.title?.trim() ? [value] : []))
+      .sort(bySortOrder)
+      .map((value) => ({ uid: value.uid, title: value.title?.trim() ?? "" }));
+    if (values.length === 0) {
+      unsupportedOption ||= required;
+      continue;
+    }
+    customOptions.push({ uid: option.uid, title, required, input, maxCharacters: 0, values });
+  }
+  return { customOptions, unsupportedOption };
+}
+
+function customInput(option: NonNullable<MagentoCustomOption>): CustomOptionInput | null {
+  switch (option.__typename) {
+    case "CustomizableFieldOption":
+      return "field";
+    case "CustomizableAreaOption":
+      return "area";
+    case "CustomizableDateOption":
+      // A date and time, or a time, would be misread by Magento 2.4.9's GraphQL (D-150).
+      return option.value?.type === "DATE" ? "date" : null;
+    default:
+      return CHOICE_INPUTS[option.__typename ?? ""] ?? null;
+  }
+}
+
+type MagentoCustomOptionPrice = {
+  readonly uid: string;
+  readonly price: number | null;
+  readonly price_type: string | null;
+} | null;
+
+/**
+ * The prices Magento lists for a product's custom options and their values, by uid: an amount, or
+ * a percentage of the product's price.
+ */
+export function toCustomOptionPrices(
+  options:
+    | ReadonlyArray<{
+        readonly value?: MagentoCustomOptionPrice;
+        readonly choices?: ReadonlyArray<MagentoCustomOptionPrice> | null;
+      } | null>
+    | null
+    | undefined,
+): OptionPrice[] {
+  return (options ?? []).flatMap((option) =>
+    [option?.value ?? null, ...(option?.choices ?? [])].flatMap((price): OptionPrice[] => {
+      if (!price || price.price == null) return [];
+      if (price.price_type === "PERCENT") {
+        return [{ uid: price.uid, kind: "percent", value: price.price }];
+      }
+      return price.price_type === "FIXED"
+        ? [{ uid: price.uid, kind: "amount", value: price.price }]
+        : [];
+    }),
   );
 }
 
