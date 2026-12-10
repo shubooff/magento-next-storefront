@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { en } from "@/messages/en";
+import { timeLeft } from "@/tests/e2e/support/time-left";
 
 // Search (spec 03, section 5), in both projects: results in the listing parts categories use, the
 // empty states, the search box and the command palette. Products are Shubo_E2eFixtures'; the
@@ -8,6 +9,11 @@ import { en } from "@/messages/en";
 
 const fill = (message: string, values: Record<string, string | number>) =>
   message.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name]));
+
+let started = 0;
+test.beforeEach(() => {
+  started = Date.now();
+});
 
 test("a search renders its results with the listing components", async ({ page }) => {
   await page.goto("/search?q=downloadable");
@@ -124,6 +130,16 @@ test("the palette shows each product's thumbnail, a category's parent and the ke
   page,
 }) => {
   // The query and the results the canvas's Search boards draw (DS-9).
+  // The product pages prefetched in full, by path: a request for the product route's page segment
+  // (Next.js 16.4's segment-prefetch protocol), received in full. A link's shell prefetch asks only
+  // for the route tree (`/_tree`), so it is never counted.
+  const prefetched = new Set<string>();
+  page.on("requestfinished", (request) => {
+    const segment = request.headers()["next-router-segment-prefetch"] ?? "";
+    if (segment.endsWith("/x-product/$d$urlKey/__PAGE__")) {
+      prefetched.add(new URL(request.url()).pathname);
+    }
+  });
   await page.goto("/");
   await expect(async () => {
     await page.keyboard.press("ControlOrMeta+k");
@@ -172,13 +188,30 @@ test("the palette shows each product's thumbnail, a category's parent and the ke
   await dialog.getByRole("option", { name: fill(en.search.seeAll, { query: "linen" }) }).click();
   await expect(page).toHaveURL(/\/search\?q=linen$/);
   const main = page.locator('main[data-template="search"]');
-  await expect(main.locator('[data-slot="product-grid"] [data-slot="product-card"]')).toHaveCount(
-    6,
-  );
-  // Every card in view once, so the product pages its links prefetch are recorded too (the design
-  // tests' lab run loads this page with prefetching on).
+  const cards = main.locator('[data-slot="product-grid"] [data-slot="product-card"]');
+  await expect(cards).toHaveCount(6);
+  // Every card in view once, so the product pages its links prefetch in full are recorded too (the
+  // design tests' lab run loads this page with prefetching on). The first row's links prefetch in
+  // full at once, the last row's once scrolling stops with them in view (spec 02, section 7). The
+  // test waits for those six prefetches, not for the network to fall quiet, which in-view
+  // prefetches on a loaded machine can put off past the test's timeout (#355). A page the palette
+  // already prefetched in full (its selected option) is in the router's cache, so the grid does not
+  // ask for it again: every full prefetch since the test began counts. The page's other prefetches
+  // are its filter links' shells (the header's and footer's went out on the home page); the test no
+  // longer waits for them, so a recording run records only the product pages from here.
   await main.locator('[data-slot="product-grid"] > li').last().scrollIntoViewIfNeeded();
-  await page.waitForLoadState("networkidle");
+  const paths = await cards
+    .locator("h3 a")
+    .evaluateAll((links) =>
+      links.map((link) => new URL((link as HTMLAnchorElement).href).pathname),
+    );
+  expect(paths).toHaveLength(6);
+  await expect
+    .poll(() => paths.filter((path) => !prefetched.has(path)), {
+      message: "the product pages not yet prefetched in full",
+      timeout: timeLeft(started),
+    })
+    .toEqual([]);
 });
 
 test("the command palette finds a product by its exact SKU", async ({ page }) => {

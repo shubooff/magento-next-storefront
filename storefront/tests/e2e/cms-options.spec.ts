@@ -243,3 +243,36 @@ test.describe("a CMS page's blocks with their options", () => {
     });
   });
 });
+
+// The Hero's image box beside words taller than its frame (#414, D-155): it stretches to their
+// height, and keeps to its column's width; before, it took its width from that height and its
+// frame's ratio, wider than its column and the window (the home page scrolled sideways at 768 px).
+test.describe("the Hero's image beside taller words, at md", () => {
+  test.use({ viewport: { width: 768, height: 1024 } });
+
+  for (const [page, frame] of [
+    ["/default/e2e/cms-bleed.test", 4 / 3],
+    ["/default/e2e/cms-options.test", 21 / 9],
+  ] as const) {
+    test(`keeps to its column on ${page}`, async ({ page: tab }) => {
+      await tab.goto(page);
+      const image = tab.locator('main [data-block="hero"] [data-slot="hero-image"]').first();
+      const { box, column, words } = await image.evaluate((element) => {
+        const rect = (node: Element) => node.getBoundingClientRect().toJSON() as DOMRect;
+        return {
+          box: rect(element),
+          // Inside the column's hairline on its left, measured as the box is (not rounded).
+          column:
+            element.parentElement!.getBoundingClientRect().width -
+            Number.parseFloat(getComputedStyle(element.parentElement!).borderLeftWidth),
+          words: rect(element.parentElement!.previousElementSibling!),
+        };
+      });
+      // The case under test: its words are taller than the frame at the column's width.
+      expect(words.height).toBeGreaterThan(column / frame + 1);
+      expect(box.width).toBeCloseTo(column, 0);
+      expect(box.height).toBeCloseTo(words.height, 0);
+      expect(await tab.evaluate(() => document.documentElement.scrollWidth)).toBe(768);
+    });
+  }
+});
