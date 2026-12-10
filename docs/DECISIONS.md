@@ -38,8 +38,9 @@ Format: ID · date · status · who.
 | D-113 (the general loader, no hint cookie) | D-123 |
 | D-116 (rule 4's one GET route) | D-136 |
 | D-137 (the Hero's image box from md; its known limits on `sizes`) | D-155 |
+| D-109 (the release check before each staging release) | D-157 |
 
-D-070 and D-071 are unused (see the note after D-069). D-123 stands after D-124: both are of 2026-11-27, and D-124 merged first.
+D-070 and D-071 are unused (see the note after D-069); so are D-143, D-147, D-152, D-153 and D-154 (reserved for a batch's tasks, not needed). D-123 stands after D-124: both are of 2026-11-27, and D-124 merged first.
 
 ---
 
@@ -2096,3 +2097,23 @@ Known limits:
 - Filed issues get no project fields without `PROJECT_TOKEN`.
 - A recording run's code can write any entry into `main`'s Actions cache with its job's cache token. The batch check and the recording run refuse an unsigned snapshot and restore nothing else; `ci.yml`'s jobs still restore `main`'s pnpm store, so a poisoned store could change what CI runs on later pull requests. They hold no secrets; that is why recording runs are for collaborators' branches with an open pull request only. #457 checks whether pnpm's store integrity check already refuses a tampered store, and closes this in `ci.yml` if not.
 - The tokens expire (a year at most); the run then fails at the push or at Composer, naming the step.
+
+## D-157 · 2026-12-10 · Accepted · Owner (staging follows `main`), Claude (when and how)
+
+**Staging is released after every batch, once the batch check has passed on `main`, with no separate go-ahead: the coordinator merges `main` at that commit into `staging` (Vercel builds it) and, when `magento/` changed since the last release, runs `cli/setup` on the staging server first.** It amends D-109's "a release check of everything before each staging release": the release check (`check:local --release`, the lab timing budgets and every board and spec at once) is no longer a gate for a staging release; it runs on the owner's go-ahead (#379), and before production.
+
+The owner, 2026-12-10, asked for "a staging url where i can always see latest status of my build"; staging had sat 52 commits behind `main` because each release waited on a go-ahead. To the coordinator's question "Should staging follow main after every batch?": "yes".
+
+- **Order:** the batch merges, the batch check passes (on GitHub once the owner's secrets are in, D-156; on the Mac until then), staging Magento is updated if `magento/` changed (release Magento before or with the storefront, since the storefront's documents ask for fields an older Magento lacks), `staging` is fast-forwarded to the checked commit, then the batch's STATUS pull request records it.
+- **The checks on staging after a release** are requests: the home, a category, a product and a CMS page answer 200 with `noindex`, and the cache bridge's status is ok. The editor round trip stays a separate check ("Waiting on the owner").
+- **Not automatic:** anything that costs money, rotates secrets beyond `cli/setup`'s own, needs the admin's password or two-factor secret, or changes Vercel or repository settings goes to the owner, as before.
+- **Pull-request previews and `main`** build on Vercel against staging Magento too (D-060); a preview of `main` can show a page that needs Magento changes staging lacks until the batch's release.
+
+The first release under this rule (2026-12-10, `main` `7e39cc94`, #460) also carried #385: the compromise check, Adobe's patches, the key and secret rotation, and the server's checkout moved to this repository.
+
+Rejected:
+- **Releasing on every merge to `main`:** a light-lane merge would release before the batch check has run, and a Magento-lane merge would need `cli/setup` (several minutes of maintenance) each time.
+- **Keeping the release check as the gate:** about 1–1.5 hours with nothing else heavy, which is why staging fell behind.
+
+Known limits: a regression in an area no pull request's checks reach (an unselected board, a timing budget) reaches staging before the release check finds it; the nightly run of every board (D-142) narrows that to about a day for boards.
+
