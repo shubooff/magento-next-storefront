@@ -12,4 +12,17 @@ The review of #456 changed three things. The recording run's push is now its own
 - The signed snapshot: run 48622443817 on `claude/454-measure`, with throwaway test keys committed on that branch alone. A run with the signing key installed cold, signed and saved; another restored it as `hit` (34 s) and saved nothing; a run without the signing key, as a recording run, restored it as `hit` (26 s) and saved nothing. A forged entry signed by another key, saved straight into the cache under the exact key of a later run, was refused there (`none`, a cold install; the save under that key then fails with a warning, as expected) and also when an earlier run found it through the newest-older fallback.
 - The push job's checks, locally on a scratch repository: a diff that changes and adds recordings, and one that deletes one, are accepted; one that touches a file outside the recordings, adds a symlink or changes a mode is refused.
 
+The second review of #456 changed five things:
+
+- **One environment per job:** `magento-batch`, `magento-record` and `recordings-push`. The job that runs a branch's code, with `sudo`, enters an environment that holds neither the signing key nor the push token.
+- **No pnpm store cache where the secrets are:** the recording run only restores the pnpm store (`setup-storefront`'s new `cache` input), and the batch check installs without it.
+- **Branch checks:** the branch must exist by its exact name, must not be `main` or `staging`, and must have an open pull request from this repository. It is checked out as `refs/heads/<branch>`.
+- **The push** goes only onto the commit recorded (`--force-with-lease`).
+- **The signature covers the cache key**, so an old signed snapshot saved again under the current key loads as older.
+
+The health check's `curl` now has a time limit, the dump reads `DB_NAME`, and the `PROJECT_TOKEN` comment names both scopes.
+
+- The branch check, run locally against this repository: this pull request's branch passes. `main`, `staging`, a commit SHA, `refs/pull/1/head`, a branch with no pull request and a missing branch are refused.
+- The signed cache key: run 48627259882 on `claude/454-measure` repeated run 48622443817's cases on the new manifest, all passing. It added the cold job's signed snapshot saved again under another stack's key, which loaded as `older`, not `hit`, and then made a fresh one; saving it under that taken key failed with a warning, as expected.
+
 **Not verified until the owner adds the secrets:** a full batch check or recording run (the catalogue, the demo content, the fixtures, the specs, the filing, the push job and the owner's real keys), and the catalogue's install time on a runner. `check:local --commit` ran locally on this branch.
