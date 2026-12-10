@@ -1,6 +1,6 @@
 ### 2026-12-10 — #454 Local Magento on GitHub Actions: the batch check and the recording run
 
-Two workflows run local Magento on a GitHub-hosted runner (D-156, superseding D-141's rejection of "Local Magento in CI"): `magento-batch.yml` runs `check:local --batch --since <sha>` on `main`, and `magento-record.yml` runs `fixtures:record` for a branch and pushes the changed recordings to it, so its pull request's CI runs on them. Both start by hand from `main`, in the environment `magento-ci`, which the owner creates with its secrets (`magento/README.md`, "Magento on GitHub Actions", has the steps). `.github/actions/magento-stack` installs the stack with `magento/cli/setup` unchanged, keeps an encrypted snapshot of the installed stack in the Actions cache, and writes `storefront/.env.local`. WORKFLOW sections 2 to 5 say who starts each run; the root `CLAUDE.md` lines that change are listed in the pull request for the owner.
+Two workflows run local Magento on a GitHub-hosted runner (D-156, superseding D-141's rejection of "Local Magento in CI"): `magento-batch.yml` runs `check:local --batch --since <sha>` on `main`, and `magento-record.yml` runs `fixtures:record` for a branch and pushes the changed recordings to it, so its pull request's CI runs on them. Both start by hand from `main`, in three environments that the owner creates with their secrets, one per job: `magento-batch`, `magento-record` and `recordings-push` (`magento/README.md`, "Magento on GitHub Actions", has the steps). `.github/actions/magento-stack` installs the stack with `magento/cli/setup` unchanged, keeps an encrypted snapshot of the installed stack in the Actions cache, and writes `storefront/.env.local`. WORKFLOW sections 2 to 5 say who starts each run; the root `CLAUDE.md` lines that change are listed in the pull request for the owner.
 
 **Verified** on GitHub's runners, without the owner's secrets:
 
@@ -15,7 +15,7 @@ The review of #456 changed three things. The recording run's push is now its own
 The second review of #456 changed five things:
 
 - **One environment per job:** `magento-batch`, `magento-record` and `recordings-push`. The job that runs a branch's code, with `sudo`, enters an environment that holds neither the signing key nor the push token.
-- **No pnpm store cache where the secrets are:** the recording run only restores the pnpm store (`setup-storefront`'s new `cache` input), and the batch check installs without it.
+- **No pnpm store cache where the secrets are:** `setup-storefront` has a new `cache` input. The batch check installs without the store's cache, and so does the recording run since the third review.
 - **Branch checks:** the branch must exist by its exact name, must not be `main` or `staging`, and must have an open pull request from this repository. It is checked out as `refs/heads/<branch>`.
 - **The push** goes only onto the commit recorded (`--force-with-lease`).
 - **The signature covers the cache key**, so an old signed snapshot saved again under the current key loads as older.
@@ -24,5 +24,14 @@ The health check's `curl` now has a time limit, the dump reads `DB_NAME`, and th
 
 - The branch check, run locally against this repository: this pull request's branch passes. `main`, `staging`, a commit SHA, `refs/pull/1/head`, a branch with no pull request and a missing branch are refused.
 - The signed cache key: run 48627259882 on `claude/454-measure` repeated run 48622443817's cases on the new manifest, all passing. It added the cold job's signed snapshot saved again under another stack's key, which loaded as `older`, not `hit`, and then made a fresh one; saving it under that taken key failed with a warning, as expected.
+
+The third review of #456 changed four things:
+
+- **Unpacking the snapshot:** files the checkout tracks keep the checkout's copy (`tar --skip-old-files`, then a check that no tracked file changed).
+- **Checking and decrypting** the snapshot is a step of its own. The next step, which runs the branch's `compose.yaml` in a recording run, gets neither key.
+- **A failed snapshot** (a full disk, a file read while it changed; `cron` is now stopped while the files are read) no longer fails the batch check.
+- **Who starts a recording run:** sessions start it only for their own pull request with Auto-fix on (WORKFLOW section 2; the rule 10 line for the owner is in the pull request).
+
+- The stack action after these changes: RUN_THIRD_LOG
 
 **Not verified until the owner adds the secrets:** a full batch check or recording run (the catalogue, the demo content, the fixtures, the specs, the filing, the push job and the owner's real keys), and the catalogue's install time on a runner. `check:local --commit` ran locally on this branch.

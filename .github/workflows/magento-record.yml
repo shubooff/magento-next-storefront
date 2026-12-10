@@ -8,16 +8,18 @@
 # The workflow itself always comes from main; the branch's own code (the storefront, the tests,
 # magento/) is what runs. The branch must be a branch of this repository (not main or staging, not a
 # commit, a tag or a fork's pull request head) with an open pull request from this repository, so
-# only collaborators' code ever runs here, and only for a pull request.
+# only collaborators' code ever runs here, and only for a pull request. Sessions start it only for
+# their own pull request, with Auto-fix on (docs/WORKFLOW.md section 2; root CLAUDE.md rule 10).
 #
 # What the branch's code can reach: the job `record` runs it, as a user with sudo, so it can read
 # anything the job's runner holds. That job enters the environment "magento-record", which holds
 # only COMPOSER_AUTH's read-only keys (its own cli/setup needs them), STACK_SNAPSHOT_KEY and the
 # public key; the signing key is in "magento-batch" and the push token in "recordings-push", which
 # this job never enters. The stack action runs first, so the snapshot's key is used before any of
-# the branch's code. The job saves no cache, and anything its code writes into main's cache is
-# refused (the snapshot, for want of the batch check's signature) or never restored where secrets
-# are (the batch check restores no pnpm store). The job `push` runs none of the branch's code: a
+# the branch's code. The job saves no cache and restores none but the signed
+# snapshot, and anything its code writes into main's cache is refused (the snapshot, for want of the
+# batch check's signature) or never restored where secrets are (neither this job nor the batch check
+# restores the pnpm store; ci.yml's jobs do, #457). The job `push` runs none of the branch's code: a
 # fresh checkout of the commit recorded, the recordings' diff applied (only files under
 # storefront/tests/fixtures/origin/, plain files), git's hooks off, and RECORDINGS_PUSH_TOKEN in
 # that job and its environment alone. A token of the owner's, because a push made with
@@ -149,11 +151,12 @@ jobs:
           snapshot-key: ${{ secrets.STACK_SNAPSHOT_KEY }}
           public-key: ${{ vars.STACK_SNAPSHOT_PUBLIC_KEY }}
 
-      # Restore only: a store saved after the branch's code ran would be main's.
+      # No pnpm store cache: one saved after a branch's code ran would be main's, and another
+      # recording run's branch could have written the one this job would restore.
       - id: setup
         uses: ./.ci/.github/actions/setup-storefront
         with:
-          cache: read
+          cache: none
 
       - name: Browser for the recording run
         working-directory: storefront
