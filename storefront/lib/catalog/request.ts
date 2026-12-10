@@ -223,10 +223,19 @@ function isTimeout(error: unknown): boolean {
  */
 type Fetched = (Lookup & { fault?: true }) | { route: { kind: "unavailable" }; timeout: boolean };
 
-/** Magento's answer that this URL has no entity (the hop limit, a non-entity rewrite): every entry. */
+/**
+ * Magento's answer that this URL has no entity (the hop limit, a non-entity rewrite): every entry is
+ * no-such-entity and belongs to `route` itself. One from a nested field's resolver, beside route
+ * data, says nothing about the URL.
+ */
 function isNoSuchEntity(error: MagentoGraphQLError): boolean {
   return (
-    error.errors.length > 0 && error.errors.every((e) => e.category === "graphql-no-such-entity")
+    error.errors.length > 0 &&
+    error.errors.every(
+      (e) =>
+        e.category === "graphql-no-such-entity" &&
+        (e.path === undefined || (e.path.length === 1 && e.path[0] === "route")),
+    )
   );
 }
 

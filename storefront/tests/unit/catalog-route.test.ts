@@ -97,7 +97,7 @@ const timedOut = () => {
 
 const noSuchEntity = () =>
   new MagentoGraphQLError("No such entity", { operation: "Route", status: 200 }, [
-    { message: "No such entity.", category: "graphql-no-such-entity" },
+    { message: "No such entity.", category: "graphql-no-such-entity", path: ["route"] },
   ]);
 // A passing fault in a resolver: a 200 whose error has no category (#234, #308).
 const graphqlFault = () => {
@@ -352,10 +352,14 @@ describe("cache layers", () => {
     vi.advanceTimersByTime(6_000);
     expect(await resolveRoute(store, "dress")).toEqual({ kind: "product", urlKey: "dress" });
     expect(magentoCalls.paths).toEqual(["dress", "dress", "dress"]);
-    // Once Magento answers again, the entry it gives is stored as usual.
+    // Once Magento answers again, the entry it gives is stored as usual, fresh for 10 minutes.
     answer(() => product("dress"));
     vi.advanceTimersByTime(6_000);
     expect(await resolveRoute(store, "dress")).toEqual({ kind: "product", urlKey: "dress" });
+    expect(magentoCalls.paths).toEqual(["dress", "dress", "dress", "dress"]);
+    vi.advanceTimersByTime(9 * 60_000);
+    expect(await resolveRoute(store, "dress")).toEqual({ kind: "product", urlKey: "dress" });
+    expect(magentoCalls.paths).toHaveLength(4);
   });
 
   it("is not found for a GraphQL fault without a stored entry, for the negative freshness", async () => {
@@ -370,18 +374,25 @@ describe("cache layers", () => {
     expect(await resolveRoute(store, "dress")).toEqual({ kind: "product", urlKey: "dress" });
   });
 
-  it("replaces a stored entry with not found only when every error is no-such-entity", async () => {
+  it("replaces a stored entry only when every error is route's own no-such-entity", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     vi.useFakeTimers({ toFake: ["Date"] });
     const mixed = () => {
       throw new MagentoGraphQLError("Two errors", { operation: "Route", status: 200 }, [
-        { message: "No such entity.", category: "graphql-no-such-entity" },
+        { message: "No such entity.", category: "graphql-no-such-entity", path: ["route"] },
         { message: "Internal server error" },
+      ]);
+    };
+    // Partial data: route answered, a nested field's resolver found nothing.
+    const nested = () => {
+      throw new MagentoGraphQLError("Partial data", { operation: "Route", status: 200 }, [
+        { message: "No such entity.", category: "graphql-no-such-entity", path: ["route", "sku"] },
       ]);
     };
     answer(
       () => product("dress"),
       mixed,
+      nested,
       () => {
         throw noSuchEntity();
       },
@@ -390,11 +401,13 @@ describe("cache layers", () => {
     vi.advanceTimersByTime(11 * 60_000);
     expect(await resolveRoute(store, "dress")).toEqual({ kind: "product", urlKey: "dress" });
     vi.advanceTimersByTime(6_000);
+    expect(await resolveRoute(store, "dress")).toEqual({ kind: "product", urlKey: "dress" });
+    vi.advanceTimersByTime(6_000);
     expect(await resolveRoute(store, "dress")).toEqual({ kind: "not-found" });
     // Not found for the negative freshness, without another lookup.
     vi.advanceTimersByTime(30_000);
     expect(await resolveRoute(store, "dress")).toEqual({ kind: "not-found" });
-    expect(magentoCalls.paths).toEqual(["dress", "dress", "dress"]);
+    expect(magentoCalls.paths).toEqual(["dress", "dress", "dress", "dress"]);
   });
 
   it("shortens freshness with ROUTE_CACHE_FRESH_SECONDS locally", async () => {
