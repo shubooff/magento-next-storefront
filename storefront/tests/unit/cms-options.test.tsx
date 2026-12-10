@@ -343,12 +343,12 @@ describe("the renders", () => {
     const hero = html(
       <HeroView title="T" subtitle="" image={{ ...image!, aspect: "4:5" }} preload />,
     );
-    expect(hero).toContain('class="relative aspect-[4/3] h-full bg-muted"');
+    expect(hero).toContain('class="relative aspect-[4/3] h-full w-full bg-muted"');
     expect(hero).toContain(`data-sizes="${IMAGE_SIZES.heroSplit}"`);
     const wide = html(
       <HeroView title="T" subtitle="" image={{ ...image!, aspect: "21:9" }} preload />,
     );
-    expect(wide).toContain('class="relative aspect-[21/9] h-full bg-muted"');
+    expect(wide).toContain('class="relative aspect-[21/9] h-full w-full bg-muted"');
     // A wider frame than the image needs no larger file; the preload takes the img's own sizes.
     expect(wide).toContain(
       `data-sizes="${IMAGE_SIZES.heroSplit}" data-position="20% 75%" data-preload="true"`,

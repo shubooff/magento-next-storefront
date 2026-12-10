@@ -11,7 +11,9 @@ import { ACCEPTANCE_TREE } from "@/tests/fixtures/cms/acceptance-tree";
 // a notice and the "On this page" box), rendered by the live site's code on the home page, on a CMS
 // page and off a full-width page. The markup is compared byte for byte with
 // `__snapshots__/cms-unchanged.html`, which was written by this same test on `main` before #331's
-// options (D-137): a stored tree renders exactly as it did.
+// options (D-137): a stored tree renders exactly as it did. One change since, on purpose: the Hero's
+// image box takes its column's width (`w-full`, #414, D-155), so words taller than its frame no
+// longer widen it past its column and the page.
 
 vi.mock("next/link", () => ({
   default: ({ prefetch: _prefetch, ...props }: Record<string, unknown>) => <a {...props} />,
