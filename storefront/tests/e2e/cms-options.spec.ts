@@ -261,8 +261,10 @@ test.describe("the Hero's image beside taller words, at md", () => {
         const rect = (node: Element) => node.getBoundingClientRect().toJSON() as DOMRect;
         return {
           box: rect(element),
-          // Inside the column's hairline on its left.
-          column: element.parentElement!.clientWidth,
+          // Inside the column's hairline on its left, measured as the box is (not rounded).
+          column:
+            element.parentElement!.getBoundingClientRect().width -
+            Number.parseFloat(getComputedStyle(element.parentElement!).borderLeftWidth),
           words: rect(element.parentElement!.previousElementSibling!),
         };
       });
