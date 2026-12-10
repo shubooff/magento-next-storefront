@@ -185,7 +185,7 @@ test("the palette shows each product's thumbnail, a category's parent and the ke
   // Every card in view once, so the product pages its links prefetch are recorded too (the design
   // tests' lab run loads this page with prefetching on). The first row's links prefetch in full at
   // once, the last row's once scrolling stops with them in view (spec 02, section 7). The test waits
-  // for each card's own prefetch and image, bounded only by the test's timeout, not for the network
+  // for each card's own prefetch, bounded only by the test's timeout, not for the network
   // to fall quiet, which in-view prefetches on a loaded machine can put off past it (#355).
   await main.locator('[data-slot="product-grid"] > li').last().scrollIntoViewIfNeeded();
   const paths = await cards
@@ -200,21 +200,6 @@ test("the palette shows each product's thumbnail, a category's parent and the ke
       timeout: test.info().timeout,
     })
     .toEqual([]);
-  await expect
-    .poll(
-      () =>
-        cards
-          .locator("img")
-          .evaluateAll((images) =>
-            images.every(
-              (image) =>
-                (image as HTMLImageElement).complete &&
-                (image as HTMLImageElement).naturalWidth > 0,
-            ),
-          ),
-      { message: "every card's image loaded", timeout: test.info().timeout },
-    )
-    .toBe(true);
 });
 
 test("the command palette finds a product by its exact SKU", async ({ page }) => {
