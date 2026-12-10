@@ -95,6 +95,17 @@ const timedOut = () => {
   throw new MagentoUnavailable("Magento could not be reached", { operation: "Route", cause });
 };
 
+const noSuchEntity = () =>
+  new MagentoGraphQLError("No such entity", { operation: "Route", status: 200 }, [
+    { message: "No such entity.", category: "graphql-no-such-entity" },
+  ]);
+// A passing fault in a resolver: a 200 whose error has no category (#234, #308).
+const graphqlFault = () => {
+  throw new MagentoGraphQLError("Internal server error", { operation: "Route", status: 200 }, [
+    { message: "Internal server error" },
+  ]);
+};
+
 function storedTags(): string[][] {
   return [...(global[LOCAL_CACHE]?.values() ?? [])].map((entry) => [...entry.tags]);
 }
@@ -122,7 +133,7 @@ describe("answers", () => {
     answer(
       () => null,
       () => {
-        throw new MagentoGraphQLError("No such entity", { operation: "Route", status: 200 }, []);
+        throw noSuchEntity();
       },
       () => {
         throw new MagentoServerError("Internal error", { operation: "Route", status: 500 }, []);
@@ -324,6 +335,66 @@ describe("cache layers", () => {
     // Without a stored entry it is not found, as before.
     answer(serverError);
     expect(await resolveRoute(store, "other")).toEqual({ kind: "not-found" });
+  });
+
+  it("keeps a stored entry when Magento answers 200 with a GraphQL fault (#308)", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.useFakeTimers({ toFake: ["Date"] });
+    answer(() => product("dress"), graphqlFault, graphqlFault);
+    await resolveRoute(store, "dress");
+    vi.advanceTimersByTime(11 * 60_000);
+    expect(await resolveRoute(store, "dress")).toEqual({ kind: "product", urlKey: "dress" });
+    expect(logged).toHaveBeenCalledWith(
+      "route query: Magento answered with a GraphQL error",
+      expect.objectContaining({ path: "dress" }),
+    );
+    // Remembered for 5 seconds only, then asked again; the stored entry is still there.
+    vi.advanceTimersByTime(6_000);
+    expect(await resolveRoute(store, "dress")).toEqual({ kind: "product", urlKey: "dress" });
+    expect(magentoCalls.paths).toEqual(["dress", "dress", "dress"]);
+    // Once Magento answers again, the entry it gives is stored as usual.
+    answer(() => product("dress"));
+    vi.advanceTimersByTime(6_000);
+    expect(await resolveRoute(store, "dress")).toEqual({ kind: "product", urlKey: "dress" });
+  });
+
+  it("is not found for a GraphQL fault without a stored entry, for the negative freshness", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.useFakeTimers({ toFake: ["Date"] });
+    answer(graphqlFault, () => product("dress"));
+    expect(await resolveRoute(store, "dress")).toEqual({ kind: "not-found" });
+    vi.advanceTimersByTime(59_000);
+    expect(await resolveRoute(store, "dress")).toEqual({ kind: "not-found" });
+    expect(magentoCalls.paths).toEqual(["dress"]);
+    vi.advanceTimersByTime(2_000);
+    expect(await resolveRoute(store, "dress")).toEqual({ kind: "product", urlKey: "dress" });
+  });
+
+  it("replaces a stored entry with not found only when every error is no-such-entity", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const mixed = () => {
+      throw new MagentoGraphQLError("Two errors", { operation: "Route", status: 200 }, [
+        { message: "No such entity.", category: "graphql-no-such-entity" },
+        { message: "Internal server error" },
+      ]);
+    };
+    answer(
+      () => product("dress"),
+      mixed,
+      () => {
+        throw noSuchEntity();
+      },
+    );
+    await resolveRoute(store, "dress");
+    vi.advanceTimersByTime(11 * 60_000);
+    expect(await resolveRoute(store, "dress")).toEqual({ kind: "product", urlKey: "dress" });
+    vi.advanceTimersByTime(6_000);
+    expect(await resolveRoute(store, "dress")).toEqual({ kind: "not-found" });
+    // Not found for the negative freshness, without another lookup.
+    vi.advanceTimersByTime(30_000);
+    expect(await resolveRoute(store, "dress")).toEqual({ kind: "not-found" });
+    expect(magentoCalls.paths).toEqual(["dress", "dress", "dress"]);
   });
 
   it("shortens freshness with ROUTE_CACHE_FRESH_SECONDS locally", async () => {
