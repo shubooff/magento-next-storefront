@@ -110,6 +110,29 @@ final class Definition
                 'attributes' => [], 'associated' => ['E2E-PART-A', 'E2E-PART-B']],
             'E2E-BUNDLE' => ['type' => 'bundle', 'name' => 'E2E Bundle', 'set' => 'Accessories', 'categories' => $types,
                 'attributes' => [], 'bundle' => ['E2E-PART-A', 'E2E-PART-B']],
+            // P5-10 (D-150): one option of each type the storefront sells, the text field required. In no category,
+            // so the listings' counts stay as they were.
+            'E2E-CUSTOM' => ['type' => 'simple', 'name' => 'E2E Custom options', 'set' => 'Accessories', 'price' => 35.0,
+                'qty' => 100, 'categories' => [], 'attributes' => ['color' => 'Black', 'size' => 'One size'],
+                'custom_options' => [
+                    ['title' => 'Monogram', 'type' => 'field', 'required' => true, 'price' => 5.0, 'max_characters' => 3],
+                    ['title' => 'Gift note', 'type' => 'area', 'required' => false, 'price' => 0.0, 'max_characters' => 120],
+                    ['title' => 'Gift wrap', 'type' => 'drop_down', 'required' => false,
+                        'values' => [['title' => 'Paper', 'price' => 2.0], ['title' => 'Linen pouch', 'price' => 6.0]]],
+                    ['title' => 'Lining', 'type' => 'radio', 'required' => false,
+                        'values' => [['title' => 'Cotton', 'price' => 0.0], ['title' => 'Silk', 'price' => 10.0]]],
+                    ['title' => 'Extras', 'type' => 'checkbox', 'required' => false,
+                        'values' => [['title' => 'Spare strap', 'price' => 8.0], ['title' => 'Dust bag', 'price' => 3.0]]],
+                    ['title' => 'Charms', 'type' => 'multiple', 'required' => false,
+                        'values' => [['title' => 'Star', 'price' => 4.0], ['title' => 'Moon', 'price' => 4.0]]],
+                    ['title' => 'Delivery date', 'type' => 'date', 'required' => false, 'price' => 0.0],
+                ]],
+            // A required option of a type the storefront does not sell (D-150): "not available online".
+            'E2E-CUSTOM-FILE' => ['type' => 'simple', 'name' => 'E2E Custom file', 'set' => 'Accessories', 'price' => 20.0,
+                'qty' => 100, 'categories' => [], 'attributes' => ['color' => 'White', 'size' => 'One size'],
+                'custom_options' => [
+                    ['title' => 'Artwork', 'type' => 'file', 'required' => true, 'price' => 0.0],
+                ]],
         ];
         for ($i = 1; $i <= self::PAGING_COUNT; $i++) {
             $sku = sprintf('E2E-PAGE-%02d', $i);

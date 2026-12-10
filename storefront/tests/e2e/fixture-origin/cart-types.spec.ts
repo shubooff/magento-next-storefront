@@ -4,15 +4,24 @@ import type { Page } from "@playwright/test";
 import { en } from "@/messages/en";
 
 import { setCartCookie } from "../support/cart";
+import { hydrated } from "../support/hydration";
 import { fixtures, recording } from "../support/magento";
 
 // Each product type added to the cart from its own form (P5-8, #58; D-144), against the fixture
 // origin's recordings: each test starts on its own empty cart of Shubo_E2eFixtures (a fixed masked ID,
-// so the add's recording answers the same cart from run to run). While recording, the carts are
-// emptied first. The bundle's selection is picked by its label, never by a pinned uid.
+// so the add's recording answers the same cart from run to run). While recording, these carts are
+// emptied first, and only these: the cart spec beside it reads the others. The bundle's selection
+// is picked by its label, never by a pinned uid.
 
 test.beforeAll(async () => {
-  if (recording()) await fixtures.resetCarts();
+  if (recording()) {
+    await fixtures.resetCarts([
+      "e2e-cart-virtual",
+      "e2e-cart-download",
+      "e2e-cart-grouped",
+      "e2e-cart-bundle",
+    ]);
+  }
 });
 
 const drawer = (page: Page) => page.locator('[data-slot="cart-drawer"]');
@@ -28,6 +37,7 @@ const added = (name: string) => en.cart.added.replace("{product}", name);
  * input, whose own change the control does not see, so the click lands on the label's text.
  */
 async function choose(page: Page, label: string) {
+  await hydrated(form(page).getByLabel(label, { exact: true }));
   await form(page).getByText(label, { exact: true }).click();
   await expect(form(page).getByLabel(label, { exact: true })).toBeChecked();
 }

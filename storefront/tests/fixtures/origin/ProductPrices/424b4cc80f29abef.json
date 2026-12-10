@@ -5,7 +5,7 @@
   "variables": {
     "sku": "M-SHT-05"
   },
-  "documentHash": "cc47a3f685d2a51e",
+  "documentHash": "f01214423d64a717",
   "response": {
     "data": {
       "products": {
@@ -95,7 +95,8 @@
                   "price_tiers": []
                 }
               }
-            ]
+            ],
+            "options": null
           }
         ]
       }

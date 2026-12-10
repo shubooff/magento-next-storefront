@@ -11,7 +11,7 @@
   "response": {
     "data": {
       "products": {
-        "total_count": 58,
+        "total_count": 60,
         "page_info": {
           "current_page": 1,
           "total_pages": 3
@@ -66,6 +66,14 @@
             }
           },
           {
+            "uid": "OTkw",
+            "sku": "E2E-CUSTOM",
+            "name": "E2E Custom options",
+            "small_image": {
+              "url": "http://api.shop.test:8180/static/version1795816955/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg"
+            }
+          },
+          {
             "uid": "OTg5",
             "sku": "E2E-LOWSTOCK",
             "name": "E2E Low stock",
@@ -77,6 +85,14 @@
             "uid": "OTI2",
             "sku": "E2E-SOLDOUT",
             "name": "E2E Sold out",
+            "small_image": {
+              "url": "http://api.shop.test:8180/static/version1795816955/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg"
+            }
+          },
+          {
+            "uid": "OTkx",
+            "sku": "E2E-CUSTOM-FILE",
+            "name": "E2E Custom file",
             "small_image": {
               "url": "http://api.shop.test:8180/static/version1795816955/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg"
             }
@@ -157,22 +173,6 @@
             "uid": "OTc4",
             "sku": "E2E-PAGE-41",
             "name": "E2E Paging 41",
-            "small_image": {
-              "url": "http://api.shop.test:8180/static/version1795816955/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg"
-            }
-          },
-          {
-            "uid": "OTc3",
-            "sku": "E2E-PAGE-40",
-            "name": "E2E Paging 40",
-            "small_image": {
-              "url": "http://api.shop.test:8180/static/version1795816955/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg"
-            }
-          },
-          {
-            "uid": "OTc2",
-            "sku": "E2E-PAGE-39",
-            "name": "E2E Paging 39",
             "small_image": {
               "url": "http://api.shop.test:8180/static/version1795816955/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg"
             }

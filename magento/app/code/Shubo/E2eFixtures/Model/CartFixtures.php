@@ -77,12 +77,14 @@ class CartFixtures
             ],
             'coupon' => 'WELCOME10',
         ],
-        // The empty carts the fixture-origin tests add each product type to (P5-8): one per type, so a
-        // recording of an add answers the same cart from run to run.
+        // The empty carts the fixture-origin tests add each product type to (P5-8), and E2E-CUSTOM with
+        // its custom options (P5-10): one each, so a recording of an add answers the same cart from run
+        // to run.
         'e2e-cart-virtual' => ['lines' => [], 'coupon' => null],
         'e2e-cart-download' => ['lines' => [], 'coupon' => null],
         'e2e-cart-grouped' => ['lines' => [], 'coupon' => null],
         'e2e-cart-bundle' => ['lines' => [], 'coupon' => null],
+        'e2e-cart-custom' => ['lines' => [], 'coupon' => null],
     ];
 
     private const BOARD_LINES = [
@@ -133,14 +135,20 @@ class CartFixtures
     /**
      * Writes each board cart again as its definition says, under its masked ID (a test that changed one, or Magento's
      * quote cleanup, leaves it otherwise). A cart whose products are missing (a database without the demo catalogue)
-     * is left out.
+     * is left out. `$only` names the carts to write (none for all); an ID that is not a board cart is refused, so a
+     * typo never passes as a reset.
      *
+     * @param string[] $only
      * @return string[] the masked IDs written
      */
-    public function resetCarts(): array
+    public function resetCarts(array $only = []): array
     {
+        $unknown = array_diff($only, array_keys(self::CARTS));
+        if ($unknown !== []) {
+            throw new LocalizedException(__('Not a board cart: %1', implode(', ', $unknown)));
+        }
         $written = [];
-        foreach (array_keys(self::CARTS) as $masked) {
+        foreach ($only === [] ? array_keys(self::CARTS) : array_values(array_unique($only)) as $masked) {
             if ($this->cart($masked, true) !== 'missing') {
                 $written[] = $masked;
             }

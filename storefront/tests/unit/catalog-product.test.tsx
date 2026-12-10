@@ -261,6 +261,8 @@ describe("fetchProduct", () => {
         { code: "care", value: { kind: "text", raw: "Wipe clean.", html: "Wipe clean." } },
       ],
       options: null,
+      customOptions: [],
+      unsupportedOption: false,
       contentBlock: null,
     });
     expect(magento.mock.calls[0]?.[2]).toMatchObject({ method: "GET" });
@@ -508,6 +510,8 @@ describe("ProductPurchase", () => {
     breadcrumbs: [],
     attributes: [],
     options: null,
+    customOptions: [],
+    unsupportedOption: false,
     contentBlock: null,
   });
 

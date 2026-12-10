@@ -1,0 +1,39 @@
+{
+  "operationName": "ProductPrices",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "E2E-CUSTOM-FILE"
+  },
+  "documentHash": "f01214423d64a717",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "SimpleProduct",
+            "uid": "OTkx",
+            "sku": "E2E-CUSTOM-FILE",
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 20
+                },
+                "final_price": {
+                  "value": 20
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 20
+                }
+              }
+            },
+            "price_tiers": [],
+            "options": [{}]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -11,7 +11,7 @@
       }
     ]
   },
-  "documentHash": "1868a9165de2f39b",
+  "documentHash": "41e879b9c52b80af",
   "response": {
     "data": {
       "addProductsToCart": {
@@ -22,7 +22,7 @@
           "itemsV2": {
             "items": [
               {
-                "uid": "NjE0",
+                "uid": "ODYy",
                 "quantity": 1,
                 "errors": null,
                 "not_available_message": null,
@@ -47,7 +47,8 @@
                   {
                     "title": "File"
                   }
-                ]
+                ],
+                "customizable_options": []
               }
             ]
           },

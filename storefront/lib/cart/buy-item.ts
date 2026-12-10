@@ -9,7 +9,14 @@ import type {
 } from "@/lib/catalog/types";
 
 import type { AddToCartInput } from "./input";
-import type { AddedProduct, BuyInput, BuyItem, BuySelection, CartLineOption } from "./types";
+import type {
+  AddedProduct,
+  BuyInput,
+  BuyItem,
+  BuySelection,
+  CartLineOption,
+  CustomOptionsInput,
+} from "./types";
 
 // The buy box's choice as the add the action takes (spec 05, section 4.4), with the line's options
 // and image as the drawer shows them before Magento answers (D-087). Pure, shared by the buy boxes
@@ -143,6 +150,31 @@ export function withQuantity(input: BuyInput, quantity: number): AddToCartInput 
   }
 }
 
+/**
+ * The add with the product's custom options (D-150), and the line with their labels after the
+ * type's own. A grouped product has none (Magento offers none for it).
+ */
+export function withCustomOptions(
+  input: AddToCartInput,
+  product: AddedProduct,
+  custom: { readonly input: CustomOptionsInput; readonly labels: readonly CartLineOption[] },
+): { input: AddToCartInput; product: AddedProduct } {
+  if (input.kind === "grouped") return { input, product };
+  const empty = custom.input.selected.length === 0 && custom.input.entered.length === 0;
+  return {
+    input: empty
+      ? input
+      : {
+          ...input,
+          custom: {
+            selected: [...custom.input.selected],
+            entered: custom.input.entered.map((option) => ({ ...option })),
+          },
+        },
+    product: { ...product, options: [...product.options, ...custom.labels], customOptions: true },
+  };
+}
+
 /** How many items the add puts in the cart: the badge's count while it is on its way. */
 export function addedQuantity(input: AddToCartInput): number {
   return input.kind === "grouped"
@@ -152,9 +184,18 @@ export function addedQuantity(input: AddToCartInput): number {
 
 /**
  * Whether the add raises the line of the same product and choice, which the line names by its
- * SKU and variant: a simple or configurable product. A bundle's, grouped child's or downloadable
- * product's line does not name its choice, so its add shows as a new line until Magento answers.
+ * SKU and variant: a simple or configurable product without custom options. A bundle's, grouped
+ * child's or downloadable product's line does not name its choice, nor does a line's custom
+ * options, so such an add shows as a new line until Magento answers. That holds for a product
+ * with custom options even when none is filled in: the cart may hold a line of it that has some.
  */
-export function raisesLine(input: { readonly kind: AddToCartInput["kind"] }): boolean {
-  return input.kind === "simple" || input.kind === "configurable";
+export function raisesLine(
+  input: { readonly kind: AddToCartInput["kind"]; readonly custom?: CustomOptionsInput },
+  product: { readonly customOptions?: true },
+): boolean {
+  return (
+    (input.kind === "simple" || input.kind === "configurable") &&
+    !input.custom &&
+    !product.customOptions
+  );
 }

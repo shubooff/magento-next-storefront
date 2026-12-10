@@ -54,15 +54,28 @@ class Control implements ControlInterface
         private readonly CartLifecycle $lifecycle,
         private readonly ConfirmationSwitch $confirmation,
         private readonly OrderFixtures $orders,
-        private readonly NewsletterFixtures $newsletter
+        private readonly NewsletterFixtures $newsletter,
+        private readonly CatalogRulePrices $catalogRulePrices
     ) {
     }
 
-    public function resetCarts(): array
+    public function refreshCatalogRulePrices(): string
+    {
+        $this->guard->check();
+        return $this->catalogRulePrices->invalidate();
+    }
+
+    public function catalogRulePricesStatus(): string
+    {
+        $this->guard->check();
+        return $this->catalogRulePrices->status();
+    }
+
+    public function resetCarts(array $cartIds = []): array
     {
         $this->guard->check();
         $this->asAdmin();
-        return $this->carts->resetCarts();
+        return $this->carts->resetCarts($cartIds);
     }
 
     public function customerToken(string $email): string

@@ -9,6 +9,8 @@ use Magento\Catalog\Api\CategoryLinkRepositoryInterface;
 use Magento\Catalog\Api\CategoryRepositoryInterface;
 use Magento\Catalog\Api\Data\CategoryInterfaceFactory;
 use Magento\Catalog\Api\Data\CategoryProductLinkInterfaceFactory;
+use Magento\Catalog\Api\Data\ProductCustomOptionInterfaceFactory;
+use Magento\Catalog\Api\Data\ProductCustomOptionValuesInterfaceFactory;
 use Magento\Catalog\Api\Data\ProductInterfaceFactory;
 use Magento\Catalog\Api\Data\ProductLinkExtensionFactory;
 use Magento\Catalog\Api\Data\ProductLinkInterfaceFactory;
@@ -61,6 +63,8 @@ class Installer
         private readonly BundleLinkFactory $bundleLinkFactory,
         private readonly DownloadableLinkFactory $downloadableLinkFactory,
         private readonly FileContentFactory $fileContentFactory,
+        private readonly ProductCustomOptionInterfaceFactory $customOptionFactory,
+        private readonly ProductCustomOptionValuesInterfaceFactory $customOptionValueFactory,
         private readonly StockRegistryInterface $stockRegistry,
         private readonly UrlRewriteFactory $urlRewriteFactory,
         private readonly UrlRewriteResource $urlRewriteResource,
@@ -343,6 +347,9 @@ class Installer
                 if ($d['type'] === 'downloadable') {
                     $this->downloadable($product, $d['name']);
                 }
+                if (isset($d['custom_options'])) {
+                    $this->customOptions($product, $sku, $d['custom_options']);
+                }
         }
         $saved = $this->productRepository->save($product);
         if ($d['type'] === 'grouped') {
@@ -448,6 +455,60 @@ class Installer
         $extension->setDownloadableProductLinks([$link]);
         $extension->setDownloadableProductSamples([]);
         $product->setExtensionAttributes($extension);
+    }
+
+    /**
+     * Custom options (P5-10, D-150). An option keeps the ID of the saved option of its title, and a value that of
+     * the saved value of its title, so their GraphQL uids (`custom-option/<option>[/<value>]`) survive a save and
+     * the recordings stay valid; one the definition drops is deleted.
+     *
+     * @param array<int, array<string, mixed>> $definitions
+     */
+    private function customOptions(Product $product, string $sku, array $definitions): void
+    {
+        $saved = [];
+        foreach ($product->getId() ? ($product->getOptions() ?? []) : [] as $existing) {
+            $saved[(string) $existing->getTitle()] = $existing;
+        }
+        $options = [];
+        $required = false;
+        foreach ($definitions as $i => $o) {
+            $existing = $saved[$o['title']] ?? null;
+            $option = $this->customOptionFactory->create();
+            $option->setProductSku($sku)->setTitle($o['title'])->setType($o['type'])
+                ->setIsRequire($o['required'])->setSortOrder($i + 1);
+            if ($existing !== null && $existing->getType() === $o['type']) {
+                $option->setOptionId((int) $existing->getOptionId());
+            }
+            if (isset($o['values'])) {
+                $savedValues = [];
+                foreach ($existing?->getValues() ?? [] as $value) {
+                    $savedValues[(string) $value->getTitle()] = (int) $value->getOptionTypeId();
+                }
+                $values = [];
+                foreach ($o['values'] as $j => $v) {
+                    $value = $this->customOptionValueFactory->create()->setTitle($v['title'])
+                        ->setPrice((float) $v['price'])->setPriceType('fixed')->setSortOrder($j + 1);
+                    if ($option->getOptionId() && isset($savedValues[$v['title']])) {
+                        $value->setOptionTypeId($savedValues[$v['title']]);
+                    }
+                    $values[] = $value;
+                }
+                $option->setValues($values);
+            } else {
+                $option->setPrice((float) $o['price'])->setPriceType('fixed')
+                    ->setMaxCharacters($o['max_characters'] ?? 0);
+                if ($o['type'] === 'file') {
+                    $option->setFileExtension('png, jpg');
+                }
+            }
+            $required = $required || $o['required'];
+            $options[] = $option;
+        }
+        $product->setOptions($options);
+        $product->setCanSaveCustomOptions(true);
+        $product->setHasOptions($options !== [] ? 1 : 0);
+        $product->setRequiredOptions($required ? 1 : 0);
     }
 
     /** @param string[] $skus */

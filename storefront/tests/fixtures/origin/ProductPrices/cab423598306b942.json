@@ -1,0 +1,117 @@
+{
+  "operationName": "ProductPrices",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "sku": "E2E-CUSTOM"
+  },
+  "documentHash": "f01214423d64a717",
+  "response": {
+    "data": {
+      "products": {
+        "items": [
+          {
+            "__typename": "SimpleProduct",
+            "uid": "OTkw",
+            "sku": "E2E-CUSTOM",
+            "price_range": {
+              "minimum_price": {
+                "regular_price": {
+                  "value": 35
+                },
+                "final_price": {
+                  "value": 35
+                }
+              },
+              "maximum_price": {
+                "final_price": {
+                  "value": 35
+                }
+              }
+            },
+            "price_tiers": [],
+            "options": [
+              {
+                "value": {
+                  "uid": "Y3VzdG9tLW9wdGlvbi82",
+                  "price": 5,
+                  "price_type": "FIXED"
+                }
+              },
+              {
+                "value": {
+                  "uid": "Y3VzdG9tLW9wdGlvbi83",
+                  "price": 0,
+                  "price_type": "FIXED"
+                }
+              },
+              {
+                "choices": [
+                  {
+                    "uid": "Y3VzdG9tLW9wdGlvbi84Lzc=",
+                    "price": 2,
+                    "price_type": "FIXED"
+                  },
+                  {
+                    "uid": "Y3VzdG9tLW9wdGlvbi84Lzg=",
+                    "price": 6,
+                    "price_type": "FIXED"
+                  }
+                ]
+              },
+              {
+                "choices": [
+                  {
+                    "uid": "Y3VzdG9tLW9wdGlvbi85Lzk=",
+                    "price": 0,
+                    "price_type": "FIXED"
+                  },
+                  {
+                    "uid": "Y3VzdG9tLW9wdGlvbi85LzEw",
+                    "price": 10,
+                    "price_type": "FIXED"
+                  }
+                ]
+              },
+              {
+                "choices": [
+                  {
+                    "uid": "Y3VzdG9tLW9wdGlvbi8xMC8xMQ==",
+                    "price": 8,
+                    "price_type": "FIXED"
+                  },
+                  {
+                    "uid": "Y3VzdG9tLW9wdGlvbi8xMC8xMg==",
+                    "price": 3,
+                    "price_type": "FIXED"
+                  }
+                ]
+              },
+              {
+                "choices": [
+                  {
+                    "uid": "Y3VzdG9tLW9wdGlvbi8xMS8xMw==",
+                    "price": 4,
+                    "price_type": "FIXED"
+                  },
+                  {
+                    "uid": "Y3VzdG9tLW9wdGlvbi8xMS8xNA==",
+                    "price": 4,
+                    "price_type": "FIXED"
+                  }
+                ]
+              },
+              {
+                "value": {
+                  "uid": "Y3VzdG9tLW9wdGlvbi8xMg==",
+                  "price": 0,
+                  "price_type": "FIXED"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

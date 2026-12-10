@@ -11,7 +11,7 @@
   "response": {
     "data": {
       "storefrontUrls": {
-        "last_id": 394,
+        "last_id": 490,
         "has_more": false,
         "items": [
           {
@@ -617,7 +617,7 @@
           {
             "id": 146,
             "relative_url": "e2e-simple",
-            "updated_at": "2026-11-28T10:53:09Z",
+            "updated_at": "2026-12-09T10:04:11Z",
             "is_home": false
           },
           {
@@ -659,13 +659,13 @@
           {
             "id": 153,
             "relative_url": "e2e-page-01",
-            "updated_at": "2026-11-27T19:43:24Z",
+            "updated_at": "2026-12-09T10:01:01Z",
             "is_home": false
           },
           {
             "id": 154,
             "relative_url": "e2e-page-02",
-            "updated_at": "2026-11-27T19:44:12Z",
+            "updated_at": "2026-12-09T10:02:05Z",
             "is_home": false
           },
           {
@@ -929,7 +929,7 @@
           {
             "id": 198,
             "relative_url": "e2e-page-46",
-            "updated_at": "2026-11-27T11:25:47Z",
+            "updated_at": "2026-12-09T10:06:53Z",
             "is_home": false
           },
           {
@@ -953,13 +953,25 @@
           {
             "id": 202,
             "relative_url": "e2e-page-50",
-            "updated_at": "2026-11-27T21:56:09Z",
+            "updated_at": "2026-12-09T10:03:08Z",
             "is_home": false
           },
           {
             "id": 394,
             "relative_url": "e2e-lowstock",
             "updated_at": "2026-11-25T19:48:20Z",
+            "is_home": false
+          },
+          {
+            "id": 489,
+            "relative_url": "e2e-custom",
+            "updated_at": "2026-12-10T15:53:02Z",
+            "is_home": false
+          },
+          {
+            "id": 490,
+            "relative_url": "e2e-custom-file",
+            "updated_at": "2026-12-10T15:53:02Z",
             "is_home": false
           }
         ]

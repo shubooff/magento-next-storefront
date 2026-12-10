@@ -1,6 +1,6 @@
 import type { CartFieldsFragment } from "@/lib/graphql/graphql";
 
-import type { Cart, CartLine } from "./types";
+import type { Cart, CartLine, CartLineOption } from "./types";
 
 /** Magento's cart document as the cart views read it (spec 05, section 4.1). */
 export function toCart(cart: CartFieldsFragment): Cart {
@@ -8,32 +8,9 @@ export function toCart(cart: CartFieldsFragment): Cart {
     if (!item?.uid || !item.product?.sku) return [];
     const variant = "configured_variant" in item ? item.configured_variant : null;
     const image = variant?.small_image?.url ? variant.small_image : item.product.small_image;
-    const options =
-      "bundle_options" in item
-        ? (item.bundle_options ?? []).flatMap((option) =>
-            option ? [{ label: option.label, value: bundleValues(option.values) }] : [],
-          )
-        : "links" in item
-          ? downloadLinks(item.links)
-          : "configurable_options" in item
-            ? (item.configurable_options ?? []).flatMap((option) =>
-                option ? [{ label: option.option_label, value: option.value_label }] : [],
-              )
-            : "customizable_options" in item
-              ? (item.customizable_options ?? []).flatMap((option) =>
-                  option
-                    ? [
-                        {
-                          label: option.label,
-                          value: (option.values ?? [])
-                            .map((value) => value?.label || value?.value || "")
-                            .filter(Boolean)
-                            .join(", "),
-                        },
-                      ]
-                    : [],
-                )
-              : [];
+    // The type's own options first, then the product's custom options (D-150), as Magento lists
+    // each.
+    const options = [...typeOptions(item), ...customOptions(item)];
     const errors = (item.errors ?? []).flatMap((error) => (error?.message ? [error.message] : []));
     if (item.not_available_message && !errors.includes(item.not_available_message)) {
       errors.push(item.not_available_message);
@@ -66,6 +43,41 @@ export function toCart(cart: CartFieldsFragment): Cart {
     ),
     total: cart.prices?.grand_total?.value ?? null,
   };
+}
+
+type CartItem = NonNullable<
+  NonNullable<NonNullable<CartFieldsFragment["itemsV2"]>["items"]>[number]
+>;
+
+/** A line's options of its type: a configurable's values, a bundle's selections, the links. */
+function typeOptions(item: CartItem): CartLineOption[] {
+  if ("bundle_options" in item) {
+    return (item.bundle_options ?? []).flatMap((option) =>
+      option ? [{ label: option.label, value: bundleValues(option.values) }] : [],
+    );
+  }
+  if ("links" in item) return downloadLinks(item.links);
+  if ("configurable_options" in item) {
+    return (item.configurable_options ?? []).flatMap((option) =>
+      option ? [{ label: option.option_label, value: option.value_label }] : [],
+    );
+  }
+  return [];
+}
+
+/**
+ * A line's custom options: a typed one's text (Magento's label is empty), a choice's values'
+ * labels, a date as Magento formats it.
+ */
+function customOptions(item: CartItem): CartLineOption[] {
+  if (!("customizable_options" in item)) return [];
+  return (item.customizable_options ?? []).flatMap((option) => {
+    const value = (option?.values ?? [])
+      .map((v) => v?.label || v?.value || "")
+      .filter(Boolean)
+      .join(", ");
+    return option && value ? [{ label: option.label, value }] : [];
+  });
 }
 
 /** A bundle item's chosen selections, "2 × Merino Hiking Socks, Arc Earrings", as Magento names them. */
