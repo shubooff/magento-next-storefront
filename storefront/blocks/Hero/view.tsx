@@ -21,7 +21,9 @@ import { BLOCK_COLUMN } from "@/blocks/shared/styles";
  * Hero leads the page, so its image is the page's likely LCP element (spec 03, section 1). `video`:
  * a background loop over the image, which stays its poster; without an image, none. `headingStyle`: its
  * level when it is not the page's heading, and the alignment of its words (#331, D-137); its image's
- * frame is the editor's choice or 4:3, cropped around the image's focal point.
+ * frame is the editor's choice or 4:3, cropped around the image's focal point. From md the image's
+ * box stretches to its words' height and keeps to its column's width (#414, D-155): the frame's ratio
+ * is its least height, never its width.
  */
 export function HeroView({
   eyebrow = "",
@@ -85,7 +87,11 @@ export function HeroView({
           <div className="min-w-0 flex-[1_1_640px] md:border-l">
             <div
               data-slot="hero-image"
-              className={cn("relative", ASPECTS[frame ?? "4:3"].className, "h-full bg-muted")}
+              className={cn(
+                "relative",
+                ASPECTS[frame ?? "4:3"].className,
+                "h-full w-full bg-muted",
+              )}
             >
               <BlockImageView
                 image={image}
