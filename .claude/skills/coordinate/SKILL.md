@@ -79,7 +79,7 @@ A flaky failure listed in WORKFLOW section 4 is re-run, not waived, and its sigh
    ```
 
    Once the owner has added the secrets (D-156), start it on GitHub instead: `gh workflow run magento-batch.yml --ref main -f since=<main before the batch>`, and read it with `gh run view <run>`. Read its summary. Each failure it filed as "Batch check: …" goes into the STATUS pull request.
-2. **Staging release** (D-157; WORKFLOW section 3, step 7), once the batch check passes: `cli/setup` on the staging server when `magento/` changed, then `staging` fast-forwarded to the checked commit, then the request checks. No separate go-ahead.
+2. **Staging release** (D-157; WORKFLOW section 3, step 7, which has the commands), once the batch check passes, for the commit it checked: `cli/setup` on the staging server when `magento/` changed (a `magento/patches/` change waits for the owner), then `staging` fast-forwarded to that commit, then the request checks. No separate go-ahead.
 3. **STATUS.** Work in a temporary worktree from `origin/main`, on a branch `claude/status-<slug>`:
    - update "Now", "Next" and "Waiting on the owner";
    - add your log entry in `docs/log/`;
@@ -98,6 +98,6 @@ A flaky failure listed in WORKFLOW section 4 is re-run, not waived, and its sigh
 
 - Merge with a red or missing job, an open thread, or a head behind `main`.
 - Commit to `main`, or push to a session's branch yourself.
-- Do anything that costs money, creates accounts, or changes DNS or repository settings, without the owner's go-ahead. The staging release after a passing batch check needs none (D-157); rotating secrets or the admin's sign-in does.
+- Do anything that costs money, creates accounts, or changes DNS or repository settings, without the owner's go-ahead. The staging release after a passing batch check needs none (D-157); any other release to staging, a new Adobe patch reaching staging, rotating secrets and the admin's sign-in do.
 - Print a secret, or read `magento/.env`, `auth.json` or `.env.local`.
 - Modify, run or read the secrets of a local reference store that `CLAUDE.local.md` names.

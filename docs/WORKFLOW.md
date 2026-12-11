@@ -58,7 +58,9 @@ This is the one home for how tasks move from the roadmap to `main`: who does wha
    - a real failure is traced to the merge that caused it and filed as an issue "Batch check: …" (label `bug`, Kind Bug; from GitHub, the coordinator sets the project fields with `tools/project_item.py` unless the owner added `PROJECT_TOKEN`);
    - a pass is noted in the STATUS pull request.
 7. **Staging release** (D-157), once the batch check passes, with no separate go-ahead:
-   - when `magento/` changed since the last release, update staging Magento first: `ssh -o BatchMode=yes <staging-ssh> 'cd ~/magento-next-storefront && git fetch origin && git reset --hard <checked commit> && cd magento && cli/setup'` (maintenance for several minutes; `magento/README.md`, "Updating staging");
+   - the checked commit is the one the batch check ran on: the run's `headSha` (`gh run view <run> --json headSha`), or `main`'s commit the Mac's run named; that one SHA is used below, even if `main` has moved since;
+   - when `magento/` changed since the last release (`git diff --quiet origin/staging <checked commit> -- magento/` exits non-zero), update staging Magento first: `ssh -o BatchMode=yes <staging-ssh> 'cd ~/magento-next-storefront && git fetch origin && git merge --ff-only <checked commit> && cd magento && cli/setup'` (maintenance for several minutes; `magento/README.md`, "Updating staging"). `--ff-only` stops on a local change, such as a patch commented out during a rollback, instead of discarding it;
+   - a change to `magento/patches/` (a new Adobe patch) still waits for the owner's go-ahead before it reaches staging (`magento/README.md`, "Security patches");
    - fast-forward `staging` to the checked commit and push it (`git push origin <checked commit>:staging`); Vercel builds it (on its rate limit, STATUS's `vercel api` fallback);
    - check with requests: the home, a category, a product and a CMS page answer 200 with `x-robots-tag: noindex`, and `shubo:nextcache:status` is ok.
    
