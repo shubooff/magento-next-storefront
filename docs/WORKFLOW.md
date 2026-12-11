@@ -8,7 +8,7 @@ This is the one home for how tasks move from the roadmap to `main`: who does wha
   - costs money;
   - creates an account;
   - changes DNS or a repository's settings;
-  - releases to staging;
+  - releases to staging outside the batch's own release (the release after a passing batch check needs no go-ahead, D-157), or rotates staging's secrets or its admin's sign-in;
   - edits the root `CLAUDE.md`, beyond a change the owner approved in a plan.
 - **The coordinator** is a session that writes no feature code. It plans a batch, starts the task sessions, gets every pull request reviewed independently, relays findings, merges, runs the batch check and keeps `STATUS.md` current. It merges on the owner's delegation (D-140). It takes the role with the `/coordinate` skill (`.claude/skills/coordinate/SKILL.md`).
 - **A task session** builds one issue (or a small group of issues in one file area) in its own worktree and branch, and opens one pull request. It follows `CLAUDE.md` and spec 00 section 6.
@@ -57,8 +57,14 @@ This is the one home for how tasks move from the roadmap to `main`: who does wha
    - a failure that passes when run again is listed as flaky;
    - a real failure is traced to the merge that caused it and filed as an issue "Batch check: …" (label `bug`, Kind Bug; from GitHub, the coordinator sets the project fields with `tools/project_item.py` unless the owner added `PROJECT_TOKEN`);
    - a pass is noted in the STATUS pull request.
-7. **STATUS.** One small docs pull request from a temporary worktree updates `STATUS.md` (what merged, what is next, what waits on the owner) and adds the coordinator's log entry. Before it merges, a Sonnet subagent fact-checks every claim in it against GitHub: issue states, pull request numbers and merge commits, lanes, numbers.
-8. **Report** to the owner:
+7. **Staging release** (D-157), once the batch check passes, with no separate go-ahead:
+   - when `magento/` changed since the last release, update staging Magento first: `ssh -o BatchMode=yes <staging-ssh> 'cd ~/magento-next-storefront && git fetch origin && git reset --hard <checked commit> && cd magento && cli/setup'` (maintenance for several minutes; `magento/README.md`, "Updating staging");
+   - fast-forward `staging` to the checked commit and push it (`git push origin <checked commit>:staging`); Vercel builds it (on its rate limit, STATUS's `vercel api` fallback);
+   - check with requests: the home, a category, a product and a CMS page answer 200 with `x-robots-tag: noindex`, and `shubo:nextcache:status` is ok.
+   
+   Anything beyond that (secrets, the admin's sign-in, settings, money) still goes to the owner.
+8. **STATUS.** One small docs pull request from a temporary worktree updates `STATUS.md` (what merged, what is next, what waits on the owner) and adds the coordinator's log entry. Before it merges, a subagent (Sonnet, or Haiku where Sonnet is unavailable) fact-checks every claim in it against GitHub: issue states, pull request numbers and merge commits, lanes, numbers.
+9. **Report** to the owner:
    - what merged;
    - what was verified, and how (CI, the batch check, local Magento);
    - what was filed;
@@ -102,7 +108,7 @@ Two workflows run local Magento on a runner (D-156; `magento/README.md`, "Magent
 | Per commit | `pnpm check:local --commit` (about 1 min) | During development and every review round, in every session |
 | What CI can't, for a diff | `pnpm check:local` | A Magento-lane session, for its own change: the local-Magento specs and PHPUnit the diff selects |
 | Batch | `magento-batch.yml` on GitHub (`pnpm check:local --batch --since <sha>` on the Mac only when GitHub cannot run it) | The coordinator, on `main`, once a batch has merged |
-| Release | `pnpm check:local --release` | Before a staging release, on the owner's go-ahead, with the machine to itself: its lab timing budgets need a machine with nothing else running, which a shared runner is not |
+| Release | `pnpm check:local --release` | On the owner's go-ahead and before production, with the machine to itself (no longer before each staging release, D-157): its lab timing budgets need a machine with nothing else running, which a shared runner is not |
 
 `CLAUDE.md`, "Commands", has each command's options. CI never calls Magento, so a pull request that adds or changes a Magento request gets its recordings from the recording run (`magento-record.yml`, section 2) before CI can pass. Local Magento stays for trying things out and for the release check; no merge depends on it.
 
