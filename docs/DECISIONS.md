@@ -2117,3 +2117,22 @@ Rejected:
 
 Known limits: a regression in an area no pull request's checks reach (an unselected board, a timing budget) reaches staging before the release check finds it; the nightly run of every board (D-142) narrows that to about a day for boards.
 
+
+## D-158 · 2026-12-11 · Accepted · Owner (cloud sessions on staging, deploys from GitHub), Claude (how)
+
+**Staging Magento can be updated from GitHub Actions: `.github/workflows/staging-deploy.yml`, started by hand from `main` with the checked commit, SSHes to the server as `deploy` with a key held in the environment `staging-deploy` (admits `main` alone) and limited on the server to one forced command, `magento/cli/staging/deploy <sha>`, which runs README's "Updating staging" steps. Cloud sessions (claude.ai/code) reach staging Magento through their environment: the API and admin hosts allowed, the origin secret added by the environment's proxy as `X-Origin-Secret` on the API host, and the host in `MAGENTO_STAGING_API`.** It amends D-157's "how": the release's Magento step no longer needs the owner's Mac.
+
+The owner, 2026-12-11: "I want Claude cloud sessions (claude.ai/code) to work on this repo without my Mac, using staging as the shared Magento", and asked for a workflow "started by hand from main, that SSHes to staging as deploy and runs the 'Updating staging' steps, with the SSH key in a protected GitHub environment".
+
+- **The forced command** (`restrict,command=…` in `authorized_keys`): `deploy` has sudo without a password, so an unrestricted key in GitHub would be root on the server for anyone who got it. Restricted, it can only fast-forward staging to a commit already on `origin/main` and run `cli/setup`; it refuses an older commit, a local change and anything but a 40-character SHA.
+- **The public log:** the repository is public (D-140), so Actions logs are too. The server's address is a secret, and the script replaces the hosts, the storefront's host, the server's address and the admin path in its output (cli/setup's summary prints the admin URL); the full log stays on the server.
+- **No checkout in the job:** nothing from the repository runs on the runner, so the key is exposed to the runner's own steps alone.
+- **No required reviewer by default:** D-157 releases after a passing batch check with no go-ahead; the owner can add one to the environment.
+- **The origin secret in a network secret, not an environment variable:** the proxy adds it outside the session's machine, so no session (or anything it runs) can read it. The price: each rotation of the origin secret needs the network secret replaced by hand (README, "Cloud sessions").
+
+Rejected:
+- **A key with a shell** (as the owner's own): simpler, but a leaked secret would be the whole server.
+- **A pull-based deploy on the server** (a timer polling `main`): no key in GitHub at all, but it would release before the batch check has passed (D-157's order) unless it also read the check's result, and a failure would be seen only on the server.
+- **Running the release check or the storefront's push in the same workflow:** the storefront release is one `git push` any session can do; keeping the workflow to Magento keeps the key's command to one thing.
+
+Known limits: not run end to end until the owner's set-up (README, "Staging deploys from GitHub") is done; the script itself was run on the server against a throwaway repository (session log, 2026-12-11). A failure in `cli/setup` leaves maintenance on and needs the Mac. Cloud sessions still have no SSH: the server's `.env`, the admin's sign-in and rollbacks stay on the Mac.

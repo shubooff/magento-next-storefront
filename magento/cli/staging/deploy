@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# Updates staging Magento to a commit of main (magento/README.md, "Updating staging"; D-157, D-158):
+#   magento/cli/staging/deploy <full SHA of a commit on main>
+# It is the only command GitHub's deploy key may run on the server: the key's line in the deploy
+# user's ~/.ssh/authorized_keys is
+#   restrict,command="/home/deploy/magento-next-storefront/magento/cli/staging/deploy" ssh-ed25519 …
+# so sshd runs this script whatever the client asks for, and the client's command line arrives in
+# SSH_ORIGINAL_COMMAND: the SHA alone, nothing else is accepted. Run by .github/workflows/staging-deploy.yml;
+# from the Mac it can also be run as `ssh -o BatchMode=yes <staging-ssh> 'magento-next-storefront/magento/cli/staging/deploy <sha>'`.
+#
+# What it does, as README's steps: refuse unless the checkout is on main with no local change (a
+# rollback's commented-out patch, for one) and the commit is on origin/main and not behind the
+# checkout; `git merge --ff-only <sha>`; `cli/setup`; `cli/patches status`. One run at a time.
+#
+# The repository is public, so the workflow's log is too: everything printed here goes through a
+# filter that replaces the server's hosts, the storefront's host and the admin path with
+# placeholders. The full output is kept on the server in ~/staging-deploy/<time>-<sha>.log (mode 600).
+# cli/setup prints no secret; nothing here reads one.
+set -euo pipefail
+
+sha="${SSH_ORIGINAL_COMMAND-${1-}}"
+if ! [[ "$sha" =~ ^[0-9a-f]{40}$ ]]; then
+    echo "deploy: expected the full SHA of a commit on main, and nothing else" >&2
+    exit 2
+fi
+
+repo="$HOME/magento-next-storefront"
+logs="$HOME/staging-deploy"
+umask 077
+mkdir -p "$logs"
+log="$logs/$(date -u +%Y%m%dT%H%M%SZ)-${sha:0:12}.log"
+
+die() {
+    echo "deploy: $*" >&2
+    exit 1
+}
+
+exec 9>"$logs/.lock"
+flock -n 9 || die "another deploy is running"
+
+cd "$repo"
+env_file="$repo/magento/.env"
+
+# The values the filter hides, read here and never printed: the API and admin hosts, the
+# storefront's host and the admin path (the installed one and .env's, should they differ).
+env_value() { grep -E "^$1=" "$env_file" | tail -n 1 | cut -d= -f2- | tr -d '\r'; }
+hide=()
+for key in API_HOST ADMIN_HOST ADMIN_FRONTNAME; do
+    value="$(env_value "$key" || true)"
+    [ -n "$value" ] && hide+=("$key=$value")
+done
+storefront="$(env_value STOREFRONT_URL || true)"
+storefront="${storefront#*://}"
+storefront="${storefront%%/*}"
+[ -n "$storefront" ] && hide+=("STOREFRONT_HOST=$storefront")
+# Without a domain the hosts are sslip.io names (D-069) that hold the server's address: hide it too.
+if [[ "$(env_value API_HOST || true)" =~ ([0-9]+)-([0-9]+)-([0-9]+)-([0-9]+)\.sslip\.io$ ]]; then
+    hide+=("SERVER=${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.${BASH_REMATCH[3]}.${BASH_REMATCH[4]}")
+    hide+=("SERVER_DASHED=${BASH_REMATCH[1]}-${BASH_REMATCH[2]}-${BASH_REMATCH[3]}-${BASH_REMATCH[4]}")
+fi
+admin_path="$(sed -n "s/^[[:space:]]*'frontName' => '\([^']*\)'.*/\1/p" magento/app/etc/env.php 2>/dev/null | head -n 1 || true)"
+[ -n "$admin_path" ] && hide+=("ADMIN_PATH=$admin_path")
+
+# Literal replacement (no regular expressions), longest values first so a host is replaced before
+# a part of it, line by line and flushed, so the workflow's log follows the run.
+redact() {
+    HIDE="$(printf '%s\n' "${hide[@]+"${hide[@]}"}" | awk -F= '{ print length($0) - length($1) "\t" $0 }' | sort -rn | cut -f2-)" \
+        awk 'BEGIN {
+                n = split(ENVIRON["HIDE"], pairs, "\n")
+                for (i = 1; i <= n; i++) {
+                    if (pairs[i] == "") continue
+                    eq = index(pairs[i], "=")
+                    k[++m] = substr(pairs[i], eq + 1)
+                    v[m] = "<" tolower(substr(pairs[i], 1, eq - 1)) ">"
+                }
+            }
+            {
+                line = $0
+                for (i = 1; i <= m; i++) {
+                    out = ""
+                    while ((p = index(line, k[i])) > 0) {
+                        out = out substr(line, 1, p - 1) v[i]
+                        line = substr(line, p + length(k[i]))
+                    }
+                    line = out line
+                }
+                print line
+                fflush()
+            }'
+}
+
+# run <command…>: its output to the log in full and, filtered, to the caller.
+run() {
+    "$@" 2>&1 | tee -a "$log" | redact
+}
+
+{
+    echo "deploy: $sha, from $(git rev-parse HEAD)"
+    [ "$(git symbolic-ref --quiet --short HEAD || true)" = main ] || die "the checkout is not on main"
+    [ -z "$(git status --porcelain --untracked-files=no)" ] ||
+        die "the checkout has local changes (a rollback?); see README's \"Rollback\", nothing was changed"
+    git fetch --quiet origin main
+    git merge-base --is-ancestor "$sha" origin/main || die "$sha is not a commit on origin/main"
+    git merge-base --is-ancestor HEAD "$sha" ||
+        die "the server is at $(git rev-parse HEAD), which $sha does not contain; going back is README's \"Rollback\""
+} 2>&1 | tee -a "$log" | redact
+
+run git merge --ff-only "$sha"
+cd magento
+if ! run cli/setup; then
+    echo "deploy: cli/setup failed; Magento may still be in maintenance mode. Full log on the server: ~/staging-deploy/$(basename "$log")" >&2
+    exit 1
+fi
+run cli/patches status
+echo "deploy: staging Magento is at $sha. Full log on the server: ~/staging-deploy/$(basename "$log")"
