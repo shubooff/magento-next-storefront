@@ -260,7 +260,7 @@ From a fresh server with the owner's SSH key for root (or for the provider's fir
 
 ### Staging deploys from GitHub (D-158, #464)
 
-`.github/workflows/staging-deploy.yml`, started by hand from `main` only (`gh workflow run staging-deploy.yml --ref main -f commit=<full SHA>`), SSHes to the server as `deploy` and runs `cli/staging/deploy <sha>`. It updates staging Magento only; the storefront is released by pushing the same commit to `staging`, as before. The job checks out no code. Its key is in the environment `staging-deploy`, which admits `main` alone, and on the server the key may run that one script and nothing else (`restrict,command=…` in `authorized_keys`): a leaked key can update staging to a commit of `main`, not open a shell as `deploy`, who has sudo. The repository is public, so the run's log is public: the server's address is a secret (masked), and the script replaces the API and admin hosts, the storefront's host, the server's address and the admin path with placeholders such as `<admin_host>` before printing. The full output stays on the server in `~/staging-deploy/<time>-<sha>.log` (mode 600). A run that fails in `cli/setup` leaves maintenance on, as by hand; read that log over SSH and fix it from the Mac.
+`.github/workflows/staging-deploy.yml`, started by hand from `main` only (`gh workflow run staging-deploy.yml --ref main -f commit=<full SHA>`), SSHes to the server as `deploy` and runs `cli/staging/deploy <sha>`. It updates staging Magento only; the storefront is released by pushing the same commit to `staging`, as before. The job checks out no code. Its key is in the environment `staging-deploy`, which admits `main` alone, and on the server the key may run that one script and nothing else (`restrict,command=…` in `authorized_keys`): a leaked key can update staging to a commit of `main`, not open a shell as `deploy`, who has sudo. The repository is public, so the run's log is public: the server's address is a secret (masked), and the script replaces the API and admin hosts, the storefront's host, the server's address and the admin path with placeholders such as `<admin_host>` before printing. It refuses to start when it cannot read one of those values, and always hides the server's own addresses. The full output stays on the server in `~/staging-deploy/<time>-<sha>.log` (mode 600), and a dropped connection (a cancelled run, the job's timeout) does not stop `cli/setup` there; the lock is held until it ends. A run that fails in `cli/setup` leaves maintenance on, as by hand; read that log over SSH and fix it from the Mac.
 
 **The owner's set-up (once).** From the Mac, in iTerm; nothing is printed. Until it is done, the workflow fails at its first step, naming the missing secret.
 
@@ -278,14 +278,14 @@ From a fresh server with the owner's SSH key for root (or for the provider's fir
    (umask 077 && d="$(mktemp -d)" && ssh-keygen -q -t ed25519 -N '' -C github-staging-deploy -f "$d/k" && gh secret set STAGING_SSH_KEY --env staging-deploy --repo shubooff/magento-next-storefront < "$d/k" && printf 'restrict,command="/home/deploy/magento-next-storefront/magento/cli/staging/deploy" %s\n' "$(cat "$d/k.pub")" | ssh -o BatchMode=yes <staging-ssh> 'cat >> ~/.ssh/authorized_keys' && echo "key set"; rm -rf "$d")
    ```
 
-4. **The server's address and host key**, the host key from the Mac's `known_hosts` (checked when you first connected), not a fresh scan:
+4. **The server's address and host key.** The address is the server's IP itself, not a name, so ssh's own messages in the log ("Connection closed by …") show only the masked secret. The host key comes from the Mac's `known_hosts` (checked when you first connected), not a fresh scan:
 
    ```bash
    printf '%s' '<server address>' | gh secret set STAGING_SSH_HOST --env staging-deploy --repo shubooff/magento-next-storefront
    ssh-keygen -F '<server address>' | grep -v '^#' | gh secret set STAGING_SSH_KNOWN_HOSTS --env staging-deploy --repo shubooff/magento-next-storefront
    ```
 
-5. **Check it** with the commit staging already runs (`cli/setup` runs again: a few minutes of maintenance, nothing new): `gh workflow run staging-deploy.yml --ref main -f commit="$(ssh -o BatchMode=yes <staging-ssh> 'git -C magento-next-storefront rev-parse HEAD')"`, then `gh run watch`. The log should show placeholders, never a real host.
+5. **Check it** with the commit staging already runs (`cli/setup` runs again: a few minutes of maintenance, nothing new): `gh workflow run staging-deploy.yml --ref main -f commit="$(ssh -o BatchMode=yes <staging-ssh> 'git -C magento-next-storefront rev-parse HEAD')"`, then `gh run watch "$(gh run list --workflow staging-deploy.yml --limit 1 --json databaseId -q '.[0].databaseId')" --exit-status`. The log should show placeholders, never a real host.
 
 To revoke it: delete the `github-staging-deploy` line from the server's `~/.ssh/authorized_keys` and the secret `STAGING_SSH_KEY`. A rebuilt server needs steps 3 and 4 again (a new host key).
 

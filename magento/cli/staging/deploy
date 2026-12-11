@@ -17,6 +17,11 @@
 # placeholders. The full output is kept on the server in ~/staging-deploy/<time>-<sha>.log (mode 600).
 # cli/setup prints no secret; nothing here reads one.
 set -euo pipefail
+# The same behaviour whatever locale the client sends (sshd accepts LANG and LC_*).
+export LC_ALL=C
+# A dropped connection (a cancelled run, the runner's timeout) must not stop cli/setup halfway:
+# no SIGHUP, and tee -p keeps writing the log after the filter's reader is gone.
+trap '' HUP
 
 sha="${SSH_ORIGINAL_COMMAND-${1-}}"
 if ! [[ "$sha" =~ ^[0-9a-f]{40}$ ]]; then
@@ -43,7 +48,10 @@ env_file="$repo/magento/.env"
 
 # The values the filter hides, read here and never printed: the API and admin hosts, the
 # storefront's host and the admin path (the installed one and .env's, should they differ).
-env_value() { grep -E "^$1=" "$env_file" | tail -n 1 | cut -d= -f2- | tr -d '\r'; }
+env_value() {
+    grep -E "^$1=" "$env_file" | tail -n 1 | cut -d= -f2- | tr -d '\r' |
+        sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//'
+}
 hide=()
 for key in API_HOST ADMIN_HOST ADMIN_FRONTNAME; do
     value="$(env_value "$key" || true)"
@@ -60,6 +68,15 @@ if [[ "$(env_value API_HOST || true)" =~ ([0-9]+)-([0-9]+)-([0-9]+)-([0-9]+)\.ss
 fi
 admin_path="$(sed -n "s/^[[:space:]]*'frontName' => '\([^']*\)'.*/\1/p" magento/app/etc/env.php 2>/dev/null | head -n 1 || true)"
 [ -n "$admin_path" ] && hide+=("ADMIN_PATH=$admin_path")
+# Nothing is printed unless every value the log must not show was found.
+for key in API_HOST ADMIN_HOST STOREFRONT_HOST ADMIN_PATH; do
+    printf '%s\n' "${hide[@]+"${hide[@]}"}" | grep -q "^$key=." ||
+        die "could not read $key (magento/.env or app/etc/env.php), so the log could not hide it; nothing was changed"
+done
+# The server's own addresses, whatever the hosts are named.
+for address in $(hostname -I 2>/dev/null || true); do
+    hide+=("SERVER=$address")
+done
 
 # Literal replacement (no regular expressions), longest values first so a host is replaced before
 # a part of it, line by line and flushed, so the workflow's log follows the run.
@@ -91,7 +108,7 @@ redact() {
 
 # run <command…>: its output to the log in full and, filtered, to the caller.
 run() {
-    "$@" 2>&1 | tee -a "$log" | redact
+    "$@" 2>&1 | tee -p -a "$log" | redact
 }
 
 {
@@ -103,7 +120,7 @@ run() {
     git merge-base --is-ancestor "$sha" origin/main || die "$sha is not a commit on origin/main"
     git merge-base --is-ancestor HEAD "$sha" ||
         die "the server is at $(git rev-parse HEAD), which $sha does not contain; going back is README's \"Rollback\""
-} 2>&1 | tee -a "$log" | redact
+} 2>&1 | tee -p -a "$log" | redact
 
 run git merge --ff-only "$sha"
 cd magento
