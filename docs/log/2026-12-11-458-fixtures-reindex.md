@@ -1,0 +1,7 @@
+### 2026-12-11 — #458 The e2e fixtures rebuild the stock and price indexes before their carts
+
+The first batch check on GitHub (`magento-batch.yml`, run 48777472538, after the owner added the environments and secrets for #454) stopped where staging's release had (#385): `shubo:e2e-fixtures:install` answered "Product that you are trying to add is not available." after a cold install of 33 minutes. Magento 2.4.9 installs its indexers by schedule, and `cli/setup` stops `cron`, so the fixture products just saved were not in the stock index when `CartFixtures` and `OrderFixtures` called `Quote::addProduct`.
+
+`Installer::install()` now calls `SalableIndexes::refresh()` after the reset and before the carts: it rebuilds `cataloginventory_stock`, `inventory` (when declared) and `catalog_product_price` when one updates by schedule or is not valid, in the command's `adminhtml` area, as `bin/magento indexer:reindex` would. An indexer updated on save and valid is left alone. `cli/setup` still rebuilds every indexer after the fixtures. `magento/README.md`'s staging note and the module's README say so.
+
+**How it was verified:** `php -l` on the changed files, and the unit test `SalableIndexesTest` (not run here: this session has no Magento `vendor/`; CI does not run Magento's PHPUnit). The fix itself is verified on GitHub's runner by a recording run of this branch (`magento-record.yml -f push=false`), whose `cli/setup` runs the fixtures on a cold install; its result is on the pull request.
