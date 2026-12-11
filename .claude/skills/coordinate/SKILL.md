@@ -78,14 +78,15 @@ A flaky failure listed in WORKFLOW section 4 is re-run, not waived, and its sigh
    corepack pnpm check:local --batch --since <main before the batch>
    ```
 
-   Read its summary. Each failure it filed as "Batch check: …" goes into the STATUS pull request.
-2. **STATUS.** Work in a temporary worktree from `origin/main`, on a branch `claude/status-<slug>`:
+   Once the owner has added the secrets (D-156), start it on GitHub instead: `gh workflow run magento-batch.yml --ref main -f since=<main before the batch>`, and read it with `gh run view <run>`. Read its summary. Each failure it filed as "Batch check: …" goes into the STATUS pull request.
+2. **Staging release** (D-157; WORKFLOW section 3, step 7, which has the commands), once the batch check passes, for the commit it checked: `cli/setup` on the staging server when `magento/` changed (a `magento/patches/` change waits for the owner), then `staging` fast-forwarded to that commit, then the request checks. No separate go-ahead.
+3. **STATUS.** Work in a temporary worktree from `origin/main`, on a branch `claude/status-<slug>`:
    - update "Now", "Next" and "Waiting on the owner";
    - add your log entry in `docs/log/`;
    - open the pull request.
    
-   Then have a Sonnet subagent fact-check every claim in its diff against GitHub (`gh`): issue states, pull request numbers, merge commits, lanes, numbers. Fix what it finds, then merge as above.
-3. **Report to the owner:**
+   Then have a subagent (Sonnet, or Haiku where Sonnet is unavailable) fact-check every claim in its diff against GitHub (`gh`): issue states, pull request numbers, merge commits, lanes, numbers. Fix what it finds, then merge as above.
+4. **Report to the owner:**
    - what merged, with links;
    - what was verified, and how (CI, the batch check, local Magento);
    - what was filed;
@@ -97,6 +98,6 @@ A flaky failure listed in WORKFLOW section 4 is re-run, not waived, and its sigh
 
 - Merge with a red or missing job, an open thread, or a head behind `main`.
 - Commit to `main`, or push to a session's branch yourself.
-- Do anything that costs money, creates accounts, changes DNS or repository settings, or releases to staging, without the owner's go-ahead.
+- Do anything that costs money, creates accounts, or changes DNS or repository settings, without the owner's go-ahead. The staging release after a passing batch check needs none (D-157); any other release to staging, a new Adobe patch reaching staging, rotating secrets and the admin's sign-in do.
 - Print a secret, or read `magento/.env`, `auth.json` or `.env.local`.
 - Modify, run or read the secrets of a local reference store that `CLAUDE.local.md` names.
