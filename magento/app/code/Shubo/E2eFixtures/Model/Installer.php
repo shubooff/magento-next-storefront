@@ -77,7 +77,8 @@ class Installer
         private readonly TypeListInterface $cacheTypeList,
         private readonly CartFixtures $carts,
         private readonly OrderFixtures $orders,
-        private readonly NewsletterFixtures $newsletter
+        private readonly NewsletterFixtures $newsletter,
+        private readonly SalableIndexes $salableIndexes
     ) {
     }
 
@@ -113,6 +114,10 @@ class Installer
         );
         $this->counts = $this->contentFixtures->install($this->counts);
         $this->reset();
+        // The carts and the order take only salable products: the stock and price indexes first (#458).
+        foreach ($this->salableIndexes->refresh() as $rebuilt) {
+            $this->count('indexer', 'updated');
+        }
         // After the reset: the board carts hold E2E-LOWSTOCK past its stock.
         $this->counts = $this->carts->install($this->counts);
         // After the customers, and after the reset, so the stock it takes is put back by the next one.
