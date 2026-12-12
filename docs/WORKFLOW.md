@@ -9,7 +9,7 @@ This is the one home for how tasks move from the roadmap to `main`: who does wha
   - creates an account;
   - changes DNS or a repository's settings;
   - releases to staging outside the batch's own release (the release after a passing batch check needs no go-ahead, D-157), or rotates staging's secrets or its admin's sign-in;
-  - changes a guarded path: `.github/`, `.claude/`, the secret scan's allowlists, both `CLAUDE.md` files, `tools/enforce-guardrails.sh` and `docs/GUARDRAILS.md`, which is the list, with what holds each rule. A session may open the pull request; it merges only on the owner's own OK (D-159).
+  - changes a guarded path: `.github/`, `.claude/`, the secret scan's allowlists, every `CLAUDE.md`, `.mcp.json`, `tools/enforce-guardrails.sh` and `docs/GUARDRAILS.md`, which is the list, with what holds each rule. A session may open the pull request; it merges only on the owner's own OK (D-159): his Approve of the check `owner approval` once he has set that up, and his own message until then (D-161).
 - **The coordinator** is a session that writes no feature code. It plans a batch, starts the task sessions, gets every pull request reviewed independently, relays findings, merges, runs the batch check and keeps `STATUS.md` current. It merges on the owner's delegation (D-140). It takes the role with the `/coordinate` skill (`.claude/skills/coordinate/SKILL.md`).
 - **A task session** builds one issue (or a small group of issues in one file area) in its own worktree and branch, and opens one pull request. It follows `CLAUDE.md` and spec 00 section 6.
 - **The reviewer** never saw the work. It is the review workflow when a pull request is opened, or a fresh subagent running `/code-review high --comment <PR>`. It gets the code, never the author's or coordinator's conclusions.
@@ -91,6 +91,7 @@ A pull request never runs every board (D-142): a shared foundation (tokens, `com
 2. Every review thread is resolved.
 3. `main` is an ancestor of the head.
 4. The pull request was reviewed: its `review` job is green (D-160). Until the ruleset requires that job (#472), a fresh reviewer's `/code-review high --comment <PR>` stands in where the job could not review (section 3).
+5. A pull request that changes a guarded path has the owner's OK (`docs/GUARDRAILS.md`, section 1): its `owner approval` check is green (D-161). Until the ruleset requires that check (#472), the OK is the owner's own message. The approval is for one head, so it is asked for last, and a draft asks nobody: a guarded pull request that still needs pushes is a draft until it is ready for the owner.
 
 The merge command is `gh pr merge <N> --merge --match-head-commit <SHA>`. The ruleset on `main` enforces the jobs and the pull request; `--match-head-commit` keeps a push that lands during the merge out of it.
 
