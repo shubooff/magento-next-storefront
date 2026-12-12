@@ -50,7 +50,7 @@ This is the one home for how tasks move from the roadmap to `main`: who does wha
 3. **Develop.** A session runs `pnpm check:local --commit` during development and in every review round. A Magento-lane session also runs the local-Magento specs and PHPUnit its change selects (`pnpm check:local`, which now runs only what CI cannot, D-140). It opens its pull request with `Closes #N` and how it was verified, sets the issue to **In review**, binds the pull request and turns Auto-fix on.
 4. **CI and review.**
    - CI runs on every push (section 4).
-   - The review workflow reviews once, when the pull request is opened. When it doesn't run (a pull request that changes its workflow file, or no review comment after the jobs finish), the coordinator starts a fresh reviewer subagent with `/code-review high --comment <PR>`.
+   - The review workflow reviews once, when the pull request is opened. Its job `review` is green only when a review took place, and its summary names the reviewed commit (D-160). When it could not review (a pull request that changes its workflow file passes with "Not reviewed" in the summary; a red `review` made no model call), the coordinator starts a fresh reviewer subagent with `/code-review high --comment <PR>`.
    - The session fixes each finding or answers why not, and resolves the thread. Auto-fix wakes it on CI failures, review comments and conflicts.
 5. **Merge, one at a time, in the planned order** (section 5). After each merge, only the next pull request in the queue merges `main` in and fixes conflicts. The others wait for the coordinator's "your turn", even when GitHub shows a conflict. A merged session is archived.
 6. **Batch check.** Once the batch is merged, the coordinator starts it on GitHub (D-156): `gh workflow run magento-batch.yml --ref main -f since=<main before the batch>`. It installs Magento on a runner (from the encrypted snapshot after the first run) and runs `check:local --batch`, which covers what CI cannot: the local-Magento specs and Magento's PHPUnit that the batch's changes select. Its summary is the run's page; the coordinator reads it with `gh run view <run>`. When GitHub cannot run it, the coordinator runs `pnpm check:local --batch --since <sha>` on `main` on the Mac, as before (D-141). It ends in one of three ways:
@@ -90,6 +90,7 @@ A pull request never runs every board (D-142): a shared foundation (tokens, `com
 1. Every job above is green on the exact head.
 2. Every review thread is resolved.
 3. `main` is an ancestor of the head.
+4. The pull request was reviewed: its `review` job is green (D-160). Until the ruleset requires that job (#472), a fresh reviewer's `/code-review high --comment <PR>` stands in where the job could not review (section 3).
 
 The merge command is `gh pr merge <N> --merge --match-head-commit <SHA>`. The ruleset on `main` enforces the jobs and the pull request; `--match-head-commit` keeps a push that lands during the merge out of it.
 

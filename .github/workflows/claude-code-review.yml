@@ -8,8 +8,9 @@
 #
 # The job `review` is a gate (D-160, #431): it is green only when a review took place.
 # - It fails when the run made no model call. A run can end "success" in two seconds having
-#   reviewed nothing; the model's usage in the action's execution file tells the two apart
-#   (num_turns does not: it is 0 for a review that ran, too).
+#   reviewed nothing: with a token the API refuses, /code-review reports "Failed to authenticate"
+#   as a successful result (#431). The model's usage in the action's execution file tells the
+#   two apart (num_turns does not: it is 0 for a review that ran, too).
 # - It runs on every push, so every head has the check. A later push passes without a new review
 #   when an earlier run for this pull request reviewed it; with none, the push is reviewed.
 # - No label skips it: a skipped job counts as passed.
@@ -112,13 +113,16 @@ jobs:
             echo "::error::The review left no execution file, so nothing shows that it ran."
             exit 1
           fi
-          # The last result of the run: its cost and the models it used.
-          result=$(jq -c '[.[] | select(.type == "result")] | last // {}' "$EXECUTION_FILE")
-          cost=$(jq -r '.total_cost_usd // 0' <<< "$result")
-          models=$(jq -r '(.modelUsage // {}) | keys | join(", ")' <<< "$result")
-          failed=$(jq -r '.is_error // false' <<< "$result")
+          # A run can hold several results: the cost and the models are taken over all of them.
+          results=$(jq -c '[.[] | select(.type == "result")]' "$EXECUTION_FILE")
+          cost=$(jq -r '[.[].total_cost_usd // 0] | max // 0' <<< "$results")
+          models=$(jq -r '[.[].modelUsage // {} | keys[]] | unique | join(", ")' <<< "$results")
+          failed=$(jq -r '(last // {}).is_error // false' <<< "$results")
           if [ "$failed" = true ] || [ -z "$models" ] || ! jq -en --argjson cost "$cost" '$cost > 0' > /dev/null; then
-            echo "::error::The review made no model call (is_error: $failed, cost: $cost, models: ${models:-none}), so nothing was reviewed (#431)."
+            # With no model call, the run's own text is its error, not a conversation.
+            said=$(jq -r '((last // {}).result // "" | tostring | split("\n")[0]) // "" | .[0:200]' <<< "$results")
+            echo "::error::The review made no model call (is_error: $failed, cost: $cost, models: ${models:-none}), so nothing was reviewed. The run said: ${said:-nothing}"
+            echo "If it failed to authenticate, GitHub's copy of Claude's token is no longer valid: the owner renews CLAUDE_CODE_OAUTH_TOKEN (CLAUDE.md, \"Pull requests\")."
             exit 1
           fi
           echo "Reviewed $HEAD_SHA with $models (cost \$$cost at API prices). Findings are the pull request's inline comments; none means it found nothing." >> "$GITHUB_STEP_SUMMARY"

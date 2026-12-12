@@ -2136,3 +2136,21 @@ Rejected:
 - **Running the release check or the storefront's push in the same workflow:** the storefront release is one `git push` any session can do; keeping the workflow to Magento keeps the key's command to one thing.
 
 Known limits: not run end to end until the owner's set-up (README, "Staging deploys from GitHub") is done; the script itself was run on the server against a throwaway repository (session log, 2026-12-11). A failure in `cli/setup` leaves maintenance on and needs the Mac. Cloud sessions still have no SSH: the server's `.env`, the admin's sign-in and rollbacks stay on the Mac.
+
+## D-160 · 2026-12-12 · Accepted · Owner (the review as a gate with no label around it: the review of the cloud workflow plan, accepted 2026-12-12), Claude (how; #431)
+
+**The review workflow's job `review` is a gate: it is green only when a review took place. It runs on every push, fails when the run made no model call, passes a later push on an earlier run's review of the same pull request, and no label skips it. The owner adds it to the required checks of `main`'s ruleset once a real review has been seen (#472).** It amends D-127 (the job now runs on later pushes too, and still reviews once) and retires the `skip-review` label of D-035 and D-046.
+
+- **Why:** every `review` on this repository was green having reviewed nothing (#431). The cause, read from run 48959459665 with the run's result printed: `/code-review` answered "Failed to authenticate. API Error: 401 Invalid bearer token" as a successful result, in 2 seconds, with no model usage. GitHub's copy of `CLAUDE_CODE_OAUTH_TOKEN` is not valid, and only the owner can renew it (#472). The workflow could not tell, so nothing did.
+- **The signal is the model's usage** in the action's `execution_file`: the results' `modelUsage` and `total_cost_usd`. Not `num_turns`, which is 0 for a review that ran and posted comments too (session log, 2026-11-20), and not the action's `conclusion`, which was `success`.
+- **Every push,** because a required check has to exist on every head: with the triggers of D-127 a second push would leave the pull request waiting forever. A later push looks for an earlier run for the same pull request (by the run's title, "Review of #N") whose step "A review took place" succeeded, and passes without a new review; with none it reviews. Runs from before this change carry another title, so an empty review of theirs never counts.
+- **No label:** a job that `if` skips counts as passed for a required check, and any session can add a label.
+- **A pull request that changes the workflow** is not reviewed by it: the action's token exchange refuses a workflow that differs from `main`'s. The job passes and says "Not reviewed" in its summary. Nothing is lost by passing: such a pull request runs its own version of the job, so the job could never hold it. What holds it is the code owner's approval on `.github/` (D-159).
+- **A draft** skips the job, which counts as passed, harmlessly: a draft cannot merge, and marking it ready runs the review.
+
+Rejected:
+- **Failing on `num_turns: 0`,** which #431 suggested: it would fail real reviews.
+- **A review on every push** (D-035): the cost D-127 removed. The price of one review per pull request stands: a fix push is not reviewed again.
+- **An artifact as the mark of a real review:** one more action and a download on every push; the earlier run's steps say the same.
+
+Known limits: the passing path has run only against sample result files, because no review can run until the token is renewed; the first pull request after the renewal shows it, before the check is required. A pull request from a fork gets no secrets, so its `review` stays red, and a fresh reviewer's review does not turn it green. The review only comments: what it finds is held by the ruleset's "every thread resolved", and the session that wrote the code can resolve a thread.
