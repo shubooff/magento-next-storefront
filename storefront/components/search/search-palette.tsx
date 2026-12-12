@@ -109,11 +109,16 @@ export function SearchPalette() {
       >
         <SearchIcon aria-hidden="true" className="size-5 lg:size-4" />
         <span className="sr-only lg:not-sr-only lg:flex-1 lg:text-left">{t("search.open")}</span>
+        {/* Both labels' widths are reserved in one grid cell (the pseudo-elements, which are not
+            text), so the key cap keeps its box when hydration swaps ⌘K for Ctrl K: the swap
+            moved the cap by 28 px, a layout shift on every page outside Apple platforms. */}
         <kbd
           aria-hidden="true"
-          className="hidden rounded-sm border px-1 figure text-xs leading-4 lg:inline"
+          data-apple={t("search.shortcutKey")}
+          data-other={t("search.shortcutKeyOther")}
+          className="hidden rounded-sm border px-1 figure text-xs leading-4 before:invisible before:col-start-1 before:row-start-1 before:content-[attr(data-apple)] after:invisible after:col-start-1 after:row-start-1 after:content-[attr(data-other)] lg:inline-grid"
         >
-          {shortcut}
+          <span className="col-start-1 row-start-1 text-center">{shortcut}</span>
         </kbd>
       </Link>
       <Dialog open={open} onOpenChange={setOpen}>

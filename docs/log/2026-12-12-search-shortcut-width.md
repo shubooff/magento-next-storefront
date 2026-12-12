@@ -1,0 +1,7 @@
+### 2026-12-12 — The search box's shortcut cap keeps its width when hydration swaps ⌘K for Ctrl K
+
+The batch check on GitHub (run 48951371392, `main` at `7a1b833d`) passed every step except one browser test against local Magento. `cms-html-images.spec.ts` at 1440×900 (`/lookbook`, #335) measured a layout shift of 0.0000139. With the shift's sources now in its message (#467), the run's artifact named what moved: the header search box's `kbd`, from `1260.77,58 24.23×18` to `1233,58 52×18`. The server HTML says ⌘K (the hook's server snapshot), and outside Apple platforms hydration swaps it for "Ctrl K", which is 28 px wider. So the cap moved on every page for Windows and Linux visitors. On a Mac nothing moves, which is why the local batch checks never saw it.
+
+`components/search/search-palette.tsx`: the key cap is an inline grid whose `::before` and `::after` hold both labels, invisible, in the label's own cell (`content: attr(…)`, so not text: `toHaveText` still reads the one label). The cap is as wide as the wider label before and after hydration, and the swap no longer moves anything. On Linux the final box is the same 52 px as before, so the design boards, rendered on Linux, should see no change.
+
+**How it was verified:** `lint`, `format:check` and `check:rules` pass. The browser and design jobs run on the pull request. The `/lookbook` spec runs in the next batch check after merge. This session could not install a browser (the Playwright CDN is not reachable from it), so nothing was run in a browser here.
