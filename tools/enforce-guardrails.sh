@@ -46,6 +46,8 @@ Guardrails for unattended merges: the GitHub settings that only the owner can ch
 
 Every write to the ruleset first saves it to $BACKUPS/.
 DRY_RUN=1 $SELF <command> prints what the command would send, and changes and saves nothing.
+status and approve-trigger recognise an Actions policy that names the workflow's exact path or
+~ALL, not one that covers it by a pattern.
 USAGE
 }
 
@@ -53,19 +55,27 @@ get() { gh api "repos/$R/rulesets/$RULESET" --jq "$1"; }
 
 # The active Actions policies that let the Approve check's workflow start, one per line. GitHub
 # blocks workflows triggered by pull_request_target in public repositories that have no policy
-# allowing the event (since 2026-12-02, #481). Prints nothing when there is none, and fails when
-# the policies cannot be read. The list leaves out a policy's rules and conditions, so each
-# policy is read by its id.
+# allowing the event (since 2026-12-02, #481). Prints nothing when there is none. When the
+# policies cannot be read it fails, and gh's own message says why. The list is asked for ids
+# only: each policy is read by its id, with its rules and conditions, and judged there.
+#
+# What covers the workflow, by GitHub's description of these conditions (REST API, "Actions
+# policies"): a policy without workflow_path targets every workflow; an empty include "includes
+# all workflows not matched by an excluded pattern"; ~ALL includes all. Beyond that only the
+# file's exact path is recognised, not a pattern. A policy that includes the file by a pattern
+# reads as none, and approve-trigger then makes one for the file itself, which does no harm. A
+# policy is counted only when every exclude is a plain path other than the file's: anything else
+# may be a pattern that covers the file.
 trigger_policies() {
   local id ids
-  ids=$(gh api "repos/$R/actions/policies?per_page=100" --jq '.policies[] | select(.enforcement == "active") | .id' 2> /dev/null) || return 1
+  ids=$(gh api "repos/$R/actions/policies?per_page=100" --jq '.policies[].id') || return 1
   for id in $ids; do
     gh api "repos/$R/actions/policies/$id" --jq '
       select(.enforcement == "active")
-      | select(any(.rules[]?; .type == "restrict_action_events" and (.parameters.allowed_events | index("pull_request_target") != null)))
+      | select(any(.rules[]?; .type == "restrict_action_events" and ((.parameters.allowed_events // []) | index("pull_request_target") != null)))
       | select((.conditions.workflow_path.include // []) | (length == 0 or index("~ALL") != null or index("'"$WORKFLOW"'") != null))
-      | select((.conditions.workflow_path.exclude // []) | index("'"$WORKFLOW"'") == null)
-      | "  policy \(.id): \(.name)"' 2> /dev/null || return 1
+      | select((.conditions.workflow_path.exclude // []) | all(.[]; . != "'"$WORKFLOW"'" and test("^[A-Za-z0-9_./-]+$")))
+      | "  policy \(.id): \(.name)"' || return 1
   done
 }
 
@@ -126,7 +136,7 @@ status() {
       echo "  none: the workflow's runs end in a start-up failure. $SELF approve-trigger makes it."
     fi
   else
-    echo "  not readable (a cloud session may not read Actions policies)"
+    echo "  not readable: gh's message is above (a cloud session may not read Actions policies)"
   fi
 }
 
@@ -179,7 +189,7 @@ approve_trigger() {
   need_admin
   local policies body
   if ! policies=$(trigger_policies); then
-    echo "The Actions policies of $R could not be read." >&2
+    echo "The Actions policies of $R could not be read: gh's message is above." >&2
     exit 1
   fi
   if [ -n "$policies" ]; then
