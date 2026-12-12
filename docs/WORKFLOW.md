@@ -91,7 +91,7 @@ A pull request never runs every board (D-142): a shared foundation (tokens, `com
 2. Every review thread is resolved.
 3. `main` is an ancestor of the head.
 4. The pull request was reviewed: its `review` job is green (D-160). Until the ruleset requires that job (#472), a fresh reviewer's `/code-review high --comment <PR>` stands in where the job could not review (section 3).
-5. A pull request that changes a guarded path has the owner's OK (`docs/GUARDRAILS.md`, section 1): its `owner approval` check is green (D-161). Until the ruleset requires that check (#472), the OK is the owner's own message. The approval is for one head, so it is asked for last.
+5. A pull request that changes a guarded path has the owner's OK (`docs/GUARDRAILS.md`, section 1): its `owner approval` check is green (D-161). Until the ruleset requires that check (#472), the OK is the owner's own message. The approval is for one head, so it is asked for last, and a draft asks nobody: a guarded pull request that still needs pushes is a draft until it is ready for the owner.
 
 The merge command is `gh pr merge <N> --merge --match-head-commit <SHA>`. The ruleset on `main` enforces the jobs and the pull request; `--match-head-commit` keeps a push that lands during the merge out of it.
 
