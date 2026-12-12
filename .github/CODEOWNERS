@@ -1,0 +1,19 @@
+# Guarded paths: a pull request that changes one needs the owner's approval on GitHub
+# (docs/GUARDRAILS.md, D-159). Change that file's list with this one.
+#
+# The approver is nshubitidze, not shubooff: sessions open pull requests as shubooff, and GitHub
+# lets nobody approve their own pull request.
+
+# Workflows and actions (what a merge must pass, and the jobs that hold secrets), and this file.
+/.github/                     @nshubitidze
+# The sessions' own skills, settings and workflows.
+/.claude/                     @nshubitidze
+# The secret scan's whole allowlist.
+/.gitleaks.toml               @nshubitidze
+/.gitleaksignore              @nshubitidze
+# The rules every session follows.
+/CLAUDE.md                    @nshubitidze
+/storefront/CLAUDE.md         @nshubitidze
+/docs/GUARDRAILS.md           @nshubitidze
+# The owner runs it with admin rights.
+/tools/enforce-guardrails.sh  @nshubitidze

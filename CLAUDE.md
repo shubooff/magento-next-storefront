@@ -53,8 +53,8 @@ Before using `ensureStatic`, `'use cache: remote'`, `cacheLife`, `cacheTag`, `re
 ## Layout
 
 ```
-docs/          PLAN, ROADMAP, STATUS, WORKFLOW (how sessions work together), log/ (the session log, one file per entry), STATUS-LOG (the log up to 2026-11-27), DECISIONS, specs/, research/
-tools/         sync_roadmap_issues.py (roadmap → GitHub issues)
+docs/          PLAN, ROADMAP, STATUS, WORKFLOW (how sessions work together), GUARDRAILS (what needs the owner's approval), COMMANDS, log/ (the session log, one file per entry), STATUS-LOG (the log up to 2026-11-27), DECISIONS, specs/, research/
+tools/         sync_roadmap_issues.py (roadmap → GitHub issues), enforce-guardrails.sh (the owner's GitHub settings)
 storefront/    the Next.js app (its own CLAUDE.md: the full rule list)
 package.json   names only the pnpm version, for Vercel's Corepack (spec 09, section 6)
 magento/       the Magento project, Docker stack and custom modules
