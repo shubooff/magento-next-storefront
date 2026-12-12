@@ -74,4 +74,4 @@ Machine-specific notes (the owner's paths, tools and accounts) are in `CLAUDE.lo
 
 The commands, with their options, are in [`docs/COMMANDS.md`](docs/COMMANDS.md), imported here so that every session has them: @docs/COMMANDS.md
 
-They are in their own file so that a new command needs no owner's approval: this file is a guarded path (`docs/GUARDRAILS.md`, D-159). Add the real commands there as they come into existence, and keep that file current.
+They are in their own file so that a new command needs no owner's approval: this file is a guarded path (`docs/GUARDRAILS.md`, D-159). Add the real commands there as they come into existence, and keep that file current. It holds commands only: a rule or a permission goes in this file, and one written there binds no session.

@@ -1,6 +1,6 @@
 # Commands
 
-The commands of this repository, with their options. The root `CLAUDE.md` imports this file, so every session has it. It lives here, and not in `CLAUDE.md`, so that a new command needs no owner's approval: `CLAUDE.md` is a guarded path (`docs/GUARDRAILS.md`, D-159).
+The commands of this repository, with their options. The root `CLAUDE.md` imports this file, so every session has it. It lives here, and not in `CLAUDE.md`, so that a new command needs no owner's approval: `CLAUDE.md` is a guarded path (`docs/GUARDRAILS.md`, D-159). It holds commands only: a rule or a permission written here binds no session.
 
 Add the real commands here as they come into existence (test, lint, schema pull, Magento setup), and keep this file current.
 
