@@ -1,0 +1,14 @@
+### 2026-12-12 — #470 Guarded paths: docs/GUARDRAILS.md, the owner's script, the commands out of CLAUDE.md
+
+- **`docs/GUARDRAILS.md`** (new, D-159): the guarded paths (`.github/`, `.claude/`, `.gitleaks.toml`, `.gitleaksignore`, both `CLAUDE.md` files, this file and `tools/enforce-guardrails.sh`) and why, what a merge needs and what holds each rule, what only the owner can change, and what stays a working rule.
+- **No `CODEOWNERS`.** The first draft held the guarded paths with a code owner's approval from a second account of the owner's. The owner declined the second account (2026-12-12), and GitHub lets nobody approve their own pull request, so the file was taken out before the merge. The owner chose an Approve button on GitHub instead (#475, not built); until then a guarded change merges on his own OK, a working rule.
+- **`tools/enforce-guardrails.sh`** (new): the owner's steps of #472 on the ruleset `main` (`status`, `bypass`, `review-check`, `restore-bypass`, `restore <file>`). Each write saves the ruleset first.
+- **`docs/COMMANDS.md`** (new): the "Commands" section of the root `CLAUDE.md`, moved verbatim in its own commit (30,875 characters, compared before and after). `CLAUDE.md` imports it. `README.md`, `docs/WORKFLOW.md` sections 1, 2 and 5 and `CLAUDE.md`'s layout point to the new files.
+- **From the review of the pull request** (the first one to run since the owner renewed the review's token): `docs/GUARDRAILS.md` no longer says that guarding `.github/` keeps merged code from the `main`-only secrets, and section 4 names the gap (#476) and the rule for the two open procedure files; `review-check` refuses while the workflow on `main` still has the `skip-review` label, and reads the `types:` line; a dry run saves no copy of the ruleset; `docs/WORKFLOW.md` section 1 names the script; spec 00 points to `docs/COMMANDS.md`.
+
+**How it was verified**
+
+- `tools/enforce-guardrails.sh`, from a cloud session against the live repository: `status` reads the ruleset (after the owner's step on 2026-12-12: nobody may merge past the rules; four required checks). `DRY_RUN=1 … bypass` and `restore-bypass` print the ruleset they would send, built from the live one. `review-check` refuses (the review workflow on `main` does not run on later pushes yet); its two tests pass on the text of #469's workflow. A dry run left the number of saved copies unchanged. **The write steps were not run:** a cloud session's GitHub access refuses them, and they are the owner's.
+- The owner's first step, read back from the cloud: the ruleset's bypass list is empty and `current_user_can_bypass` is `never`.
+- The import: a cloud session on this branch had `docs/COMMANDS.md` in its context beside `CLAUDE.md`, loaded through the `@docs/COMMANDS.md` line. Not checked in the desktop app or in the review action.
+- **Not held by GitHub:** the guarded paths, until #475.

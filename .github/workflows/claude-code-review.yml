@@ -122,7 +122,7 @@ jobs:
             # With no model call, the run's own text is its error, not a conversation.
             said=$(jq -r '((last // {}).result // "" | tostring | split("\n")[0]) // "" | .[0:200]' <<< "$results")
             echo "::error::The review made no model call (is_error: $failed, cost: $cost, models: ${models:-none}), so nothing was reviewed. The run said: ${said:-nothing}"
-            echo "If it failed to authenticate, GitHub's copy of Claude's token is no longer valid: the owner renews CLAUDE_CODE_OAUTH_TOKEN (CLAUDE.md, \"Pull requests\")."
+            echo "If it failed to authenticate, GitHub's copy of Claude's token is no longer valid: the owner renews CLAUDE_CODE_OAUTH_TOKEN (docs/COMMANDS.md, \"Pull requests\")."
             exit 1
           fi
           echo "Reviewed $HEAD_SHA with $models (cost \$$cost at API prices). Findings are the pull request's inline comments; none means it found nothing." >> "$GITHUB_STEP_SUMMARY"
