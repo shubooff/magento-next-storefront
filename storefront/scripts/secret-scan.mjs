@@ -126,6 +126,17 @@ function gitleaks(label, args, env = {}) {
 }
 
 const ROOT = git(["rev-parse", "--show-toplevel"]);
+
+// A shallow clone holds part of the history and shows its oldest commit as adding every file. The
+// scan would miss a secret committed and removed before that commit, and would report under that
+// commit the findings .gitleaksignore names under their own: five on a cloud session's one-commit
+// clone (#471). So it stops and says how to get the history.
+if (git(["rev-parse", "--is-shallow-repository"]) === "true") {
+  fail(
+    "this clone is shallow, and the scan needs every commit reachable from HEAD. Fetch the history first: git fetch --unshallow origin (in a cloud session, tools/cloud-setup.sh does)",
+  );
+}
+
 await install();
 
 let ok = gitleaks("every commit reachable from HEAD", ["--log-opts=HEAD"]);

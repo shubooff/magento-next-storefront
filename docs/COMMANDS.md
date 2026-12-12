@@ -7,6 +7,7 @@ Add the real commands here as they come into existence (test, lint, schema pull,
 - `python3 tools/sync_roadmap_issues.py` — after changing `docs/ROADMAP.md`: creates issues for new tasks (and adds them to the project with Kind, Area and Status) and updates the body of changed open ones (a closed task's issue is left as it is). It never closes or reopens an issue. `--dry` shows what would change.
 - `python3 tools/project_item.py <issue> --status "In review"` — add an issue to the project and set its Status, Kind or Area.
 - `gh issue list --state open --milestone "Phase 3 — CMS"` — open tasks of a phase (the milestone is the phase's title in `ROADMAP.md`).
+- `tools/cloud-setup.sh` — once, at the start of a cloud session (claude.ai/code; it refuses to run anywhere else): Node of the line `engines.node` names, the clone's whole history and `origin/main`, the kv on port 6380, `storefront/.env.local` with CI's variables when there is none (no Magento behind them), and the dependencies. `corepack pnpm check:local --commit` then passes there (#471).
 
 Storefront (run in `storefront/`; pnpm comes from Corepack, so call it as `corepack pnpm` — the Homebrew `pnpm` on this machine is 11.x and the project pins 12.x):
 
