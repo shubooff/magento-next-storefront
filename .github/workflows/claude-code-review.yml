@@ -58,8 +58,7 @@ jobs:
           set -euo pipefail
           api="repos/$GITHUB_REPOSITORY"
 
-          # TEMPORARY (#431): review this pull request although it changes this file.
-          if false && gh api "$api/pulls/$PR/files?per_page=100" --paginate --jq '.[].filename' |
+          if gh api "$api/pulls/$PR/files?per_page=100" --paginate --jq '.[].filename' |
             grep -qxF '.github/workflows/claude-code-review.yml'; then
             echo "review=false" >> "$GITHUB_OUTPUT"
             echo "Not reviewed: this pull request changes the review workflow, which the action does not run from a pull request. The code owner's approval is its review (docs/GUARDRAILS.md)." >> "$GITHUB_STEP_SUMMARY"
@@ -98,23 +97,9 @@ jobs:
         if: ${{ steps.need.outputs.review == 'true' }}
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          # TEMPORARY (#431): the job's own token, so the action runs from this changed workflow.
-          github_token: ${{ github.token }}
           prompt: "/code-review high --comment ${{ github.event.pull_request.number }}"
           # The action starts the inline-comment MCP server only when --allowedTools names it.
           claude_args: '--model claude-opus-5-5 --allowedTools "mcp__github_inline_comment__create_inline_comment"'
-
-      # TEMPORARY (#431): what the run was, without its conversation.
-      - name: What the run was (temporary)
-        if: ${{ always() && steps.need.outputs.review == 'true' }}
-        env:
-          EXECUTION_FILE: ${{ steps.claude.outputs.execution_file }}
-        run: |
-          f="${EXECUTION_FILE:-$RUNNER_TEMP/claude-execution-output.json}"
-          ls -la "$f" || exit 0
-          jq -c 'map(.type + "/" + (.subtype // ""))' "$f"
-          jq '.[] | select(.type == "system" and .subtype == "init") | {claude_code_version, model, permissionMode, slash_commands, skills, tools: (.tools | length), mcp_servers}' "$f"
-          jq '.[] | select(.type == "result")' "$f"
 
       # The name is what a later push looks for (the step above): change both together.
       - name: A review took place
