@@ -76,7 +76,11 @@ export function trackedGroups() {
  * signal (#389's review). Checked every PRUNE_MS while any group is tracked, and before signalling.
  */
 function pruneGroups() {
-  for (const pgid of groups) if (!groupAlive(pgid)) groups.delete(pgid);
+  for (const pgid of groups) {
+    if (groupAlive(pgid)) continue;
+    groups.delete(pgid);
+    lastRunning.delete(pgid);
+  }
   if (!groups.size && pruner) {
     clearInterval(pruner);
     pruner = null;
@@ -113,6 +117,13 @@ function running(pid, state) {
 }
 
 /**
+ * A member of each group that was running when onlyZombies last walked /proc for it, by pgid. Only
+ * a place to look first: what it names is read again every time, so a pid that has since exited,
+ * or been given to another process, costs one read and no wrong answer.
+ */
+const lastRunning = new Map();
+
+/**
  * Whether group `pgid` holds nothing but zombies: processes that have exited and wait for their
  * parent to collect them. A zombie still answers signal 0, so a group whose last process has exited
  * looks alive until it is collected, and a container's init can take seconds over an orphan (a
@@ -121,10 +132,15 @@ function running(pid, state) {
  */
 function onlyZombies(pgid) {
   if (process.platform !== "linux") return false;
-  // The leader first: it nearly always runs, and then nothing else needs reading (the pruning
-  // timer asks twice a second for every group).
-  const leader = procStat(pgid);
-  if (leader?.pgrp === pgid && running(pgid, leader.state)) return false;
+  // The leader first, then the member found running last time: one of them nearly always runs, and
+  // then nothing else needs reading (the pruning timer asks twice a second for every group, and a
+  // group whose leader has gone would otherwise cost a walk through /proc each time).
+  for (const pid of [pgid, lastRunning.get(pgid)]) {
+    if (pid === undefined) continue;
+    const stat = procStat(pid);
+    if (stat?.pgrp === pgid && running(pid, stat.state)) return false;
+  }
+  lastRunning.delete(pgid);
   let entries;
   try {
     entries = readdirSync("/proc");
@@ -136,7 +152,10 @@ function onlyZombies(pgid) {
     if (!/^\d+$/.test(entry)) continue;
     const stat = procStat(entry);
     if (stat?.pgrp !== pgid) continue;
-    if (running(entry, stat.state)) return false;
+    if (running(entry, stat.state)) {
+      lastRunning.set(pgid, Number(entry));
+      return false;
+    }
     zombies += 1;
   }
   return zombies > 0;
@@ -147,6 +166,7 @@ export function groupAlive(pgid) {
   try {
     process.kill(-pgid, 0);
   } catch (error) {
+    lastRunning.delete(pgid);
     // EPERM: the group exists, owned by someone else (never ours, but alive all the same).
     return error.code === "EPERM";
   }

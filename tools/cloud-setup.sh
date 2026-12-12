@@ -70,11 +70,16 @@ install_node() {
     temp=$(mktemp -d)
     if ! (cd "$temp" &&
       curl -fsSLO "https://nodejs.org/dist/$version/$name.tar.xz" &&
-      curl -fsSL "https://nodejs.org/dist/$version/SHASUMS256.txt" | grep " $name.tar.xz\$" | sha256sum -c --quiet - &&
-      mkdir -p "$HOME/.local/share" &&
-      tar -xJf "$name.tar.xz" -C "$HOME/.local/share"); then
+      curl -fsSL "https://nodejs.org/dist/$version/SHASUMS256.txt" | grep " $name.tar.xz\$" | sha256sum -c --quiet -); then
       rm -rf "$temp"
       problem "Node $version did not download, or its checksum is wrong"
+      return
+    fi
+    # Its own message: this fails for other reasons than the download (no xz for tar, a full disk).
+    # What a failed unpack left behind goes, so the next run does not take it for an installed Node.
+    if ! { mkdir -p "$HOME/.local/share" && tar -xJf "$temp/$name.tar.xz" -C "$HOME/.local/share"; }; then
+      rm -rf "$temp" "$dir"
+      problem "Node $version did not unpack into $HOME/.local/share (tar needs xz, and room on the disk)"
       return
     fi
     rm -rf "$temp"
