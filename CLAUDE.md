@@ -66,6 +66,7 @@ Machine-specific notes (the owner's paths, tools and accounts) are in `CLAUDE.lo
 
 - macOS on Apple Silicon. Docker is Rancher Desktop (`DOCKER_HOST` is exported in the shell); do not assume Docker Desktop's socket.
 - Node 24 through nvm; pnpm through Corepack with the version pinned in `storefront/package.json`. The root `package.json` names the same version for Vercel's Corepack (spec 09, section 6); change both together.
+- A cloud session (claude.ai/code) starts with Node 22, one commit of history and no `.env.local`: run `tools/cloud-setup.sh` once, at the start (#471). It installs Node 24, fetches the history, starts the kv on port 6380, writes `storefront/.env.local` with CI's variables (no Magento behind them) and installs the dependencies; `corepack pnpm check:local --commit` then passes there. The browser and design tests stay CI's: a cloud session gets neither Playwright's browsers nor the Docker images.
 - Local hostnames (add to `/etc/hosts` → `127.0.0.1`): `shop.test` (storefront), `api.shop.test` (Magento through Varnish), `admin.shop.test`. Payment providers' embedded forms often refuse `localhost`, so a real hostname is used.
 - The project path contains a space (`M2 Next.js`): always quote paths.
 - Staging's server, its address and how sessions reach it are in `CLAUDE.local.md` (git-ignored, on the owner's machine only; the repository never names real infrastructure). Commands below write the SSH host as `<staging-ssh>`. Never print the server's `magento/.env` or `~/.composer/auth.json`.

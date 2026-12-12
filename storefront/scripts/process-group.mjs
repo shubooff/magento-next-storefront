@@ -27,6 +27,7 @@
 // and check:local names it (local-checks/busy.mjs, `orphanedServersIn`).
 
 import { spawn } from "node:child_process";
+import { readdirSync, readFileSync } from "node:fs";
 import { constants } from "node:os";
 
 /**
@@ -84,15 +85,48 @@ function pruneGroups() {
 /** Sync cleanups, run once: on a stop signal after the groups are gone, or on exit. */
 const cleanups = [];
 
+/**
+ * Whether group `pgid` holds nothing but zombies: processes that have exited and wait for their
+ * parent to collect them. A zombie still answers signal 0, so a group whose last process has exited
+ * looks alive until it is collected, and a container's init can take seconds over an orphan (a
+ * cloud session's does, #471): a stop would then wait out its grace period for nothing. Linux only,
+ * from /proc; elsewhere the answer is false, as it was.
+ */
+function onlyZombies(pgid) {
+  if (process.platform !== "linux") return false;
+  let zombies = 0;
+  let entries;
+  try {
+    entries = readdirSync("/proc");
+  } catch {
+    return false;
+  }
+  for (const entry of entries) {
+    if (!/^\d+$/.test(entry)) continue;
+    let stat;
+    try {
+      stat = readFileSync(`/proc/${entry}/stat`, "utf8");
+    } catch {
+      continue; // It exited while we were reading.
+    }
+    // "pid (comm) state ppid pgrp …": comm can hold spaces and parentheses, so read after its last ")".
+    const [state, , pgrp] = stat.slice(stat.lastIndexOf(")") + 2).split(" ");
+    if (Number(pgrp) !== pgid) continue;
+    if (state !== "Z") return false;
+    zombies += 1;
+  }
+  return zombies > 0;
+}
+
 /** Whether any process of group `pgid` is still alive. */
 export function groupAlive(pgid) {
   try {
     process.kill(-pgid, 0);
-    return true;
   } catch (error) {
     // EPERM: the group exists, owned by someone else (never ours, but alive all the same).
     return error.code === "EPERM";
   }
+  return !onlyZombies(pgid);
 }
 
 /** Sends `signal` to group `pgid`; false when the group is gone. */
