@@ -85,6 +85,33 @@ function pruneGroups() {
 /** Sync cleanups, run once: on a stop signal after the groups are gone, or on exit. */
 const cleanups = [];
 
+/** The state and process group of process `pid`, from /proc, or null when it is gone. */
+function procStat(pid) {
+  let stat;
+  try {
+    stat = readFileSync(`/proc/${pid}/stat`, "utf8");
+  } catch {
+    return null; // It exited while we were reading, or never was.
+  }
+  // "pid (comm) state ppid pgrp …": comm can hold spaces and parentheses, so read after its last ")".
+  const [state, , pgrp] = stat.slice(stat.lastIndexOf(")") + 2).split(" ");
+  return { state, pgrp: Number(pgrp) };
+}
+
+/**
+ * Whether process `pid`, in `state`, still runs code. "Z" alone does not say that it has exited: a
+ * process whose main thread has ended shows "Z" for as long as its other threads run, so those are
+ * looked for.
+ */
+function running(pid, state) {
+  if (state !== "Z") return true;
+  try {
+    return readdirSync(`/proc/${pid}/task`).some((task) => task !== String(pid));
+  } catch {
+    return false; // Collected while we were reading.
+  }
+}
+
 /**
  * Whether group `pgid` holds nothing but zombies: processes that have exited and wait for their
  * parent to collect them. A zombie still answers signal 0, so a group whose last process has exited
@@ -94,25 +121,22 @@ const cleanups = [];
  */
 function onlyZombies(pgid) {
   if (process.platform !== "linux") return false;
-  let zombies = 0;
+  // The leader first: it nearly always runs, and then nothing else needs reading (the pruning
+  // timer asks twice a second for every group).
+  const leader = procStat(pgid);
+  if (leader?.pgrp === pgid && running(pgid, leader.state)) return false;
   let entries;
   try {
     entries = readdirSync("/proc");
   } catch {
     return false;
   }
+  let zombies = 0;
   for (const entry of entries) {
     if (!/^\d+$/.test(entry)) continue;
-    let stat;
-    try {
-      stat = readFileSync(`/proc/${entry}/stat`, "utf8");
-    } catch {
-      continue; // It exited while we were reading.
-    }
-    // "pid (comm) state ppid pgrp …": comm can hold spaces and parentheses, so read after its last ")".
-    const [state, , pgrp] = stat.slice(stat.lastIndexOf(")") + 2).split(" ");
-    if (Number(pgrp) !== pgid) continue;
-    if (state !== "Z") return false;
+    const stat = procStat(entry);
+    if (stat?.pgrp !== pgid) continue;
+    if (running(entry, stat.state)) return false;
     zombies += 1;
   }
   return zombies > 0;

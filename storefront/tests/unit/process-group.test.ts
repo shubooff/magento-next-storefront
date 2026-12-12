@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -111,23 +111,25 @@ describe("process groups", () => {
     expect(output.match(/^tracked (\d+)$/gm)).toEqual(["tracked 1", "tracked 0"]);
   });
 
+  /** A process's state ("Z" is a zombie) and group, from /proc. */
+  const read = (pid: number) => {
+    try {
+      const stat = readFileSync(`/proc/${pid}/stat`, "utf8");
+      const [state, , pgrp] = stat.slice(stat.lastIndexOf(")") + 2).split(" ");
+      return { state, pgid: Number(pgrp) };
+    } catch {
+      return { state: "gone", pgid: 0 };
+    }
+  };
+
   // A zombie answers signal 0, and a container's init can take seconds to collect an orphan, which
   // is how the test above failed in a cloud session (#471). Here the zombie's parent never collects
-  // it: `setsid true` exits in a group of its own after its parent has become `sleep`.
+  // it: the child, in a group of its own, outlives the moment its parent becomes `sleep` (a shell
+  // that was still a shell when its child exited could collect it; bash does).
   it.runIf(process.platform === "linux")(
     "counts a group that holds only a zombie as empty",
     async () => {
-      /** A process's state ("Z" is a zombie) and group, from /proc. */
-      const read = (pid: number) => {
-        try {
-          const stat = readFileSync(`/proc/${pid}/stat`, "utf8");
-          const [state, , pgrp] = stat.slice(stat.lastIndexOf(")") + 2).split(" ");
-          return { state, pgid: Number(pgrp) };
-        } catch {
-          return { state: "gone", pgid: 0 };
-        }
-      };
-      const parent = spawn("sh", ["-c", "setsid true & echo $!; exec sleep 30"], {
+      const parent = spawn("sh", ["-c", "setsid sh -c 'sleep 0.3' & echo $!; exec sleep 30"], {
         stdio: ["ignore", "pipe", "inherit"],
       });
       try {
@@ -145,6 +147,39 @@ describe("process groups", () => {
         expect(groupAlive(read(parent.pid!).pgid)).toBe(true);
       } finally {
         parent.kill("SIGKILL");
+      }
+    },
+  );
+
+  // /proc shows "Z" for a process whose main thread has ended while another thread still runs. It
+  // is no zombie: a stop must go on tracking it, to kill it (#473's review). Python, because a Node
+  // process ends with its main thread.
+  const python = spawnSync("python3", ["-c", "import ctypes, threading"]).status === 0;
+  it.runIf(process.platform === "linux" && python)(
+    "counts a process whose main thread has ended, with another thread running, as alive",
+    async () => {
+      const script = [
+        "import ctypes, os, sys, threading, time",
+        "threading.Thread(target=lambda: (time.sleep(30), os._exit(0))).start()",
+        "print(os.getpid(), flush=True)",
+        "ctypes.CDLL(None).pthread_exit(None)",
+      ].join("\n");
+      const child = spawn("python3", ["-c", script], {
+        detached: true,
+        stdio: ["ignore", "pipe", "inherit"],
+      });
+      try {
+        const pid = await new Promise<number>((resolve) =>
+          child.stdout.once("data", (chunk: Buffer) => resolve(Number(String(chunk).trim()))),
+        );
+        expect(pid).toBe(child.pid);
+        const deadline = Date.now() + 5_000;
+        while (read(pid).state !== "Z" && Date.now() < deadline)
+          await new Promise((r) => setTimeout(r, 20));
+        expect(read(pid)).toEqual({ state: "Z", pgid: pid });
+        expect(groupAlive(pid)).toBe(true);
+      } finally {
+        process.kill(-child.pid!, "SIGKILL");
       }
     },
   );

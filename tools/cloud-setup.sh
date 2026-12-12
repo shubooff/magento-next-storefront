@@ -43,7 +43,7 @@ node_line() {
   sed -n 's/^ *"node": *"\([0-9][0-9]*\)\..*/\1/p' "$APP/package.json" | head -n 1
 }
 install_node() {
-  local major version arch name dir
+  local major index version arch name dir
   major=$(node_line)
   [ -n "$major" ] || { problem "no engines.node in storefront/package.json"; return; }
   if [ "$(node -v 2> /dev/null | sed 's/^v\([0-9]*\)\..*/\1/')" = "$major" ]; then
@@ -55,9 +55,12 @@ install_node() {
     aarch64 | arm64) arch=arm64 ;;
     *) problem "no Node build for $(uname -m)"; return ;;
   esac
-  # The newest release of the line: the first "version" of that major in the index.
-  version=$(curl -fsSL https://nodejs.org/dist/index.json |
-    grep -o "\"version\":\"v$major\.[0-9.]*\"" | head -n 1 | cut -d'"' -f4)
+  # The newest release of the line: the first "version" of that major in the index. The index is
+  # read whole first: a reader that stopped at the first match would leave curl writing to a closed
+  # pipe, and its error would read like a failed download.
+  index=$(curl -fsSL https://nodejs.org/dist/index.json) ||
+    { problem "nodejs.org's index of releases did not download"; return; }
+  version=$(grep -o "\"version\":\"v$major\.[0-9.]*\"" <<< "$index" | sed -n 1p | cut -d'"' -f4)
   [ -n "$version" ] || { problem "nodejs.org lists no Node $major"; return; }
   name="node-$version-linux-$arch"
   dir="$HOME/.local/share/$name"
@@ -101,9 +104,19 @@ fetch_history() {
   step "the clone holds its history ($(git -C "$ROOT" rev-list --count HEAD) commits) and origin/main"
 }
 
+# Whether something answers PING on port 6380. Bash's own socket, because an image can hold
+# redis-server without redis-cli.
+kv_answers() {
+  local reply
+  (
+    exec 3<> /dev/tcp/127.0.0.1/6380 && printf 'PING\r\n' >&3 &&
+      IFS= read -r -t 2 reply <&3 && [[ $reply == +PONG* ]]
+  ) 2> /dev/null
+}
+
 # 3. The kv, where the unit tests look for it (REDIS_URL's default, redis://127.0.0.1:6380).
 start_kv() {
-  if redis-cli -p 6380 ping > /dev/null 2>&1; then
+  if kv_answers; then
     step "the kv answers on port 6380"
     return
   fi
@@ -113,7 +126,7 @@ start_kv() {
   fi
   # Nothing is saved: the tests clean up after themselves, and the container is thrown away.
   if redis-server --port 6380 --save '' --appendonly no --daemonize yes > /dev/null &&
-    sleep 1 && redis-cli -p 6380 ping > /dev/null 2>&1; then
+    sleep 1 && kv_answers; then
     step "started the kv on port 6380"
   else
     problem "redis-server did not start on port 6380"
