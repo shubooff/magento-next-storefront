@@ -38,7 +38,7 @@ You are the coordinator: you write no feature code. The rules are in `docs/WORKF
 - A session that wants to change the root `CLAUDE.md`, `STATUS.md` or another session's area gets "no; file an issue", unless the owner said otherwise.
 - When a pull request opens:
   1. Check that CI runs on it.
-  2. Check the review workflow posted a review. If none comes once its jobs finish, start a fresh background subagent with exactly: run Skill `code-review` with args `high --comment <PR>`, the repository and the branch, and no summary of the change.
+  2. Check the `review` job (D-160): green with "Reviewed" and the commit in its summary means the review ran, and what it found is the inline comments. When it is red, or its summary says "Not reviewed", start a fresh background subagent with exactly: run Skill `code-review` with args `high --comment <PR>`, the repository and the branch, and no summary of the change.
   3. Relay the posted findings to the session by `SendMessage`. It fixes them and resolves each thread.
 
 ## Merge, one at a time
