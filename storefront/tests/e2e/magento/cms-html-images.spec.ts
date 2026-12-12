@@ -22,14 +22,33 @@ for (const viewport of VIEWPORTS) {
       await route.continue();
     });
     await page.addInitScript(() => {
-      const record = window as unknown as { __shift: number };
+      // The shifted nodes are kept so a failure names what moved (a shift too small to see, such
+      // as 0.000014 on the GitHub runner, says nothing by itself).
+      const record = window as unknown as { __shift: number; __moved: string[] };
       record.__shift = 0;
+      record.__moved = [];
+      const describe = (node: Node | null) =>
+        node instanceof Element
+          ? `${node.tagName.toLowerCase()}${node.id ? `#${node.id}` : ""}.${[...node.classList].join(".")}`
+          : String(node?.nodeName ?? "?");
+      const rect = (r: DOMRectReadOnly) => `${r.x},${r.y} ${r.width}×${r.height}`;
       new PerformanceObserver((list) => {
         for (const entry of list.getEntries() as (PerformanceEntry & {
           value: number;
           hadRecentInput: boolean;
+          sources?: {
+            node: Node | null;
+            previousRect: DOMRectReadOnly;
+            currentRect: DOMRectReadOnly;
+          }[];
         })[]) {
-          if (!entry.hadRecentInput) record.__shift += entry.value;
+          if (entry.hadRecentInput) continue;
+          record.__shift += entry.value;
+          for (const source of entry.sources ?? []) {
+            record.__moved.push(
+              `${entry.value} ${describe(source.node)}: ${rect(source.previousRect)} → ${rect(source.currentRect)}`,
+            );
+          }
         }
       }).observe({ type: "layout-shift", buffered: true });
     });
@@ -81,6 +100,10 @@ for (const viewport of VIEWPORTS) {
     await page.evaluate(
       () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
     );
-    expect(await page.evaluate(() => (window as unknown as { __shift: number }).__shift)).toBe(0);
+    const { shift, moved } = await page.evaluate(() => {
+      const record = window as unknown as { __shift: number; __moved: string[] };
+      return { shift: record.__shift, moved: record.__moved };
+    });
+    expect(shift, `layout shifts:\n${moved.join("\n")}`).toBe(0);
   });
 }
