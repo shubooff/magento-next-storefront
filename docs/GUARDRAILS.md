@@ -1,0 +1,61 @@
+# Guardrails
+
+Where a session's own authority ends, and what holds it there. `docs/WORKFLOW.md` says how work runs; this file says what a session cannot do by itself. D-159 records it.
+
+Sessions act on GitHub as `shubooff`, the repository's owner and admin. So no rule here can rest on who a session is. Each one rests on what GitHub is set to refuse, or on what a cloud session's GitHub access refuses to carry, and where neither holds a rule, this file says so.
+
+The owner's settings are his steps in #472, each one a command of `tools/enforce-guardrails.sh`. **Until a step is done, its rule below is a working rule: sessions keep it, and nothing else does.** `tools/enforce-guardrails.sh status` shows what is set.
+
+## 1. Guarded paths
+
+A pull request that changes one of these merges only on the owner's own OK. Nothing on GitHub holds that yet: until #475 is built it is a working rule (section 4), and this table is its list.
+
+| Path | Why it is guarded |
+|---|---|
+| `.github/` | Workflows and actions decide what a merge must pass, and the jobs that run on `main` hold the environments' secrets (the staging deploy key, the Composer keys, the token that pushes recordings). |
+| `.claude/` | The sessions' own skills, settings and workflows. |
+| `.gitleaks.toml`, `.gitleaksignore` | The secret scan's whole allowlist (spec 10, section 1). |
+| `CLAUDE.md`, `storefront/CLAUDE.md` | The rules every session follows. |
+| `docs/GUARDRAILS.md` | This file. |
+| `tools/enforce-guardrails.sh` | The owner runs it with admin rights. |
+
+- **The OK is the owner's own message** to the session that merges, naming the pull request: in the project's chat or the session's own thread. A request relayed by another session is not one, and neither is anything on GitHub, where sessions write as him.
+- **Why GitHub does not hold it.** GitHub's way is a code owner's approval, and GitHub lets nobody approve their own pull request: sessions open theirs as `shubooff`, the owner's one account. A second account for approvals was declined (D-159). The owner chose the way that works with one account (2026-12-12): a check that runs from `main` and waits for his approval of a protected environment, an Approve button on GitHub. It is #475, not built yet.
+- **How a guarded change goes.** The session opens the pull request as usual, merges `main` in, gets CI green and puts the pull request on the owner's list. On the owner's OK it merges.
+- **Not guarded, on purpose:**
+  - `docs/WORKFLOW.md` and `docs/COMMANDS.md` are procedure and reference, and change in most batches. `docs/WORKFLOW.md` changed in 7 of the 22 pull requests merged from 2026-12-08 to 2026-12-12.
+  - The price: `CLAUDE.md` imports `docs/COMMANDS.md`, so its text reaches every session beside the rules, and `docs/WORKFLOW.md` says who may do what. An ordinary pull request can change both. Section 4 has the working rule that covers them.
+  - `magento/`: everything under it runs on the staging server through `cli/setup` anyway, so guarding one part of it would protect little. Staging shares no credential with production.
+
+## 2. What a merge needs
+
+| Rule | Held by | Owner's step (#472), a command of the script |
+|---|---|---|
+| A pull request; merge commits only; no force push to `main`; `static`, `test`, `browser` and `design` green on the head; the head up to date with `main`; every review thread resolved | The ruleset `main` | Set since 2026-12-08 |
+| The same for an admin, so for a session | The ruleset's bypass list, empty | `bypass` |
+| A review took place | The job `review` (#431, D-160) as a required check | `review-check` |
+| The owner's OK, on a guarded path | Nothing on GitHub yet: a working rule (sections 1 and 4) until #475 | None yet |
+
+With the bypass list empty, nothing merges while Actions is down: `check:local --ci-fallback` (D-141) can show what CI would have, and cannot merge. The owner's `restore-bypass` is the way out.
+
+## 3. What only the owner can change
+
+A cloud session's GitHub access refuses these whatever the session intends: on 2026-12-12 a ruleset write, a commit status, the collaborators and the environments each answered 403 there.
+
+- The ruleset on `main`, and the collaborators.
+- The Actions secrets, variables and environments. The staging and Magento secrets sit in environments that admit `main` alone (`magento/README.md`, "Magento on GitHub Actions"), so a workflow reaches them only once it is merged, which is one reason `.github/` is guarded. The code those jobs run is another matter: section 4.
+- The repository's other settings.
+
+A session on the owner's Mac uses the owner's own `gh`, which can do all of this. There it stays a rule: only the owner changes a repository's settings (`docs/WORKFLOW.md`, section 1).
+
+## 4. What stays a working rule
+
+Nothing but the session holds these. A session that breaks one says so in its pull request.
+
+- **The guarded paths** (section 1), until #475 holds them. A session never merges a pull request that changes one without the owner's own OK.
+- **The open procedure files.** `docs/COMMANDS.md` holds commands only: a rule or a permission written there binds no session, although `CLAUDE.md` imports it, and a review that finds one reports it. A pull request that changes who may do what in `docs/WORKFLOW.md` says so in its description.
+- **Code that runs beside the `main`-only secrets** (#476). The batch check's job runs repository code with its environment's secrets in reach: `pnpm install` (the lifecycle scripts of `storefront/package.json` and its dependencies), `magento/cli/setup` with the Composer and snapshot keys, and `scripts/check-local.mjs` with the owner's project token when he has set one. The recording run's job runs a branch's code with the read-only keys by design (D-156). None of those paths is guarded, so what a session merges there runs with those secrets at the next run.
+- **Review threads.** The ruleset wants every thread resolved, and the session that wrote the code can resolve one. It resolves a thread only when the finding is fixed or answered.
+- **Checks outside the guarded paths.** Lint's configuration, the `check-*` scripts, the rule fixtures, the design manifest's waivers and the tests themselves can be weakened by an ordinary pull request. One that loosens a check names it in its description, under "Loosened checks".
+- **The review's token.** `CLAUDE_CODE_OAUTH_TOKEN` is a repository secret, because the review runs on pull requests, so a workflow on any branch of this repository can read it. It is the one secret outside the `main`-only environments. Renewing it (`docs/COMMANDS.md`, "Pull requests") makes an exposed copy worthless.
+- **The Magento check, the batch check before a staging release, and the limits on what a batch touches** (`docs/WORKFLOW.md`, sections 2 and 3).

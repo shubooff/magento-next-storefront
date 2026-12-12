@@ -9,7 +9,7 @@ This is the one home for how tasks move from the roadmap to `main`: who does wha
   - creates an account;
   - changes DNS or a repository's settings;
   - releases to staging outside the batch's own release (the release after a passing batch check needs no go-ahead, D-157), or rotates staging's secrets or its admin's sign-in;
-  - edits the root `CLAUDE.md`, beyond a change the owner approved in a plan.
+  - changes a guarded path: `.github/`, `.claude/`, the secret scan's allowlists, both `CLAUDE.md` files, `tools/enforce-guardrails.sh` and `docs/GUARDRAILS.md`, which is the list, with what holds each rule. A session may open the pull request; it merges only on the owner's own OK (D-159).
 - **The coordinator** is a session that writes no feature code. It plans a batch, starts the task sessions, gets every pull request reviewed independently, relays findings, merges, runs the batch check and keeps `STATUS.md` current. It merges on the owner's delegation (D-140). It takes the role with the `/coordinate` skill (`.claude/skills/coordinate/SKILL.md`).
 - **A task session** builds one issue (or a small group of issues in one file area) in its own worktree and branch, and opens one pull request. It follows `CLAUDE.md` and spec 00 section 6.
 - **The reviewer** never saw the work. It is the review workflow when a pull request is opened, or a fresh subagent running `/code-review high --comment <PR>`. It gets the code, never the author's or coordinator's conclusions.
@@ -31,7 +31,7 @@ This is the one home for how tasks move from the roadmap to `main`: who does wha
 - **The light lane** runs in worktrees, several sessions at once, each with a **disjoint file area** named in its brief beside the other sessions' areas. Work that changes `Shubo_E2eFixtures` or `Shubo_Content` waits for a Magento-lane gap, or folds into a Magento-lane task that touches the same files. Work that only adds or changes a Magento request stays in the light lane and gets its recordings from the recording run (D-156).
 - **Shared files have one editor per batch.**
   - The coordinator edits `docs/STATUS.md`, once after the batch.
-  - The root `CLAUDE.md` changes only with the owner's own OK. A session never edits it because of a relayed request.
+  - The root `CLAUDE.md` is a guarded path (`docs/GUARDRAILS.md`): it changes only with the owner's own OK. A session never edits it because of a relayed request.
   - Decision numbers are reserved up front: the coordinator gives each session its own D-numbers, and each appends at the end of `DECISIONS.md`.
   - Each session's log entry is its own file in `docs/log/` (D-124).
 - **Recordings come from the runner's Magento** (D-156): the recording run, `gh workflow run magento-record.yml --ref main -f branch=<branch>`, records with the branch's code on GitHub and, when every spec passed, pushes the changed recordings to the branch, and the pull request's CI runs on that commit. When a spec failed, the run's artifact `recordings` holds them for the session to look at; they are not pushed. Any session whose change adds or changes a Magento request starts it, only for its own pull request with Auto-fix on (root `CLAUDE.md` rule 10; the run commits to that branch; the workflow itself refuses any branch without an open pull request from this repository, and `main` and `staging`), and does not record on local Magento for a pull request. Local `fixtures:record` stays for trying things out; its recordings are not committed.
@@ -112,7 +112,7 @@ Two workflows run local Magento on a runner (D-156; `magento/README.md`, "Magent
 | Batch | `magento-batch.yml` on GitHub (`pnpm check:local --batch --since <sha>` on the Mac only when GitHub cannot run it) | The coordinator, on `main`, once a batch has merged |
 | Release | `pnpm check:local --release` | On the owner's go-ahead and before production, with the machine to itself (no longer before each staging release, D-157): its lab timing budgets need a machine with nothing else running, which a shared runner is not |
 
-`CLAUDE.md`, "Commands", has each command's options. CI never calls Magento, so a pull request that adds or changes a Magento request gets its recordings from the recording run (`magento-record.yml`, section 2) before CI can pass. Local Magento stays for trying things out and for the release check; no merge depends on it.
+`docs/COMMANDS.md` has each command's options. CI never calls Magento, so a pull request that adds or changes a Magento request gets its recordings from the recording run (`magento-record.yml`, section 2) before CI can pass. Local Magento stays for trying things out and for the release check; no merge depends on it.
 
 ## 6. The brief
 
