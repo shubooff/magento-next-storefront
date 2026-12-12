@@ -53,11 +53,13 @@ function isApplePlatform(): boolean {
 const noSubscription = () => () => {};
 
 /**
- * The shortcut's key cap: ⌘K in the server HTML and on Apple platforms, Ctrl K elsewhere, read
- * once the page hydrates (the server snapshot keeps hydration matching the HTML).
+ * The shortcut's key cap: ⌘K on Apple platforms, Ctrl K elsewhere, read once the page hydrates;
+ * `null` in the server HTML and before hydration (the server snapshot keeps hydration matching
+ * the HTML), when the platform is not known.
  */
-function useShortcutLabel(t: ClientTranslate): string {
-  const apple = useSyncExternalStore(noSubscription, isApplePlatform, () => true);
+function useShortcutLabel(t: ClientTranslate): string | null {
+  const apple = useSyncExternalStore<boolean | null>(noSubscription, isApplePlatform, () => null);
+  if (apple === null) return null;
   return t(apple ? "search.shortcutKey" : "search.shortcutKeyOther");
 }
 
@@ -109,11 +111,18 @@ export function SearchPalette() {
       >
         <SearchIcon aria-hidden="true" className="size-5 lg:size-4" />
         <span className="sr-only lg:not-sr-only lg:flex-1 lg:text-left">{t("search.open")}</span>
+        {/* Hidden until hydration shows the visitor's own label: the server HTML can only guess
+            ⌘K, and swapping it for the wider Ctrl K once it was painted moved the cap by 28 px, a
+            layout shift on every page outside Apple platforms. A box that was not visible before
+            is not a shift when it appears. */}
         <kbd
           aria-hidden="true"
-          className="hidden rounded-sm border px-1 figure text-xs leading-4 lg:inline"
+          className={cn(
+            "hidden rounded-sm border px-1 figure text-xs leading-4 lg:inline",
+            shortcut === null && "invisible",
+          )}
         >
-          {shortcut}
+          {shortcut ?? t("search.shortcutKey")}
         </kbd>
       </Link>
       <Dialog open={open} onOpenChange={setOpen}>
