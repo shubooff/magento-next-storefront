@@ -13,8 +13,12 @@
 #
 # pull_request_target: the workflow that runs is main's, never the pull request's own, so a pull
 # request cannot take the check out of its own way. No job checks out or runs the pull request's
-# code, and the token only reads the pull request's list of files, so the usual danger of this
-# trigger (a fork's code beside a write token) does not arise.
+# code, and the token only reads the comparison of two commits and the environment's rules, so the
+# usual danger of this trigger (a fork's code beside a write token) does not arise.
+#
+# What it does not stop (D-161, docs/GUARDRAILS.md section 4): the ruleset knows this check by its
+# name and by GitHub Actions as its source, and a workflow that a pull request adds can report a
+# job of the same name. Only a check from an app of the owner's own could not be imitated (#478).
 #
 # Every push is a new run for a new head, and the ruleset wants the check on the latest head: an
 # approval never carries over to a later push ("Update branch" is such a push), so it comes last.
@@ -41,7 +45,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
-      pull-requests: read
+      contents: read # the comparison of the two commits; nothing is checked out
       actions: read # the environment's protection rules
     outputs:
       guarded: ${{ steps.paths.outputs.guarded }}
@@ -57,7 +61,8 @@ jobs:
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           # The guarded paths, as one pattern on a file's path from the repository's root. This is the
           # list GitHub applies; docs/GUARDRAILS.md section 1 says why each is on it. Change both together.
-          GUARDED: '^(\.github/|\.claude/|\.gitleaks\.toml$|\.gitleaksignore$|CLAUDE\.md$|storefront/CLAUDE\.md$|docs/GUARDRAILS\.md$|tools/enforce-guardrails\.sh$)'
+          # It is matched without regard to case: the owner's Mac keeps .Claude/ and .claude/ as one folder.
+          GUARDED: '^(\.github/|\.gitleaks\.toml$|\.gitleaksignore$|\.mcp\.json$|docs/GUARDRAILS\.md$|tools/enforce-guardrails\.sh$)|(^|/)\.claude/|(^|/)CLAUDE(\.local)?\.md$'
         run: |
           set -euo pipefail
           decide() { # decide <true|false> <why, for the summary>
@@ -86,27 +91,20 @@ jobs:
             exit 1
           fi
 
-          # The files of the head this run is for. GitHub lists at most 3000 of them.
-          files=$(mktemp)
-          listed=0
-          for page in $(seq 1 30); do
-            json=$(gh api "repos/$REPO/pulls/$PR/files?per_page=100&page=$page")
-            jq -r '.[] | .filename, (.previous_filename // empty)' <<< "$json" >> "$files"
-            count=$(jq 'length' <<< "$json")
-            listed=$((listed + count))
-            [ "$count" -eq 100 ] || break
-          done
-          now=$(gh api "repos/$REPO/pulls/$PR" --jq '"\(.head.sha) \(.changed_files)"')
-          if [ "${now%% *}" != "$HEAD_SHA" ]; then
-            echo "::error::#$PR has moved on from $HEAD_SHA while this run read its files. The newer push's run decides."
-            exit 1
-          fi
-          if [ "$listed" -ne "${now##* }" ]; then
-            needs_owner "#$PR changes ${now##* } files and GitHub lists $listed of them, so not every path could be read."
+          # What this head would bring to main: the comparison of main with this run's own commit, read
+          # by its SHA and not from the pull request's list of files, which GitHub may still be writing
+          # after a push. Three dots: against the commit the branch left main at, as the pull request's
+          # page shows it, so what main has gained since is not counted. GitHub lists at most 300 files
+          # of a comparison and gives no total, so a full list may be cut short.
+          comparison=$(gh api "repos/$REPO/compare/$DEFAULT_BRANCH...$HEAD_SHA")
+          listed=$(jq '.files | length' <<< "$comparison")
+          if [ "$listed" -ge 300 ]; then
+            needs_owner "#$PR changes $listed files or more, and GitHub lists no more than 300 of a comparison, so not every path could be read."
             exit 0
           fi
+          files=$(jq -r '.files[] | .filename, (.previous_filename // empty)' <<< "$comparison")
 
-          hits=$(grep -E "$GUARDED" "$files" | sort -u || true)
+          hits=$(grep -iE "$GUARDED" <<< "$files" | sort -u || true)
           if [ -z "$hits" ]; then
             decide false "#$PR changes no guarded path ($listed files read at $HEAD_SHA): no approval needed."
             exit 0

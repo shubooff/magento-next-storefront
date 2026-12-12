@@ -127,13 +127,15 @@ review_check() {
 # every pull request forever.
 approve_check() {
   need_admin
-  local id login sha passed=0 reviewers
+  local id login sha count passed=0 reviewers
   if ! gh api "repos/$R/contents/.github/workflows/owner-approval.yml" > /dev/null 2>&1; then
     echo "No owner-approval workflow on main yet. Merge its pull request first (#475)." >&2
     exit 1
   fi
   for sha in $(gh api "repos/$R/pulls?state=all&sort=updated&direction=desc&per_page=20" --jq '.[].head.sha'); do
-    if [ "$(gh api "repos/$R/commits/$sha/check-runs?check_name=owner%20approval" --jq '[.check_runs[] | select(.conclusion == "success" and .app.slug == "github-actions")] | length')" != 0 ]; then
+    # A lookup that fails must not count as a passed check: only a number above 0 does.
+    count=$(gh api "repos/$R/commits/$sha/check-runs?check_name=owner%20approval" --jq '[.check_runs[] | select(.conclusion == "success" and .app.slug == "github-actions")] | length' 2> /dev/null) || count=0
+    if [[ "$count" =~ ^[0-9]+$ ]] && [ "$count" -gt 0 ]; then
       passed=1
       break
     fi
