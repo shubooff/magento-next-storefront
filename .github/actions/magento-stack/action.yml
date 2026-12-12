@@ -32,7 +32,7 @@
 #    made, signed and saved, before any test changes the database: only when the caller gives the
 #    signing key, which only the batch check on main does.
 # 6. storefront/.env.local from magento/.env, as a developer copies it locally (.env.example's
-#    comments), with a session secret made for the run.
+#    comments), with a session secret and an ops token made for the run.
 name: Local Magento on the runner
 description: Install or restore magento/'s Docker stack with cli/setup and write storefront/.env.local.
 
@@ -298,6 +298,8 @@ runs:
             "STORE_CURRENCY": env["STORE_CURRENCY"],
             "STOREFRONT_ORIGIN": env["STOREFRONT_URL"].rstrip("/"),
             "SESSION_SEAL_SECRET": secrets.token_hex(32),
+            # The manual revalidation route's bearer token; the editor and live-content specs post to it.
+            "OPS_TOKEN": secrets.token_hex(32),
             "REDIS_URL": f"redis://127.0.0.1:{env['KV_PORT']}",
             "REVALIDATE_HMAC_SECRET": env["REVALIDATE_HMAC_SECRET"],
             "EDITOR_HMAC_SECRET": env["EDITOR_HMAC_SECRET"],
@@ -307,7 +309,7 @@ runs:
         generated = ("DB_PASSWORD", "DB_ROOT_PASSWORD", "ADMIN_PASSWORD", "ADMIN_FRONTNAME", "ADMIN_TOTP_SECRET",
                      "ORIGIN_SECRET", "REVALIDATE_HMAC_SECRET", "EDITOR_HMAC_SECRET", "SAMPLE_CUSTOMER_PASSWORD",
                      "E2E_CONTROL_TOKEN")
-        for secret in [env.get(name, "") for name in generated] + [values["SESSION_SEAL_SECRET"]]:
+        for secret in [env.get(name, "") for name in generated] + [values["SESSION_SEAL_SECRET"], values["OPS_TOKEN"]]:
             if secret:
                 print(f"::add-mask::{secret}")
         fd = os.open("storefront/.env.local", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
