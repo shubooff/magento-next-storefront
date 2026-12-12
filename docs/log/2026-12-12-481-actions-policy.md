@@ -1,0 +1,20 @@
+### 2026-12-12 — #481 The Approve check's workflow may start: the Actions policy in the owner's script and the guardrails
+
+Closes #481. GitHub blocks `pull_request_target` in public repositories without an Actions policy (since 2026-12-02), so `owner-approval.yml` did not start on #480. The owner made the policy by hand that day (30447) and then ran `approve-check`, so `owner approval` is a required check. This pull request writes the setting down where the others are (D-162).
+
+- **`tools/enforce-guardrails.sh`:**
+  - `approve-trigger` (new) makes the policy when no active one allows the event for the workflow file, and says so when one does. Its body is the one GitHub accepted from the owner.
+  - `status` shows the policy, or that there is none, or that it cannot be read (a cloud session).
+  - `approve-check` points to `approve-trigger` when no pull request carries a passed check.
+  - The script names itself `tools/enforce-guardrails.sh` in its hints, and its help is a function. Piped into `bash -s`, as the owner runs it, `$0` was `bash`: the way back it printed was `bash restore <file>`, and the help read a file named `bash` (from #480's review).
+- **`docs/GUARDRAILS.md`:** every owner's step is marked as set on 2026-12-12; section 2 has the policy's row and what happens without it; section 3 lists the Actions policies among what only the owner can change; sections 1 and 4 say that GitHub now holds the guarded paths.
+- **`.github/workflows/owner-approval.yml`:** its header names the policy. Comments only.
+- **`docs/DECISIONS.md`:** D-162.
+
+**How it was verified**
+
+- `approve-trigger` and `status` against a stand-in `gh` for the policies' paths, which a cloud session's GitHub access refuses (everything else went to the real `gh`): thirteen cases of the list (none; the owner's policy; a disabled one; one for another file; `~ALL`; an empty include; the file excluded; other events; an actors rule only; no conditions; two policies; one that cannot be read; the list refused). A policy counts only when it is active, allows `pull_request_target` and covers the file. With none, the body sent equals the body the owner sent, key for key; with one, nothing is sent; unreadable, it stops with exit 1.
+- From the cloud, against the live repository: `status` prints "not readable" for the policy, `DRY_RUN=1 approve-trigger` stops because the policies cannot be read, `DRY_RUN=1 approve-check` still passes its guards.
+- Piped (`cat tools/enforce-guardrails.sh | bash -s`): the help prints with the script's name, and `restore` without a file prints its usage with it.
+- actionlint 1.7.7 on the workflow: nothing. The workflow's diff is comments only.
+- **Not run:** `approve-trigger`'s write. The policy it would make exists, made by the same call by hand.
