@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # Guardrails for unattended merges: the GitHub settings that only the owner can change
-# (docs/GUARDRAILS.md, D-159; the steps and their order are issue #472).
+# (docs/GUARDRAILS.md, D-159, D-161; the steps and their order are issue #472).
 #
 # Run on the Mac, in iTerm, with gh signed in as shubooff (the repository's admin).
-# Cloud sessions cannot run the write steps: their GitHub access refuses ruleset changes.
-# That refusal is what keeps these settings out of a session's reach.
+# Cloud sessions cannot run the write steps: their GitHub access refuses ruleset and environment
+# changes. That refusal is what keeps these settings out of a session's reach.
 #
 #   tools/enforce-guardrails.sh status          what is set now (changes nothing)
 #   tools/enforce-guardrails.sh bypass          nobody merges past the required checks
 #   tools/enforce-guardrails.sh review-check    the Claude review becomes a required check
+#   tools/enforce-guardrails.sh approve-check   guarded paths wait for the owner's Approve on GitHub
 #
 #   tools/enforce-guardrails.sh restore-bypass  emergency: admins may merge past the rules again
 #   tools/enforce-guardrails.sh restore <file>  put back a saved copy of the ruleset
@@ -22,6 +23,9 @@ set -euo pipefail
 
 R=shubooff/magento-next-storefront
 RULESET=29038844        # the ruleset "main": Settings, Rules, Rulesets
+ENVIRONMENT=owner-approval   # its required reviewer's Approve is the owner's OK (owner-approval.yml)
+CHECK="owner approval"       # that workflow's last job, the check the ruleset requires
+ACTIONS_APP=15368            # GitHub Actions, the app whose checks the ruleset accepts
 BACKUPS="$HOME/.m2-guardrails"
 
 # What "update a ruleset" takes: the ruleset as GitHub returns it, without the read-only fields.
@@ -67,6 +71,15 @@ status() {
   get '"  may merge past the rules: " + (if (.bypass_actors | length) == 0 then "nobody" else (.bypass_actors | map(.actor_type + " " + (.actor_id | tostring) + " (" + .bypass_mode + ")") | join(", ")) end)'
   get '.rules[] | select(.type == "pull_request").parameters | "  approvals every pull request needs: \(.required_approving_review_count)\n  review threads must be resolved: \(.required_review_thread_resolution)"'
   get '.rules[] | select(.type == "required_status_checks").parameters | "  required checks: " + (.required_status_checks | map(.context) | join(", ")) + "\n  branch must be up to date: \(.strict_required_status_checks_policy)"'
+  echo
+  echo "Environment $ENVIRONMENT (the Approve button for guarded paths):"
+  # gh prints a refusal's body where the answer would be, so the answer is kept until gh has succeeded.
+  local environment
+  if environment=$(gh api "repos/$R/environments/$ENVIRONMENT" --jq '.protection_rules | map(select(.type == "required_reviewers")) | if length == 0 then "  no required reviewer: it holds nothing" else .[0] | "  required reviewers: " + (.reviewers | map(.reviewer.login) | join(", ")) + "\n  the one who started a run may approve it: \(.prevent_self_review | not)" end' 2> /dev/null); then
+    echo "$environment"
+  else
+    echo "  none yet (or this session may not read environments)"
+  fi
 }
 
 # With an empty bypass list GitHub refuses every merge whose required checks are not
@@ -101,10 +114,58 @@ review_check() {
     exit 1
   fi
   save
-  get "$BODY | .rules |= map(if .type == \"required_status_checks\" then .parameters.required_status_checks |= (map(select(.context != \"review\")) + [{context: \"review\", integration_id: 15368}]) else . end)" | put
+  get "$BODY | .rules |= map(if .type == \"required_status_checks\" then .parameters.required_status_checks |= (map(select(.context != \"review\")) + [{context: \"review\", integration_id: $ACTIONS_APP}]) else . end)" | put
   if [ "${DRY_RUN:-}" != 1 ]; then
     echo "Done. Required checks: $(get '.rules[] | select(.type == "required_status_checks").parameters.required_status_checks | map(.context) | join(", ")')"
     echo "A pull request opened before this needs one more push before it can merge."
+  fi
+}
+
+# The Approve button for guarded paths (#475, D-161). Makes the environment whose required reviewer
+# is whoever runs this (the owner), and adds its workflow's check to the required ones. Only once
+# that check has passed on a pull request's head: a required check that never reports would hold
+# every pull request forever.
+approve_check() {
+  need_admin
+  local id login sha passed=0 reviewers
+  if ! gh api "repos/$R/contents/.github/workflows/owner-approval.yml" > /dev/null 2>&1; then
+    echo "No owner-approval workflow on main yet. Merge its pull request first (#475)." >&2
+    exit 1
+  fi
+  for sha in $(gh api "repos/$R/pulls?state=all&sort=updated&direction=desc&per_page=20" --jq '.[].head.sha'); do
+    if [ "$(gh api "repos/$R/commits/$sha/check-runs?check_name=owner%20approval" --jq '[.check_runs[] | select(.conclusion == "success" and .app.slug == "github-actions")] | length')" != 0 ]; then
+      passed=1
+      break
+    fi
+  done
+  if [ "$passed" != 1 ]; then
+    echo "None of the 20 latest pull requests carries a passed \"$CHECK\" check on its head." >&2
+    echo "Push to an open pull request (or open one) now that the workflow is on main, then run this again." >&2
+    exit 1
+  fi
+  id=$(gh api user --jq .id)
+  login=$(gh api user --jq .login)
+  if [ "${DRY_RUN:-}" = 1 ]; then
+    echo "DRY_RUN: would make the environment $ENVIRONMENT with $login (id $id) as its required reviewer."
+  else
+    # No branch rule: the environment holds no secret, and the reviewer's Approve is all it is for.
+    # prevent_self_review off: sessions push as the owner, so he is always the one who started the run.
+    gh api -X PUT "repos/$R/environments/$ENVIRONMENT" --input - > /dev/null <<< "{\"reviewers\":[{\"type\":\"User\",\"id\":$id}],\"prevent_self_review\":false,\"deployment_branch_policy\":null}"
+    reviewers=$(gh api "repos/$R/environments/$ENVIRONMENT" --jq '[.protection_rules[] | select(.type == "required_reviewers") | .reviewers[]] | length')
+    if [ "$reviewers" != 1 ]; then
+      echo "The environment $ENVIRONMENT has $reviewers required reviewers after the change, not 1. Nothing else was changed." >&2
+      exit 1
+    fi
+    echo "The environment $ENVIRONMENT asks $login before its job runs."
+  fi
+  save
+  get "$BODY | .rules |= map(if .type == \"required_status_checks\" then .parameters.required_status_checks |= (map(select(.context != \"$CHECK\")) + [{context: \"$CHECK\", integration_id: $ACTIONS_APP}]) else . end)" | put
+  if [ "${DRY_RUN:-}" != 1 ]; then
+    echo "Done. Required checks: $(get '.rules[] | select(.type == "required_status_checks").parameters.required_status_checks | map(.context) | join(", ")')"
+    echo "A pull request that changes a guarded path now waits for your Approve: its page shows"
+    echo "\"Review deployments\", and GitHub's phone app has the same button."
+    echo "A pull request opened before the workflow was on main needs one more push before it can merge."
+    echo "The way back, should a guarded pull request be unable to pass: $0 restore <the file saved above>."
   fi
 }
 
@@ -124,6 +185,7 @@ case "${1:-}" in
   status) status ;;
   bypass) bypass ;;
   review-check) review_check ;;
+  approve-check) approve_check ;;
   restore-bypass) restore_bypass ;;
   restore) restore "${2:-}" ;;
   *)
