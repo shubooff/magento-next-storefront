@@ -27,6 +27,7 @@
 // and check:local names it (local-checks/busy.mjs, `orphanedServersIn`).
 
 import { spawn } from "node:child_process";
+import { readdirSync, readFileSync } from "node:fs";
 import { constants } from "node:os";
 
 /**
@@ -75,7 +76,11 @@ export function trackedGroups() {
  * signal (#389's review). Checked every PRUNE_MS while any group is tracked, and before signalling.
  */
 function pruneGroups() {
-  for (const pgid of groups) if (!groupAlive(pgid)) groups.delete(pgid);
+  for (const pgid of groups) {
+    if (groupAlive(pgid)) continue;
+    groups.delete(pgid);
+    lastRunning.delete(pgid);
+  }
   if (!groups.size && pruner) {
     clearInterval(pruner);
     pruner = null;
@@ -84,15 +89,88 @@ function pruneGroups() {
 /** Sync cleanups, run once: on a stop signal after the groups are gone, or on exit. */
 const cleanups = [];
 
+/** The state and process group of process `pid`, from /proc, or null when it is gone. */
+function procStat(pid) {
+  let stat;
+  try {
+    stat = readFileSync(`/proc/${pid}/stat`, "utf8");
+  } catch {
+    return null; // It exited while we were reading, or never was.
+  }
+  // "pid (comm) state ppid pgrp …": comm can hold spaces and parentheses, so read after its last ")".
+  const [state, , pgrp] = stat.slice(stat.lastIndexOf(")") + 2).split(" ");
+  return { state, pgrp: Number(pgrp) };
+}
+
+/**
+ * Whether process `pid`, in `state`, still runs code. "Z" alone does not say that it has exited: a
+ * process whose main thread has ended shows "Z" for as long as its other threads run, so those are
+ * looked for.
+ */
+function running(pid, state) {
+  if (state !== "Z") return true;
+  try {
+    return readdirSync(`/proc/${pid}/task`).some((task) => task !== String(pid));
+  } catch {
+    return false; // Collected while we were reading.
+  }
+}
+
+/**
+ * A member of each group that was running when onlyZombies last walked /proc for it, by pgid. Only
+ * a place to look first: what it names is read again every time, so a pid that has since exited,
+ * or been given to another process, costs one read and no wrong answer.
+ */
+const lastRunning = new Map();
+
+/**
+ * Whether group `pgid` holds nothing but zombies: processes that have exited and wait for their
+ * parent to collect them. A zombie still answers signal 0, so a group whose last process has exited
+ * looks alive until it is collected, and a container's init can take seconds over an orphan (a
+ * cloud session's does, #471): a stop would then wait out its grace period for nothing. Linux only,
+ * from /proc; elsewhere the answer is false, as it was.
+ */
+function onlyZombies(pgid) {
+  if (process.platform !== "linux") return false;
+  // The leader first, then the member found running last time: one of them nearly always runs, and
+  // then nothing else needs reading (the pruning timer asks twice a second for every group, and a
+  // group whose leader has gone would otherwise cost a walk through /proc each time).
+  for (const pid of [pgid, lastRunning.get(pgid)]) {
+    if (pid === undefined) continue;
+    const stat = procStat(pid);
+    if (stat?.pgrp === pgid && running(pid, stat.state)) return false;
+  }
+  lastRunning.delete(pgid);
+  let entries;
+  try {
+    entries = readdirSync("/proc");
+  } catch {
+    return false;
+  }
+  let zombies = 0;
+  for (const entry of entries) {
+    if (!/^\d+$/.test(entry)) continue;
+    const stat = procStat(entry);
+    if (stat?.pgrp !== pgid) continue;
+    if (running(entry, stat.state)) {
+      lastRunning.set(pgid, Number(entry));
+      return false;
+    }
+    zombies += 1;
+  }
+  return zombies > 0;
+}
+
 /** Whether any process of group `pgid` is still alive. */
 export function groupAlive(pgid) {
   try {
     process.kill(-pgid, 0);
-    return true;
   } catch (error) {
+    lastRunning.delete(pgid);
     // EPERM: the group exists, owned by someone else (never ours, but alive all the same).
     return error.code === "EPERM";
   }
+  return !onlyZombies(pgid);
 }
 
 /** Sends `signal` to group `pgid`; false when the group is gone. */
