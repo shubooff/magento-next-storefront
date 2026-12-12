@@ -10,6 +10,8 @@ Closes #481. GitHub blocks `pull_request_target` in public repositories without 
 - **`docs/GUARDRAILS.md`:** every owner's step is marked as set on 2026-12-12; section 2 has the policy's row and what happens without it; section 3 lists the Actions policies among what only the owner can change; sections 1 and 4 say that GitHub now holds the guarded paths.
 - **`.github/workflows/owner-approval.yml`:** its header names the policy. Comments only.
 - **`docs/DECISIONS.md`:** D-162.
+- **From #480's review** (ten optional notes on its later pushes, carried here so that #480 needed no further push): `WORKFLOW.md` section 3 names the re-run of the failed job first for a red `review`, says that a push or a draft round-trip asks the owner again on a guarded pull request, and has the fork case; `STATUS.md` says where a fresh review is still needed and no longer holds a command with an escaped pipe in its table; `COMMANDS.md` says that `--ci-fallback` cannot merge any more, and that without the policy no `owner approval` check appears at all.
+- **Seen on GitHub while this was a draft:** run 48973513908 on d8e9657. `guarded paths` failed with "#482 changes 3 guarded path(s). It is a draft, so the owner is not asked yet", `wait for the owner` was skipped, `owner approval` failed, and nobody was asked.
 
 **How it was verified**
 
