@@ -6,7 +6,8 @@
 # A cloud container starts with Node 22, one commit of history and no .env.local. This script
 # 1. installs the Node line storefront/package.json asks for, from nodejs.org, under ~/.local, and
 #    links node, npm, npx and corepack into ~/.local/bin, which is on PATH before the image's Node;
-# 2. fetches the history: check:secrets refuses a shallow clone;
+# 2. fetches the history (check:secrets refuses a shallow clone) and origin/main (check:local
+#    compares the branch with it);
 # 3. starts the key-value store the unit tests use, on port 6380 (redis-server is in the image);
 # 4. writes storefront/.env.local with CI's variables (ci.yml) when there is none, so `typecheck`
 #    has its build-time variables. No Magento is behind them: they name the fixture origin;
@@ -86,18 +87,18 @@ install_node() {
   fi
 }
 
-# 2. The whole history.
+# 2. The whole history, and origin/main: check:local compares the branch with it, and a clone of
+#    one other branch does not have it.
 fetch_history() {
-  if [ "$(git -C "$ROOT" rev-parse --is-shallow-repository)" != true ]; then
-    step "the clone holds its history ($(git -C "$ROOT" rev-list --count HEAD) commits)"
-    return
+  if [ "$(git -C "$ROOT" rev-parse --is-shallow-repository)" = true ]; then
+    step "fetching the history"
+    git -C "$ROOT" fetch --quiet --unshallow origin || { problem "git fetch --unshallow origin"; return; }
   fi
-  step "fetching the history"
-  if git -C "$ROOT" fetch --quiet --unshallow origin; then
-    step "the clone holds its history ($(git -C "$ROOT" rev-list --count HEAD) commits)"
-  else
-    problem "git fetch --unshallow origin"
+  if ! git -C "$ROOT" rev-parse --verify --quiet origin/main > /dev/null; then
+    git -C "$ROOT" fetch --quiet origin "+refs/heads/main:refs/remotes/origin/main" ||
+      { problem "git fetch origin main"; return; }
   fi
+  step "the clone holds its history ($(git -C "$ROOT" rev-list --count HEAD) commits) and origin/main"
 }
 
 # 3. The kv, where the unit tests look for it (REDIS_URL's default, redis://127.0.0.1:6380).
