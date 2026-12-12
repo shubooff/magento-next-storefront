@@ -67,7 +67,7 @@ storefront/               the Next.js app (Vercel "Root Directory")
   components/             UI components: ui/ (design system; ui/link.tsx is the Link wrapper), shell/ (Hole, error
                           and unavailable views, SearchParamsProbe, LocaleProvider), seo/, and feature folders
   messages/en.ts          interface strings (one file per locale)
-  scripts/                the checks and harnesses named in CLAUDE.md, "Commands" (check-*.mjs, e2e.mjs, design*.mjs,
+  scripts/                the checks and harnesses named in docs/COMMANDS.md (check-*.mjs, e2e.mjs, design*.mjs,
                           check-local.mjs with local-checks/, pull-schema.mjs, secret-scan.mjs)
   tests/                  unit, integration, e2e (Playwright; e2e/pages/: pages that exist only in the test build;
                           e2e/magento/, e2e/fixture-origin/, e2e/shell/: specs by the origin they need;
