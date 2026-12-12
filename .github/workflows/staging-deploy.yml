@@ -1,0 +1,88 @@
+# Updates staging Magento to a commit of main (D-157, D-158, #464; magento/README.md, "Updating staging";
+# docs/WORKFLOW.md section 3, step 7): SSH to the staging server as `deploy`, where the key may run one
+# command, magento/cli/staging/deploy <sha>: `git merge --ff-only <sha>`, `cli/setup`, `cli/patches status`.
+# Releasing the storefront (pushing the commit to `staging`) stays a separate step.
+#
+# Run by the coordinator (or the owner) after a batch check passed, with the commit it checked:
+#   gh workflow run staging-deploy.yml --ref main -f commit=<the checked commit's full SHA>
+# Only on main: the environment "staging-deploy", which holds the key, admits main alone, and this
+# workflow has no other trigger, so no pull request (and no fork) reaches it. The job checks out no
+# code: it only writes the key and runs ssh. On the server the key's line in authorized_keys is
+# `restrict,command="…/cli/staging/deploy"`, so a leaked key can only update staging to a commit of
+# main, never open a shell as `deploy` (who has sudo).
+#
+# The repository is public, so this run's log is public: the host is a secret (masked), and the
+# server-side script replaces the server's hosts, the storefront's host and the admin path with
+# placeholders before printing; the full log stays on the server (~/staging-deploy/).
+name: Staging deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: "The commit of main to release to staging Magento (full SHA; the batch check's commit)"
+        required: true
+        type: string
+
+# One deploy at a time (the server refuses a second one too); never cancel one mid-cli/setup.
+concurrency:
+  group: staging-deploy
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  deploy:
+    name: update staging Magento
+    if: ${{ github.ref == 'refs/heads/main' }}
+    environment: staging-deploy
+    runs-on: ubuntu-24.04
+    # cli/setup takes several minutes; a demo catalogue update took about 28 minutes on the server
+    # (session log, 2026-12-10, #385).
+    timeout-minutes: 120
+    permissions: {}
+    steps:
+      - name: Check the input and the secrets
+        env:
+          COMMIT: ${{ inputs.commit }}
+          STAGING_SSH_HOST: ${{ secrets.STAGING_SSH_HOST }}
+          STAGING_SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          STAGING_SSH_KNOWN_HOSTS: ${{ secrets.STAGING_SSH_KNOWN_HOSTS }}
+        run: |
+          [[ "$COMMIT" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::commit must be a full 40-character SHA"; exit 1; }
+          missing=0
+          for name in STAGING_SSH_HOST STAGING_SSH_KEY STAGING_SSH_KNOWN_HOSTS; do
+            if [ -z "${!name}" ]; then
+              echo "::error::the secret $name is missing from the environment staging-deploy (magento/README.md, \"Staging deploys from GitHub\")"
+              missing=1
+            fi
+          done
+          exit "$missing"
+
+      - name: Write the key and the server's host key
+        env:
+          STAGING_SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          STAGING_SSH_KNOWN_HOSTS: ${{ secrets.STAGING_SSH_KNOWN_HOSTS }}
+        run: |
+          umask 077
+          mkdir -p "$RUNNER_TEMP/ssh"
+          printf '%s\n' "$STAGING_SSH_KEY" > "$RUNNER_TEMP/ssh/key"
+          printf '%s\n' "$STAGING_SSH_KNOWN_HOSTS" > "$RUNNER_TEMP/ssh/known_hosts"
+
+      - name: Update staging Magento
+        env:
+          COMMIT: ${{ inputs.commit }}
+          STAGING_SSH_HOST: ${{ secrets.STAGING_SSH_HOST }}
+        run: |
+          echo "Releasing $COMMIT to staging Magento" >> "$GITHUB_STEP_SUMMARY"
+          # The forced command ignores what is asked for beyond the SHA; -n: cli/setup reads no input.
+          ssh -n -i "$RUNNER_TEMP/ssh/key" \
+            -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/ssh/known_hosts" \
+            -o ServerAliveInterval=60 -o ServerAliveCountMax=10 \
+            "deploy@$STAGING_SSH_HOST" "$COMMIT"
+          echo "Done: staging Magento is at $COMMIT. Release the storefront: push the same commit to \`staging\`." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove the key
+        if: ${{ always() }}
+        run: rm -rf "$RUNNER_TEMP/ssh"
