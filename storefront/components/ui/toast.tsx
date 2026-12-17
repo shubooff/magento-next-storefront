@@ -3,232 +3,121 @@
 import * as React from "react";
 import { Toast as ToastPrimitive } from "@base-ui/react/toast";
 import { cn } from "cn";
+import { CircleAlertIcon, CircleCheckIcon, XIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import {
-  XIcon,
-  CircleCheckIcon,
-  InfoIcon,
-  TriangleAlertIcon,
-  OctagonXIcon,
-  Loader2Icon,
-} from "lucide-react";
+import { TOAST_LIMIT, toastOptions, type NotifyInput } from "@/components/ui/toast-policy";
 
-const toast = ToastPrimitive.createToastManager();
+/**
+ * Toasts as the design system's Toast and ToastRegion draw them (#546; research 20): one region,
+ * fixed to the bottom of the window, outside every container, so nothing on the page moves. The
+ * cart drawer has no toasts and a dialog keeps its messages inside it (the owner's second round,
+ * #546). Callers raise one only through `notify()`; the timing rules are `toast-policy.ts`'s.
+ */
 
-function ToastProvider({ ...props }: ToastPrimitive.Provider.Props) {
-  return <ToastPrimitive.Provider {...props} />;
-}
+// Base UI's global manager: the bridge from `notify()` to the region the shop frame mounts.
+const pageToasts = ToastPrimitive.createToastManager();
 
-function ToastPortal({ ...props }: ToastPrimitive.Portal.Props) {
-  return <ToastPrimitive.Portal data-slot="toast-portal" {...props} />;
-}
-
-function ToastViewport({ className, ...props }: ToastPrimitive.Viewport.Props) {
-  return (
-    <ToastPrimitive.Viewport
-      data-slot="toast-viewport"
-      className={cn(
-        "pointer-events-none fixed inset-x-4 bottom-4 z-50 mx-auto w-auto max-w-sm outline-none sm:right-4 sm:left-auto sm:mx-0 sm:w-full",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
-
-function Toast({ className, ...props }: ToastPrimitive.Root.Props) {
-  return (
-    <ToastPrimitive.Root
-      data-slot="toast"
-      className={cn(
-        "group/toast pointer-events-auto absolute right-0 bottom-0 z-[calc(1000-var(--toast-index))] w-full origin-bottom rounded-2xl border bg-popover text-popover-foreground shadow-lg will-change-transform outline-none select-none focus-visible:focus-ring",
-        "[--gap:0.75rem] [--height:var(--toast-frontmost-height,var(--toast-height))] [--offset-y:calc(var(--toast-offset-y)*-1+calc(var(--toast-index)*var(--gap)*-1)+var(--toast-swipe-movement-y))] [--peek:0.75rem] [--scale:calc(max(0,1-(var(--toast-index)*0.1)))] [--shrink:calc(1-var(--scale))]",
-        "h-(--height) [transform:translateX(var(--toast-swipe-movement-x))_translateY(calc(var(--toast-swipe-movement-y)-(var(--toast-index)*var(--peek))-(var(--shrink)*var(--height))))_scale(var(--scale))] [transition:transform_500ms_cubic-bezier(0.22,1,0.36,1),opacity_500ms,height_150ms]",
-        "after:absolute after:top-full after:left-0 after:h-[calc(var(--gap)+1px)] after:w-full after:content-['']",
-        "data-expanded:h-(--toast-height) data-expanded:[transform:translateX(var(--toast-swipe-movement-x))_translateY(var(--offset-y))]",
-        "data-limited:opacity-0 data-starting-style:[transform:translateY(150%)]",
-        "[&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:[transform:translateY(150%)]",
-        "data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-movement-y)+150%))]",
-        "data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-movement-x)-150%))_translateY(var(--offset-y))]",
-        "data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-movement-x)+150%))_translateY(var(--offset-y))]",
-        "data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-movement-y)-150%))]",
-        "data-expanded:data-ending-style:data-[swipe-direction=down]:[transform:translateY(calc(var(--toast-swipe-movement-y)+150%))]",
-        "data-expanded:data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-movement-x)-150%))_translateY(var(--offset-y))]",
-        "data-expanded:data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-movement-x)+150%))_translateY(var(--offset-y))]",
-        "data-expanded:data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-movement-y)-150%))]",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
-
-function ToastContent({ className, ...props }: ToastPrimitive.Content.Props) {
-  return (
-    <ToastPrimitive.Content
-      data-slot="toast-content"
-      className={cn(
-        "flex h-full items-center gap-3 overflow-hidden p-4 transition-opacity duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] data-behind:opacity-0 data-expanded:opacity-100",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
-
-function ToastTitle({ className, ...props }: ToastPrimitive.Title.Props) {
-  return (
-    <ToastPrimitive.Title
-      data-slot="toast-title"
-      className={cn("text-sm font-medium", className)}
-      {...props}
-    />
-  );
-}
-
-function ToastDescription({ className, ...props }: ToastPrimitive.Description.Props) {
-  return (
-    <ToastPrimitive.Description
-      data-slot="toast-description"
-      className={cn("text-sm text-muted-foreground", className)}
-      {...props}
-    />
-  );
+/** Raises a toast in the page's region; returns its id. */
+function notify(input: NotifyInput): string {
+  return pageToasts.add(toastOptions(input));
 }
 
 const ACTION_RENDER = <Button variant="outline" size="sm" />;
-
-function ToastAction({ className, render = ACTION_RENDER, ...props }: ToastPrimitive.Action.Props) {
-  return (
-    <ToastPrimitive.Action
-      data-slot="toast-action"
-      render={render}
-      className={cn("shrink-0", className)}
-      {...props}
-    />
-  );
-}
-
 const CLOSE_RENDER = <Button variant="ghost" size="icon-sm" />;
-
-function ToastClose({
-  className,
-  children,
-  label,
-  render = CLOSE_RENDER,
-  ...props
-}: ToastPrimitive.Close.Props & {
-  /** The accessible name, such as "Dismiss" (from the message catalogue). */
-  label: string;
-}) {
-  return (
-    <ToastPrimitive.Close
-      data-slot="toast-close"
-      aria-label={label}
-      render={render}
-      className={cn(
-        "relative shrink-0 text-muted-foreground after:absolute after:-inset-2 after:content-[''] hover:text-foreground",
-        className,
-      )}
-      {...props}
-    >
-      {children ?? <XIcon aria-hidden="true" />}
-    </ToastPrimitive.Close>
-  );
-}
-
-function ToastIcon({ type }: { type: string | undefined }) {
-  let icon: React.ReactNode = null;
-
-  if (type === "success") {
-    icon = <CircleCheckIcon aria-hidden="true" />;
-  }
-
-  if (type === "info") {
-    icon = <InfoIcon aria-hidden="true" />;
-  }
-
-  if (type === "warning") {
-    icon = <TriangleAlertIcon aria-hidden="true" />;
-  }
-
-  if (type === "error") {
-    icon = <OctagonXIcon className="text-destructive" aria-hidden="true" />;
-  }
-
-  if (type === "loading") {
-    icon = <Loader2Icon className="animate-spin" aria-hidden="true" />;
-  }
-
-  if (!icon) {
-    return null;
-  }
-
-  return (
-    <span
-      data-slot="toast-icon"
-      className="shrink-0 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4"
-    >
-      {icon}
-    </span>
-  );
-}
 
 function ToastList({ closeLabel }: { closeLabel: string }) {
   const { toasts } = ToastPrimitive.useToastManager();
-
-  return toasts.map((toastItem) => (
-    <Toast key={toastItem.id} toast={toastItem}>
-      <ToastContent>
-        <ToastIcon type={toastItem.type} />
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <ToastTitle />
-          <ToastDescription />
+  return toasts.map((item) => {
+    const error = item.type === "error";
+    return (
+      <ToastPrimitive.Root
+        key={item.id}
+        toast={item}
+        swipeDirection={["down", "right"]}
+        data-slot="toast"
+        data-tone={item.type}
+        className={cn(
+          "pointer-events-auto flex w-full items-start gap-2.5 rounded-lg border bg-popover p-3 text-popover-foreground shadow-md outline-none focus-visible:focus-ring",
+          "[transform:translate(var(--toast-swipe-movement-x),var(--toast-swipe-movement-y))]",
+          "transition-[opacity,transform] duration-(--duration-slow) ease-standard",
+          "data-starting-style:[transform:translateY(8px)]",
+          "data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:duration-(--duration-fast)",
+          "data-limited:hidden",
+          error && "border-destructive",
+        )}
+      >
+        {error ? (
+          <CircleAlertIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-destructive" />
+        ) : (
+          <CircleCheckIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-success" />
+        )}
+        <div className="grid min-w-0 flex-1 gap-0.5">
+          <ToastPrimitive.Title
+            data-slot="toast-title"
+            className={cn("m-0 text-sm font-semibold wrap-anywhere", error && "text-destructive")}
+          />
+          <ToastPrimitive.Description
+            data-slot="toast-description"
+            className="m-0 text-[13px] leading-[18px] text-muted-foreground"
+          />
         </div>
-        <ToastAction />
-        <ToastClose label={closeLabel} />
-      </ToastContent>
-    </Toast>
-  ));
+        {item.actionProps && (
+          <ToastPrimitive.Action
+            data-slot="toast-action"
+            render={ACTION_RENDER}
+            className="shrink-0"
+          />
+        )}
+        {/* Base UI hides Close from assistive technology while its stack is collapsed; this stack is
+            never collapsed, so Close stays reachable in a screen reader's browse mode. */}
+        <ToastPrimitive.Close
+          data-slot="toast-close"
+          aria-label={closeLabel}
+          aria-hidden={false}
+          render={CLOSE_RENDER}
+        >
+          <XIcon aria-hidden="true" />
+        </ToastPrimitive.Close>
+      </ToastPrimitive.Root>
+    );
+  });
 }
 
-function Toaster({
-  children,
+/**
+ * The page's region, mounted once by the shop frame at hydration, empty, so it is a live region
+ * before its first toast. Above the overlays of sheets and dialogs (`z-50`), so a toast raised
+ * while one is open is never hidden under its scrim. On phones 8 px above the bottom edge with 16 px gutters; from `md` 32 px
+ * from the bottom and right edges, 380 px wide. The newest toast is nearest the edge.
+ */
+function PageToaster({
   closeLabel,
-  toastManager = toast,
-  ...props
-}: ToastPrimitive.Provider.Props & {
+  regionLabel,
+  children,
+}: {
   /** The close button's accessible name on every toast (from the message catalogue). */
   closeLabel: string;
+  /** The region's accessible name (from the message catalogue). */
+  regionLabel: string;
+  children?: React.ReactNode;
 }) {
   return (
-    <ToastProvider toastManager={toastManager} {...props}>
+    <ToastPrimitive.Provider toastManager={pageToasts} limit={TOAST_LIMIT} timeout={0}>
       {children}
-      <ToastPortal>
-        <ToastViewport>
+      <ToastPrimitive.Portal data-slot="toast-portal">
+        <ToastPrimitive.Viewport
+          data-slot="toast-region"
+          aria-label={regionLabel}
+          className={cn(
+            "pointer-events-none fixed right-4 bottom-[calc(8px+env(safe-area-inset-bottom,0px))] left-4 z-[60] flex flex-col-reverse gap-2 outline-none",
+            "md:right-8 md:bottom-[calc(32px+env(safe-area-inset-bottom,0px))] md:left-auto md:w-95",
+          )}
+        >
           <ToastList closeLabel={closeLabel} />
-        </ToastViewport>
-      </ToastPortal>
-    </ToastProvider>
+        </ToastPrimitive.Viewport>
+      </ToastPrimitive.Portal>
+    </ToastPrimitive.Provider>
   );
 }
 
-const createToastManager = ToastPrimitive.createToastManager;
-const useToastManager = ToastPrimitive.useToastManager;
-
-export {
-  Toaster,
-  Toast,
-  ToastAction,
-  ToastClose,
-  ToastContent,
-  ToastDescription,
-  ToastPortal,
-  ToastProvider,
-  ToastTitle,
-  ToastViewport,
-  createToastManager,
-  toast,
-  useToastManager,
-};
+export { PageToaster, notify };
