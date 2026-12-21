@@ -58,8 +58,10 @@ describe("the Content Security Policy", () => {
   const policies = async (phase: string) =>
     ((await config(phase).headers?.()) ?? [])
       .flatMap((rule) => rule.headers)
-      .filter((header) => header.key === "Content-Security-Policy-Report-Only")
-      .map((header) => header.value);
+      .filter((header) => header.key === "Content-Security-Policy")
+      .map((header) => header.value)
+      // Not BotID's own, for its files under the shop's origin (botid/next/config).
+      .filter((value) => value !== "frame-ancestors 'self'");
 
   it.each(["production", ""])("is sent on %j with the configured media host", async (target) => {
     vi.stubEnv("VERCEL_TARGET_ENV", target);

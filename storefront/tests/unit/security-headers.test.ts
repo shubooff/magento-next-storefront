@@ -66,15 +66,15 @@ describe("the Content Security Policy", () => {
     }
   });
 
-  it("is report-only on every route, /checkout's entry after the shop's so that it wins", () => {
+  it("is enforced on every route, /checkout's entry after the shop's so that it wins", () => {
     const entries = contentSecurityPolicyHeaders({ mediaOrigin: MEDIA, development: false });
     expect(entries.map((entry) => entry.source)).toEqual([
       "/:path((?!_next/static/).*)",
       "/checkout{/}?",
     ]);
     expect(entries.flatMap((entry) => entry.headers.map((header) => header.key))).toEqual([
-      "Content-Security-Policy-Report-Only",
-      "Content-Security-Policy-Report-Only",
+      "Content-Security-Policy",
+      "Content-Security-Policy",
     ]);
   });
 });
