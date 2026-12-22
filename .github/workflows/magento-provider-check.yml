@@ -1,0 +1,184 @@
+# The payment provider's check on GitHub (P6-14, #101): Stripe's Magento module, installed with
+# Composer on the runner's Magento 2.4.9 (.github/actions/magento-stack), and never committed: it is
+# a Marketplace package and this repository is public. Test mode only.
+#
+#   gh workflow run magento-provider-check.yml --ref main                     the module alone
+#   gh workflow run magento-provider-check.yml --ref main -f branch=<branch>  and the branch's check
+#
+# Without a branch it runs main's code alone and answers two things: are both Stripe test keys in the
+# environment (yes or no, never a value), and does the module install, upgrade the database and
+# compile. With a branch it then runs that branch's tools/provider-check/run.sh, the throwaway code of
+# #101, with the two keys. The branch must be a branch of this repository (not main or staging, not a
+# commit, a tag or a fork's pull request head) with an open pull request from this repository, the
+# same refusals as magento-pr-check.yml's.
+#
+# What the branch's code can reach: as in magento-pr-check.yml, everything this job's runner holds
+# (docs/GUARDRAILS.md section 4): COMPOSER_AUTH's read-only keys, STACK_SNAPSHOT_KEY, and, in this
+# workflow alone, the two Stripe test keys. A key that is not a test key stops the run before any of
+# the branch's code runs. The keys are given to the two steps that need them and to no other. The job
+# uploads no artifact, saves no cache (no signing key: it never saves a snapshot) and pushes nothing;
+# its log is public, so GitHub's masking of the keys is backed by a filter on the check's output.
+#
+# Not a merge check: it reports no check of a name the ruleset requires. Removed when #101 is closed,
+# unless the card tasks (#64, #69) still need it.
+name: Magento payment provider check
+run-name: "Payment provider check${{ inputs.branch && format(' of {0}', inputs.branch) || ' (install only)' }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "The pull request's branch whose check to run (empty: only install the module)"
+        required: false
+        type: string
+        default: ""
+
+concurrency:
+  group: magento-provider-check-${{ github.ref }}-${{ inputs.branch }}
+  cancel-in-progress: true
+
+permissions: {}
+
+env:
+  COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+
+# Named, so that a step runs with pipefail: a failing command before a pipe fails its step.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  provider:
+    name: payment provider check
+    if: ${{ github.ref == 'refs/heads/main' }}
+    environment: magento-record
+    # ARM, like the other Magento workflows: the snapshot is made there.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: The branch
+        if: ${{ inputs.branch != '' }}
+        env:
+          BRANCH: ${{ inputs.branch }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SERVER: ${{ github.server_url }}
+        run: |
+          refuse() { echo "::error title=Not a branch to check::$1"; exit 1; }
+          case "$BRANCH" in
+            main | staging | refs/* | -* | *..* | *" "*) refuse "Check a branch of this repository other than main and staging, not \"$BRANCH\"." ;;
+          esac
+          # A branch, by its exact name: a commit, a tag or a fork's pull request head is refused.
+          [ "$(git ls-remote --heads "$SERVER/$REPOSITORY.git" "refs/heads/$BRANCH" | cut -f2)" = "refs/heads/$BRANCH" ] ||
+            refuse "$BRANCH is not a branch of $REPOSITORY."
+          # With an open pull request from this repository (root CLAUDE.md rule 10).
+          prs="$(gh pr list --repo "$REPOSITORY" --head "$BRANCH" --state open --json isCrossRepository --jq '[.[] | select(.isCrossRepository | not)] | length')"
+          [ "${prs:-0}" -ge 1 ] || refuse "$BRANCH has no open pull request from this repository."
+
+      # Before any checkout. The whole value must match, so a stray space or line break is a "no" too.
+      - name: The Stripe test keys (yes or no)
+        id: keys
+        env:
+          PUBLISHABLE: ${{ secrets.STRIPE_TEST_PUBLISHABLE_KEY }}
+          SECRET: ${{ secrets.STRIPE_TEST_SECRET_KEY }}
+          BRANCH: ${{ inputs.branch }}
+        run: |
+          ok=yes
+          answer() {
+            local present=no test=no
+            if [ -n "$2" ]; then present=yes; fi
+            if [[ "$2" =~ ^$3[A-Za-z0-9]+$ ]]; then test=yes; fi
+            echo "$1: present $present, test key $test" | tee -a "$GITHUB_STEP_SUMMARY"
+            [ "$test" = yes ] || ok=no
+          }
+          answer STRIPE_TEST_PUBLISHABLE_KEY "$PUBLISHABLE" pk_test_
+          answer STRIPE_TEST_SECRET_KEY "$SECRET" sk_test_
+          echo "ok=$ok" >> "$GITHUB_OUTPUT"
+          if [ "$ok" = no ] && [ -n "$BRANCH" ]; then
+            echo "::error title=Stripe test keys::The branch's check needs both, as test keys. Nothing was run."
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.branch && format('refs/heads/{0}', inputs.branch) || github.sha }}
+          persist-credentials: false
+
+      # The actions from main, whatever the branch has.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: .ci
+          sparse-checkout: .github/actions
+          persist-credentials: false
+
+      - name: The commit checked
+        run: echo "magento-provider-check at $(git rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # First, before any of the branch's code runs: the snapshot's key is used here alone.
+      - uses: ./.ci/.github/actions/magento-stack
+        with:
+          composer-auth: ${{ secrets.COMPOSER_AUTH }}
+          snapshot-key: ${{ secrets.STACK_SNAPSHOT_KEY }}
+          public-key: ${{ vars.STACK_SNAPSHOT_PUBLIC_KEY }}
+
+      # The versions first: a repo.magento.com account that did not buy the module sees none. The
+      # changed composer.json, composer.lock and config.php end with the runner.
+      - name: Composer takes the module
+        working-directory: magento
+        env:
+          COMPOSER_AUTH: ${{ secrets.COMPOSER_AUTH }}
+        run: |
+          cli/docker/compose stop cron
+          cli/docker/composer show --all --no-interaction stripe/stripe-payments ||
+            { echo "::error title=Not available::repo.magento.com offers stripe/stripe-payments to these Composer keys in no version."; exit 1; }
+          cli/docker/composer require --no-interaction --no-progress stripe/stripe-payments
+          cli/docker/composer show --no-interaction stripe/stripe-payments | grep -E '^(versions|licenses) ' | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Magento upgrades and compiles with the module
+        working-directory: magento
+        run: |
+          cli/docker/magento setup:upgrade --no-interaction | tail -n 15
+          cli/docker/magento setup:di:compile --no-interaction | tail -n 15
+          cli/docker/magento cache:flush >/dev/null
+          cli/docker/compose start cron
+          cli/docker/magento module:status --enabled | grep -i stripe | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: ./.ci/.github/actions/setup-storefront
+        if: ${{ inputs.branch != '' }}
+
+      - name: Browser
+        if: ${{ inputs.branch != '' }}
+        working-directory: storefront
+        run: pnpm exec playwright install --with-deps chromium
+
+      # The filter is a second net under GitHub's masking, for values GitHub does not know: any Stripe
+      # key, a webhook's signing secret, a payment's client secret.
+      - name: The branch's check
+        if: ${{ inputs.branch != '' }}
+        env:
+          STRIPE_TEST_PUBLISHABLE_KEY: ${{ secrets.STRIPE_TEST_PUBLISHABLE_KEY }}
+          STRIPE_TEST_SECRET_KEY: ${{ secrets.STRIPE_TEST_SECRET_KEY }}
+        run: |
+          set -o pipefail
+          bash tools/provider-check/run.sh 2>&1 |
+            sed -u -E 's/(sk|rk|pk)_(test|live)_[A-Za-z0-9]+/[stripe key]/g; s/whsec_[A-Za-z0-9+\/=]+/[webhook secret]/g; s/_secret_[A-Za-z0-9]+/_secret_[hidden]/g'
+
+      - name: Both keys were there
+        if: ${{ !cancelled() && steps.keys.outputs.ok == 'no' }}
+        run: |
+          echo "::error title=Stripe test keys::One is missing or is not a test key: see the step \"The Stripe test keys\"."
+          exit 1
+
+  refused:
+    name: payment provider check
+    if: ${{ github.ref != 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - run: |
+          echo "::error::Dispatch from main: gh workflow run magento-provider-check.yml --ref main [-f branch=<branch>]."
+          exit 1
