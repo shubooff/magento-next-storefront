@@ -636,6 +636,8 @@ test("only the order this browser placed last can be finished; any other number 
   );
   const [first, second] = ["000000810", "000000811"];
   for (const number of [first, second]) {
+    // The page before is left first: it may still be asking, and would do so for the next cart.
+    await page.goto("about:blank");
     const cartId = await readyToPay(context, number);
     await paymentIs(cartId, number, "UNPAID");
     await chooseCard(page);

@@ -8,6 +8,7 @@ import { setPaymentCookie } from "../support/session";
 
 import { E2E_CMS_PAGE, E2E_HERO_TITLE } from "../support/editor";
 import { loadStaticShell } from "../support/static-shell";
+import { paymentIs } from "../support/stripe";
 
 // Static-shell tests, one per page type (spec 00 rule 20; spec 10 section 1): what each page must
 // show before anything is rendered for the request. They run in both projects; in CI against the
@@ -409,8 +410,14 @@ test("the checkout's static shell holds its header, heading and the steps' place
 // The page that finishes a card payment (D-223): the reduced header and the heading are the shell;
 // which order, and where its payment stands, is the request-time hole. Read with the payment's
 // cookie, without which the proxy sends the visitor to /cart.
-test("the finish page's static shell holds its heading and no order", async ({ page, context }) => {
-  await setPaymentCookie(context, { number: "000000123", cartId: "e2e-static-shell" });
+test("the finish page's static shell holds its heading and no order", async ({
+  page,
+  context,
+}, testInfo) => {
+  const cartId = "e2e-static-shell";
+  await setPaymentCookie(context, { number: "000000123", cartId });
+  // The hole asks about the payment; local Magento answers that this cart has no order.
+  if (testInfo.project.name === "fixture-origin") await paymentIs(cartId, "000000123", "UNPAID");
   await loadStaticShell(page, context.request, "/checkout?payment=000000123");
   const main = page.locator('main[data-template="checkout-finish"]');
   await expect(
