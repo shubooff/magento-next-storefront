@@ -6,7 +6,9 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
-export MODULE_DIR="$ROOT/magento/vendor/stripe/stripe-payments"
+# stripe/stripe-payments is a metapackage with no folder: its code is these two modules.
+PAYMENTS="$ROOT/magento/vendor/stripe/module-payments"
+TAX="$ROOT/magento/vendor/stripe/module-tax"
 # Out of the environment: only the commands below that need a key are given it.
 pk="$STRIPE_TEST_PUBLISHABLE_KEY"
 sk="$STRIPE_TEST_SECRET_KEY"
@@ -15,7 +17,9 @@ unset STRIPE_TEST_PUBLISHABLE_KEY STRIPE_TEST_SECRET_KEY
 
 cd "$ROOT/magento"
 echo "::group::Inventory of the module (names only)"
-python3 -I "$HERE/inventory.py" "$MODULE_DIR" "$RUNNER_TEMP/provider-paths.json"
+python3 -I "$HERE/inventory.py" "$PAYMENTS" "$RUNNER_TEMP/provider-paths.json"
+echo; echo "The tax module, which comes with it:"
+python3 -I "$HERE/inventory.py" "$TAX" "$RUNNER_TEMP/tax-paths-unused.json"
 cli/docker/magento list --raw | grep -i '^stripe' || echo "no stripe commands"
 echo "::endgroup::"
 
