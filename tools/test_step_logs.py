@@ -2,6 +2,7 @@
 import base64
 import importlib.util
 import io
+import json
 import pathlib
 import tempfile
 import unittest
@@ -24,21 +25,24 @@ def archive(data):
 
 
 class StepLogs(unittest.TestCase):
-    def run_on(self, files):
+    def run_on(self, files, env=True, links=()):
         repo = pathlib.Path(tempfile.mkdtemp())
         base = {
             "magento/.env": "DB_PASSWORD=pass/word+1\nORIGIN_SECRET=f00dfeedf00d\nADMIN_FRONTNAME=back_x1\n"
             "CUSTOMER_TOKEN_MINUTES=60\nSTORE_NAME=Demo\nSMTP_PASSWORD=\n",
             "storefront/.env.local": "OPS_TOKEN=opsopsops\n",
         }
-        for name, text in {**base, **files}.items():
+        for name, text in {**(base if env else {}), **files}.items():
             path = repo / name
             path.parent.mkdir(parents=True, exist_ok=True)
             if isinstance(text, bytes):
                 path.write_bytes(text)
             else:
                 path.write_text(text)
-        step_logs.main(repo, repo / "out")
+        for name, to in links:
+            (repo / name).parent.mkdir(parents=True, exist_ok=True)
+            (repo / name).symlink_to(repo / to)
+        step_logs.main(repo, repo / "out", home=repo / "home")
         return {str(p.relative_to(repo / "out")): p.read_text(errors="replace") for p in (repo / "out").rglob("*") if p.is_file()}
 
     def test_the_secrets_of_the_stack_are_removed_in_every_spelling(self):
@@ -55,6 +59,39 @@ class StepLogs(unittest.TestCase):
     def test_what_a_run_makes_itself_is_removed_and_the_rest_stays(self):
         out = self.run_on({"storefront/.local-checks/a.log": f"Bearer abc.def eyJhbGci.eyJzdWIi.sig {CART} {SHA} Demo 60 ok"})
         self.assertEqual(out["local-checks/a.log"], f"Bearer *** *** *** {SHA} Demo 60 ok")
+
+    def test_keys_of_other_services_are_removed_though_no_file_names_them(self):
+        keys = ["ghs_" + "a1B2" * 9, "ghp_" + "a1B2" * 9, "github_pat_" + "a1B2" * 9, "whsec_" + "a1B2" * 5]
+        keys += [f"{kind}_{mode}_" + "a1B2" * 5 for kind in ("sk", "rk", "pk") for mode in ("test", "live")]
+        out = self.run_on({"storefront/.local-checks/a.log": " ".join(keys) + " pk_test_ ok"})
+        self.assertEqual(out["local-checks/a.log"], "*** " * len(keys) + "pk_test_ ok")
+        trace = {"storefront/test-results/a/trace.zip": archive(keys[0].encode())}
+        self.assertEqual(self.run_on(trace), {})
+
+    def test_composers_keys_are_removed(self):
+        auth = {"http-basic": {"repo.magento.com": {"username": "composer-user", "password": "composer-pass"}}}
+        out = self.run_on({
+            "home/.composer/auth.json": json.dumps(auth),
+            "storefront/.local-checks/a.log": "composer-user composer-pass repo.magento.com",
+        })
+        self.assertEqual(out["local-checks/a.log"], "*** *** repo.magento.com")
+
+    def test_logs_without_any_known_secret_end_the_step(self):
+        with self.assertRaises(SystemExit):
+            self.run_on({"storefront/.local-checks/a.log": "raw"}, env=False)
+        self.assertEqual(self.run_on({}, env=False), {})
+
+    def test_a_broken_trace_costs_only_itself(self):
+        out = self.run_on({
+            "storefront/.local-checks/a.log": "ok",
+            "storefront/test-results/a/trace.zip": b"PK\x03\x04 cut",
+        })
+        self.assertEqual(out, {"local-checks/a.log": "ok"})
+
+    def test_symbolic_links_are_not_followed(self):
+        links = [("storefront/.local-checks/env.log", "magento/.env"), ("storefront/test-results", "elsewhere")]
+        out = self.run_on({"storefront/.local-checks/a.log": "ok", "elsewhere/a/error-context.md": "x"}, links=links)
+        self.assertEqual(out, {"local-checks/a.log": "ok"})
 
     def test_only_logs_the_summary_and_error_contexts_are_taken(self):
         out = self.run_on({

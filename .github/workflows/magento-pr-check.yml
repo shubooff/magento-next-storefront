@@ -219,7 +219,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       # Artifacts are public: the logs with the stack's secrets and the run's tokens removed, and the
-      # traces that hold none.
+      # traces that hold none of the stack's secrets (they can hold sessions of the runner's own shop).
       # `.local-checks/` itself is a hidden folder, which upload-artifact leaves out.
       - name: The step logs without their secrets
         id: logs
