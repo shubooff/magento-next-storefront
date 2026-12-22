@@ -200,6 +200,9 @@ async function fill(page, card) {
   await number.pressSequentially(card);
   await (await inFrames(page, 'input[name="expiry"]')).pressSequentially("1234");
   await (await inFrames(page, 'input[name="cvc"]')).pressSequentially("123");
+  // Stripe picks the country from the address the browser comes from, and the runner's region varies.
+  const country = await inFrames(page, 'select[name="country"]', 3000);
+  if (country) await country.selectOption("US");
   const zip = await inFrames(page, 'input[name="postalCode"]', 1500);
   if (zip) await zip.fill("78701");
   const t = await page.evaluate(() => window.token());
@@ -399,11 +402,16 @@ try {
       };
       // The cron container writes into generated/ while the command empties it (run 51098328064).
       execFileSync("cli/docker/compose", ["stop", "cron"], { cwd: magentoDir, stdio: "ignore" });
-      say(`  disable: ${await long("module:disable", "--force", "StripeIntegration_Tax")}`);
+      // The command fails while something still fills generated/ and then leaves the module on, so its status counts.
+      for (let i = 0; i < 5; i += 1) {
+        say(`  disable, try ${i + 1}: ${(await long("module:disable", "--force", "StripeIntegration_Tax")).slice(0, 160)}`);
+        if (/disabled/i.test(await long("module:status", "StripeIntegration_Tax"))) break;
+      }
       await long("setup:upgrade", "--no-interaction");
       say(`  compile: ${await long("setup:di:compile", "--no-interaction")}`);
       await long("cache:flush");
       say(`  status: ${await long("module:status", "StripeIntegration_Tax", "StripeIntegration_Payments")}`);
+      if (!/disabled/i.test(await long("module:status", "StripeIntegration_Tax"))) throw new Error("the tax module is still on");
       for (let i = 0; i < 60; i += 1) { try { await must("{ storeConfig { store_code } }"); break; } catch { await new Promise((ok) => setTimeout(ok, 3000)); } }
       const { number } = await paidOrder();
       paidOnce(await state(c, "paid"));
