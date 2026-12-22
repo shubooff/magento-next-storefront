@@ -90,6 +90,26 @@ export async function injectErrors(
 }
 
 /**
+ * From now on (for `times` requests) the operation with these variables answers this, in place of
+ * what was injected for it before. One step at the origin: a page that asks meanwhile, by itself or
+ * after a press, gets the old answer or the new one, never none.
+ */
+export async function replaceAnswer(
+  operation: string,
+  variables: Record<string, unknown>,
+  answer: { data: unknown } | { errors: readonly unknown[] },
+  times: number,
+): Promise<void> {
+  const url = new URL(`${origin()}/__fixtures/inject`);
+  url.searchParams.set("operation", operation);
+  url.searchParams.set("variables", JSON.stringify(variables));
+  url.searchParams.set("times", String(times));
+  url.searchParams.set("replace", "1");
+  const response = await fetch(url, { method: "POST", body: JSON.stringify(answer) });
+  if (!response.ok) throw new Error(`replace ${operation}: ${response.status}`);
+}
+
+/**
  * Removes the injections for the operation with these variables that are not used up: the ones for
  * `token`, or without it the ones for any customer, never those another spec keeps for its own.
  */

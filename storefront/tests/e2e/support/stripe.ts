@@ -1,6 +1,6 @@
 import type { BrowserContext } from "@playwright/test";
 
-import { injectData, removeInjection } from "./fixture-origin";
+import { replaceAnswer } from "./fixture-origin";
 
 // A stand-in for Stripe.js (#69, spec 06 section 5.4): no test of CI reaches Stripe. The page asks
 // for Stripe's own address and the browser is answered with this script, so the policy, the loading
@@ -115,7 +115,6 @@ export async function paymentIs(
     OrderPaymentStatus: { status, order_number: number },
   };
   for (const [operation, payment] of Object.entries(answers)) {
-    await removeInjection(operation, { cartId });
-    await injectData(operation, { cartId }, { orderPaymentByCartId: payment }, 50);
+    await replaceAnswer(operation, { cartId }, { data: { orderPaymentByCartId: payment } }, 50);
   }
 }

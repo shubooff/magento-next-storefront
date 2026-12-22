@@ -34,7 +34,9 @@
 //                                                  the last, which is never recorded). With
 //                                                  &token=T, only requests with T as their customer
 //                                                  token, so specs in parallel keep their customers
-//                                                  apart
+//                                                  apart. With &replace=1 it takes the place of those
+//                                                  for the same variables and token in one step, so a
+//                                                  page that is asking meanwhile always has an answer
 //   DELETE /__fixtures/inject?operation=X[&variables=<JSON>]
 //                                                  removes X's injections before they are used up:
 //                                                  those for exactly these variables, or every one of
@@ -864,6 +866,11 @@ async function control(request, response, url) {
     const owner = url.searchParams.get("owner");
     const token = url.searchParams.get("token");
     if (token !== null) scopedTokens.add(token);
+    if (url.searchParams.get("replace") === "1") {
+      injections = injections.filter(
+        (i) => i.operation !== operation || i.token !== token || i.variables !== canonicalVariables,
+      );
+    }
     injections.push({
       operation,
       variables: canonicalVariables,

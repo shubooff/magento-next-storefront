@@ -5,7 +5,7 @@ import { en } from "@/messages/en";
 
 import { setCartCookie } from "../support/cart";
 import { failOnCspViolations } from "../support/csp";
-import { injectData, injectErrors, removeInjection, requestCount } from "../support/fixture-origin";
+import { replaceAnswer, requestCount } from "../support/fixture-origin";
 import { boardOrder } from "../support/guest-order";
 import { hydrated } from "../support/hydration";
 import { setPaymentCookie } from "../support/session";
@@ -42,10 +42,8 @@ const CARD = { code: "stripe_payments", title: "Card" };
 const BANK = { code: "banktransfer", title: "Bank transfer" };
 const TOTAL = 219.6;
 
-async function answer(operation: string, variables: Record<string, unknown>, data: unknown) {
-  await removeInjection(operation, variables);
-  await injectData(operation, variables, data, 50);
-}
+const answer = (operation: string, variables: Record<string, unknown>, data: unknown) =>
+  replaceAnswer(operation, variables, { data }, 50);
 
 const quote = (total: number) => ({
   cart: {
@@ -353,11 +351,12 @@ async function loseTheAnswer(page: Page, cartId: string, number: string, token: 
     { orderByCartId: { status: "PLACED", order: { number, token } } },
   );
   for (const operation of ["Cart", "CartQuantity", "CheckoutCart"]) {
-    await removeInjection(operation, { cartId });
-    await injectErrors(
+    await replaceAnswer(
       operation,
       { cartId },
-      [{ message: "No such cart.", extensions: { category: "graphql-no-such-entity" } }],
+      {
+        errors: [{ message: "No such cart.", extensions: { category: "graphql-no-such-entity" } }],
+      },
       50,
     );
   }
