@@ -35,6 +35,12 @@ final class Payment
         return $this->status === 'requires_capture';
     }
 
+    /** Stripe is still working on it: neither paid nor open for another try. */
+    public function isProcessing(): bool
+    {
+        return $this->status === 'processing';
+    }
+
     public function isCanceled(): bool
     {
         return $this->status === 'canceled';

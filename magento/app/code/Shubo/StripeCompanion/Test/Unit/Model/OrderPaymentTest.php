@@ -71,7 +71,6 @@ class OrderPaymentTest extends TestCase
             'processing' => ['processing', 'PAID'],
             'complete' => ['complete', 'PAID'],
             'closed' => ['closed', 'PAID'],
-            'canceled' => ['canceled', 'CANCELED'],
             'another state' => ['holded', 'UNKNOWN'],
         ];
     }
@@ -93,13 +92,14 @@ class OrderPaymentTest extends TestCase
         return [
             'the bank check is open' => [['requires_action'], 'UNPAID', self::SECRET],
             'the check failed' => [['requires_payment_method'], 'UNPAID', self::SECRET],
-            'paid, the webhook not here yet' => [['succeeded'], 'PAID', null],
-            'held' => [['requires_capture'], 'PAID', null],
-            'Stripe works on it' => [['processing'], 'UNKNOWN', null],
+            'paid, the webhook not here yet' => [['succeeded'], 'RECEIVED', null],
+            'held' => [['requires_capture'], 'RECEIVED', null],
+            'Stripe works on it' => [['processing'], 'RECEIVED', null],
             'canceled at Stripe' => [['canceled'], 'CANCELED', null],
             'none kept for the order' => [[], 'UNKNOWN', null],
-            'an open one beside a paid one' => [['requires_action', 'succeeded'], 'PAID', null],
-            'an open one beside one Stripe works on' => [['requires_action', 'processing'], 'UNKNOWN', null],
+            'an open one beside a paid one' => [['requires_action', 'succeeded'], 'RECEIVED', null],
+            'an open one beside one Stripe works on' => [['requires_action', 'processing'], 'RECEIVED', null],
+            'a status Stripe adds one day' => [['something_new'], 'UNKNOWN', null],
         ];
     }
 
@@ -112,6 +112,33 @@ class OrderPaymentTest extends TestCase
         $this->assertSame(
             ['status' => $status, 'order_number' => '000000042', 'client_secret' => $secret],
             $this->read($this->order('pending_payment'), $statuses)
+        );
+    }
+
+    /**
+     * @return array<string, array{list<string>|\Throwable, bool, string}>
+     */
+    public static function canceledOrders(): array
+    {
+        return [
+            'its payment canceled' => [['canceled'], true, 'CANCELED'],
+            'its payment still open, for a moment' => [['requires_action'], true, 'CANCELED'],
+            'paid in the same moment' => [['succeeded'], true, 'RECEIVED'],
+            'Stripe works on it' => [['processing'], true, 'RECEIVED'],
+            'Stripe does not answer' => [new \RuntimeException('no answer'), true, 'UNKNOWN'],
+            'without Stripe\'s module' => [[], false, 'CANCELED'],
+        ];
+    }
+
+    /**
+     * @param list<string>|\Throwable $statuses
+     */
+    #[DataProvider('canceledOrders')]
+    public function testACanceledOrderNeverHidesMoneyTakenNorGivesTheSecret(array|\Throwable $statuses, bool $available, string $status): void
+    {
+        $this->assertSame(
+            ['status' => $status, 'order_number' => '000000042', 'client_secret' => null],
+            $this->read($this->order('canceled'), $statuses, $available, $available)
         );
     }
 

@@ -21,11 +21,12 @@ Where the card payment of the order placed from a cart stands. Who may ask is `o
 |---|---|
 | `NO_PAYMENT` | The cart has no order, or its order was not paid through Stripe |
 | `UNPAID` | The order is `pending_payment` and its payment is open; the only answer with a `client_secret` |
-| `PAID` | Magento has the order paid, or Stripe has the payment paid or held |
-| `CANCELED` | The order, or its payment, is canceled |
-| `UNKNOWN` | Stripe did not answer or is still working on the payment, or Magento has the order on hold or in review |
+| `RECEIVED` | The order is `pending_payment` or `canceled`, and Stripe has the payment paid, held or in work: the webhook will bring it. Nobody is asked to pay again |
+| `PAID` | Magento has the order paid |
+| `CANCELED` | The order, or its payment, is canceled, and Stripe took nothing |
+| `UNKNOWN` | Stripe did not answer, or Magento has the order on hold or in review |
 
-Stripe is asked only about a `pending_payment` order. The client secret lets its holder finish that one payment: it is never logged, cached or put into a URL.
+Stripe is asked only about a `pending_payment` or a `canceled` order. The client secret lets its holder finish that one payment: it is never logged, cached or put into a URL.
 
 ## Tests
 

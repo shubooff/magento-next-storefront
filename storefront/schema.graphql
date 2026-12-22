@@ -6770,16 +6770,20 @@ type OrderPaymentMethod {
 }
 
 enum OrderPaymentStatusEnum {
-  """The order, or its payment at Stripe, is canceled."""
+  """
+  The order, or its payment at Stripe, is canceled, and Stripe took nothing.
+  """
   CANCELED
   """The cart has no order, or its order is not a Stripe one."""
   NO_PAYMENT
-  """
-  Paid, or the amount is held; the order itself may still wait for Stripe's webhook.
-  """
+  """Magento has the order paid."""
   PAID
   """
-  Neither paid nor open for payment as far as is known: Stripe did not answer or is still working on the payment, or Magento has the order on hold or in review, which can take days.
+  Stripe has the payment, or is working on it, and Magento has not confirmed it yet: also for an order that was canceled in the same moment. Never ask for another payment.
+  """
+  RECEIVED
+  """
+  Not known: Stripe did not answer, or Magento has the order on hold or in review, which can take days.
   """
   UNKNOWN
   """The order waits for its payment, which the shopper can finish."""

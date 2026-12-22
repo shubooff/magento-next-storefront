@@ -8,8 +8,10 @@ use Magento\Sales\Model\Order;
 use Psr\Log\LoggerInterface;
 
 /**
- * Where an order's card payment stands. Magento's state of the order decides first; Stripe is asked only about an order
- * that waits for its payment, and only an unpaid one is answered with its client secret.
+ * Where an order's card payment stands. An order Magento has paid is answered from Magento alone. For one that waits
+ * for its payment, or is canceled, Stripe is asked too: the money may be there before the webhook is, also when the
+ * shopper paid in the moment of the cancellation, and then nobody may be told to pay or that nothing was taken.
+ * Only an unpaid order that waits for its payment is answered with the client secret.
  */
 class OrderPayment
 {
@@ -29,8 +31,7 @@ class OrderPayment
         }
         return match ($order->getState()) {
             Order::STATE_PROCESSING, Order::STATE_COMPLETE, Order::STATE_CLOSED => $this->answer('PAID', $order),
-            Order::STATE_CANCELED => $this->answer('CANCELED', $order),
-            Order::STATE_PENDING_PAYMENT => $this->ask($order),
+            Order::STATE_PENDING_PAYMENT, Order::STATE_CANCELED => $this->ask($order),
             default => $this->answer('UNKNOWN', $order),
         };
     }
@@ -40,8 +41,9 @@ class OrderPayment
      */
     private function ask(OrderInterface $order): array
     {
+        $canceled = $order->getState() === Order::STATE_CANCELED;
         if (!$this->payments->available()) {
-            return $this->answer('UNKNOWN', $order);
+            return $this->answer($canceled ? 'CANCELED' : 'UNKNOWN', $order);
         }
         try {
             $payments = $this->payments->ofOrder((string) $order->getIncrementId(), (int) $order->getStoreId());
@@ -53,17 +55,14 @@ class OrderPayment
             ]);
             return $this->answer('UNKNOWN', $order);
         }
-        // Any paid one first: nobody is asked to pay an order again.
+        // Any the money may have been taken for comes first: nobody is asked to pay an order again.
         foreach ($payments as $payment) {
-            if ($payment->isPaid() || $payment->isHeld()) {
-                return $this->answer('PAID', $order);
+            if ($payment->isPaid() || $payment->isHeld() || $payment->isProcessing()) {
+                return $this->answer('RECEIVED', $order);
             }
         }
-        // Then any that Stripe still works on, which may yet be paid.
-        foreach ($payments as $payment) {
-            if (!$payment->isOpen() && !$payment->isCanceled()) {
-                return $this->answer('UNKNOWN', $order);
-            }
+        if ($canceled) {
+            return $this->answer('CANCELED', $order);
         }
         foreach ($payments as $payment) {
             if ($payment->isOpen()) {
@@ -72,7 +71,8 @@ class OrderPayment
                     : $this->answer('UNPAID', $order, $payment->clientSecret);
             }
         }
-        return $this->answer($payments === [] ? 'UNKNOWN' : 'CANCELED', $order);
+        $closed = $payments !== [] && array_filter($payments, static fn (Payment $one): bool => !$one->isCanceled()) === [];
+        return $this->answer($closed ? 'CANCELED' : 'UNKNOWN', $order);
     }
 
     /**
