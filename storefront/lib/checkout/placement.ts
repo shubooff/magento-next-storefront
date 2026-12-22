@@ -19,8 +19,15 @@ export const PLACE_TIMEOUT_MS = 40_000;
 /** An outcome still unknown this long with the order not found is failed (no payment state). */
 export const UNKNOWN_LIMIT_MS = 30 * 60 * 1000;
 
-/** The order a placement made: its number, and a guest's order token. */
-export type PlacedOrder = { readonly number: string; readonly token: string | null };
+/**
+ * The order a placement made: its number, a guest's order token, and whether it was placed with a
+ * card, whose payment may still wait for the shopper; missing when the order was found by its cart.
+ */
+export type PlacedOrder = {
+  readonly number: string;
+  readonly token: string | null;
+  readonly card?: boolean;
+};
 
 /** A cart's placement, as recorded in Redis. `at` and `since` are Unix milliseconds. */
 export type PlacementRecord =
@@ -32,7 +39,7 @@ export type PlacementRecord =
 /** What `placeOrder` answered: an order, Magento's refusal, or no answer that can be trusted. */
 export type PlaceAnswer =
   | { readonly kind: "placed"; readonly order: PlacedOrder }
-  | { readonly kind: "refused"; readonly message: string | null }
+  | { readonly kind: "refused"; readonly message: string | null; readonly code?: string }
   | { readonly kind: "unknown" };
 
 /** What `orderByCartId` answered. */

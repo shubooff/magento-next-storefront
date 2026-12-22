@@ -46,6 +46,18 @@ describe("Link", () => {
     ).toContain('data-next-link="true"');
   });
 
+  // Spec 06 section 5.3: the document entered must be the one whose policy admits Stripe's hosts.
+  it("enters the checkout by a full page load, and only the checkout", () => {
+    for (const href of ["/checkout", "/checkout/", "/checkout?payment=000000123", "/checkout#x"]) {
+      expect(renderToStaticMarkup(<Link href={href}>Checkout</Link>)).toBe(
+        `<a href="${href}">Checkout</a>`,
+      );
+    }
+    for (const href of ["/checkout/confirmation/000000123", "/checkouts", "/cart"]) {
+      expect(renderToStaticMarkup(<Link href={href}>Other</Link>)).toContain("data-next-link");
+    }
+  });
+
   it("renders anything else as a plain anchor, without next/link's props", () => {
     for (const href of [
       "https://example.com/",

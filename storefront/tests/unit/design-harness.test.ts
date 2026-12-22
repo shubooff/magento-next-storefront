@@ -343,8 +343,8 @@ describe("design:source", () => {
 });
 
 describe("the manifest", () => {
-  it("lists the 123 boards; the shell, P3-9's areas included, enforced on every active board", () => {
-    expect(BOARDS).toHaveLength(123);
+  it("lists the 128 boards; the shell, P3-9's areas included, enforced on every active board", () => {
+    expect(BOARDS).toHaveLength(128);
     const notFound = BOARDS.find((entry) => entry.board === "NotFound.dc.html")!;
     expect(notFound.status).toBe("active");
     expect(notFound.regions?.map((region) => [region.name, region.status, region.issue])).toEqual([
@@ -415,6 +415,9 @@ describe("the manifest", () => {
       "Category.dc.html",
       "Checkout-delivery-mobile.dc.html",
       "Checkout-delivery.dc.html",
+      "Checkout-finish-failed-mobile.dc.html",
+      "Checkout-finish-mobile.dc.html",
+      "Checkout-finish.dc.html",
       "Checkout-mobile.dc.html",
       "Checkout-payment-mobile.dc.html",
       "Checkout-payment.dc.html",
@@ -425,6 +428,7 @@ describe("the manifest", () => {
       "CmsPage-mobile.dc.html",
       "CmsPage.dc.html",
       "Confirmation-mobile.dc.html",
+      "Confirmation-payment-states.dc.html",
       "Confirmation.dc.html",
       "Contact.dc.html",
       "Email-confirm.dc.html",
@@ -483,7 +487,7 @@ describe("the manifest", () => {
     )) {
       expect(entry.regions!.find((region) => region.name === "header")?.status).toBe("enforced");
     }
-    expect(BOARDS.filter((entry) => entry.status === "template")).toHaveLength(9);
+    expect(BOARDS.filter((entry) => entry.status === "template")).toHaveLength(10);
   });
 
   it("pins the image by digest, and holds the budgets of spec 11 section 5.7", () => {

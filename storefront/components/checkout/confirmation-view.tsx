@@ -1,4 +1,4 @@
-import { CircleCheckIcon, InfoIcon } from "lucide-react";
+import { CircleCheckIcon, CircleXIcon, ClockIcon, InfoIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { orderAddressLines } from "@/components/account/address-text";
@@ -10,8 +10,9 @@ import { Placeholder } from "@/components/ui/placeholder";
 import { textLinkVariants } from "@/components/ui/text-link-variants";
 import type { AccountMoney, OrderAddress, OrderLine } from "@/lib/customer/types";
 import type { Translate } from "@/lib/i18n/messages";
-import { GUEST_ORDER_PAGE } from "@/lib/order/paths";
+import { finishPaymentPath, GUEST_ORDER_PAGE } from "@/lib/order/paths";
 import type { OrderConfirmation } from "@/lib/order/types";
+import { cn } from "cn";
 
 // "Order confirmation" (the Confirmation boards; spec 06 section 7): the order as Magento keeps it,
 // for a guest through the `sf_guest_order` cookie, for a customer through the session. Every
@@ -23,13 +24,35 @@ const SMALL = "text-xs leading-4 text-muted-foreground";
 const SECTION_HEADING = "m-0 text-sm leading-5 font-semibold";
 const PLACEHOLDER_LINES = 3;
 
-/** "Order placed", the heading and the line under it: the part both views share. */
-function Head({ title, t, children }: { title: ReactNode; t: Translate; children: ReactNode }) {
+/** The page's head: a line with its icon, the heading, and what follows. "Order placed" by default. */
+function Head({
+  title,
+  t,
+  children,
+  tone = "success",
+}: {
+  title: ReactNode;
+  t: Translate;
+  children: ReactNode;
+  tone?: "success" | "warning" | "destructive";
+}) {
+  const [Icon, label] = {
+    success: [CircleCheckIcon, t("checkout.confirmationPlaced")] as const,
+    warning: [ClockIcon, t("checkout.confirmationUnpaid")] as const,
+    destructive: [CircleXIcon, t("checkout.confirmationCanceled")] as const,
+  }[tone];
   return (
     <header data-slot="confirmation-head" className="flex flex-col gap-3">
-      <span className="inline-flex items-center gap-2 font-medium text-success">
-        <CircleCheckIcon aria-hidden="true" className="size-5" />
-        {t("checkout.confirmationPlaced")}
+      <span
+        className={cn(
+          "inline-flex items-center gap-2 font-medium",
+          tone === "success" && "text-success",
+          tone === "warning" && "text-warning",
+          tone === "destructive" && "text-destructive",
+        )}
+      >
+        <Icon aria-hidden="true" className="size-5" />
+        {label}
       </span>
       <h1 className="heading m-0 text-[32px] leading-[38px] wrap-label md:text-[44px] md:leading-[48px]">
         {title}
@@ -80,10 +103,23 @@ function sameAddress(a: OrderAddress | null, b: OrderAddress | null): boolean {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 
-/** The payment panel: the method as the shop names it, then its instructions or the steps' line. */
-function Payment({ order, t }: { order: OrderConfirmation | null; t: Translate }) {
+/**
+ * The payment panel: the method as the shop names it, then its instructions or the steps' line; for
+ * a card payment Magento has not confirmed yet, that it was received.
+ */
+export function ConfirmationPayment({
+  order,
+  confirming = false,
+  t,
+}: {
+  order: Pick<OrderConfirmation, "paymentCode" | "paymentInstructions" | "paymentMethods"> | null;
+  confirming?: boolean;
+  t: Translate;
+}) {
   const note = order ? paymentNote(order.paymentCode) : null;
-  const help = order?.paymentInstructions ?? (note ? t(note) : null);
+  const help = confirming
+    ? t("checkout.confirmationPaymentReceived")
+    : (order?.paymentInstructions ?? (note ? t(note) : null));
   return (
     <section data-slot="confirmation-payment" className="flex items-start gap-3 border bg-card p-4">
       <InfoIcon aria-hidden="true" className="size-4 shrink-0" />
@@ -258,10 +294,13 @@ function Totals({
 /** The confirmation with the order; `order` null is the hole's placeholder. */
 export function ConfirmationView({
   order,
+  confirming = false,
   t,
   locale,
 }: {
   order: OrderConfirmation | null;
+  /** A card payment Stripe has and Magento has not confirmed yet. */
+  confirming?: boolean;
   t: Translate;
   locale: string;
 }) {
@@ -303,7 +342,7 @@ export function ConfirmationView({
           )}
         </p>
       </Head>
-      <Payment order={order} t={t} />
+      <ConfirmationPayment order={order} confirming={confirming} t={t} />
       <Details order={order} t={t} locale={locale} />
       <section data-slot="confirmation-order" className="flex flex-col gap-2">
         <h2 className="heading m-0 text-[24px] leading-[30px]">
@@ -325,7 +364,16 @@ export function ConfirmationView({
  * Without the order (the cookie expired, another device, a number this visitor cannot read): the
  * number from the address, and the way to "Find a guest order" (spec 06 section 7).
  */
-export function ConfirmationNumberOnly({ number, t }: { number: string | null; t: Translate }) {
+export function ConfirmationNumberOnly({
+  number,
+  confirming = false,
+  t,
+}: {
+  number: string | null;
+  /** A card payment Stripe has and Magento has not confirmed yet. */
+  confirming?: boolean;
+  t: Translate;
+}) {
   return (
     <div data-slot="confirmation" className="flex flex-col gap-8">
       <Head t={t} title={t("checkout.confirmationTitle")}>
@@ -337,6 +385,7 @@ export function ConfirmationNumberOnly({ number, t }: { number: string | null; t
             />
           </p>
         )}
+        {confirming && <p className="m-0">{t("checkout.confirmationPaymentReceived")}</p>}
         <p data-slot="confirmation-find" className="m-0 wrap-label">
           {t("checkout.confirmationFindBefore")}{" "}
           <Link href={GUEST_ORDER_PAGE} prefetch="hover" className={textLinkVariants()}>
@@ -346,6 +395,44 @@ export function ConfirmationNumberOnly({ number, t }: { number: string | null; t
         </p>
       </Head>
       <ContinueShopping t={t} />
+    </div>
+  );
+}
+
+/** A card order whose payment is not finished: the order stands, and the way to finish it. */
+export function ConfirmationUnfinished({ number, t }: { number: string; t: Translate }) {
+  return (
+    <div data-slot="confirmation" className="flex flex-col gap-8">
+      <Head t={t} tone="warning" title={t("checkout.confirmationUnpaidTitle")}>
+        <p className="m-0 text-base leading-6 wrap-label">
+          <WithFigure
+            figure={number}
+            text={t("checkout.confirmationUnpaidHelp", { number: "\u0000" })}
+          />
+        </p>
+        <div>
+          <Link href={finishPaymentPath(number)} className={buttonVariants({ size: "lg" })}>
+            {t("checkout.finishPayment")}
+          </Link>
+        </div>
+      </Head>
+    </div>
+  );
+}
+
+/** A card order Magento canceled before it was paid. */
+export function ConfirmationCanceled({ number, t }: { number: string; t: Translate }) {
+  return (
+    <div data-slot="confirmation" className="flex flex-col gap-8">
+      <Head t={t} tone="destructive" title={t("checkout.confirmationCanceledTitle")}>
+        <p className="m-0 text-base leading-6 wrap-label">
+          <WithFigure
+            figure={number}
+            text={t("checkout.confirmationCanceledHelp", { number: "\u0000" })}
+          />
+        </p>
+        <ContinueShopping t={t} />
+      </Head>
     </div>
   );
 }

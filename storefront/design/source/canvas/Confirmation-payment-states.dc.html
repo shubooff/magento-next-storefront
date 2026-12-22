@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Order confirmation: card payment states</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="nl-tokens.css">
+<link rel="stylesheet" href="ds/northloom/components/bundle.css">
+<script src="ds/northloom/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400..700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wf {{notesClass}}" data-theme="{{theme}}" style="width: 390px; min-height: 100%; padding: 16px; display: flex; flex-direction: column; gap: 16px; background: var(--background); color: var(--foreground);">
+<h1 class="heading" style="margin: 0; font-size: 20px; line-height: 28px;">The confirmation of a card order, by payment</h1>
+<span class="wf-tag">Spec 06 §7: never tells a shopper who has just paid that the order is unpaid</span>
+
+<section style="display: flex; flex-direction: column; gap: 10px;">
+<p class="figure wf-muted" style="margin: 0; font-size: 12px; line-height: 14px;">paid, waiting for Stripe's webhook</p>
+<div style="display: flex; gap: 12px; align-items: flex-start; padding: 16px; border: 1px solid var(--border); background: var(--card);">
+<x-import component-from-global-scope="NorthLoom.Icon" name="info"></x-import>
+<div style="display: flex; flex-direction: column; gap: 4px;">
+<h2 style="margin: 0; font-size: 14px; line-height: 20px; font-weight: 600;">Payment</h2>
+<p style="margin: 0;">Card</p>
+<p style="margin: 0; color: var(--muted-foreground);">Your payment was received and is being confirmed. You do not need to pay again.</p>
+</div>
+</div>
+<span class="wf-tag">The rest of the page as on Order confirmation</span>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 10px;">
+<p class="figure wf-muted" style="margin: 0; font-size: 12px; line-height: 14px;">not paid yet</p>
+<header style="display: flex; flex-direction: column; gap: 12px;">
+<span style="display: inline-flex; gap: 8px; align-items: center; color: var(--warning); font-weight: 500;"><x-import component-from-global-scope="NorthLoom.Icon" name="clock" size="{{s20}}"></x-import>Waiting for your payment</span>
+<p class="heading" style="margin: 0; font-size: 32px; line-height: 38px;">Your payment is not finished yet.</p>
+<p style="margin: 0; font-size: 16px; line-height: 24px;">Your order <span class="figure" style="font-weight: 500;">[000000042]</span> is placed. We prepare it once it is paid.</p>
+<div><x-import component-from-global-scope="NorthLoom.Button" size="lg">Finish payment</x-import></div>
+</header>
+<span class="wf-tag">To the Finish your payment page</span>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 10px;">
+<p class="figure wf-muted" style="margin: 0; font-size: 12px; line-height: 14px;">canceled, never paid</p>
+<header style="display: flex; flex-direction: column; gap: 12px;">
+<span style="display: inline-flex; gap: 8px; align-items: center; color: var(--destructive); font-weight: 500;"><x-import component-from-global-scope="NorthLoom.Icon" name="circle-x" size="{{s20}}"></x-import>Order canceled</span>
+<p class="heading" style="margin: 0; font-size: 32px; line-height: 38px;">Your order was canceled.</p>
+<p style="margin: 0; font-size: 16px; line-height: 24px;">Order <span class="figure" style="font-weight: 500;">[000000042]</span> was canceled before it was paid.</p>
+<div><x-import component-from-global-scope="NorthLoom.Button" variant="secondary">Continue shopping</x-import></div>
+</header>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"notes":{"editor":"boolean","default":true},"$preview":{"width":390,"height":860}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const notes = this.props.notes ?? true;
+    return { theme: this.props.theme ?? 'light', notes, notesClass: notes ? '' : 'wf-hide-notes', s20: 20 };
+  }
+}
+</script>
+</body>
+</html>

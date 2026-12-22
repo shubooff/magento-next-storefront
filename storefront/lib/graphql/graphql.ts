@@ -1094,6 +1094,20 @@ export type OrderByCartIdStatusEnum =
   /** An order was placed from the cart. */
   | 'PLACED';
 
+export type OrderPaymentStatusEnum =
+  /** The order, or its payment at Stripe, is canceled, and Stripe took nothing. */
+  | 'CANCELED'
+  /** The cart has no order, or its order is not a Stripe one. */
+  | 'NO_PAYMENT'
+  /** Magento has the order paid. */
+  | 'PAID'
+  /** Stripe has the payment, or is working on it, and Magento has not confirmed it yet: also for an order that was canceled in the same moment. Never ask for another payment. */
+  | 'RECEIVED'
+  /** Not known: Stripe did not answer, or Magento has the order on hold or in review, which can take days. */
+  | 'UNKNOWN'
+  /** The order waits for its payment, which the shopper can finish. */
+  | 'UNPAID';
+
 /** Contains required input for Payflow Express Checkout payments. */
 export type PayflowExpressInput = {
   /** The unique ID of the PayPal user. */
@@ -1158,6 +1172,7 @@ export type PaymentMethodInput = {
   paypal_express?: PaypalExpressInput | null | undefined;
   /** The purchase order number. Optional for most payment methods. */
   purchase_order_number?: string | null | undefined;
+  stripe_payments?: StripePaymentsInput | null | undefined;
 };
 
 /** Contains required input for Express Checkout and Payments Standard payments. */
@@ -1288,6 +1303,10 @@ export type StorefrontUrlTypeEnum =
   | 'CATEGORY'
   | 'CMS_PAGE'
   | 'PRODUCT';
+
+export type StripePaymentsInput = {
+  payment_method?: string | null | undefined;
+};
 
 /** Indicates the status of the request. */
 export type SubscriptionStatusesEnum =
@@ -2462,6 +2481,13 @@ export type OrderByCartIdQueryVariables = Exact<{
 
 export type OrderByCartIdQuery = { orderByCartId: { status: OrderByCartIdStatusEnum, order: { number: string, token: string | null } | null } };
 
+export type OrderPaymentQueryVariables = Exact<{
+  cartId: string;
+}>;
+
+
+export type OrderPaymentQuery = { orderPaymentByCartId: { status: OrderPaymentStatusEnum, order_number: string | null, billing_country: string | null, client_secret: string | null, grand_total: { value: number | null, currency: CurrencyEnum | null } | null } };
+
 export type CmsPageQueryVariables = Exact<{
   identifier: string;
 }>;
@@ -2690,7 +2716,7 @@ export type AccountOrdersQuery = { customer: { orders: { items: Array<{ number: 
              | null }
          | null> | null } | null>, page_info: { current_page: number | null, total_pages: number | null } | null } | null } | null };
 
-export type OrderDetailFieldsFragment = { shipping_method: string | null, number: string, order_date: string, status: string, available_actions: Array<OrderActionType | null>, payment_methods: Array<{ name: string } | null> | null, shipping_address: { firstname: string, lastname: string, company: string | null, street: Array<string | null>, city: string, region: string | null, postcode: string | null, country_code: CountryCodeEnum | null } | null, items: Array<
+export type OrderDetailFieldsFragment = { shipping_method: string | null, number: string, order_date: string, status: string, available_actions: Array<OrderActionType | null>, payment_methods: Array<{ name: string, type: string } | null> | null, shipping_address: { firstname: string, lastname: string, company: string | null, street: Array<string | null>, city: string, region: string | null, postcode: string | null, country_code: CountryCodeEnum | null } | null, items: Array<
     | { id: string, product_name: string | null, product_sku: string, product_url_key: string | null, quantity_ordered: number | null, quantity_canceled: number | null, selected_options: Array<{ label: string, value: string } | null> | null, prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null, product:
         | { sku: string | null, thumbnail: { url: string | null, label: string | null } | null }
         | { sku: string | null, thumbnail: { url: string | null, label: string | null } | null }
@@ -2730,7 +2756,7 @@ export type AccountOrderQueryVariables = Exact<{
 }>;
 
 
-export type AccountOrderQuery = { customer: { orders: { items: Array<{ shipping_method: string | null, number: string, order_date: string, status: string, available_actions: Array<OrderActionType | null>, payment_methods: Array<{ name: string } | null> | null, shipping_address: { firstname: string, lastname: string, company: string | null, street: Array<string | null>, city: string, region: string | null, postcode: string | null, country_code: CountryCodeEnum | null } | null, items: Array<
+export type AccountOrderQuery = { customer: { orders: { items: Array<{ shipping_method: string | null, number: string, order_date: string, status: string, available_actions: Array<OrderActionType | null>, payment_methods: Array<{ name: string, type: string } | null> | null, shipping_address: { firstname: string, lastname: string, company: string | null, street: Array<string | null>, city: string, region: string | null, postcode: string | null, country_code: CountryCodeEnum | null } | null, items: Array<
           | { id: string, product_name: string | null, product_sku: string, product_url_key: string | null, quantity_ordered: number | null, quantity_canceled: number | null, selected_options: Array<{ label: string, value: string } | null> | null, prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null, product:
               | { sku: string | null, thumbnail: { url: string | null, label: string | null } | null }
               | { sku: string | null, thumbnail: { url: string | null, label: string | null } | null }
@@ -2775,7 +2801,7 @@ export type AccountOrderCancellationQueryVariables = Exact<{
 }>;
 
 
-export type AccountOrderCancellationQuery = { storeConfig: { order_cancellation_reasons: Array<{ description: string } | null> } | null, customer: { orders: { items: Array<{ id: string, number: string } | null> } | null } | null };
+export type AccountOrderCancellationQuery = { storeConfig: { order_cancellation_reasons: Array<{ description: string } | null> } | null, customer: { orders: { items: Array<{ id: string, number: string, payment_methods: Array<{ type: string } | null> | null } | null> } | null } | null };
 
 export type CancelAccountOrderMutationVariables = Exact<{
   input: CancelOrderInput;
@@ -2934,6 +2960,13 @@ export type CustomerOrderConfirmationQuery = { customer: { orders: { items: Arra
              | null }
          | null> | null, total: { subtotal_excl_tax: { value: number | null, currency: CurrencyEnum | null }, total_shipping: { value: number | null, currency: CurrencyEnum | null }, total_tax: { value: number | null, currency: CurrencyEnum | null }, discounts: Array<{ label: string, amount: { value: number | null, currency: CurrencyEnum | null } } | null> | null, grand_total: { value: number | null, currency: CurrencyEnum | null } } | null, billing_address: { firstname: string, lastname: string, company: string | null, street: Array<string | null>, city: string, region: string | null, postcode: string | null, country_code: CountryCodeEnum | null } | null, shipments: Array<{ number: string, tracking: Array<{ title: string, number: string | null } | null> | null } | null> | null, credit_memos: Array<{ number: string } | null> | null } | null> } | null } | null };
 
+export type OrderPaymentStatusQueryVariables = Exact<{
+  cartId: string;
+}>;
+
+
+export type OrderPaymentStatusQuery = { orderPaymentByCartId: { status: OrderPaymentStatusEnum, order_number: string | null } };
+
 export type RequestGuestOrderCancelMutationVariables = Exact<{
   input: GuestOrderCancelInput;
 }>;
@@ -2946,7 +2979,7 @@ export type GuestCancellationOrderQueryVariables = Exact<{
 }>;
 
 
-export type GuestCancellationOrderQuery = { guestOrderByToken: { id: string, shipping_method: string | null, number: string, order_date: string, status: string, available_actions: Array<OrderActionType | null>, payment_methods: Array<{ name: string } | null> | null, shipping_address: { firstname: string, lastname: string, company: string | null, street: Array<string | null>, city: string, region: string | null, postcode: string | null, country_code: CountryCodeEnum | null } | null, items: Array<
+export type GuestCancellationOrderQuery = { guestOrderByToken: { id: string, shipping_method: string | null, number: string, order_date: string, status: string, available_actions: Array<OrderActionType | null>, payment_methods: Array<{ name: string, type: string } | null> | null, shipping_address: { firstname: string, lastname: string, company: string | null, street: Array<string | null>, city: string, region: string | null, postcode: string | null, country_code: CountryCodeEnum | null } | null, items: Array<
       | { id: string, product_name: string | null, product_sku: string, product_url_key: string | null, quantity_ordered: number | null, quantity_canceled: number | null, selected_options: Array<{ label: string, value: string } | null> | null, prices: { price: { value: number | null, currency: CurrencyEnum | null }, row_total: { value: number | null, currency: CurrencyEnum | null } } | null, product:
           | { sku: string | null, thumbnail: { url: string | null, label: string | null } | null }
           | { sku: string | null, thumbnail: { url: string | null, label: string | null } | null }
@@ -3042,6 +3075,11 @@ export type PaymentSettingsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 export type PaymentSettingsQuery = { checkoutAgreements: Array<{ agreement_id: number, name: string, checkbox_text: string, mode: CheckoutAgreementMode } | null> | null, storeConfig: { check_money_order_make_check_payable_to: string | null, check_money_order_send_check_to: string | null } | null };
+
+export type StripeSettingsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type StripeSettingsQuery = { getStripeConfiguration: { apiKey: string | null, locale: string | null } | null };
 
 export type StorefrontUrlsQueryVariables = Exact<{
   type: StorefrontUrlTypeEnum;
@@ -4407,6 +4445,7 @@ export const OrderDetailFieldsFragmentDoc = new TypedDocumentString(`
   shipping_method
   payment_methods {
     name
+    type
   }
   shipping_address {
     firstname
@@ -6911,6 +6950,20 @@ export const OrderByCartIdDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<OrderByCartIdQuery, OrderByCartIdQueryVariables>;
+export const OrderPaymentDocument = new TypedDocumentString(`
+    query OrderPayment($cartId: String!) {
+  orderPaymentByCartId(cart_id: $cartId) {
+    status
+    order_number
+    grand_total {
+      value
+      currency
+    }
+    billing_country
+    client_secret
+  }
+}
+    `) as unknown as TypedDocumentString<OrderPaymentQuery, OrderPaymentQueryVariables>;
 export const CmsPageDocument = new TypedDocumentString(`
     query CmsPage($identifier: String!) {
   cmsPage(identifier: $identifier) {
@@ -7267,6 +7320,7 @@ fragment OrderDetailFields on CustomerOrder {
   shipping_method
   payment_methods {
     name
+    type
   }
   shipping_address {
     firstname
@@ -7342,6 +7396,9 @@ export const AccountOrderCancellationDocument = new TypedDocumentString(`
       items {
         id
         number
+        payment_methods {
+          type
+        }
       }
     }
   }
@@ -7488,6 +7545,7 @@ fragment OrderDetailFields on CustomerOrder {
   shipping_method
   payment_methods {
     name
+    type
   }
   shipping_address {
     firstname
@@ -7624,6 +7682,7 @@ fragment OrderDetailFields on CustomerOrder {
   shipping_method
   payment_methods {
     name
+    type
   }
   shipping_address {
     firstname
@@ -7697,6 +7756,14 @@ fragment OrderConfirmationFields on CustomerOrder {
     country_code
   }
 }`) as unknown as TypedDocumentString<CustomerOrderConfirmationQuery, CustomerOrderConfirmationQueryVariables>;
+export const OrderPaymentStatusDocument = new TypedDocumentString(`
+    query OrderPaymentStatus($cartId: String!) {
+  orderPaymentByCartId(cart_id: $cartId) {
+    status
+    order_number
+  }
+}
+    `) as unknown as TypedDocumentString<OrderPaymentStatusQuery, OrderPaymentStatusQueryVariables>;
 export const RequestGuestOrderCancelDocument = new TypedDocumentString(`
     mutation RequestGuestOrderCancel($input: GuestOrderCancelInput!) {
   requestGuestOrderCancel(input: $input) {
@@ -7762,6 +7829,7 @@ fragment OrderDetailFields on CustomerOrder {
   shipping_method
   payment_methods {
     name
+    type
   }
   shipping_address {
     firstname
@@ -7976,6 +8044,14 @@ export const PaymentSettingsDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<PaymentSettingsQuery, PaymentSettingsQueryVariables>;
+export const StripeSettingsDocument = new TypedDocumentString(`
+    query StripeSettings {
+  getStripeConfiguration {
+    apiKey
+    locale
+  }
+}
+    `) as unknown as TypedDocumentString<StripeSettingsQuery, StripeSettingsQueryVariables>;
 export const StorefrontUrlsDocument = new TypedDocumentString(`
     query StorefrontUrls($type: StorefrontUrlTypeEnum!, $after: Int!, $size: Int!) {
   storefrontUrls(type: $type, after_id: $after, page_size: $size) {

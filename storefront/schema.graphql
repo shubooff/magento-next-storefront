@@ -5990,6 +5990,11 @@ type MessageStyles {
   text: MessageStyleText
 }
 
+type ModuleConfiguration {
+  apiKey: String
+  locale: String
+}
+
 """
 Defines a monetary value, including a numeric value and a currency code.
 """
@@ -6751,9 +6756,17 @@ type OrderItemPrices {
 """The state of an order's card payment."""
 type OrderPaymentByCartIdOutput {
   """
+  The billing address's two-letter country code, for the card form.
+  """
+  billing_country: String
+  """
   What Stripe.js needs to finish this one payment. Only with status UNPAID. Never to be logged, cached or put into a URL.
   """
   client_secret: String
+  """
+  The order's total, which the payment is for; null when the cart has no order.
+  """
+  grand_total: Money
   """The order's number; null when the cart has no order."""
   order_number: String
   status: OrderPaymentStatusEnum!
@@ -7084,6 +7097,7 @@ input PaymentMethodInput {
   paypal_express: PaypalExpressInput
   """The purchase order number. Optional for most payment methods."""
   purchase_order_number: String
+  stripe_payments: StripePaymentsInput
 }
 
 """Contains the payment order details"""
@@ -8325,6 +8339,7 @@ type Query {
     """Defines the origin location for that payment request"""
     location: PaymentLocation!
   ): GetPaymentSDKOutput
+  getStripeConfiguration: ModuleConfiguration
   """Retrieves the vault configuration"""
   getVaultConfig: VaultConfigOutput
   """
@@ -10094,6 +10109,10 @@ type StorefrontUrls {
   The id of the last item: pass it as after_id for the next page. Null when items is empty.
   """
   last_id: Int
+}
+
+input StripePaymentsInput {
+  payment_method: String
 }
 
 """Contains the result of the `subscribeEmailToNewsletter` operation."""

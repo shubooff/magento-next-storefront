@@ -1,7 +1,10 @@
 import "server-only";
 
+import { unstable_rethrow } from "next/navigation";
+
 import { MagentoUnauthenticated } from "@/lib/magento/magento";
-import { readGuestOrder, readSession } from "@/lib/session/cookies";
+import { CARD_METHOD } from "@/lib/customer/cancellation";
+import { readGuestOrder, readPaymentCookie, readSession } from "@/lib/session/cookies";
 import type { StoreContext } from "@/lib/store/request";
 
 import { cancellationLinkSchema } from "./input";
@@ -9,8 +12,15 @@ import {
   fetchCancellationOrder,
   fetchCustomerOrderConfirmation,
   fetchGuestOrderByToken,
+  fetchOrderPaymentStatus,
 } from "./operations";
-import type { CancellationRead, ConfirmationRead, OrderConfirmation } from "./types";
+import type {
+  CancellationRead,
+  ConfirmationPayment,
+  ConfirmationRead,
+  OrderConfirmation,
+  OrderPaymentStatus,
+} from "./types";
 
 // The confirmation page's and the guest order page's reads (spec 06 section 7; spec 05 section 3),
 // at request time inside a page's hole and never cached (spec 00 rule 1). The order's number comes
@@ -18,7 +28,56 @@ import type { CancellationRead, ConfirmationRead, OrderConfirmation } from "./ty
 // token (`sf_guest_order`) for that number, or the customer's session. A failure to reach Magento
 // throws, so the hole shows its error and retry.
 
-const NUMBER_ONLY: ConfirmationRead = { kind: "number" };
+/**
+ * What the confirmation says of a payment. Magento's and Stripe's answer decides. Without one it
+ * says nothing, since the order can be a paid one on hold, unless Stripe reported success in this
+ * browser (`reported`): then the payment is being confirmed. Only an order known to be unpaid is
+ * called unfinished (spec 06 section 7).
+ */
+export function confirmationPayment(
+  status: OrderPaymentStatus,
+  reported: boolean,
+): ConfirmationPayment {
+  switch (status) {
+    case "RECEIVED":
+      return "confirming";
+    case "UNPAID":
+      return "unfinished";
+    case "CANCELED":
+      return "canceled";
+    case "UNKNOWN":
+      return reported ? "confirming" : "settled";
+    case "PAID":
+    case "NO_PAYMENT":
+      return "settled";
+  }
+}
+
+/**
+ * Where a card order's payment stands, for the browser that placed it: only while `sf_payment`
+ * holds that order, in this store, and a customer's only with that customer's session. Any other
+ * order, and any other browser, reads the method alone.
+ */
+async function readPayment(
+  store: StoreContext,
+  order: Pick<OrderConfirmation, "number" | "paymentCode">,
+): Promise<ConfirmationPayment> {
+  if (order.paymentCode !== CARD_METHOD) return "settled";
+  const [placed, session] = await Promise.all([readPaymentCookie(), readSession()]);
+  if (!placed || placed.number !== order.number || placed.store !== store.code) return "settled";
+  if (placed.customerId !== null && placed.customerId !== session?.customerId) return "settled";
+  const token = placed.customerId === null ? undefined : session?.token;
+  let status: OrderPaymentStatus;
+  try {
+    status = await fetchOrderPaymentStatus({ store }, token, placed.cartId, placed.number);
+  } catch (error) {
+    unstable_rethrow(error);
+    // The order is shown all the same (spec 00 rule 21).
+    console.error("order: the payment's state could not be read", { error: String(error) });
+    status = "UNKNOWN";
+  }
+  return confirmationPayment(status, placed.reported);
+}
 
 /**
  * The order the confirmation page shows for `number`: a guest's while `sf_guest_order` holds that
@@ -31,16 +90,25 @@ export async function readConfirmation(
   const guest = await readGuestOrder();
   if (guest && guest.number === number) {
     const order = await fetchGuestOrderByToken({ store }, guest.token);
-    if (order && order.number === number) return { kind: "order", order };
+    if (order && order.number === number) {
+      return { kind: "order", order, payment: await readPayment(store, order) };
+    }
   }
+  // The guest's order is no longer readable here after 30 minutes; its payment still is.
+  const numberOnly = async (): Promise<ConfirmationRead> => ({
+    kind: "number",
+    payment: await readPayment(store, { number, paymentCode: CARD_METHOD }),
+  });
   const session = await readSession();
-  if (!session) return NUMBER_ONLY;
+  if (!session) return numberOnly();
   try {
     const order = await fetchCustomerOrderConfirmation({ store }, session.token, number);
-    return order ? { kind: "order", order } : NUMBER_ONLY;
+    return order
+      ? { kind: "order", order, payment: await readPayment(store, order) }
+      : numberOnly();
   } catch (error) {
     // A session Magento no longer takes shows what a guest without the cookie sees.
-    if (error instanceof MagentoUnauthenticated) return NUMBER_ONLY;
+    if (error instanceof MagentoUnauthenticated) return numberOnly();
     throw error;
   }
 }

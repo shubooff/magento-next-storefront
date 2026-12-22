@@ -17,6 +17,8 @@ An order placed with a card that needs a bank check waits in `pending_payment`. 
 
 Where the card payment of the order placed from a cart stands. Who may ask is `orderByCartId`'s rule (`Shubo_HeadlessGraphQl`): the signed-in customer for their own cart, or the holder of a guest cart's masked ID while the order is younger than a day.
 
+Beside the status it answers the order's number, its total and the billing address's country, which the page that finishes a payment shows and gives to the card form.
+
 | `status` | When |
 |---|---|
 | `NO_PAYMENT` | The cart has no order, or its order was not paid through Stripe |
@@ -24,9 +26,9 @@ Where the card payment of the order placed from a cart stands. Who may ask is `o
 | `RECEIVED` | The order is `pending_payment` or `canceled`, and Stripe has the payment paid, held or in work: the webhook will bring it. Nobody is asked to pay again |
 | `PAID` | Magento has the order paid |
 | `CANCELED` | The order, or its payment, is canceled, and Stripe took nothing |
-| `UNKNOWN` | Stripe did not answer, or Magento has the order on hold or in review |
+| `UNKNOWN` | Stripe did not answer, or Magento has the order on hold or in review and Stripe has no money for it |
 
-Stripe is asked only about a `pending_payment` or a `canceled` order. The client secret lets its holder finish that one payment: it is never logged, cached or put into a URL.
+Stripe is asked about every order Magento does not call paid. The client secret lets its holder finish that one payment: it is never logged, cached or put into a URL.
 
 ## Tests
 

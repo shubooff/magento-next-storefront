@@ -4,6 +4,7 @@ import type { Locator, Page } from "@playwright/test";
 import { en } from "@/messages/en";
 
 import { setCartCookie } from "../support/cart";
+import { setPaymentCookie } from "../support/session";
 
 import { E2E_CMS_PAGE, E2E_HERO_TITLE } from "../support/editor";
 import { loadStaticShell } from "../support/static-shell";
@@ -403,6 +404,21 @@ test("the checkout's static shell holds its header, heading and the steps' place
   await expect(main.locator('[data-slot="checkout-line"]')).toHaveCount(0);
   const header = page.locator('header[data-slot="header"]');
   await expect(header.getByRole("link", { name: en.checkout.backToCart })).toBeVisible();
+});
+
+// The page that finishes a card payment (D-223): the reduced header and the heading are the shell;
+// which order, and where its payment stands, is the request-time hole. Read with the payment's
+// cookie, without which the proxy sends the visitor to /cart.
+test("the finish page's static shell holds its heading and no order", async ({ page, context }) => {
+  await setPaymentCookie(context, { number: "000000123", cartId: "e2e-static-shell" });
+  await loadStaticShell(page, context.request, "/checkout?payment=000000123");
+  const main = page.locator('main[data-template="checkout-finish"]');
+  await expect(
+    main.getByRole("heading", { level: 1, name: en.checkout.finishTitle }),
+  ).toBeVisible();
+  await expect(main.locator('[data-slot="finish-payment-card"][aria-busy="true"]')).toHaveCount(1);
+  await expect(main).not.toContainText("000000123");
+  await expect(main.getByRole("button")).toHaveCount(0);
 });
 
 // The confirmation (P6-9): the order is read at request time with the visitor's cookies, so the

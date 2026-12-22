@@ -6,6 +6,8 @@ import type { NextRequest } from "next/server";
 export const SESSION_COOKIE = "sf_session";
 export const CART_COOKIE = "sf_cart";
 export const GUEST_ORDER_COOKIE = "sf_guest_order";
+/** `sf_payment`: the visitor's card order whose payment may not be settled yet (D-223). */
+export const PAYMENT_COOKIE = "sf_payment";
 export const EDITOR_COOKIE = "sf_editor";
 /**
  * `sf_cart_lines`: how many lines the visitor's cart had when the browser last knew, a plain number
@@ -26,6 +28,10 @@ export function hasSessionCookie(request: WithCookies): boolean {
 
 export function hasCartCookie(request: WithCookies): boolean {
   return present(request, CART_COOKIE);
+}
+
+export function hasPaymentCookie(request: WithCookies): boolean {
+  return present(request, PAYMENT_COOKIE);
 }
 
 export function hasEditorCookie(request: WithCookies): boolean {

@@ -40,3 +40,46 @@ describe("vercel.ts git.deploymentEnabled", () => {
     expect(config.ignoreCommand).toBe('[ "$VERCEL_ENV" = production ]');
   });
 });
+
+describe("vercel.ts rewrites", () => {
+  // The compiled route, as Vercel receives it (spec 09, section 4).
+  const route = config.rewrites?.[0] as unknown as {
+    src: string;
+    dest: string;
+    env: string[];
+    transforms: { type: string; op: string; target: { key: string }; args: string }[];
+  };
+
+  it("forwards Stripe's webhook to Magento with its path, and nothing else of the module", () => {
+    expect(config.rewrites).toHaveLength(1);
+    const src = new RegExp(route.src);
+    expect("/stripe/webhooks/").toMatch(src);
+    for (const other of [
+      "/stripe/",
+      "/stripe/other/index/",
+      "/stripe/webhooksx/",
+      "/x/stripe/webhooks/",
+    ])
+      expect(other).not.toMatch(src);
+    expect("/stripe/webhooks/".replace(src, route.dest)).toBe("$MAGENTO_ORIGIN/stripe/webhooks/");
+    expect(route.env).toEqual(["MAGENTO_ORIGIN"]);
+  });
+
+  it("sets the origin secret from the environment and keeps the answer out of the cache", () => {
+    expect(route.transforms).toEqual([
+      {
+        type: "request.headers",
+        op: "set",
+        target: { key: "x-origin-secret" },
+        args: "$ORIGIN_SECRET",
+        env: ["ORIGIN_SECRET"],
+      },
+      {
+        type: "response.headers",
+        op: "set",
+        target: { key: "x-vercel-enable-rewrite-caching" },
+        args: "0",
+      },
+    ]);
+  });
+});

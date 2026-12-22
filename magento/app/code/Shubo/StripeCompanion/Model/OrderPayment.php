@@ -9,7 +9,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Where an order's card payment stands. An order Magento has paid is answered from Magento alone. For one that waits
- * for its payment, or is canceled, Stripe is asked too: the money may be there before the webhook is, also when the
+ * for its payment, is canceled, on hold or in review, Stripe is asked too: the money may be there before the webhook is, also when the
  * shopper paid in the moment of the cancellation, and then nobody may be told to pay or that nothing was taken.
  * Only an unpaid order that waits for its payment is answered with the client secret.
  */
@@ -22,7 +22,7 @@ class OrderPayment
     }
 
     /**
-     * @return array{status: string, order_number: string|null, client_secret: string|null}
+     * @return array{status: string, order_number: string|null, grand_total: array{value: float, currency: string}|null, billing_country: string|null, client_secret: string|null}
      */
     public function read(?OrderInterface $order): array
     {
@@ -31,13 +31,12 @@ class OrderPayment
         }
         return match ($order->getState()) {
             Order::STATE_PROCESSING, Order::STATE_COMPLETE, Order::STATE_CLOSED => $this->answer('PAID', $order),
-            Order::STATE_PENDING_PAYMENT, Order::STATE_CANCELED => $this->ask($order),
-            default => $this->answer('UNKNOWN', $order),
+            default => $this->ask($order),
         };
     }
 
     /**
-     * @return array{status: string, order_number: string|null, client_secret: string|null}
+     * @return array{status: string, order_number: string|null, grand_total: array{value: float, currency: string}|null, billing_country: string|null, client_secret: string|null}
      */
     private function ask(OrderInterface $order): array
     {
@@ -64,6 +63,9 @@ class OrderPayment
         if ($canceled) {
             return $this->answer('CANCELED', $order);
         }
+        if ($order->getState() !== Order::STATE_PENDING_PAYMENT) {
+            return $this->answer('UNKNOWN', $order);
+        }
         foreach ($payments as $payment) {
             if ($payment->isOpen()) {
                 return $payment->clientSecret === null
@@ -76,7 +78,7 @@ class OrderPayment
     }
 
     /**
-     * @return array{status: string, order_number: string|null, client_secret: string|null}
+     * @return array{status: string, order_number: string|null, grand_total: array{value: float, currency: string}|null, billing_country: string|null, client_secret: string|null}
      */
     private function answer(
         string $status,
@@ -86,6 +88,10 @@ class OrderPayment
         return [
             'status' => $status,
             'order_number' => $order === null ? null : (string) $order->getIncrementId(),
+            'grand_total' => $order === null
+                ? null
+                : ['value' => (float) $order->getGrandTotal(), 'currency' => (string) $order->getOrderCurrencyCode()],
+            'billing_country' => $order?->getBillingAddress()?->getCountryId() ?: null,
             'client_secret' => $clientSecret,
         ];
     }

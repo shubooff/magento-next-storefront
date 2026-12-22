@@ -3150,16 +3150,49 @@ Known limits:
 - In production mode the runner showed no 503 with the old probe either. What the change gives there is room for a slower server: 8 s in place of 2 s.
 - Staging's own time was not measured; `docs/RUNBOOK.md` has the open step.
 
+## D-221 · 2026-12-22 · Accepted · Claude (#101, P6-14; the directions, the coordinator; customers' cancellation, the owner)
+
+**Card payments go through Stripe's official Magento module, order first, with the module untouched and a small companion module of ours beside it.** Fills in what spec 06 left "to be verified by P6-14"; its sections 5 to 9 are rewritten for it. The measurements, their runs and what was not verified are in `research/22-stripe-magento-module.md`.
+
+- **It works headless on 2.4.9:** installed from the Marketplace with the project's keys; cards, 3-D Secure, declines, a resumed payment and refunds through GraphQL and the admin's code, in test mode. No case charged twice or made two orders of one cart.
+- **Order first.** Magento places the order, then the shopper finishes 3-D Secure. Such an order is `pending_payment` until Stripe's webhook.
+- **The client secret is sealed in an httpOnly cookie** beside the placement's state: Magento gives it once, and nothing in the module's GraphQL gives it again.
+- **The companion is an addition, not a change of core** (D-185; the coordinator): it does nothing for other methods or without Stripe's module. It also answers an unfinished payment's state and client secret, to the holder of its cart only.
+- **The payment is canceled with its order,** by the companion. Without that a shopper can pay an order Magento has canceled, and the reopened order's stock is not reserved.
+- **The webhook goes through the storefront's domain.** The module registers it at Magento's API host, which refuses it. `cli/setup` moves the endpoint, whose signing secret stays, and turns the module's automatic set-up off. The edge stays closed.
+- **The storefront enforces the terms:** core GraphQL does not.
+- **Customers' cancellation stays off, and Magento is not patched** (the owner, 2026-12-22: "ok leave customer cancellation off for now"). On 2.4.9 it fails for a paid card order (magento/magento2 #40302). The storefront offers none on such an order even where a shop turns it on.
+- **What a shop takes on:** the two modules register 70 plugins, nearly all on Magento's core classes, and add 22 tables. They are Stripe's, and come only where a shop installs them. Installed without keys, the checkout worked as before.
+
+Rejected:
+- **Declaring the callback prefix `/stripe/`:** it would pass every controller of the module to Magento, and only the webhook checks a signature.
+- **Opening the edge for `/stripe/webhooks`:** the origin secret would no longer hold for all of Magento.
+- **Placing a new order after a failed 3-D Secure:** the same order takes another card.
+- **Repairing a lost webhook with the module's commands:** they left the order unpaid, and the ordinary event then no longer completed it.
+- **Trusting Stripe.js's result as proof of payment:** it comes from the browser. It only chooses the words on the shopper's own confirmation.
+
+Known limits: test mode, a plain page and events posted by the check itself; Stripe's own delivery, our security policy, the Next.js form, wallets and saved cards were not tried. Two refunds pressed at the same moment made one refund at Stripe and two credit memos in Magento (one try).
+
 ## D-223 · 2026-12-22 · Accepted · Claude (#69, the card half; the number the coordinator assigned)
 
-**What the storefront needs beside Stripe's Magento module is `Shubo_StripeCompanion`: a cron job that cancels at Stripe the open payments of orders Magento has canceled, and a query, `orderPaymentByCartId`.** Builds the companion of D-221 (spec 06 section 5.4).
+**What the storefront needs beside Stripe's Magento module is `Shubo_StripeCompanion`: a cron job that cancels at Stripe the open payments of orders Magento has canceled, and a query, `orderPaymentByCartId`. The storefront finishes a placed card payment on a page of its own and never keeps the client secret.** Builds the companion of D-221, and changes its "the client secret is sealed in an httpOnly cookie" (spec 06 section 5.4).
 
 - **The cancellation is found, not hooked.** A job of its own cron group reads the canceled `stripe_payments` orders from Magento's tables each minute, cancels their open payments and keeps one row per order. An order of any age stays in the list until Stripe has said that its payment is closed. No observer or plugin runs inside a cancellation, so Stripe can neither stop nor slow one, and a cancellation by any way (core's cron, the admin, GraphQL) is seen. A failure is tried again after 1, 2, 4 … minutes, at most an hour apart.
 - **The cost:** for up to about a minute after the cancellation the shopper can still pay; the webhook then reopens the order, as when both happen in the same second.
 - **Paid and held payments are left alone:** a paid one needs a refund, which is the merchant's, and a held one is Stripe's module's to release.
-- **The query** answers who `orderByCartId` answers, through the same lookup. An order Magento has paid is `PAID`. For one that is `pending_payment` or `canceled` Stripe is asked too: money taken or in work is `RECEIVED` until the webhook has come, also when the shopper paid in the moment of the cancellation, so nobody is asked to pay again or told that nothing was taken. The client secret goes out only with `UNPAID`; no answer is `UNKNOWN`.
+- **The query** answers who `orderByCartId` answers, through the same lookup. An order Magento has paid is `PAID`. For any other Stripe is asked too: money taken or in work is `RECEIVED` until the webhook has come, also when the shopper paid in the moment of the cancellation, so nobody is asked to pay again or told that nothing was taken. The client secret goes out only with `UNPAID`; no answer is `UNKNOWN`.
 - **Stripe is reached only through its module's own client,** its class named by a string, so the companion compiles and does nothing without the module. The logs name an order's number and an error's class, never Stripe's message, which names payment and account IDs.
+
+The storefront's half (the coordinator's decisions on #69, 2026-12-22):
+- **The client secret is not stored.** The companion gives it again whenever it is needed, so the sealed cookie `sf_payment` holds only the order's number, its cart, whose it is and whether Stripe reported success. The secret reaches the browser in one Server Action's answer, asked for just before it is used, so a payment that arrived meanwhile is noticed first.
+- **The payment is finished on `/checkout?payment=<number>`,** also right after the placement, so the first bank check and every later one go the same way, and a reload or Back finds them. On the checkout's address, because its security policy alone admits Stripe's hosts. The number must be the sealed cookie's; any other gets one answer, the cart.
+- **The checkout is entered by a full page load only,** since a document keeps the policy it was loaded with (D-212).
+- **A card is charged only the total the page showed:** the page's sealed value holds it, and the placement refuses another. An offline method is placed at Magento's total, as before.
+- **No cancellation is offered on any card order,** paid or not: GraphQL does not say for certain which it is.
+- **`schema.graphql` holds the few fields of Stripe's module the storefront uses,** by a named list (`scripts/schema-third-party.mjs`), without the module's texts: the repository is public and the module is Stripe's.
+- **Known limit:** the cookie holds one order. Of two unfinished ones the older cannot be finished in the browser; Magento cancels it.
 
 Rejected:
 - **An observer on the order's save that calls Stripe:** Stripe's answer time would be part of every cancellation, and of core's cron run over all expired orders.
 - **An observer that only writes the row:** it would add a write that can fail to Magento's own transaction, for a row the job can work out.
+- **The bank's check inside the checkout's third step:** the order is placed and its cart gone, so a reload there would show an empty cart.

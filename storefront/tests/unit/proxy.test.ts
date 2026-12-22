@@ -185,6 +185,22 @@ describe("cookie presence (spec 02 check 10)", () => {
     });
   });
 
+  // D-223: a placed card order's payment is finished on the checkout's own address.
+  it("hands /checkout?payment= to the finish page, only with the payment's cookie", async () => {
+    const address = "/checkout?payment=000000123";
+    expect(await run(address, { sf_payment: "v1.x" })).toMatchObject({
+      rewrite: `/default/checkout/finish?payment=000000123`,
+    });
+    // No order here, whatever the number and whatever cart the visitor has: one answer.
+    for (const cookies of [undefined, { sf_cart: "v1.x" }]) {
+      expect(await run(address, cookies)).toMatchObject({ status: 302, redirect: "/cart" });
+    }
+    // The page has the one address: its route is not reachable by its own path.
+    expect(await run("/checkout/finish", { sf_payment: "v1.x" })).toMatchObject({
+      rewrite: "/default/not-found-page",
+    });
+  });
+
   it("sends /checkout without a cart cookie to the cart, except a confirmation", async () => {
     expect(await run("/checkout")).toMatchObject({ status: 302, redirect: "/cart" });
     expect(await run("/checkout", { sf_cart: "v1.x" })).toMatchObject({

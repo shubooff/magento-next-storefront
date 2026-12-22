@@ -4,7 +4,7 @@ import { graphql } from "@/lib/graphql/gql";
 import { magento } from "@/lib/magento/magento";
 import type { StoreContext } from "@/lib/store/request";
 
-import type { PaymentSettings } from "./types";
+import type { PaymentSettings, StripeSettings } from "./types";
 
 const PAYMENT_SETTINGS_DOCUMENT = graphql(`
   query PaymentSettings {
@@ -45,4 +45,24 @@ export async function fetchPaymentSettings(store: StoreContext): Promise<Payment
     checkPayableTo: text(data.storeConfig?.check_money_order_make_check_payable_to),
     checkSendTo: text(data.storeConfig?.check_money_order_send_check_to),
   };
+}
+
+const STRIPE_SETTINGS_DOCUMENT = graphql(`
+  query StripeSettings {
+    getStripeConfiguration {
+      apiKey
+      locale
+    }
+  }
+`);
+
+/**
+ * Stripe's publishable key, from its Magento module's configuration; null when the store has none.
+ * Anything but a publishable key is refused, whatever Magento answered: the value goes to browsers.
+ */
+export async function fetchStripeSettings(store: StoreContext): Promise<StripeSettings | null> {
+  const { data } = await magento(STRIPE_SETTINGS_DOCUMENT, {}, { store, method: "POST" });
+  const key = data.getStripeConfiguration?.apiKey ?? "";
+  if (!/^pk_(?:test|live)_[A-Za-z0-9]+$/.test(key)) return null;
+  return { publishableKey: key, locale: text(data.getStripeConfiguration?.locale) };
 }

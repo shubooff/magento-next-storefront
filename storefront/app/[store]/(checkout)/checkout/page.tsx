@@ -6,10 +6,11 @@ import { PlacementResume } from "@/components/checkout/payment-step";
 import { Hole } from "@/components/shell/hole";
 import { readCheckout } from "@/lib/checkout/read";
 import { env } from "@/lib/config/env";
+import { CARD_METHOD } from "@/lib/customer/cancellation";
 import { translator } from "@/lib/i18n/messages";
 import type { Translate } from "@/lib/i18n/messages";
 import { pageMetadata } from "@/lib/seo/metadata";
-import { getPaymentSettings } from "@/lib/settings/server";
+import { getPaymentSettings, getStripeSettings } from "@/lib/settings/server";
 import { getAddressForm } from "@/lib/store/server";
 import type { AddressFormConfig } from "@/lib/store/types";
 import { siteSeo } from "@/lib/seo/site";
@@ -64,9 +65,12 @@ async function CheckoutContents({ store, t }: { store: StoreContext; t: Translat
     return <PlacementResume state={state.state} tab={state.tab} />;
   }
   // The cached reads take the store alone (spec 00 rule 1 keeps the quote out of them).
-  const [addressForm, paymentSettings] = await Promise.all([
+  const card = state.quote.paymentMethods.some((method) => method.code === CARD_METHOD);
+  const [addressForm, paymentSettings, stripeSettings] = await Promise.all([
     getAddressForm(store),
     getPaymentSettings(store),
+    // Without it the card's form says that it could not be loaded, and the other methods stay.
+    card ? getStripeSettings(store).catch(() => null) : null,
   ]);
   return (
     <CheckoutView
@@ -76,6 +80,7 @@ async function CheckoutContents({ store, t }: { store: StoreContext; t: Translat
       addresses={state.addresses}
       addressForm={addressForm}
       paymentSettings={paymentSettings}
+      stripeSettings={stripeSettings}
       botCheck={env.botCheck}
       money={{ locale, currency: store.currency }}
       t={t}
