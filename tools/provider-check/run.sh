@@ -31,13 +31,26 @@ trap cleanup EXIT
 rows() { cli/docker/db -N -e "select count(*), sum(active) from stripe_webhooks"; }
 automatic() { cli/docker/magento config:show payment/stripe_payments_advanced_configuration/automatic_webhooks_configuration; }
 printf '%s\n%s\n' "$pk" "$sk" | cli/stripe-keys
+# Whether the text in a file is among any process's arguments, looked for as root; first tried on a made-up word.
+in_arguments() { sudo cat /proc/[0-9]*/cmdline 2>/dev/null | grep -aFf "$1" >/dev/null; }
+printf 'made-up-word-4711' > "$RUNNER_TEMP/word"
+if in_arguments "$RUNNER_TEMP/word"; then echo "the look at the arguments is wrong"; exit 1; fi
+bash -c 'sleep 5; :' x "$(cat "$RUNNER_TEMP/word")" & sleep 1
+in_arguments "$RUNNER_TEMP/word" || { echo "the look at the arguments finds nothing"; exit 1; }
+wait
 # cli/setup with its output kept out of the log until both keys were looked for in it.
 setup() {
   SECONDS=0
   # The Composer packages are installed already; the keys for them are not in this step.
   local status=0
+  # Is the secret key ever among a process's arguments while cli/setup runs? Read from a file, never from grep's own.
+  printf '%s' "$sk" > "$RUNNER_TEMP/sk"; rm -f "$RUNNER_TEMP/seen" "$RUNNER_TEMP/samples"
+  ( while [ -f "$RUNNER_TEMP/sk" ]; do echo x >> "$RUNNER_TEMP/samples"; in_arguments "$RUNNER_TEMP/sk" && touch "$RUNNER_TEMP/seen"; sleep 0.1; done ) 2>/dev/null &
   COMPOSER_AUTH='{"http-basic":{"repo.magento.com":{"username":"x","password":"x"}},"github-oauth":{"github.com":"x"}}' \
     cli/setup > "$RUNNER_TEMP/setup.log" 2>&1 || status=$?
+  rm -f "$RUNNER_TEMP/sk"; wait
+  if [ -e "$RUNNER_TEMP/seen" ]; then echo "THE KEY WAS IN A PROCESS'S ARGUMENTS"; exit 1; fi
+  echo "  the secret key was in no process's arguments ($(wc -l < "$RUNNER_TEMP/samples") looks)"
   if grep -qF -e "$sk" -e "$pk" "$RUNNER_TEMP/setup.log"; then echo "A KEY IS IN cli/setup's OUTPUT"; exit 1; fi
   echo "  cli/setup exits $status after ${SECONDS}s"
   grep -iE 'stripe|error' "$RUNNER_TEMP/setup.log" || true
