@@ -4,14 +4,12 @@ import type { Frame, Locator, Page } from "@playwright/test";
 import { en } from "@/messages/en";
 
 import { uniqueEmail } from "../support/account";
-import { watchCsp } from "../support/csp";
 import { hydrated } from "../support/hydration";
 import { choose, confirmed, paymentStep, placeButton, toPayment } from "../support/placement";
 
 // THROWAWAY (#69), never merged: the shop's own checkout with Stripe's real script and test cards.
 // It prints order numbers and the hosts the policy would refuse; never a secret or an address with one.
 
-test.describe.configure({ mode: "serial" });
 test.setTimeout(150_000);
 
 const note = (page: Page) => page.locator('[data-slot="checkout-placement-note"]');
@@ -41,7 +39,9 @@ async function fillCard(page: Page, card: string) {
   await type("cvc", "123");
   const country = await inFrames(page, 'select[name="country"]', 2_000);
   const zip = await inFrames(page, 'input[name="postalCode"]', 1_500);
-  console.log(`  fields besides the card: country ${country ? await country.inputValue() : "no"}, ZIP ${zip ? `yes, ${(await zip.inputValue()) ? "filled from the address" : "empty"}` : "no"}`);
+  console.log(
+    `  fields besides the card: country ${country ? await country.inputValue() : "no"}, ZIP ${zip ? `yes, ${(await zip.inputValue()) ? "filled from the address" : "empty"}` : "no"}`,
+  );
   if (zip && !(await zip.inputValue())) await zip.fill("97204");
 }
 
@@ -68,23 +68,41 @@ async function ready(page: Page, name: string, card: string) {
 const place = (page: Page) => placeButton(page).dblclick();
 const say = (name: string, number: string) => console.log(`REAL ${name}: order ${number}`);
 
-let violations: readonly string[] = [];
+// The shop's own documents alone: Stripe's test bank refuses pictures under a policy of its own.
+let violations: string[] = [];
 test.beforeEach(async ({ context }) => {
-  violations = await watchCsp(context);
+  violations = [];
+  await context.exposeBinding("__refused", ({ frame }, text: string) => {
+    if (new URL(frame.url()).hostname === "localhost") violations.push(text);
+  });
+  await context.addInitScript(() => {
+    document.addEventListener("securitypolicyviolation", (event) => {
+      const host = /^https?:/.test(event.blockedURI)
+        ? new URL(event.blockedURI).host
+        : event.blockedURI;
+      (window as unknown as { __refused: (text: string) => void }).__refused(
+        `${event.effectiveDirective} ${host}`,
+      );
+    });
+  });
 });
 test.afterEach(() => {
-  const refused = new Set(
-    violations.map((text) => text.replace(/https?:\/\/([^/\s?]+)[^\s]*/g, "$1").slice(0, 160)),
-  );
-  console.log(`  the policy would refuse: ${refused.size ? [...refused].join(" | ") : "nothing"}`);
-  expect([...refused]).toEqual([]);
+  const refused = [...new Set(violations)];
+  console.log(`  our policy would refuse: ${refused.length ? refused.join(" | ") : "nothing"}`);
+  expect(refused).toEqual([]);
 });
 
 test("an ordinary card is paid at once", async ({ page }) => {
   await ready(page, "real-paid", "4242424242424242");
-  const methods = await page
-    .frames()
-    .reduce(async (sum, frame) => (await sum) + (await frame.locator('[role="tab"]').count().catch(() => 0)), Promise.resolve(0));
+  const methods = await page.frames().reduce(
+    async (sum, frame) =>
+      (await sum) +
+      (await frame
+        .locator('[role="tab"]')
+        .count()
+        .catch(() => 0)),
+    Promise.resolve(0),
+  );
   console.log(`  tabs of other methods in Stripe's form: ${methods}`);
   expect(methods).toBeLessThanOrEqual(1);
   await place(page);
