@@ -375,7 +375,7 @@ return [
         'Shubo_HeadlessGraphQl' => 1,
         'Shubo_SampleCatalog' => 1,
         'Shubo_E2eFixtures' => 1,
-        'StripeIntegration_Tax' => 1,
+        'StripeIntegration_Tax' => 0,
         'StripeIntegration_Payments' => 1,
         'Shubo_StripeCompanion' => 1
     ]
