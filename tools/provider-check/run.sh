@@ -64,6 +64,10 @@ for n in 1 2; do
   CHECK_SK="$sk" node "$HERE/endpoints.mjs" list
 done
 
+echo "== The module list after cli/setup"
+grep -n "Stripe" app/etc/config.php
+echo "  config.php changed by cli/setup: $(git -C "$ROOT" status --short -- magento/app/etc/config.php magento/composer.json magento/composer.lock | wc -l)"
+cli/docker/magento module:status StripeIntegration_Tax StripeIntegration_Payments || true
 echo "== The path with and without its slash (a wrong signature: the module's own controller answers 400)"
 secret="$(grep '^ORIGIN_SECRET=' .env | cut -d= -f2-)"
 for p in stripe/webhooks stripe/webhooks/ stripe/no-such-thing/; do
