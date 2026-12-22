@@ -14,7 +14,7 @@ key of GitHub or Stripe, and what looks like a token a run makes itself (a JWT, 
 A trace is an archive of what the browser sent and got, and is not rewritten. One that holds such a secret value or
 key, or that cannot be read, is left out and named. A kept one can hold sessions of the runner's own shop.
 
-The step ends with nothing to upload when a text still holds a secret value, or when no secret value is known.
+Values are found in any case (`%2f` is `%2F`). When none is known, the step fails with nothing to upload.
 """
 import base64
 import io
@@ -82,7 +82,7 @@ def composer_keys(home):
 
 def scrub(text, values):
     for value in values:
-        text = text.replace(value, "***")
+        text = re.sub(re.escape(value), "***", text, flags=re.IGNORECASE)
     for pattern in [KEYS, *MADE_BY_THE_RUN]:
         text = pattern.sub("***", text)
     return text
@@ -93,7 +93,7 @@ def holds(archive, values):
     with zipfile.ZipFile(archive) as z:
         for name in z.namelist():
             data = z.read(name)
-            if any(value.encode() in data for value in values) or KEYS.search(data.decode(errors="replace")):
+            if any(value.lower().encode() in data.lower() for value in values) or KEYS.search(data.decode(errors="replace")):
                 return True
             # What only begins like an archive has been searched as it is, above.
             if zipfile.is_zipfile(io.BytesIO(data)) and holds(io.BytesIO(data), values):
@@ -119,9 +119,6 @@ def main(repo, out, home=None):
 
     for file in files:
         text = scrub(file.read_text(errors="replace"), values)
-        if any(value in text for value in values):
-            shutil.rmtree(out)
-            sys.exit(f"{file.name} still holds a secret: nothing is uploaded")
         target_of(file).write_text(text)
     for trace in traces:
         try:

@@ -46,8 +46,8 @@ class StepLogs(unittest.TestCase):
         return {str(p.relative_to(repo / "out")): p.read_text(errors="replace") for p in (repo / "out").rglob("*") if p.is_file()}
 
     def test_the_secrets_of_the_stack_are_removed_in_every_spelling(self):
-        out = self.run_on({"storefront/.local-checks/a.log": "pass/word+1 pass%2Fword%2B1 f00dfeedf00d /back_x1/ opsopsops"})
-        self.assertEqual(out, {"local-checks/a.log": "*** *** *** /***/ ***"})
+        out = self.run_on({"storefront/.local-checks/a.log": "pass/word+1 pass%2Fword%2B1 pass%2fword%2b1 F00DFEEDF00D /back_x1/ opsopsops"})
+        self.assertEqual(out, {"local-checks/a.log": "*** *** *** *** /***/ ***"})
 
     def test_a_secret_in_base64_is_removed_wherever_it_starts(self):
         for before in ("", "u:", "ab"):

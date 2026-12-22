@@ -2861,10 +2861,18 @@ function checkRoutes(declared) {
       continue;
     }
     found.add(route);
-    const { src: _src, ...rest } = plainData(item) ?? {};
     const expected = passThrough(route);
-    const keys = new Set([...Object.keys(expected), ...Object.keys(rest)]);
-    for (const key of [...keys].filter((k) => !isDeepStrictEqual(rest[k], expected[k]))) {
+    const fields = item.properties.map((p) =>
+      p.type === "Property" ? propName(p.key, p.computed) : null,
+    );
+    // A spread, a computed key or a repeated one could replace a field that reads right.
+    if (fields.includes(null) || new Set(fields).size < fields.length) {
+      report(28, mod, el, `the route of ${route} has a field that is spread, computed or repeated`);
+    }
+    const keys = new Set([...Object.keys(expected), ...fields.filter((f) => f && f !== "src")]);
+    const differs = (k) =>
+      !isDeepStrictEqual(plainData(objectProperty(item, k)?.value), expected[k]);
+    for (const key of [...keys].filter((k) => !(k in expected) || differs(k))) {
       report(
         28,
         mod,
