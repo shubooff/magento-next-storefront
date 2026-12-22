@@ -272,10 +272,10 @@ try {
         while ($p) { echo " <", get_class($p), " in ", basename($p->getFile()), ":", $p->getLine(), ">"; foreach (array_slice($p->getTrace(), 0, 9) as $t) echo " < ", ($t["class"] ?? ""), "::", $t["function"]; $p = $p->getPrevious(); }
       }`];
     const php = async (area, code, env = {}) =>
-      (await promisify(execFile)("cli/docker/compose", phpArgs(area, code, env), { cwd: magentoDir, env: { ...process.env, ...env } })).stdout.trim().slice(0, 1800);
+      (await promisify(execFile)("cli/docker/compose", phpArgs(area, code, env), { cwd: magentoDir, timeout: 90_000, env: { ...process.env, ...env } })).stdout.trim().slice(0, 1800);
     const cli = async (...args) => {
-      try { return (await promisify(execFile)("cli/docker/magento", args, { cwd: magentoDir })).stdout.trim().slice(0, 600); }
-      catch (e) { return `FAILED: ${`${e.stdout ?? ""} ${e.stderr ?? ""}`.trim().replace(/\s+/g, " ").slice(0, 600)}`; }
+      try { return (await promisify(execFile)("cli/docker/magento", args, { cwd: magentoDir, timeout: 90_000 })).stdout.trim().slice(0, 600); }
+      catch (e) { return `${e.killed ? "STOPPED after 90 s" : "FAILED"}: ${`${e.stdout ?? ""} ${e.stderr ?? ""}`.trim().replace(/\s+/g, " ").slice(0, 600)}`; }
     };
     const digits = (x) => { if (!/^\d+$/.test(String(x))) throw new Error("unexpected order number"); return x; };
     const held = (number) => ({
@@ -289,6 +289,9 @@ try {
     const coreCron = () => php("crontab", '$om->get(\\Magento\\Sales\\Model\\CronJob\\CleanExpiredOrders::class)->execute(); echo "ran";');
     const refunds = async (mine) => (await api(`refunds?limit=20&payment_intent=${mine[0].id}`)).data.map((x) => `${x.status} ${x.amount}`);
 
+    // Without this a consumer waits for its next message for ever.
+    say(`  consumers end on an empty queue: ${await cli("setup:config:set", "--no-interaction", "--consumers-wait-for-messages=0")}`);
+    say(`  first run of the coupon consumer: ${(await consumers()) || "done"}`);
     await step("9 Unpaid order: the module's command, then a late payment", async () => {
       await consumers();
       say(`  before: ${JSON.stringify(held())}`);
@@ -388,19 +391,12 @@ try {
     });
     // The refund API and Magento's cancellation both failed in run 51079778464: on a Stripe order, and on one
     // paid by bank transfer and invoiced by hand, which no code of Stripe's took part in paying.
-    async function offlinePaid() {
-      c = await cart();
-      await must(`mutation($c: String!) { setPaymentMethodOnCart(input: { cart_id: $c, payment_method: { code: "banktransfer" } }) { cart { id } } }`, { c: c.id });
-      const number = (await must(`mutation($c: String!) { placeOrder(input: { cart_id: $c }) { orderV2 { number } } }`, { c: c.id })).placeOrder.orderV2.number;
-      say(`  bank transfer order ${number}: ${await php("adminhtml", `$o = $om->create(\\Magento\\Sales\\Model\\Order::class)->loadByIncrementId(getenv("ORDER")); $i = $om->get(\\Magento\\Sales\\Model\\Service\\InvoiceService::class)->prepareInvoice($o); $i->register(); $i->pay(); $om->create(\\Magento\\Framework\\DB\\Transaction::class)->addObject($i)->addObject($i->getOrder())->save(); echo "invoiced";`, { ORDER: String(digits(number)) })}`);
-      return { number };
-    }
     const viaApi = (number, online) => php("adminhtml",
       `$o = $om->create(\\Magento\\Sales\\Model\\Order::class)->loadByIncrementId(getenv("ORDER")); $om->get(\\Magento\\Sales\\Api\\RefundInvoiceInterface::class)->execute((int) $o->getInvoiceCollection()->getFirstItem()->getId(), [], ${online}); echo "refunded";`, { ORDER: String(digits(number)) });
     const viaCancel = (number) => php("graphql",
       `$o = $om->create(\\Magento\\Sales\\Model\\Order::class)->loadByIncrementId(getenv("ORDER")); $o = $om->get(\\Magento\\Sales\\Api\\OrderRepositoryInterface::class)->get($o->getId()); $om->get(\\Magento\\OrderCancellation\\Model\\CancelOrder::class)->execute($o, "Other"); echo "canceled";`, { ORDER: String(digits(number)) });
-    await step("15 Refund API and Magento's cancellation: Stripe order against bank transfer", async () => {
-      for (const [name, pay, online] of [["bank transfer", offlinePaid, "false"], ["Stripe", paidOrder, "true"]]) {
+    await step("15 Refund API and Magento's cancellation: a Stripe order (a bank transfer order: run 51084204810)", async () => {
+      for (const [name, pay, online] of [["Stripe", paidOrder, "true"]]) {
         say(`  ${name}, refund API: ${await viaApi((await pay()).number, online)}`);
         say(`  ${name}, cancellation: ${await viaCancel((await pay()).number)}`);
         await state(c, `${name}, after the cancellation`);
@@ -449,29 +445,23 @@ try {
       say(`  core's customerPaymentTokens: ${JSON.stringify(vault.data)} ${JSON.stringify(vault.errors)}`);
       await page.close();
     });
-    await step("17 The webhook's address: chosen by hand, and with the automatic set-up off", async () => {
-      // Only this run's own endpoints are described; of any other only that it counts.
-      const endpoints = async (when) => {
-        const all = (await api("webhook_endpoints?limit=100")).data;
-        const ours = all.map((e) => new URL(e.url)).filter((u) => /^(api\.|admin\.)?shop\.test$/.test(u.hostname));
-        say(`  ${when}: ${all.length} endpoint(s), this run's: ${ours.map((u) => `${u.protocol}//${u.host}${u.pathname}`).join(", ") || "none"}`);
-      };
-      await endpoints("now");
-      // The command asks which URL to use: first only its list, then the entry on the storefront's host.
-      const ask = (input) => {
-        try { return execFileSync("cli/docker/compose", ["exec", "-T", "php", "php", "bin/magento", "stripe:webhooks:configure", "--interactive"], { cwd: magentoDir, input, encoding: "utf8", timeout: 120_000, stdio: ["pipe", "pipe", "pipe"] }); }
-        catch (e) { return `${e.stdout ?? ""}\n(ended with an error) ${(e.stderr ?? "").slice(0, 300)}`; }
-      };
-      const shown = ask("");
-      say(shown.split("\n").filter((l) => l.trim()).slice(0, 25).map((l) => `  | ${l.slice(0, 200)}`).join("\n"));
-      const entry = /\[\s*(\d+)\s*\]\s*https?:\/\/shop\.test/.exec(shown);
-      if (entry) say(ask(`${entry[1]}\n`).split("\n").filter((l) => l.trim()).slice(-6).map((l) => `  > ${l.slice(0, 200)}`).join("\n"));
-      else say("  the list offers no address on the storefront's host");
-      await endpoints("after choosing");
-      say(`  automatic set-up off: ${await cli("config:set", "payment/stripe_payments_advanced_configuration/automatic_webhooks_configuration", "0")}`);
+    await step("17 The webhook on the storefront's host: this run's endpoint moved there, the automatic set-up off", async () => {
+      const list = async () => (await api("webhook_endpoints?limit=100")).data.filter((e) => /^(api\.)?shop\.test$/.test(new URL(e.url).hostname));
+      const [mine, ...more] = await list();
+      if (!mine || more.length) throw new Error("not exactly one endpoint of this run's");
+      await cli("config:set", "payment/stripe_payments_advanced_configuration/automatic_webhooks_configuration", "0");
       await cli("cache:flush");
-      await cli("cron:run", "--group=stripe_payments");
-      await endpoints("after the module's cron group ran with it off");
+      const moved = await fetch(`https://api.stripe.com/v1/webhook_endpoints/${mine.id}`, { method: "POST", headers: { Authorization: `Bearer ${sk}`, "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ url: "http://shop.test/stripe/webhooks" }) });
+      say(`  moved: ${moved.status}, now ${(await list()).map((e) => e.url).join(", ")}`);
+      c = await cart();
+      const r = await order("4000002760003184", c);
+      await challenge(r.page, r.secret, "pass", "payment succeeded");
+      await deliver("signed with the same secret");
+      paidOnce(await state(c, "after them"));
+      const job = await php("crontab", '$found = []; foreach ($om->get(\\Magento\\Cron\\Model\\ConfigInterface::class)->getJobs() as $g => $jobs) foreach ($jobs as $n => $j) if (in_array($n, ["stripe_webhooks_configure", "stripe_webhooks_ping"])) { $om->create($j["instance"])->{$j["method"]}(); $found[] = $n; } echo implode(", ", $found), " ran";');
+      say(`  the module's hourly jobs: ${job}`);
+      say(`  after them: ${(await list()).map((e) => `${e.url} ${e.status}`).join(", ")}`);
+      await r.page.close();
     });
     await step("Hosts the form asked for", async () => { for (const h of [...hosts.keys()].sort()) say(`  ${h}`); });
   }
