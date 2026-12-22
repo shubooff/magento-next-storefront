@@ -288,7 +288,7 @@ try {
     const page = await openForm(c);
     await challenge(page, secret, "pass", "payment succeeded");
     await page.close();
-    await payment(c, "paid, before the webhook", "PAID");
+    await payment(c, "paid, before the webhook", "RECEIVED");
     await deliver("of the payment");
     await payment(c, "after the webhook", "PAID");
     paidOnce(await state(c, "at the end"));
@@ -305,7 +305,7 @@ try {
     await page.evaluate((s) => window.confirmAgain(s), secret);
     await outcome(page, "payment succeeded");
     await page.close();
-    await payment(c, "after the second card", "PAID");
+    await payment(c, "after the second card", "RECEIVED");
     await deliver("of both tries");
     paidOnce(await state(c, "at the end"));
   });
@@ -337,7 +337,9 @@ try {
     say(`  canceled by hand: ${await cancelByHand(r.number)}`);
     say(`  the companion's job: ${await job()}`);
     one(row(r.number)?.[0] === "paid", "its row says paid");
+    await payment(c, "of an order canceled and paid", "RECEIVED");
     await deliver("late");
+    await payment(c, "after the late webhooks", "PAID");
     paidOnce(await state(c, "after the webhooks"));
   });
 
