@@ -476,6 +476,50 @@ test("a declined card makes no order and another card can be tried", async ({ pa
   );
 });
 
+test("a card Stripe's script throws on places no order and says so", async ({ page, context }) => {
+  const cartId = await readyToPay(context, "000000817");
+  await standInForStripe(context, (call) =>
+    call.name === "createPaymentMethod" ? { throws: "IntegrationError" } : undefined,
+  );
+  await chooseCard(page);
+  await placeButton(page).click();
+  await expect(note(page)).toContainText(en.checkout.placeFailed);
+  await expect(note(page)).toContainText(en.checkout.placeUnavailable);
+  await expect(placeButton(page)).toBeEnabled();
+  expect(await orders(cartId)).toBe(0);
+});
+
+test("a check left unfinished, or a card whose answer was lost, blames neither bank nor form", async ({
+  page,
+  context,
+}) => {
+  const number = "000000818";
+  const cartId = `e2e-checkout-card-${crypto.randomUUID()}`;
+  await setPaymentCookie(context, { number, cartId });
+  await paymentIs(cartId, number, "UNPAID");
+  let status = "requires_action";
+  await standInForStripe(context, (call) => {
+    if (call.name === "retrievePaymentIntent") return { status };
+    if (call.name === "handleNextAction") return { error: "The check was left." };
+    return call.name === "confirmCardPayment" ? { error: "No connection." } : undefined;
+  });
+  const problem = finishCard(page).locator('[data-slot="finish-payment-problem"]');
+  await page.goto(`/checkout?payment=${number}`);
+  await hydrated(finishButton(page));
+  await finishButton(page).click();
+  await expect(finishButton(page)).toBeEnabled();
+  await expect(note(page)).toHaveAttribute("data-state", "unfinished");
+  await expect(problem).toHaveCount(0);
+  // The payment waits for a card now: one is asked for, and its lost answer refuses nothing.
+  status = "requires_payment_method";
+  await finishButton(page).click();
+  await expect(note(page)).toHaveAttribute("data-state", "refused");
+  await expect(finishCard(page).getByText("Stand-in card fields")).toBeVisible();
+  await finishButton(page).click();
+  await expect(note(page)).toHaveAttribute("data-state", "unfinished");
+  await expect(finishButton(page)).toBeEnabled();
+});
+
 test("a total that changed is shown before a card is charged", async ({ page, context }) => {
   const number = "000000807";
   const cartId = await readyToPay(context, number);
@@ -555,8 +599,13 @@ test("Back to cart leads to an empty cart, and the way back to the payment still
   await placeButton(page).click();
   await page.waitForURL((url) => url.search === `?payment=${number}`);
   await expect(note(page)).toHaveAttribute("data-state", "refused");
+  // Both ways out are full page loads: Stripe's script and hosts end with the checkout's document.
+  const marked = () => page.evaluate(() => "__sameDocument" in window);
+  await page.evaluate(() => Object.assign(window, { __sameDocument: true }));
+  expect(await marked()).toBe(true);
   await page.getByRole("link", { name: en.checkout.backToCart }).click();
   await expect(page).toHaveURL(/\/cart$/);
+  expect(await marked()).toBe(false);
   await expect(page.locator('[data-slot="cart-empty"]')).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL((url) => url.search === `?payment=${number}`);

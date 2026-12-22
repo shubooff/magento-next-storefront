@@ -73,9 +73,10 @@ function handleOf(stripe: StripeClient, elements: StripeElements): PaymentFormHa
           return_url: returnUrl,
         }),
       );
-      return outcome.kind === "none"
-        ? outcomeOf(await stripe.retrievePaymentIntent(clientSecret))
-        : outcome;
+      if (outcome.kind !== "none") return outcome;
+      // No answer to the card: the payment waited for one before too, so only money says something.
+      const now = outcomeOf(await stripe.retrievePaymentIntent(clientSecret));
+      return now.kind === "reported" ? now : outcome;
     },
   };
 }

@@ -13,11 +13,20 @@ export const CLIENT_SECRET = "pi_e2e_secret_standin";
 
 export type StripeCall = { readonly name: string; readonly input: Record<string, unknown> };
 /** What Stripe.js answers to a call; `status` is the payment's afterwards. */
-type Answer = { readonly status?: string; readonly error?: string };
+type Answer = {
+  readonly status?: string;
+  readonly error?: string;
+  /** Stripe.js throws instead of answering. */
+  readonly throws?: string;
+};
 
 const SCRIPT = `
 window.Stripe = (key, options) => {
-  const call = (name, input) => window.__stripeCall({ name, input: { ...input } });
+  const call = async (name, input) => {
+    const answer = await window.__stripeCall({ name, input: { ...input } });
+    if (answer.throws) throw new Error(answer.throws);
+    return answer;
+  };
   const intent = ({ status, error }) =>
     error
       ? { error: { message: error, payment_intent: status && { status } } }
@@ -52,6 +61,9 @@ window.Stripe = (key, options) => {
     },
     async retrievePaymentIntent() { return intent(await call("retrievePaymentIntent", {})); },
     async handleNextAction() { return intent(await call("handleNextAction", {})); },
+    // The real script did not take the shop's form for a payment Magento's module had made (run
+    // 51132369248): the card's ID is what it takes.
+    async confirmPayment() { throw new Error("IntegrationError: the form is not this payment's"); },
     async confirmCardPayment(_secret, data) {
       return intent(await call("confirmCardPayment", data));
     },

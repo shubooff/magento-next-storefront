@@ -820,6 +820,27 @@ describe("a cart that is gone because its order was placed", () => {
     expect((await kept()).cart).toBeNull();
   });
 
+  it("keeps the cookie when an older tab changes the cart that was ordered", async () => {
+    record({ state: "unknown", since: NOW, card: true });
+    orderIs("UNPAID");
+    for (const operation of ["UpdateCartLine", "RemoveCartLine", "ApplyCoupon"]) {
+      answers[operation] = () => graphqlError("graphql-no-such-entity");
+    }
+    checkBotId.mockResolvedValue({ isBot: false });
+    for (const change of [
+      () => updateLine({ line: "MQ==", quantity: 2 }),
+      () => removeLine({ line: "MQ==" }),
+      () => applyCoupon({ code: "WELCOME10" }),
+    ]) {
+      await expect(change()).resolves.toMatchObject({ ok: false, reason: "refused" });
+      expect((await kept()).cart).toBe("mine");
+    }
+    // Without an order the cookie of a gone cart goes, as before.
+    kv.entries.clear();
+    await removeLine({ line: "MQ==" });
+    expect((await kept()).cart).toBeNull();
+  });
+
   it("keeps the order when an add starts a new cart", async () => {
     record({ state: "placed", order: { number: "000000101", token: "tok", card: true } });
     orderIs("UNPAID");

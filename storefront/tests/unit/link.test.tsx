@@ -58,6 +58,16 @@ describe("Link", () => {
     }
   });
 
+  it("leaves by a full page load where the caller asks for one, as the checkout's links do", () => {
+    expect(
+      renderToStaticMarkup(
+        <Link href="/cart" prefetch="hover" fullLoad>
+          Back to cart
+        </Link>,
+      ),
+    ).toBe('<a href="/cart">Back to cart</a>');
+  });
+
   it("renders anything else as a plain anchor, without next/link's props", () => {
     for (const href of [
       "https://example.com/",
