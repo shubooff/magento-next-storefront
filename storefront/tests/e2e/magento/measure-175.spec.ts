@@ -73,11 +73,12 @@ function watchProbes() {
 }
 
 /** Loads the committed VCL under another name with other probe settings. */
-async function loadVcl(name: string, timeout: string) {
+async function loadVcl(name: string, timeout: string, threshold = 5) {
   const source = readFileSync(path.join(MAGENTO, "docker/varnish/default.vcl"), "utf8");
   // The log names a probe by its backend alone, so each VCL's backend has the VCL's name.
   const changed = source
     .replace(/\.timeout = \w+;/, `.timeout = ${timeout};`)
+    .replace(".threshold = 5;", `.threshold = ${threshold};`)
     .replace("backend default {", `backend ${name} {`);
   const child = compose(
     "exec",
@@ -225,22 +226,6 @@ async function dead(name: string, vcls: string[], kill: string[], revive: string
 const CONFIG = ["cache:clean", "config"];
 const FLUSH = ["cache:flush"];
 
-/** cli/setup's reload_varnish_vcl after the file was replaced, as `git merge` replaces it. */
-const RELOAD = `
-set -eu
-source cli/lib/common.sh
-file=docker/varnish/default.vcl
-shown() { compose exec -T varnish varnishadm vcl.show boot | grep -c "marker 175" || true; }
-cp "$file" /tmp/default.vcl
-{ cat /tmp/default.vcl; echo "# marker 175"; } > "$file.new" && mv "$file.new" "$file"
-compose up -d --wait varnish >/dev/null 2>&1
-echo "marker after compose up: $(shown)"
-reload_varnish_vcl
-sleep 3
-echo "marker after reload_varnish_vcl: $(shown)"
-echo "a second call says: [$(reload_varnish_vcl)]"
-cp /tmp/default.vcl "$file"`;
-
 test("measure the probe through cache cleans", async () => {
   test.setTimeout(1_800_000);
   const watcher = watchProbes();
@@ -273,16 +258,14 @@ test("measure the probe through cache cleans", async () => {
     await phase("flush", "uncut", [FLUSH], 60_000);
     await phase("clean config / flush", "t10", [CONFIG, FLUSH], 75_000);
 
-    await loadVcl("t5", "5s");
+    await loadVcl("t10of7", "10s", 7);
     await varnishadm("vcl.state", "boot", "warm");
-    await dead("stopped", ["boot", "t5", "t10"], ["stop", "-t", "2", "php"], ["start", "php"]);
-    await dead("hung", ["boot", "t5", "t10"], ["pause", "php"], ["unpause", "php"]);
-    const { stdout } = await run("bash", ["-c", RELOAD], { cwd: MAGENTO });
-    say(`== reload: ${stdout.trim().replaceAll("\n", "; ")}`);
+    await dead("stopped", ["boot", "t10", "t10of7"], ["stop", "-t", "2", "php"], ["start", "php"]);
   } catch (error) {
     say(`stopped: ${String(error).slice(0, 1500)}`);
   } finally {
     watcher.kill();
   }
-  expect(rows.join("\n"), "measured").toBe("");
+  // One line: check:local prints only the last lines of a failing step.
+  expect(rows.join(" ¶ "), "measured").toBe("");
 });
