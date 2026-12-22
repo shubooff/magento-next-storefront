@@ -3,17 +3,19 @@
   python3 step_logs.py <repository> <output folder>
 
 The repository is public, and so is every artifact. Taken: check:local's `*.log` files and `summary.md`, and
-Playwright's `error-context.md` of a failed test. Never taken: Playwright's traces, whose archives hold the
-requests' headers, and anything else. Removed: every secret value of magento/.env and storefront/.env.local, and
+Playwright's `error-context.md` and `trace.zip` of a failed test. A trace is an archive of what the browser sent
+and got, which is not rewritten: one that holds a secret value anywhere is left out, and named. Removed: every secret value of magento/.env and storefront/.env.local, and
 what looks like a token a run makes itself (a JWT, a Bearer value, Magento's 32-character tokens and cart IDs).
 A log that still holds a secret value ends the step, with nothing to upload.
 """
+import io
 import json
 import pathlib
 import re
 import shutil
 import sys
 import urllib.parse
+import zipfile
 
 SECRET_NAME = re.compile(r"SECRET|PASSWORD|TOKEN|KEY|^ADMIN_FRONTNAME$")
 NOT_SECRET = {"CUSTOMER_TOKEN_MINUTES"}
@@ -45,6 +47,18 @@ def scrub(text, values):
     return text
 
 
+def holds(archive, values):
+    """Whether a file of a zip archive, or of one inside it, holds one of the values."""
+    with zipfile.ZipFile(archive) as z:
+        for name in z.namelist():
+            data = z.read(name)
+            if any(value.encode() in data for value in values):
+                return True
+            if data[:4] == b"PK\x03\x04" and holds(io.BytesIO(data), values):
+                return True
+    return False
+
+
 def main(repo, out):
     repo, out = pathlib.Path(repo), pathlib.Path(out)
     values = secrets(repo)
@@ -52,15 +66,23 @@ def main(repo, out):
     files = [*checks.glob("*.log"), *checks.glob("summary.md"), *results.rglob("error-context.md")]
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
+
+    def target_of(file):
+        target = out / file.relative_to(repo / "storefront").as_posix().lstrip(".")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        return target
+
     for file in files:
         text = scrub(file.read_text(errors="replace"), values)
         if any(value in text for value in values):
             shutil.rmtree(out)
             sys.exit(f"{file.name} still holds a secret: nothing is uploaded")
-        target = out / file.relative_to(repo / "storefront")
-        target = target.parent.with_name(target.parent.name.lstrip(".")) / target.name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(text)
+        target_of(file).write_text(text)
+    for trace in results.rglob("trace.zip"):
+        if holds(trace, values):
+            print(f"left out, it holds a secret: {trace.relative_to(results)}")
+        else:
+            shutil.copyfile(trace, target_of(trace))
     print(f"{len(files)} step logs copied")
 
 

@@ -1,8 +1,10 @@
 """The step logs a Magento check uploads (.github/actions/magento-stack/step_logs.py) hold no secret."""
 import importlib.util
+import io
 import pathlib
 import tempfile
 import unittest
+import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 spec = importlib.util.spec_from_file_location("step_logs", ROOT / ".github/actions/magento-stack/step_logs.py")
@@ -11,6 +13,13 @@ spec.loader.exec_module(step_logs)
 
 CART = "aB3" + "x9Yz" * 7 + "q"
 SHA = "0123456789abcdef0123456789abcdef01234567"
+
+
+def archive(data):
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("0-trace.network", data)
+    return out.getvalue()
 
 
 class StepLogs(unittest.TestCase):
@@ -24,9 +33,12 @@ class StepLogs(unittest.TestCase):
         for name, text in {**base, **files}.items():
             path = repo / name
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text)
+            if isinstance(text, bytes):
+                path.write_bytes(text)
+            else:
+                path.write_text(text)
         step_logs.main(repo, repo / "out")
-        return {str(p.relative_to(repo / "out")): p.read_text() for p in (repo / "out").rglob("*") if p.is_file()}
+        return {str(p.relative_to(repo / "out")): p.read_text(errors="replace") for p in (repo / "out").rglob("*") if p.is_file()}
 
     def test_the_secrets_of_the_stack_are_removed_in_every_spelling(self):
         out = self.run_on({"storefront/.local-checks/a.log": "pass/word+1 pass%2Fword%2B1 f00dfeedf00d /back_x1/ opsopsops"})
@@ -40,10 +52,19 @@ class StepLogs(unittest.TestCase):
         out = self.run_on({
             "storefront/.local-checks/summary.md": "table",
             "storefront/.local-checks/e2e-magento.json": "f00dfeedf00d",
-            "storefront/test-results/a/trace.zip": "f00dfeedf00d",
+            "storefront/test-results/a/video.webm": "f00dfeedf00d",
             "storefront/test-results/a/error-context.md": "page",
         })
         self.assertEqual(sorted(out), ["local-checks/summary.md", "test-results/a/error-context.md"])
+
+
+    def test_a_trace_is_taken_only_without_a_secret_also_in_an_archive_inside_it(self):
+        out = self.run_on({
+            "storefront/test-results/clean/trace.zip": archive(b"GET /"),
+            "storefront/test-results/token/trace.zip": archive(b"Bearer opsopsops"),
+            "storefront/test-results/nested/trace.zip": archive(archive(b"f00dfeedf00d")),
+        })
+        self.assertEqual(sorted(out), ["test-results/clean/trace.zip"])
 
 
 if __name__ == "__main__":
