@@ -22,6 +22,16 @@ unset STRIPE_TEST_PUBLISHABLE_KEY STRIPE_TEST_SECRET_KEY
 [[ "$pk" =~ ^pk_test_[A-Za-z0-9]+$ && "$sk" =~ ^sk_test_[A-Za-z0-9]+$ ]] || { echo "not test keys: refused"; exit 1; }
 
 cd "$ROOT/magento"
+# "without": the module installed and nothing set. Uses no key: both are dropped here.
+if [ "$(cat "$HERE/stage")" = without ]; then
+  unset pk sk
+  export ORIGIN_SECRET="$(grep '^ORIGIN_SECRET=' .env | cut -d= -f2-)"
+  status=0
+  # The storefront's own specs against this Magento, first, while nothing has been changed.
+  (cd "$ROOT/storefront" && timeout 2400 pnpm test:e2e --trace off tests/e2e/magento/checkout.spec.ts tests/e2e/magento/placement.spec.ts tests/e2e/magento/guest-order.spec.ts tests/e2e/magento/cart.spec.ts --workers=1 2>&1 | tail -n 60) || status=1
+  timeout 1500 node "$HERE/baseline.mjs" || status=1
+  exit "$status"
+fi
 echo "::group::Inventory of the module (names only)"
 python3 -I "$HERE/inventory.py" "$PAYMENTS" "$RUNNER_TEMP/provider-paths.json"
 echo; echo "The tax module, which comes with it:"
