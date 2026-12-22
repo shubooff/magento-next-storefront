@@ -10,16 +10,26 @@ describe("outcomeOf", () => {
     expect(outcomeOf({ paymentIntent: { status } })).toEqual({ kind: "reported" });
   });
 
-  it.each(["requires_payment_method", "requires_action", "canceled", "something_new"])(
-    "does not report %s",
-    (status) => {
-      expect(outcomeOf({ paymentIntent: { status } })).toEqual({ kind: "failed" });
-    },
-  );
+  it("says a card was refused only when the payment waits for one", () => {
+    const status = "requires_payment_method";
+    expect(outcomeOf({ paymentIntent: { status } })).toEqual({ kind: "failed" });
+    const error = { type: "card_error", payment_intent: { status } };
+    expect(outcomeOf({ error })).toEqual({ kind: "failed" });
+  });
 
-  it("does not report an error, whatever comes with it, or an empty answer", () => {
-    expect(outcomeOf({ error: {}, paymentIntent: { status: "succeeded" } }).kind).toBe("failed");
-    expect(outcomeOf({}).kind).toBe("failed");
+  it.each(["requires_action", "canceled", "something_new"])("blames no bank for %s", (status) => {
+    expect(outcomeOf({ paymentIntent: { status } })).toEqual({ kind: "none" });
+  });
+
+  it("blames no bank when Stripe could not be reached or failed itself", () => {
+    for (const type of ["api_connection_error", "api_error", undefined]) {
+      expect(outcomeOf({ error: { type } })).toEqual({ kind: "none" });
+    }
+    expect(outcomeOf({})).toEqual({ kind: "none" });
+  });
+
+  it("reports money Stripe names beside an error: nobody is asked to pay it again", () => {
+    expect(outcomeOf({ error: { payment_intent: { status: "succeeded" } } }).kind).toBe("reported");
   });
 });
 

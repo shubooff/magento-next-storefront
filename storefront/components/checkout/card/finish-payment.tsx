@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 
 import { continueFromQuote } from "@/components/checkout/address-step";
 import { CardForm } from "@/components/checkout/card/form";
+import { CheckoutAlert } from "@/components/checkout/checkout-alert";
 import { PlacementNote } from "@/components/checkout/placement-note";
 import type { PlacementNoteState } from "@/components/checkout/placement-note";
 import { leave } from "@/components/forms/server-form";
@@ -24,16 +25,22 @@ import { finishPaymentPath } from "@/lib/order/paths";
 // "Finish your payment" (the Checkout-finish boards; spec 06 section 5.4, D-223): a placed card
 // order whose payment waits for the bank's check, or for another card after a failed one. It is the
 // same order and the same payment at Stripe every time, so nothing here can order or charge twice.
-// Magento is asked before each attempt and after it, and only its answer decides what is shown.
+// Magento is asked before each attempt and after it, and only its answer decides what is shown. While
+// nobody can say where the payment stands, nobody is asked to pay: the page asks again by itself a
+// few times, then offers to.
 
 type View = "open" | "unknown" | "refused" | "received";
 
 const NOTES: Readonly<Record<View, PlacementNoteState>> = {
-  open: { kind: "unfinished", unpaid: true },
-  unknown: { kind: "unfinished", unpaid: false },
+  open: { kind: "unfinished" },
+  unknown: { kind: "checking" },
   refused: { kind: "refused" },
   received: { kind: "received" },
 };
+
+/** How often, and how many times, the page asks by itself where the payment stands. */
+const CHECK_EVERY_MS = 3_000;
+const CHECKS = 3;
 
 /** The placement's redirect asks the page to open the bank's check at once, this one time. */
 const CHECK_NOW = "#check";
@@ -63,6 +70,23 @@ export function FinishPaymentButton({
   );
 }
 
+/** "Check again": asks where the payment stands, and pays nothing. */
+function CheckAgainButton({ busy, onClick }: { busy: boolean; onClick: () => void }) {
+  const t = useTranslator();
+  return (
+    <button
+      type="button"
+      data-slot="check-payment"
+      disabled={busy}
+      aria-busy={busy || undefined}
+      className={buttonVariants({ size: "lg", variant: "secondary" })}
+      onClick={onClick}
+    >
+      {t("checkout.checkAgain")}
+    </button>
+  );
+}
+
 export function FinishPayment({
   order,
   summary,
@@ -73,12 +97,18 @@ export function FinishPayment({
   summary: ReactNode;
   form: PaymentFormData;
 }) {
+  const t = useTranslator();
   const [view, setView] = useState<View>(order.state);
   /** The bank refused, or the payment waits for a card: Stripe's form is shown. */
   const [asksCard, setAsksCard] = useState(false);
+  /** Why the last attempt could not be made: Stripe could not be reached, or its own words. */
+  const [problem, setProblem] = useState<string | null>(null);
   const [handle, setHandle] = useState<PaymentFormHandle | null>(null);
   const [pending, startTransition] = useTransition();
-  useKeepFocus(pending);
+  const [checking, startChecking] = useTransition();
+  /** How many times the page has asked by itself since the payment became unknown. */
+  const [checks, setChecks] = useState(0);
+  useKeepFocus(pending || checking);
 
   /** Asks Magento where the payment stands and shows it; the client secret while it is unpaid. */
   const ask = async (reported: boolean): Promise<string | null> => {
@@ -116,11 +146,14 @@ export function FinishPayment({
         const secret = await ask(false);
         if (secret === null) return;
         // A script that throws may have sent the payment: Magento says what came of it.
-        const outcome = await attempt(secret).catch(() => null);
-        if (outcome?.kind === "incomplete") return;
-        const still = await ask(outcome?.kind === "reported");
+        const outcome = await attempt(secret).catch((): PaymentOutcome => ({ kind: "none" }));
+        if (outcome.kind === "incomplete") return setProblem(outcome.message);
+        const still = await ask(outcome.kind === "reported");
         if (still === null) return;
-        if (outcome === null) return setView("open");
+        if (outcome.kind === "none") {
+          setProblem(t("checkout.cardFormFailedOnly"));
+          return setView("open");
+        }
         if (outcome.kind === "reported") return setView("unknown");
         setView("refused");
         setAsksCard(true);
@@ -130,6 +163,26 @@ export function FinishPayment({
       }
     });
   };
+
+  /** Asks where the payment stands. The secret of an unpaid one is dropped: the shopper presses. */
+  const check = () => {
+    startChecking(async () => {
+      try {
+        if ((await ask(false)) !== null) setView("open");
+      } catch (error) {
+        if (unstable_isUnrecognizedActionError(error)) return continueFromQuote();
+      }
+      setChecks((count) => count + 1);
+    });
+  };
+  const checkItself = useEffectEvent(check);
+  // False while an answer is awaited, so each answer starts the next wait.
+  const asksItself = view === "unknown" && !pending && !checking && checks < CHECKS;
+  useEffect(() => {
+    if (!asksItself) return;
+    const timer = window.setTimeout(() => checkItself(), CHECK_EVERY_MS);
+    return () => window.clearTimeout(timer);
+  }, [asksItself]);
 
   const checked = useRef(false);
   const checkNow = useEffectEvent(() => {
@@ -145,7 +198,8 @@ export function FinishPayment({
   });
   useEffect(() => checkNow(), []);
 
-  const received = view === "received";
+  // Paying is offered only once Magento has said, just now, that the payment is open.
+  const payable = view === "open" || view === "refused";
   return (
     <section
       data-slot="finish-payment-card"
@@ -153,12 +207,24 @@ export function FinishPayment({
     >
       {summary}
       <PlacementNote state={pending ? { kind: "bank" } : NOTES[view]} />
-      {asksCard && !received && <CardForm data={form} onReady={setHandle} otherMethods={false} />}
-      {!received && (
+      {asksCard && payable && <CardForm data={form} onReady={setHandle} otherMethods={false} />}
+      {problem && payable && !pending && (
+        <CheckoutAlert tone="destructive" data-slot="finish-payment-problem">
+          {problem}
+        </CheckoutAlert>
+      )}
+      {view === "unknown" && !pending && checks >= CHECKS && (
+        <CheckAgainButton busy={checking} onClick={check} />
+      )}
+      {(payable || pending) && (
         <FinishPaymentButton
           waiting={pending}
           disabled={asksCard && handle === null}
-          onClick={finish}
+          onClick={() => {
+            setChecks(0);
+            setProblem(null);
+            finish();
+          }}
         />
       )}
     </section>

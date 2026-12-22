@@ -10,6 +10,7 @@ import type {
   ProductPrices,
   ProductStock,
 } from "@/lib/catalog/types";
+import { leadsToOrder, orderedCart, releaseCart } from "@/lib/checkout/keep-order";
 import { MagentoUnauthenticated } from "@/lib/magento/magento";
 import type { MagentoGraphQLError } from "@/lib/magento/magento";
 import { isHuman } from "@/lib/platform/bot-check";
@@ -157,6 +158,14 @@ async function cartExists(visitor: Visitor, cartId: string): Promise<Cart | null
   }
 }
 
+/**
+ * Whether a new cart may take the cookie of one Magento no longer has: not while the cart's order may be on its
+ * way to being placed; one placed without the shopper hearing of it is kept in its own cookies.
+ */
+async function released({ cookie, session, store, access }: Visitor): Promise<boolean> {
+  return (await releaseCart(orderedCart(cookie, session, store, access.browser))) === "clear";
+}
+
 function refusalMessages(error: MagentoGraphQLError): string[] {
   return error.errors.flatMap((entry) => (entry.message ? [entry.message] : []));
 }
@@ -214,6 +223,9 @@ async function mutate(
       if (cart) {
         await keepCookie(shopper, cartId);
         return of(cartId, { ok: false, reason: "refused", cart, errors: refusalMessages(error) });
+      }
+      if (!(await released(shopper))) {
+        return { ok: false, reason: "unavailable", cart: null, errors: [] };
       }
       await clearCartCookie();
       if (!create) return { ok: false, reason: "refused", cart: EMPTY_CART, errors: [] };
@@ -465,7 +477,8 @@ export async function loadCartSummary(): Promise<CartSummary> {
 /**
  * Clears a cart cookie that names no usable cart (spec 05, section 4.3): the badge's read found it
  * gone, and a Server Component cannot clear a cookie. It checks again itself, so a request cannot
- * clear a cart that is still there. When Magento refuses the customer's token, the session ends
+ * clear a cart that is still there, nor one whose order was placed, or may be, without the shopper
+ * hearing of it: the checkout leads to that order by this cookie. When Magento refuses the customer's token, the session ends
  * with its cart (spec 05 section 3, Expiry), as `repairSession` does.
  */
 export async function repairCart(): Promise<void> {
@@ -492,6 +505,9 @@ export async function repairCart(): Promise<void> {
           return;
         }
         if (!isCartGone(error)) throw error;
+      }
+      if (await leadsToOrder(orderedCart(cookie, session, shopper.store, shopper.access.browser))) {
+        return;
       }
     }
     await clearCartCookie();

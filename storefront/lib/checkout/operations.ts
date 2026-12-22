@@ -318,22 +318,31 @@ const SET_PAYMENT_METHOD_DOCUMENT = graphql(`
         selected_payment_method {
           code
         }
+        prices {
+          grand_total {
+            value
+          }
+        }
       }
     }
   }
 `);
 
-/** Sets the quote's payment method (`setPaymentMethodOnCart`), as the method's adapter mapped it. */
+/**
+ * Sets the quote's payment method (`setPaymentMethodOnCart`), as the method's adapter mapped it, and
+ * answers the cart's total with it; null when Magento gave none.
+ */
 export async function fetchSetPaymentMethod(
   access: CartAccess,
   cartId: string,
   method: PaymentMethodInput,
-): Promise<void> {
-  await magento(
+): Promise<number | null> {
+  const { data } = await magento(
     SET_PAYMENT_METHOD_DOCUMENT,
     { cartId, method: { ...method } },
     { store: access.store, method: "POST", token: access.token, browser: access.browser },
   );
+  return data.setPaymentMethodOnCart?.cart.prices?.grand_total?.value ?? null;
 }
 
 const PLACE_ORDER_DOCUMENT = graphql(`

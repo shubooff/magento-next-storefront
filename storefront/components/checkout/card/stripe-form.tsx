@@ -21,7 +21,11 @@ function hex(colour: string): string | undefined {
   canvas.height = 1;
   const context = canvas.getContext("2d");
   if (!context) return undefined;
+  // A colour the canvas cannot read leaves it as it was: Stripe's own default is better than black.
+  context.fillStyle = "transparent";
+  const unread = context.fillStyle;
   context.fillStyle = colour;
+  if (context.fillStyle === unread) return undefined;
   context.fillRect(0, 0, 1, 1);
   const channels = [...context.getImageData(0, 0, 1, 1).data].slice(0, 3);
   return `#${channels.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
@@ -47,26 +51,31 @@ function appearance(node: HTMLElement): Record<string, unknown> {
 }
 
 function handleOf(stripe: StripeClient, elements: StripeElements): PaymentFormHandle {
+  const tokenise: PaymentFormHandle["tokenise"] = async () => {
+    // Wrong or missing fields are shown by the form itself, in its own frame.
+    const entered = await elements.submit();
+    if (entered.error) return { ok: false, message: null };
+    const { paymentMethod, error } = await stripe.createPaymentMethod({ elements });
+    return paymentMethod
+      ? { ok: true, paymentMethod: paymentMethod.id }
+      : { ok: false, message: error?.message ?? null };
+  };
   return {
-    async tokenise() {
-      // Wrong or missing fields are shown by the form itself, in its own frame.
-      const entered = await elements.submit();
-      if (entered.error) return { ok: false, message: null };
-      const { paymentMethod, error } = await stripe.createPaymentMethod({ elements });
-      return paymentMethod
-        ? { ok: true, paymentMethod: paymentMethod.id }
-        : { ok: false, message: error?.message ?? null };
-    },
+    tokenise,
+    // The card's ID, not the form: Stripe refuses a form that was not made with the payment's own
+    // settings (its methods, its capture), which are Magento's module's to choose.
     async pay(clientSecret, returnUrl) {
-      const entered = await elements.submit();
-      if (entered.error) return { kind: "incomplete" };
-      const result = await stripe.confirmPayment({
-        elements,
-        clientSecret,
-        confirmParams: { return_url: returnUrl },
-        redirect: "if_required",
-      });
-      return result.error?.type === "validation_error" ? { kind: "incomplete" } : outcomeOf(result);
+      const card = await tokenise();
+      if (!card.ok) return { kind: "incomplete", message: card.message };
+      const outcome = outcomeOf(
+        await stripe.confirmCardPayment(clientSecret, {
+          payment_method: card.paymentMethod,
+          return_url: returnUrl,
+        }),
+      );
+      return outcome.kind === "none"
+        ? outcomeOf(await stripe.retrievePaymentIntent(clientSecret))
+        : outcome;
     },
   };
 }
@@ -80,7 +89,8 @@ export default function StripeForm(props: PaymentFormProps) {
     // Without a key, Magento is asked for it once more.
     if (!props.data.publishableKey) router.refresh();
   };
-  return <DrawnForm key={attempt} {...props} onAgain={again} />;
+  // A key that arrives with the refresh draws the form anew too.
+  return <DrawnForm key={`${attempt} ${props.data.publishableKey}`} {...props} onAgain={again} />;
 }
 
 function DrawnForm({

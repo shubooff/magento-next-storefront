@@ -94,9 +94,12 @@ export type PaymentFormHandle = {
 /** How an attempt to finish a payment ended, as the provider's script says it: never proof. */
 export type PaymentOutcome =
   | { readonly kind: "reported" }
+  /** Refused, and the payment now waits for a card. */
   | { readonly kind: "failed" }
-  /** The form shows what is wrong with what was entered; nothing was sent. */
-  | { readonly kind: "incomplete" };
+  /** The provider's script could not say: no connection, a fault of its own, a check left open. */
+  | { readonly kind: "none" }
+  /** Nothing was sent: `message` says why, null when the form shows it itself. */
+  | { readonly kind: "incomplete"; readonly message: string | null };
 
 /** Props of an adapter's client form (`'use client'`; it never imports Magento code, rule 12). */
 export type PaymentFormProps = {

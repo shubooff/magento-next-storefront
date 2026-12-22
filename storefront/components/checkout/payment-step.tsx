@@ -152,19 +152,25 @@ export function WithTotal({ text, total }: { text: string; total: string }) {
 }
 
 /** What the payment step says of the card: declined, a total that changed, or Stripe's own words. */
-export type CardNoteState = "declined" | "total" | { readonly message: string };
+export type CardNoteState =
+  | "declined" /** The new total as the refusal gave it; null: the one the page reads again. */
+  | { readonly total: string | null }
+  | { readonly message: string };
 
 export function CardNote({ note, total }: { note: CardNoteState; total: string }) {
   const t = useTranslator();
   return (
     <CheckoutAlert
-      tone={note === "total" ? "warning" : "destructive"}
+      tone={note !== "declined" && "total" in note ? "warning" : "destructive"}
       data-slot="checkout-card-note"
     >
       {note === "declined" ? (
         t("checkout.cardDeclined")
-      ) : note === "total" ? (
-        <WithTotal text={t("checkout.totalChanged", { total: "\u0000" })} total={total} />
+      ) : "total" in note ? (
+        <WithTotal
+          text={t("checkout.totalChanged", { total: "\u0000" })}
+          total={note.total ?? total}
+        />
       ) : (
         note.message
       )}
@@ -272,7 +278,7 @@ function PaymentBody({
       return;
     }
     if (result.reason === "declined" || result.reason === "total") {
-      setCardNote(result.reason);
+      setCardNote(result.reason === "total" ? { total: result.total } : result.reason);
       setPlacement(null);
       // Magento's new total, on the page and in its seal.
       if (result.reason === "total") router.refresh();
@@ -296,7 +302,11 @@ function PaymentBody({
       if (card) {
         if (!form) return;
         // The card goes from Stripe's frame to Stripe; the shop gets its ID.
-        const entered = await form.tokenise().catch(() => ({ ok: false, message: null }) as const);
+        const entered = await form.tokenise().catch(() => null);
+        if (entered === null) {
+          setPlacement({ kind: "error", message: t("checkout.placeUnavailable") });
+          return;
+        }
         if (!entered.ok) {
           if (entered.message) setCardNote({ message: entered.message });
           return;

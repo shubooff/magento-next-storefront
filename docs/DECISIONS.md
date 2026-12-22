@@ -3187,7 +3187,9 @@ The storefront's half (the coordinator's decisions on #69, 2026-12-22):
 - **The client secret is not stored.** The companion gives it again whenever it is needed, so the sealed cookie `sf_payment` holds only the order's number, its cart, whose it is and whether Stripe reported success. The secret reaches the browser in one Server Action's answer, asked for just before it is used, so a payment that arrived meanwhile is noticed first.
 - **The payment is finished on `/checkout?payment=<number>`,** also right after the placement, so the first bank check and every later one go the same way, and a reload or Back finds them. On the checkout's address, because its security policy alone admits Stripe's hosts. The number must be the sealed cookie's; any other gets one answer, the cart.
 - **The checkout is entered by a full page load only,** since a document keeps the policy it was loaded with (D-212).
-- **A card is charged only the total the page showed:** the page's sealed value holds it, and the placement refuses another. An offline method is placed at Magento's total, as before.
+- **A card is charged only the total the page showed:** the page's sealed value holds it, and the placement refuses another, also when only setting the payment method changed it.
+- **Nobody is asked to pay while nobody can say where the payment stands:** the page asks again, then offers to.
+- **A cart that is gone keeps its cookie while it leads to an order.** Clearing it after a lost answer would leave a paid or payable order the shopper never hears of, and a second one. An offline method is placed at Magento's total, as before.
 - **No cancellation is offered on any card order,** paid or not: GraphQL does not say for certain which it is.
 - **`schema.graphql` holds the few fields of Stripe's module the storefront uses,** by a named list (`scripts/schema-third-party.mjs`), without the module's texts: the repository is public and the module is Stripe's.
 - **Known limit:** the cookie holds one order. Of two unfinished ones the older cannot be finished in the browser; Magento cancels it.

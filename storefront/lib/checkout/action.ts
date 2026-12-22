@@ -10,6 +10,7 @@ import { emailSchema } from "@/lib/customer/input";
 import { fetchAccountCustomer } from "@/lib/customer/operations";
 import { MagentoUnauthenticated } from "@/lib/magento/magento";
 import { isHuman } from "@/lib/platform/bot-check";
+import { formatMoney } from "@/lib/format/money";
 import { salesPaused } from "@/lib/platform/maintenance";
 import { browserContext, requestStore } from "@/lib/session/context";
 import {
@@ -17,15 +18,14 @@ import {
   readCartCookie,
   readGuestOrder,
   readSession,
-  writeGuestOrder,
   writePaymentCookie,
 } from "@/lib/session/cookies";
 import { getPaymentSettings } from "@/lib/settings/server";
 import { ORDER_NUMBER } from "@/lib/customer/limits";
-import { finishPaymentPath } from "@/lib/order/paths";
-import { getAddressForm } from "@/lib/store/server";
+import { getAddressForm, getStoreConfig } from "@/lib/store/server";
 
-import { askPayment, readCardPayment } from "./card";
+import { readCardPayment } from "./card";
+import { confirmationPath, keepOrder, placementDeps, settle } from "./keep-order";
 import {
   fetchCheckoutCart,
   fetchOrderByCartId,
@@ -40,9 +40,8 @@ import type { QuoteAddress } from "./operations";
 import { OFFLINE_RESULT } from "./payment/offline/adapter";
 import { paymentAdapterFor } from "./payment/registry";
 import { STRIPE_RESULT } from "./payment/stripe/adapter";
-import { PLACE_TIMEOUT_MS, placeUnderLock, settlePlacement } from "./placement";
-import type { PlaceAnswer, PlacedOrder, Placement, PlacementDeps } from "./placement";
-import { redisPlacementStore } from "./placement-store";
+import { PLACE_TIMEOUT_MS, placeUnderLock } from "./placement";
+import type { PlaceAnswer, PlacedOrder, Placement } from "./placement";
 import type { QuoteShippingMethods } from "./shipping-methods";
 import { openCheckoutTab } from "./tab";
 import type {
@@ -325,11 +324,6 @@ async function checkoutAccess(tab: string) {
   const guest = page.customerId === null;
   if (!guest && page.customerId !== session?.customerId) return null;
   const access = { store, browser, ...(!guest && session && { token: session.token }) };
-  const deps: PlacementDeps = {
-    store: redisPlacementStore,
-    cart: `${store.code}:${page.cartId}`,
-    now: Date.now,
-  };
   const current =
     cookie !== null &&
     cookie.store === store.code &&
@@ -339,10 +333,9 @@ async function checkoutAccess(tab: string) {
   return {
     access,
     cartId: page.cartId,
-    guest,
     customerId: page.customerId,
     total: page.total,
-    deps,
+    deps: placementDeps(store, page.cartId),
     current,
   };
 }
@@ -350,31 +343,12 @@ async function checkoutAccess(tab: string) {
 type CheckoutAccess = NonNullable<Awaited<ReturnType<typeof checkoutAccess>>>;
 
 /**
- * Where the page's cart stands, `orderByCartId` settling an unknown outcome; never `placeOrder`.
- * `onFound` hears the order when this call is the one that finds it in Magento.
- */
-function settle(
-  { access, cartId, deps }: CheckoutAccess,
-  onFound?: (order: PlacedOrder) => void,
-): Promise<Placement> {
-  return settlePlacement(
-    deps,
-    async () => {
-      const found = await fetchOrderByCartId(access, cartId);
-      if (found.kind === "placed") onFound?.(found.order);
-      return found;
-    },
-    async () => (await fetchCheckoutCart(access, cartId)) !== null,
-  );
-}
-
-/**
  * The answer for a page whose cart is no longer the visitor's: its order's confirmation when it was
  * placed (the owner, #71 point 6), a wait while that is not known, else `gone`, on which the page
  * reads the visitor's cart again. `sf_cart` may be a new cart's, so it stays. A guest's
  * `sf_guest_order` is written only when this call finds the order of a lost answer: no tab has
  * written it then. For an order already recorded, the placement that ended wrote it, and an old tab
- * must not renew its 30 minutes. A card order found this way keeps its way to be paid too.
+ * must not renew its 30 minutes. A card order whose payment still waits keeps its way to be paid too.
  */
 async function settledElsewhere(visitor: CheckoutAccess): Promise<PlacementResult> {
   let found: PlacedOrder | null = null;
@@ -392,41 +366,6 @@ async function settledElsewhere(visitor: CheckoutAccess): Promise<PlacementResul
     case "none":
       return { ok: false, reason: "gone" };
   }
-}
-
-function confirmationPath(order: Pick<PlacedOrder, "number">): string {
-  return `/checkout/confirmation/${encodeURIComponent(order.number)}`;
-}
-
-/**
- * Where the page leaves for with a placed order: its confirmation, or, for a card order whose payment
- * still waits for the shopper, the page that finishes it (`#check`: it opens the bank's check at
- * once). With `keep`, a guest keeps the order's number and token for the confirmation (spec 06
- * section 7), and a card order is noted in `sf_payment` with its cart, never with its client secret
- * (D-223). An order found by its cart does not say how it is paid, so Magento is asked.
- */
-async function keepOrder(
-  order: PlacedOrder,
-  { access, cartId, guest, customerId }: CheckoutAccess,
-  keep: boolean,
-): Promise<string> {
-  if (keep && guest && order.token) {
-    await writeGuestOrder({ number: order.number, token: order.token });
-  }
-  if (order.card === false) return confirmationPath(order);
-  const { status } = await askPayment(access, cartId, order.number);
-  if (status === "NO_PAYMENT") return confirmationPath(order);
-  if (keep) {
-    await writePaymentCookie({
-      number: order.number,
-      cartId,
-      store: access.store.code,
-      customerId,
-      reported: status === "RECEIVED" || status === "PAID",
-    });
-  }
-  const waits = status === "UNPAID" || (status === "UNKNOWN" && order.card === true);
-  return waits ? `${finishPaymentPath(order.number)}#check` : confirmationPath(order);
 }
 
 /** A placed order: the cart cookie goes (Magento has closed the quote) and the page leaves. */
@@ -457,7 +396,11 @@ async function answer(placement: Placement, visitor: CheckoutAccess): Promise<Pl
 /** Magento's code for a refusal of its own that none of its codes names, as a card's decline is. */
 const UNNAMED_REFUSAL = "UNDEFINED";
 
-/** Whether Magento's refusal of a card order is the card's: Stripe's words name the card. */
+/**
+ * Whether Magento's refusal of a card order is the card's. Its answer has no code for it, only
+ * Stripe's words, which name the card in English: in another language, or worded otherwise, the
+ * shopper reads those words under the ordinary refusal.
+ */
 function isDecline(answer: PlaceAnswer): boolean {
   return (
     answer.kind === "refused" &&
@@ -507,14 +450,31 @@ export async function placeCheckoutOrder(input: unknown): Promise<PlacementResul
         quote.billingAddress !== null &&
         (quote.isVirtual || (quote.shippingAddress !== null && quote.shippingMethod !== null));
       if (!stepsDone) return { ok: false, reason: "invalid", field: "steps" };
-      // Magento charges the order's total, so a card is never charged one the shopper has not seen.
-      if (card && quote.cart.total !== visitor.total) return { ok: false, reason: "total" };
+      // Magento charges the order's total, so a card is never charged one the shopper has not seen:
+      // here before anything is set on the cart, and again on the total setting the method leaves.
+      const shown = (total: number | null) => total !== null && total === visitor.total;
+      const changedTotal = async (total: number | null): Promise<Refusal> => {
+        // Without the store's locale the page shows its own total, which it reads again.
+        const locale = await getStoreConfig(access.store).then(
+          (config) => config.locale,
+          () => null,
+        );
+        const money = locale && { locale, currency: access.store.currency };
+        return {
+          ok: false,
+          reason: "total",
+          total: total === null || !money ? null : formatMoney(total, money),
+        };
+      };
+      if (card && !shown(quote.cart.total)) return changedTotal(quote.cart.total);
       const { agreements: required } = await getPaymentSettings(access.store);
       if (!required.every((agreement) => agreements.includes(agreement.id))) {
         return { ok: false, reason: "invalid", field: "agreements" };
       }
       try {
-        await fetchSetPaymentMethod(access, cartId, adapter.toPaymentInput(payment));
+        // Magento collects the rates and the cart rules again, which can depend on the method.
+        const total = await fetchSetPaymentMethod(access, cartId, adapter.toPaymentInput(payment));
+        if (card && !shown(total)) return changedTotal(total);
       } catch (error) {
         unstable_rethrow(error);
         if (isCartGone(error) || error instanceof MagentoUnauthenticated) {
@@ -531,7 +491,7 @@ export async function placeCheckoutOrder(input: unknown): Promise<PlacementResul
     const known = <Found extends { readonly kind: "placed"; readonly order: PlacedOrder }>(
       found: Found,
     ): Found => ({ ...found, order: { ...found.order, card } });
-    const placement = await placeUnderLock(deps, prepare, async () => {
+    const place = async (): Promise<PlaceAnswer> => {
       const answer = await fetchPlaceOrder(access, cartId, PLACE_TIMEOUT_MS);
       if (answer.kind === "placed") return known(answer);
       if (answer.kind !== "refused") return answer;
@@ -547,7 +507,8 @@ export async function placeCheckoutOrder(input: unknown): Promise<PlacementResul
         unstable_rethrow(error);
         return { kind: "unknown" } as const;
       }
-    });
+    };
+    const placement = await placeUnderLock(deps, prepare, place, card);
     if (placement.kind === "refused") return placement.refusal;
     if (placement.kind === "failed" && declined) return { ok: false, reason: "declined" };
     return await answer(placement, visitor);

@@ -11,10 +11,10 @@ import { useTranslator } from "@/components/shell/locale-provider";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { FieldError } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
-import { Link } from "@/components/ui/link";
 import { RadioGroupItem } from "@/components/ui/radio-group";
 import { Placeholder } from "@/components/ui/placeholder";
 import { Spinner } from "@/components/ui/spinner";
+import { Link } from "@/components/ui/link";
 import { textLinkVariants } from "@/components/ui/text-link-variants";
 import { setCheckoutShippingMethod } from "@/lib/checkout/action";
 import { useKeepFocus } from "@/lib/hooks/use-keep-focus";
@@ -271,6 +271,7 @@ function DeliveryMethods({
                     : [
                         <Link
                           key="contact"
+                          fullLoad
                           href="/contact"
                           className={textLinkVariants({ className: "text-muted-foreground" })}
                         >

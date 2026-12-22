@@ -2,6 +2,7 @@ import "server-only";
 
 import { unstable_rethrow } from "next/navigation";
 
+import { orderedCart, releaseCart } from "@/lib/checkout/keep-order";
 import { readPlacement } from "@/lib/checkout/placement";
 import { redisPlacementStore } from "@/lib/checkout/placement-store";
 import { MagentoUnauthenticated } from "@/lib/magento/magento";
@@ -81,6 +82,9 @@ export async function takeCartAtSignIn(
           console.error("cart: the guest cart was not merged: its order is being placed", {
             placement: placement.kind,
           });
+          // The cookie names the customer's cart from here on: the guest's order, once found, stays
+          // reachable through its own cookies.
+          await releaseCart(orderedCart(cookie, null, store, browser));
           return;
         }
         await fetchMergeCarts(access, cookie.cartId, cartId);

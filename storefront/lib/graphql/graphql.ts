@@ -2465,7 +2465,7 @@ export type SetCheckoutPaymentMethodMutationVariables = Exact<{
 }>;
 
 
-export type SetCheckoutPaymentMethodMutation = { setPaymentMethodOnCart: { cart: { selected_payment_method: { code: string } | null } } | null };
+export type SetCheckoutPaymentMethodMutation = { setPaymentMethodOnCart: { cart: { selected_payment_method: { code: string } | null, prices: { grand_total: { value: number | null } | null } | null } } | null };
 
 export type PlaceCheckoutOrderMutationVariables = Exact<{
   cartId: string;
@@ -6920,6 +6920,11 @@ export const SetCheckoutPaymentMethodDocument = new TypedDocumentString(`
     cart {
       selected_payment_method {
         code
+      }
+      prices {
+        grand_total {
+          value
+        }
       }
     }
   }

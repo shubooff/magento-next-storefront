@@ -19,7 +19,9 @@ const SCRIPT = `
 window.Stripe = (key, options) => {
   const call = (name, input) => window.__stripeCall({ name, input: { ...input } });
   const intent = ({ status, error }) =>
-    error ? { error: { message: error } } : { paymentIntent: { status } };
+    error
+      ? { error: { message: error, payment_intent: status && { status } } }
+      : { paymentIntent: { status } };
   call("Stripe", { key, ...options });
   return {
     elements(group) {
@@ -50,8 +52,8 @@ window.Stripe = (key, options) => {
     },
     async retrievePaymentIntent() { return intent(await call("retrievePaymentIntent", {})); },
     async handleNextAction() { return intent(await call("handleNextAction", {})); },
-    async confirmPayment({ confirmParams, redirect }) {
-      return intent(await call("confirmPayment", { ...confirmParams, redirect }));
+    async confirmCardPayment(_secret, data) {
+      return intent(await call("confirmCardPayment", data));
     },
   };
 };

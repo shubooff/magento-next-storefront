@@ -141,6 +141,6 @@ export type PlacementResult =
   | { readonly ok: false; readonly reason: "refused"; readonly message: string }
   /** The card was declined: no order was placed and nothing was charged. */
   | { readonly ok: false; readonly reason: "declined" }
-  /** The cart's total is not the one the page showed: nothing was sent (a card order only). */
-  | { readonly ok: false; readonly reason: "total" }
+  /** The cart's total, formatted, is not the one the page showed: nothing was sent (a card order only). */
+  | { readonly ok: false; readonly reason: "total"; readonly total: string | null }
   | { readonly ok: false; readonly reason: "none" | "busy" | "bot" | "gone" | "unavailable" };
