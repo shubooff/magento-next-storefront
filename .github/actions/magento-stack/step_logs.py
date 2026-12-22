@@ -7,9 +7,10 @@ The repository is public, and so is every artifact.
 Taken: check:local's `*.log` files and `summary.md`, and Playwright's `error-context.md` and `trace.zip` of a
 failed test. Symbolic links are not followed.
 
-Removed from the texts: every secret value of magento/.env, storefront/.env.local and Composer's auth.json, every
-key of GitHub or Stripe, and what looks like a token a run makes itself (a JWT, a Bearer value, Magento's
-32-character tokens and cart IDs).
+Removed from the texts: every secret value of magento/.env, storefront/.env.local and Composer's auth.json, where
+there is one, every key of GitHub or Stripe, and what looks like a token a run makes itself (a JWT, a Bearer value,
+Magento's 32-character tokens and cart IDs). On the runners there is no auth.json, so Composer's keys are not known
+here: they reach only the step that installs Magento, in COMPOSER_AUTH, and neither these logs nor a file.
 
 A trace is an archive of what the browser sent and got, and is not rewritten. One that holds such a secret value or
 key, or that cannot be read, is left out and named. A kept one can hold sessions of the runner's own shop.
