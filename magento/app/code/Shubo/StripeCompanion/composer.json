@@ -1,0 +1,26 @@
+{
+    "name": "shubo/module-stripe-companion",
+    "description": "Shubo_StripeCompanion: what the headless storefront needs beside Stripe's own Magento module, which stays untouched. It cancels at Stripe the open payment of an order Magento has canceled, and answers the state of an order's payment, with the client secret of an unpaid one, to the shopper who placed the order. Without Stripe's module it does nothing.",
+    "type": "magento2-module",
+    "license": "proprietary",
+    "require": {
+        "php": "~8.3.0 || ~8.4.0 || ~8.5.0",
+        "magento/framework": "*",
+        "magento/module-cron": "*",
+        "magento/module-graph-ql": "*",
+        "magento/module-sales": "*",
+        "magento/module-store": "*",
+        "shubo/module-headless-graph-ql": "*"
+    },
+    "suggest": {
+        "stripe/stripe-payments": "The module whose orders this one looks after."
+    },
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "Shubo\\StripeCompanion\\": ""
+        }
+    }
+}
