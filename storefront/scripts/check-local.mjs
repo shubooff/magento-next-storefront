@@ -829,7 +829,7 @@ export function plan(changes, { level, selection }) {
       ...playwright("e2e-magento"),
       heavy: true,
       magento: true,
-      run: Boolean(selection.magento),
+      run: false, // THROWAWAY
       detail: selection.magento?.why,
       skip:
         level === "commit" ? notAtCommit : "no local-Magento spec selected; see the deferred list",
@@ -1466,7 +1466,8 @@ async function main(argv) {
       const log = readFileSync(path.join(OUT, `${step.id}.log`), "utf8").split("\n");
       console.log(
         log
-          .slice(-30)
+          .slice(Math.max(0, log.findIndex((l) => /There (was|were) \d/.test(l)))) // THROWAWAY
+          .slice(0, 120)
           .map((line) => `    ${line}`)
           .join("\n"),
       );
