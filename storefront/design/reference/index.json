@@ -1500,6 +1500,16 @@
     "summary-totals.png": "0bce8a17801b9c99bfc633a79fa58fbdb5d165ad1d7802013d38778f9ecb0159"
    }
   },
+  "CheckoutFinish.dc.html": {
+   "page": "templates",
+   "source": "006a192e328b6cc3af8ab97b83655ce8363bf1fa2a337545d51c7a142da549ca",
+   "files": {
+    "board.png": "66b47c6c2c6535ca7b88945c4dd2d35e0b785f139dc411992e2e76104f10d585",
+    "dark/board.png": "40475f93701c397d7b70ff575d677d112f049d306e6d1625d66829090d449cb2",
+    "dark/layout.json": "6933b46e4aab53a8de9543ac78ad7d33b6828c0ba334d0776a7705c0f4ab95fd",
+    "layout.json": "ec40c684ce9d4bbadfe552c45edf41e3e609aa7ee89ecabef4d27ed15da3992b"
+   }
+  },
   "CheckoutStates-address.dc.html": {
    "page": "checkout",
    "source": "6fb06971dd1d6b7d79c53e00072c13164863bd1a0b4f44cb4e02de18a36105d3",
@@ -1538,7 +1548,7 @@
   },
   "CheckoutStates.dc.html": {
    "page": "templates",
-   "source": "52470220cee22fe38ee64b7f91d2989b1af363a1d884f5b1e5336b49c579225c",
+   "source": "7aa42eff1710e6a97e41c1fd0cbcffc999f6ce050b7b2866b7fe543b0c30ff2d",
    "files": {
     "board.png": "f3b39ce3e5437af85aebc66b7775362db40e7bede265b1765930ae1408f33b86",
     "dark/board.png": "78c307b3c6966d0c90f9615958dbb230c68dbf7de7f3286363c0bda6f6dc177b",
