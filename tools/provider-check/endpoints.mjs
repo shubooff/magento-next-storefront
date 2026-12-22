@@ -1,6 +1,7 @@
 // THROWAWAY (#101): the webhook endpoints of the owner's Stripe test account. "before" remembers the IDs
 // that exist; "after" deletes only an endpoint this run made: its ID was not there before AND its URL is
-// on this runner's own made-up hosts. Prints counts and URL hosts, nothing else.
+// on this runner's own made-up hosts. The log is public: of an endpoint this run did not make it prints
+// nothing but that it counts.
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
@@ -23,7 +24,7 @@ async function main([when, file]) {
     return page.data;
   };
   const now = await list();
-  console.log(`webhook endpoints ${when}: ${now.length}, hosts ${JSON.stringify(now.map((e) => host(e.url)))}`);
+  console.log(`webhook endpoints ${when}: ${now.length}`);
   if (when === "before") return writeFileSync(file, JSON.stringify(now.map((e) => e.id)));
   const made = madeHere(JSON.parse(readFileSync(file, "utf8")), now);
   for (const e of made) {

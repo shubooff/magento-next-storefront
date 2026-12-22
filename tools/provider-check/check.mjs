@@ -112,6 +112,7 @@ function paidOnce({ orders, mine }) {
   say(`  verdict: ${orders.length} order(s), ${paid} paid intent(s), ${open} still open`);
   if (orders.length !== 1 || paid !== 1) throw new Error("not exactly one order and one payment");
 }
+say("Every payment the Stripe account gets during a case counts as that case's: one made by hand meanwhile spoils its count.");
 const results = [];
 async function step(name, run) {
   say(`\n== ${name}`);
