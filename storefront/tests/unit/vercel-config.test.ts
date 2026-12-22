@@ -1,4 +1,5 @@
 import type { Route } from "@vercel/config/v1";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -61,6 +62,13 @@ const NOT_THE_WEBHOOK = [
 ];
 
 describe("vercel.ts routes", () => {
+  it("are plain literals in the file: Vercel reads them before any build", () => {
+    const source = readFileSync(path.join(import.meta.dirname, "../../vercel.ts"), "utf8");
+    expect(source).toContain('dest: "$MAGENTO_ORIGIN/stripe/webhooks/"');
+    expect(source).toContain('args: "$ORIGIN_SECRET"');
+    expect(source).not.toMatch(/^import (?!type )/m);
+  });
+
   // As Vercel receives it (spec 09, section 4).
   const route = config.routes?.[0] as Route;
 
