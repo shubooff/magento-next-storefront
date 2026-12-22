@@ -10,15 +10,17 @@ use Psr\Log\LoggerInterface;
  * shopper could still pay, and Stripe's webhook would reopen an order whose stock is free again.
  *
  * A paid payment is left alone, and so is a held one, which is Stripe's module's to release. When Stripe does not
- * answer, or refuses, the order is tried again: after 1, 2, 4 … minutes, at most an hour apart. An order without any
- * payment is tried a few times too, then given up with an error in the log.
+ * answer, or refuses, the order is tried again: after 1, 2, 4 … minutes, at most an hour apart. It stays in
+ * the list until Stripe has said that its payment is closed. One whose payment is not found is looked at once a day
+ * after five tries, each time with an error in the log.
  */
 class CancelPayments
 {
     private const BATCH = 50;
     private const MAX_DELAY = 3600;
-    /** Failed tries after which an order Stripe's module keeps no payment for is given up. */
-    private const TRIES_WITHOUT_PAYMENT = 5;
+    /** Once a day, for an order Stripe's module keeps no payment for after so many tries. */
+    private const MISSING_DELAY = 86400;
+    private const MISSING_TRIES = 5;
 
     public function __construct(
         private readonly CancellationStoreInterface $store,
@@ -47,11 +49,16 @@ class CancelPayments
     private function tryAgain(CanceledOrder $order, \Throwable $error, int $now): void
     {
         $attempts = $order->attempts + 1;
+        $missing = $error instanceof PaymentNotFound && $attempts > self::MISSING_TRIES;
         // The class alone: Stripe's messages name payment and account IDs.
         $context = ['order' => $order->number, 'attempts' => $attempts, 'error' => $error::class];
-        $this->logger->warning('Shubo_StripeCompanion: a canceled order\'s payment may still be open at Stripe', $context);
+        if ($missing) {
+            $this->logger->error('Shubo_StripeCompanion: no payment was found for a canceled order; check it at Stripe', $context);
+        } else {
+            $this->logger->warning('Shubo_StripeCompanion: a canceled order\'s payment may still be open at Stripe', $context);
+        }
         try {
-            $this->store->retryAt($order->id, $attempts, $now + $this->delay($attempts));
+            $this->store->retryAt($order->id, $attempts, $now + ($missing ? self::MISSING_DELAY : $this->delay($attempts)));
         } catch (\Throwable $failure) {
             // Without its row the order is simply due again at the next run.
             $this->logger->error('Shubo_StripeCompanion: the next try could not be recorded', [
@@ -65,25 +72,20 @@ class CancelPayments
     private function settle(CanceledOrder $order): string
     {
         $payments = $this->payments->ofOrder($order->number, $order->storeId);
-        if ($payments === [] && $order->attempts < self::TRIES_WITHOUT_PAYMENT) {
-            throw new \RuntimeException('Stripe\'s module keeps no payment for the order');
-        }
         if ($payments === []) {
-            $this->logger->error('Shubo_StripeCompanion: no payment was found for a canceled order; check it at Stripe', [
-                'order' => $order->number,
-            ]);
+            throw new PaymentNotFound('Stripe\'s module keeps no payment for the order');
         }
-        $outcome = 'none';
+        $outcome = null;
         foreach ($payments as $payment) {
             if ($payment->isOpen()) {
                 $this->payments->cancel($payment, $order->storeId);
-                $outcome = $outcome === 'none' ? 'canceled' : $outcome;
+                $outcome = $outcome ?? 'canceled';
             } elseif ($payment->isPaid()) {
                 $outcome = 'paid';
             } elseif ($payment->isHeld()) {
                 $outcome = $outcome === 'paid' ? $outcome : 'held';
             } elseif ($payment->isCanceled()) {
-                $outcome = $outcome === 'none' ? 'canceled' : $outcome;
+                $outcome = $outcome ?? 'canceled';
             } else {
                 throw new \RuntimeException('Stripe is still working on the payment');
             }

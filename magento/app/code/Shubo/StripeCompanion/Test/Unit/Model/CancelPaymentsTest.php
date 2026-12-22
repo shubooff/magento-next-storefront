@@ -141,15 +141,15 @@ class CancelPaymentsTest extends TestCase
         $this->assertStringNotContainsString('acct_', $this->logged[0]);
     }
 
-    public function testAnOrderWithoutAPaymentIsTriedAFewTimesThenGivenUpLoudly(): void
+    public function testAnOrderWhosePaymentIsNotFoundStaysInTheListAndIsReported(): void
     {
         $this->runWith(['7' => []], [$this->order(7, 4)]);
         $this->assertSame([7 => [5, 960]], $this->retries);
-        $this->assertSame([], $this->closed);
         $this->logged = [];
         $this->runWith(['7' => []], [$this->order(7, 5)]);
-        $this->assertSame([7 => 'none'], $this->closed);
+        $this->assertSame([7 => [6, 86400]], $this->retries);
         $this->assertStringContainsString('no payment was found', $this->logged[0]);
+        $this->assertSame([], $this->closed);
     }
 
     public function testADatabaseErrorOnOneOrderDoesNotStopTheNext(): void
