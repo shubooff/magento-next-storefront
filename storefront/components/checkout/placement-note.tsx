@@ -18,6 +18,11 @@ export type PlacementNoteState =
   | { readonly kind: "busy" }
   | { readonly kind: "error"; readonly message: string };
 
+/** Magento's words as a sentence: some of its messages end without a full stop. */
+function sentence(message: string | null): string | null {
+  return message && /[\p{L}\p{N})"”]$/u.test(message.trim()) ? `${message.trim()}.` : message;
+}
+
 export function PlacementNote({ state }: { state: PlacementNoteState }) {
   const t = useTranslator();
   const [Icon, title, body, tone] =
@@ -32,7 +37,7 @@ export function PlacementNote({ state }: { state: PlacementNoteState }) {
                 CircleAlertIcon,
                 t("checkout.placeFailed"),
                 // Magento's own words, when it gave any, then what to do.
-                [state.message, t("checkout.placeFailedHelp")].filter(Boolean).join(" "),
+                [sentence(state.message), t("checkout.placeFailedHelp")].filter(Boolean).join(" "),
                 "destructive",
               ]
             : [CircleAlertIcon, t("checkout.placeFailed"), state.message, "destructive"];

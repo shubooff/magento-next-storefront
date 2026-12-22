@@ -17,12 +17,32 @@ export type OrderConfirmation = OrderDetail & {
   readonly paymentInstructions: string | null;
 };
 
+/** Where a card order's payment stands, as `orderPaymentByCartId` answers it. */
+export type OrderPaymentStatus =
+  | "NO_PAYMENT"
+  | "UNPAID"
+  | "RECEIVED"
+  | "PAID"
+  | "CANCELED"
+  | "UNKNOWN";
+
+/**
+ * What the confirmation says of a card order's payment: nothing more than the method (`settled`:
+ * Magento has it paid, or this browser cannot tell), that it was received and is being confirmed,
+ * that it is not finished, or that the order was canceled.
+ */
+export type ConfirmationPayment = "settled" | "confirming" | "unfinished" | "canceled";
+
 /**
  * What the confirmation page can show for the URL's number: the order (a guest's through the
  * `sf_guest_order` cookie, a customer's through the session), or only the number.
  */
 export type ConfirmationRead =
-  | { readonly kind: "order"; readonly order: OrderConfirmation }
+  | {
+      readonly kind: "order";
+      readonly order: OrderConfirmation;
+      readonly payment: ConfirmationPayment;
+    }
   | { readonly kind: "number" };
 
 /**
