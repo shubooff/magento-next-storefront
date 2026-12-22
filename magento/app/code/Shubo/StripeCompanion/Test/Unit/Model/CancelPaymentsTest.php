@@ -90,7 +90,6 @@ class CancelPaymentsTest extends TestCase
             'already canceled' => [['canceled'], [], 'canceled'],
             'paid' => [['succeeded'], [], 'paid'],
             'held' => [['requires_capture'], [], 'held'],
-            'no payment' => [[], [], 'none'],
             'one paid, one open' => [['succeeded', 'requires_action'], ['pi_1'], 'paid'],
         ];
     }
@@ -140,6 +139,32 @@ class CancelPaymentsTest extends TestCase
         $this->assertCount(1, $this->logged);
         $this->assertStringNotContainsString('pi_', $this->logged[0]);
         $this->assertStringNotContainsString('acct_', $this->logged[0]);
+    }
+
+    public function testAnOrderWithoutAPaymentIsTriedAFewTimesThenGivenUpLoudly(): void
+    {
+        $this->runWith(['7' => []], [$this->order(7, 4)]);
+        $this->assertSame([7 => [5, 960]], $this->retries);
+        $this->assertSame([], $this->closed);
+        $this->logged = [];
+        $this->runWith(['7' => []], [$this->order(7, 5)]);
+        $this->assertSame([7 => 'none'], $this->closed);
+        $this->assertStringContainsString('no payment was found', $this->logged[0]);
+    }
+
+    public function testADatabaseErrorOnOneOrderDoesNotStopTheNext(): void
+    {
+        $store = $this->createMock(CancellationStoreInterface::class);
+        $store->method('due')->willReturn([$this->order(7), $this->order(8)]);
+        $store->method('isStillCanceled')->willReturnCallback(
+            static fn (int $id): bool => $id === 7 ? throw new \RuntimeException('lock wait timeout') : true
+        );
+        $store->method('retryAt')->willThrowException(new \RuntimeException('connection lost'));
+        $store->expects($this->once())->method('close')->with(8, 'canceled');
+        $stripe = $this->createStub(PaymentsInterface::class);
+        $stripe->method('available')->willReturn(true);
+        $stripe->method('ofOrder')->willReturn([new Payment('pi_8', 'requires_action')]);
+        (new CancelPayments($store, $stripe, new \Psr\Log\NullLogger()))->run(self::NOW);
     }
 
     public function testAPaymentStripeRefusesToCancelIsTriedAgain(): void

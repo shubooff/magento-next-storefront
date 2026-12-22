@@ -6779,7 +6779,7 @@ enum OrderPaymentStatusEnum {
   """
   PAID
   """
-  Stripe could not be asked, or is still working on the payment. Ask again.
+  Neither paid nor open for payment as far as is known: Stripe did not answer or is still working on the payment, or Magento has the order on hold or in review, which can take days.
   """
   UNKNOWN
   """The order waits for its payment, which the shopper can finish."""

@@ -66,8 +66,10 @@ class OrderPayment
             }
         }
         foreach ($payments as $payment) {
-            if ($payment->isOpen() && $payment->clientSecret !== null) {
-                return $this->answer('UNPAID', $order, $payment->clientSecret);
+            if ($payment->isOpen()) {
+                return $payment->clientSecret === null
+                    ? $this->answer('UNKNOWN', $order)
+                    : $this->answer('UNPAID', $order, $payment->clientSecret);
             }
         }
         return $this->answer($payments === [] ? 'UNKNOWN' : 'CANCELED', $order);

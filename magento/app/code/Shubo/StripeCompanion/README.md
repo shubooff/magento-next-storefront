@@ -10,6 +10,7 @@ An order placed with a card that needs a bank check waits in `pending_payment`. 
 - It runs after the cancellation, in another process: nothing at Stripe can stop or slow a cancellation in Magento. Between the two there is up to about a minute in which a payment can still go through; the webhook then reopens the order.
 - A paid payment is left alone, and so is a held one (authorised, not captured), which is Stripe's module's to release.
 - When Stripe does not answer or refuses, the order is tried again after 1, 2, 4 … minutes, at most an hour apart, and a warning with the order's number is logged (never a payment ID, an account ID or Stripe's message).
+- An order Stripe's module keeps no payment for is tried five more times, then closed as `none` with an error in the log: the merchant looks at Stripe.
 - `shubo_stripe_cancellation` keeps one row per order: its `outcome` (`canceled`, `paid`, `held`, `none`; null while it is to be tried again), the failed attempts and the next one's time.
 
 ## `orderPaymentByCartId(cart_id)`
@@ -22,7 +23,7 @@ Where the card payment of the order placed from a cart stands. Who may ask is `o
 | `UNPAID` | The order is `pending_payment` and its payment is open; the only answer with a `client_secret` |
 | `PAID` | Magento has the order paid, or Stripe has the payment paid or held |
 | `CANCELED` | The order, or its payment, is canceled |
-| `UNKNOWN` | Stripe did not answer or is still working on the payment, or the order is in another state |
+| `UNKNOWN` | Stripe did not answer or is still working on the payment, or Magento has the order on hold or in review |
 
 Stripe is asked only about a `pending_payment` order. The client secret lets its holder finish that one payment: it is never logged, cached or put into a URL.
 
