@@ -1,6 +1,7 @@
 // THROWAWAY (#101, P6-14): carts, orders and cards through GraphQL and a browser on shop.test:3000.
 // Prints outcomes, never a key, a client secret or a header. Test mode only.
 import { execFileSync } from "node:child_process";
+import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
@@ -100,11 +101,49 @@ async function state(c, when) {
   const quote = db(`select is_active from quote where customer_email = '${c.email}'`).map((r) => r[0]);
   const all = await intents();
   const mine = all.filter((p) => !c.before.has(p.id));
-  say(`  ${when} (no webhook has reached Magento): orders ${JSON.stringify(orders.map(([a, b, d, e, f, g]) => ({ number: a, state: b, status: d, total: e, paid: f, invoices: g })))}, quote active ${quote.join(",")}`);
+  say(`  ${when}: orders ${JSON.stringify(orders.map(([a, b, d, e, f, g]) => ({ number: a, state: b, status: d, total: e, paid: f, invoices: g })))}, quote active ${quote.join(",")}`);
   say(`    Stripe: ${JSON.stringify(mine.map((p) => ({ intent: short(p.id), status: p.status, amount: p.amount, received: p.amount_received, metadata: Object.keys(p.metadata ?? {}), livemode: p.livemode })))} (${all.length} intents in the run)`);
   return { orders, mine };
 }
 
+// Stripe cannot reach this runner, so its events are read from Stripe's API and posted to the module's
+// own webhook URL, signed with the signing secret the module stored when it registered its endpoint.
+// The secret stays in this process. The events are those of the sandbox since the run began.
+let signingSecret;
+function readSigningSecret() {
+  if (signingSecret) return signingSecret;
+  const rows = db("select secret from stripe_webhooks where url like '%api.shop.test%' order by id desc limit 1");
+  let value = rows[0]?.[0] ?? "";
+  if (value && !value.startsWith("whsec_"))
+    value = execFileSync("cli/docker/compose", ["exec", "-T", "-e", "VALUE", "php", "php", "-r",
+      'require "app/bootstrap.php"; $om = \\Magento\\Framework\\App\\Bootstrap::create(BP, $_SERVER)->getObjectManager(); echo $om->get(\\Magento\\Framework\\Encryption\\EncryptorInterface::class)->decrypt(getenv("VALUE"));'],
+      { cwd: magentoDir, encoding: "utf8", env: { ...process.env, VALUE: value }, stdio: ["ignore", "pipe", "ignore"] }).trim();
+  if (!value.startsWith("whsec_")) throw new Error("the module stored no readable signing secret");
+  return (signingSecret = value);
+}
+async function post(event, secret) {
+  const body = JSON.stringify(event);
+  const t = Math.floor(Date.now() / 1000);
+  const v1 = createHmac("sha256", secret).update(`${t}.${body}`).digest("hex");
+  const r = await fetch("http://api.shop.test:8180/stripe/webhooks", {
+    method: "POST", redirect: "manual", body, signal: AbortSignal.timeout(60_000),
+    headers: { "content-type": "application/json", "X-Origin-Secret": originSecret, "Stripe-Signature": `t=${t},v1=${v1}` },
+  });
+  await r.arrayBuffer();
+  return r.status;
+}
+const delivered = new Set();
+async function deliver(label) {
+  const secret = readSigningSecret();
+  await new Promise((ok) => setTimeout(ok, 4000)); // Stripe writes its events a moment after the payment
+  const page = await api(`events?limit=100&created[gte]=${started}`);
+  if (page.has_more) throw new Error("more than 100 events in the run");
+  const fresh = page.data.filter((e) => !delivered.has(e.id) && /^(charge|payment_intent)\./.test(e.type)).reverse();
+  const answers = [];
+  for (const e of fresh) { delivered.add(e.id); answers.push(`${e.type} ${await post(e, secret)}`); }
+  say(`  webhooks ${label}: ${answers.join(", ") || "none"}`);
+  return fresh;
+}
 // One order and one paid intent for the cart, and no second intent that could still be charged.
 function paidOnce({ orders, mine }) {
   const paid = mine.filter((p) => p.status === "succeeded" || p.status === "requires_capture").length;
@@ -195,11 +234,19 @@ async function order(card, c, expect = "order") {
 
 try {
   await step("Configuration query", async () => {
-    config = (await must(`{ getStripeConfiguration { apiKey locale appInfo options { betas apiVersion } elementsOptions } }`)).getStripeConfiguration;
-    say(`  apiKey is a test key: ${/^pk_test_/.test(config.apiKey ?? "")}, locale ${config.locale}, apiVersion ${config.options?.apiVersion}, betas ${JSON.stringify(config.options?.betas)}, elementsOptions ${JSON.stringify(config.elementsOptions)?.slice(0, 600)}`);
+    config = (await must(`{ getStripeConfiguration { apiKey locale appInfo { name version } options { betas } elementsOptions } }`)).getStripeConfiguration;
+    say(`  apiKey is a test key: ${/^pk_test_/.test(config.apiKey ?? "")}, locale ${config.locale}, betas ${JSON.stringify(config.options?.betas)}, elementsOptions ${JSON.stringify(config.elementsOptions)?.slice(0, 600)}`);
     if (!/^pk_test_/.test(config.apiKey ?? "")) throw new Error("no test key from Magento");
     const a = await must(`{ storeConfig { is_checkout_agreements_enabled } checkoutAgreements { name mode } }`);
     say(`  agreements: ${JSON.stringify(a)}`);
+    // The module's own operations, by name, argument and type: which of them a headless checkout can use.
+    const t = await must(`{ m: __type(name: "Mutation") { ...F } q: __type(name: "Query") { ...F } }
+      fragment F on __Type { fields { name args { name type { ...T } } type { ...T } } }
+      fragment T on __Type { name kind ofType { name kind ofType { name } } }`);
+    const type = (x) => x?.name ?? x?.ofType?.name ?? x?.ofType?.ofType?.name;
+    for (const f of [...t.m.fields, ...t.q.fields])
+      if (/^(restoreQuote|updateCart|getRequiresAction|getCheckoutPaymentMethods|listStripePaymentMethods|deleteStripePaymentMethod)$/.test(f.name))
+        say(`  ${f.name}(${f.args.map((a) => `${a.name}: ${type(a.type)}`).join(", ")}): ${type(f.type)}`);
   });
   if (config) {
     let c;
@@ -212,6 +259,12 @@ try {
       say(`  bytes over the network by type and host: ${JSON.stringify(r.page.bytes)}`);
       await place(c, "refused", "placeOrder again on the same cart");
       paidOnce(await state(c, "after the second placeOrder"));
+      const events = await deliver("delivered");
+      paidOnce(await state(c, "after the webhooks"));
+      const paid = events.find((e) => e.type === "charge.succeeded");
+      if (!paid) throw new Error("Stripe has no charge.succeeded event for it");
+      say(`  the same event again: ${await post(paid, readSigningSecret())}; with a wrong signature: ${await post(paid, "whsec_wrong")}`);
+      paidOnce(await state(c, "after both"));
       await r.page.close();
     });
     await step("2 3-D Secure, passed", async () => {
@@ -220,6 +273,8 @@ try {
       await state(c, "before the challenge");
       await challenge(r.page, r.secret, "pass", "payment succeeded");
       paidOnce(await state(c, "after"));
+      await deliver("delivered");
+      paidOnce(await state(c, "after the webhooks"));
       await r.page.close();
     });
     await step("3 3-D Secure failed, then paid with another card on the same order", async () => {
@@ -227,12 +282,16 @@ try {
       const r = await order("4000002760003184", c);
       await challenge(r.page, r.secret, "fail", "error");
       await state(c, "after the failure");
+      await deliver("of the failure");
+      await state(c, "after those webhooks");
       await place(c, "refused", "placeOrder again on the same cart");
       const page = await openForm(c);
       const pm = await fill(page, "4242424242424242");
       await page.evaluate(([s, p]) => window.payAgain(s, p), [r.secret, pm]);
       await outcome(page, "payment succeeded");
       paidOnce(await state(c, "after the second try"));
+      await deliver("delivered");
+      paidOnce(await state(c, "after the webhooks"));
       await r.page.close(); await page.close();
     });
     await step("4 3-D Secure left open, page closed, then resumed", async () => {
@@ -244,6 +303,8 @@ try {
       const page = await openForm(c);
       await challenge(page, r.secret, "pass", "payment succeeded");
       paidOnce(await state(c, "after resuming"));
+      await deliver("delivered");
+      paidOnce(await state(c, "after the webhooks"));
       await page.close();
     });
     await step("5 Declined card, then an ordinary card on the same cart", async () => {
@@ -251,6 +312,8 @@ try {
       const r = await order("4000000000000002", c, null);
       if (r.secret) await challenge(r.page, r.secret).catch((e) => say(`  handleNextAction: ${e.message.split("\n")[0]}`));
       await state(c, "after the decline");
+      await deliver("of the decline");
+      await state(c, "after those webhooks");
       await r.page.close();
       const again = await order("4242424242424242", c, null);
       if (again.secret) await challenge(again.page, again.secret).catch(() => {});

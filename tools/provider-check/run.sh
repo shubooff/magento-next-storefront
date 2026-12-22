@@ -24,6 +24,7 @@ cli/docker/magento list --raw | grep -i '^stripe' || echo "no stripe commands"
 echo "::endgroup::"
 
 echo "::group::Before the module is configured"
+cli/docker/magento stripe:cron:cancel-abandoned-payments --help | grep -vE "^ *(-h|-q|-V|-n|-v|--ansi|--silent)" || true
 db() { cli/docker/db -N -e "$1"; }
 db "select path from core_config_data where path like '%stripe%'" | sed 's/^/config row: /'
 db "select job_code, status, count(*) from cron_schedule where job_code like '%stripe%' group by 1,2" | sed 's/^/cron: /'
@@ -68,7 +69,8 @@ echo "::group::What the module and Magento logged (cut short)"
 for f in var/log/*stripe* var/log/exception.log var/log/system.log; do
   [ -f "$f" ] || continue
   echo "$f: $(wc -l < "$f") lines"
-  grep -iE 'stripe' "$f" | grep -vE '^#[0-9]+ ' | tail -n 12 | cut -c1-260 || true
+  grep -iE 'stripe' "$f" | grep -vE '^#[0-9]+ ' | tail -n 12 |
+    sed -E 's/for account .*/for account [hidden]/; s/(acct|we|cus|evt|pm|pi|ch|req)_[A-Za-z0-9]+/\1_[hidden]/g' | cut -c1-260 || true
 done
 echo "::endgroup::"
 exit "$status"
