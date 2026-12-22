@@ -4,6 +4,8 @@ import type { Frame, Locator, Page } from "@playwright/test";
 import { en } from "@/messages/en";
 
 import { uniqueEmail } from "../support/account";
+import { readCartCookieOf } from "../support/cart";
+import { fixtures } from "../support/magento";
 import { hydrated } from "../support/hydration";
 import { choose, confirmed, paymentStep, placeButton, toPayment } from "../support/placement";
 
@@ -86,6 +88,53 @@ test.beforeEach(async ({ context }) => {
     });
   });
 });
+// Why Stripe.js refused a call, which the shop does not show: its words, with anything like an ID out.
+test.beforeEach(async ({ context }) => {
+  await context.addInitScript(() => {
+    let real: ((...args: unknown[]) => Record<string, unknown>) | undefined;
+    Object.defineProperty(window, "Stripe", {
+      configurable: true,
+      get: () => real,
+      set: (constructor) => {
+        real = Object.assign((...args: unknown[]) => {
+          const client = constructor(...args);
+          const call = client.confirmCardPayment.bind(client);
+          const tell = (words: unknown) =>
+            console.warn(
+              `STRIPE ${String(words)
+                .replace(/[a-z]+_[A-Za-z0-9_]{8,}/g, "[id]")
+                .slice(0, 300)}`,
+            );
+          return new Proxy(client, {
+            get: (target, name) =>
+              name === "confirmCardPayment"
+                ? (...input: unknown[]) =>
+                    call(...input).then(
+                      (answer: { error?: { type?: string; message?: string } }) => {
+                        tell(
+                          answer.error
+                            ? `${answer.error.type}: ${answer.error.message}`
+                            : "confirmed",
+                        );
+                        return answer;
+                      },
+                      (error: Error) => {
+                        tell(`threw ${error.message}`);
+                        throw error;
+                      },
+                    )
+                : typeof target[name] === "function"
+                  ? target[name].bind(target)
+                  : target[name],
+          });
+        }, constructor);
+      },
+    });
+  });
+  context.on("console", (message) => {
+    if (message.text().startsWith("STRIPE ")) console.log(`  ${message.text()}`);
+  });
+});
 test.afterEach(() => {
   const refused = [...new Set(violations)];
   console.log(`  our policy would refuse: ${refused.length ? refused.join(" | ") : "nothing"}`);
@@ -160,4 +209,25 @@ test("a check left open is finished after a reload", async ({ page }) => {
   await bank(page, "authorize", onConfirmation(page));
   expect(await confirmed(page, 60_000)).toBe(number);
   say("reloaded, then passed", number);
+});
+
+test("a lost answer, the home page, back to the checkout: the same order, paid once", async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(240_000);
+  await ready(page, "real-lost", "4000002760003184");
+  const { cartId } = (await readCartCookieOf(context))!;
+  // The placement gives up after 40 s; Magento has the order and answers after 50.
+  await fixtures.slowPlacement(cartId, 50);
+  await placeButton(page).click();
+  await expect(note(page)).toHaveAttribute("data-state", "unknown", { timeout: 60_000 });
+  await page.goto("/");
+  await page.waitForTimeout(15_000);
+  await page.goto("/");
+  await page.waitForTimeout(3_000);
+  await page.goto("/checkout");
+  await page.waitForURL(/\/checkout\?payment=/, { timeout: 60_000 });
+  await bank(page, "authorize", onConfirmation(page));
+  say("lost, then found and paid", await confirmed(page, 60_000));
 });

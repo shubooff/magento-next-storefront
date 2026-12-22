@@ -6,7 +6,7 @@ const numbers = [...readFileSync(log, "utf8").matchAll(/REAL ([^:\n]+): order (\
 const r = await fetch(`https://api.stripe.com/v1/payment_intents?limit=100&created[gte]=${Number(since)}`, { headers: { Authorization: `Bearer ${process.env.CHECK_SK}` } });
 if (!r.ok) throw new Error(`Stripe API: ${r.status}`);
 const intents = (await r.json()).data;
-let wrong = numbers.length === 5 ? 0 : 1;
+let wrong = numbers.length === 6 ? 0 : 1;
 for (const [name, number] of numbers) {
   const mine = intents.filter((p) => String(p.metadata?.["Order #"] ?? "") === number);
   const paid = mine.filter((p) => p.status === "succeeded");
