@@ -18,6 +18,7 @@ import {
   MagentoUnauthenticated,
 } from "@/lib/magento/magento";
 
+import { isNoSuchEntity } from "./errors";
 import type { CancellationLink, OrderConfirmation, OrderPaymentStatus } from "./types";
 
 // Guest orders and the order confirmation's reads (spec 06 section 7; spec 05 section 3, P6-9).
@@ -134,15 +135,6 @@ const CONFIRM_GUEST_CANCEL_DOCUMENT = graphql(`
  */
 function isNotFound(error: unknown): boolean {
   return error instanceof MagentoUnauthenticated || isAccountOrder(error) || isNoSuchEntity(error);
-}
-
-/** Whether Magento answered that there is no such thing, or none it shows this caller any more. */
-export function isNoSuchEntity(error: unknown): boolean {
-  return (
-    error instanceof MagentoGraphQLError &&
-    error.categories.length > 0 &&
-    error.categories.every((category) => category === "graphql-no-such-entity")
-  );
 }
 
 /**
