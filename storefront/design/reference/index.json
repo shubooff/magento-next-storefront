@@ -1604,6 +1604,24 @@
     "payment.png": "41257bde6cf10088134a45f0288da707e335ce29a9abe7243e4c8ec8d39c5367"
    }
   },
+  "Confirmation-payment-states.dc.html": {
+   "page": "checkout",
+   "source": "71c1b651ecc3aba7974c328d9af77d5e958853ff8354ff92cc6da682a797fe56",
+   "files": {
+    "board.png": "a1247a5d497738c2395990cab3d5e875c99abcaa82a5d147450867b0c5c43f9c",
+    "canceled.png": "f39acb30f2db2dda832e8676386c6c3a90a2db52d45f63099a9f9860766f3a86",
+    "confirming.png": "0b3435bf5046ed70e22919e59a70d43a6f5a4bd90756bfd439ea3acd5b2187c4",
+    "dark/board.png": "2cc348755036e3fea9b0f5337c2bec88f42f3c18151d0c36185118ea425cbfa9",
+    "dark/canceled.png": "9497134f2691d72b26f9b34a6c23a423b9118d4d3bebd4804317aa29f06c0da8",
+    "dark/confirming.png": "d146f110542c2c25922615e8709d69140c696e6c957da3f908230f07b6d1e485",
+    "dark/heading.png": "00f2a6254db0312398f10dac47624938845a9f1b549760c9fb016fa37452c8ac",
+    "dark/layout.json": "1060426de3a1dffa4bc600b2de99ed9528f62ae39122fafc75f64288b8aa3541",
+    "dark/unfinished.png": "f70234f208285ef8b9d149e35c6574ed8282f0e420bee5e0ab36799ab3fadeea",
+    "heading.png": "a5c1879d9836a9935614f06895806b68c283f878a31ec1a971ea4dcf4ffd5be4",
+    "layout.json": "e59bcd92022c15122506c40fd707bd11294063d6a736e734bec356770c2d3620",
+    "unfinished.png": "a7c02a220f755f9fed626580dcb401dcfd0a8fa94d44806092ab93e6e17fc911"
+   }
+  },
   "Confirmation.dc.html": {
    "page": "checkout",
    "source": "563b5cedfe511b7edd01bd9f45f52137368226ba0dbcbb1878238a43fc723916",
