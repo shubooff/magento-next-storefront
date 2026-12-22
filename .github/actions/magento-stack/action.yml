@@ -1,6 +1,7 @@
 # Local Magento on a GitHub-hosted runner (D-156, #454): the Docker stack of magento/compose.yaml,
-# installed by magento/cli/setup exactly as on the owner's Mac, for the workflows magento-batch.yml
-# and magento-record.yml. Only those two use it: they run on workflow_dispatch from main, in the
+# installed by magento/cli/setup exactly as on the owner's Mac, for the workflows magento-batch.yml,
+# magento-record.yml, magento-pr-check.yml and magento-provider-check.yml. Only those four use it:
+# they run on workflow_dispatch from main, in the
 # environments "magento-batch" and "magento-record", which hold the secrets and admit main alone
 # (docs/WORKFLOW.md section 4; the owner's set-up is in magento/README.md, "Magento on GitHub
 # Actions").

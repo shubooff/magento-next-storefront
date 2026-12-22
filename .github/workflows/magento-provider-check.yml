@@ -54,7 +54,8 @@ jobs:
     environment: magento-record
     # ARM, like the other Magento workflows: the snapshot is made there.
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 120
+    # As the other two: cli/setup takes most of an hour without a snapshot (D-156).
+    timeout-minutes: 180
     permissions:
       contents: read
       pull-requests: read
@@ -102,7 +103,7 @@ jobs:
           answer STRIPE_TEST_SECRET_KEY "$SECRET" sk_test_
           echo "ok=$ok" >> "$GITHUB_OUTPUT"
           if [ "$wrong" = yes ]; then
-            echo "::error title=Stripe test keys::A value that is not a test key is refused. Nothing was run."
+            echo "::error title=Stripe test keys::A value that is not a standard test key (pk_test_, sk_test_) is refused, a restricted one (rk_test_) too. Nothing was run."
             exit 1
           fi
           if [ "$ok" = no ] && [ -n "$BRANCH" ]; then
@@ -133,8 +134,9 @@ jobs:
           snapshot-key: ${{ secrets.STACK_SNAPSHOT_KEY }}
           public-key: ${{ vars.STACK_SNAPSHOT_PUBLIC_KEY }}
 
-      # The versions first: a repo.magento.com account that did not buy the module sees none. The
-      # changed composer.json, composer.lock and config.php end with the runner.
+      # The versions first. Composer asks Packagist too, so the last line says which host the package
+      # came from: only repo.magento.com shows that these keys' account has the module. The changed
+      # composer.json, composer.lock and config.php end with the runner.
       - name: Composer takes the module
         working-directory: magento
         env:
@@ -142,9 +144,13 @@ jobs:
         run: |
           cli/docker/compose stop cron
           cli/docker/composer show --all --no-interaction stripe/stripe-payments ||
-            { echo "::error title=Not available::repo.magento.com offers stripe/stripe-payments to these Composer keys in no version."; exit 1; }
+            { echo "::error title=Not available::No repository Composer asks (repo.magento.com with these keys, Packagist) offers stripe/stripe-payments."; exit 1; }
           cli/docker/composer require --no-interaction --no-progress stripe/stripe-payments
           cli/docker/composer show --no-interaction stripe/stripe-payments | grep -E '^(versions|license) ' | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 -I -c '
+          import json, urllib.parse
+          p = [p for p in json.load(open("composer.lock"))["packages"] if p["name"] == "stripe/stripe-payments"][0]
+          print("installed", p["version"], "from", urllib.parse.urlsplit(p["dist"]["url"]).hostname)' | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Magento upgrades and compiles with the module
         working-directory: magento
@@ -154,6 +160,16 @@ jobs:
           cli/docker/magento cache:flush >/dev/null
           cli/docker/compose start cron
           cli/docker/magento module:status --enabled | grep -i stripe | tee -a "$GITHUB_STEP_SUMMARY"
+          # Varnish answers 503 until its probe has seen web healthy again (the stack action's last step).
+          secret="$(grep '^ORIGIN_SECRET=' .env | cut -d= -f2-)"
+          api="http://$(grep '^API_HOST=' .env | cut -d= -f2-):$(grep '^API_PORT=' .env | cut -d= -f2-)/graphql"
+          SECONDS=0
+          until [ "$(curl -s --connect-timeout 5 --max-time 30 -o /dev/null -w '%{http_code}' -H "X-Origin-Secret: $secret" -H 'content-type: application/json' \
+            --data '{"query":"{ storeConfig { store_code } }"}' "$api" || true)" = 200 ]; do
+            [ "$SECONDS" -lt 300 ] || { echo "::error::Magento with the module did not answer GraphQL within 5 minutes."; exit 1; }
+            sleep 2
+          done
+          echo "Magento answers GraphQL with the module." | tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: ./.ci/.github/actions/setup-storefront
         if: ${{ inputs.branch != '' }}
