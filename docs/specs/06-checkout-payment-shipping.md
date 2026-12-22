@@ -68,7 +68,7 @@ A shipping adapter adds carrier-specific behaviour on top of what Magento return
 
 | Part | What it is |
 |---|---|
-| `manifest.ts` | Plain data with no imports, exported as `manifest`: `id`, the Magento carrier codes it handles (`carrierCodes`), the image hosts it adds to the Content Security Policy (`imageHosts`, for example carrier logos), and the webhook path prefixes it declares (`webhookPrefixes`, section 6). |
+| `manifest.ts` | Plain data with no imports, exported as `manifest`: `id`, the Magento carrier codes it handles (`carrierCodes`), the image hosts it adds to the Content Security Policy (`imageHosts`, for example carrier logos), and the webhook paths it declares (`webhookPaths`, section 6). |
 | Extra method fields | An optional GraphQL fragment on `AvailableShippingMethod` for fields its companion module adds (for example a logo URL). |
 | Method label | An optional server component that renders one method (logo, delivery estimate). Default: Magento's carrier and method titles. |
 | Rate timeout | An optional timeout for `setShippingAddressesOnCart` when the carrier prices slowly (for example by geocoding the address). The delivery step shows a pending state while it runs; the checkout routes allow 60 s (spec 09, section 6). |
