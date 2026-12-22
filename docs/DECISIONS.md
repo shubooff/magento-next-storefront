@@ -3187,3 +3187,17 @@ Rejected:
 - **Keys saved in Magento's admin:** the webhook would not be moved with them.
 - **An endpoint made by us at Stripe:** the module would not know its secret, and refuse its events.
 - **An optional install per shop:** later, with a second shop.
+
+## D-223 · 2026-12-22 · Accepted · Claude (#69, the card half; the number the coordinator assigned)
+
+**What the storefront needs beside Stripe's Magento module is `Shubo_StripeCompanion`: a cron job that cancels at Stripe the open payments of orders Magento has canceled, and a query, `orderPaymentByCartId`.** Builds the companion of D-221 (spec 06 section 5.4).
+
+- **The cancellation is found, not hooked.** A job of its own cron group reads the canceled `stripe_payments` orders from Magento's tables each minute, cancels their open payments and keeps one row per order. An order of any age stays in the list until Stripe has said that its payment is closed. No observer or plugin runs inside a cancellation, so Stripe can neither stop nor slow one, and a cancellation by any way (core's cron, the admin, GraphQL) is seen. A failure is tried again after 1, 2, 4 … minutes, at most an hour apart.
+- **The cost:** for up to about a minute after the cancellation the shopper can still pay; the webhook then reopens the order, as when both happen in the same second.
+- **Paid and held payments are left alone:** a paid one needs a refund, which is the merchant's, and a held one is Stripe's module's to release.
+- **The query** answers who `orderByCartId` answers, through the same lookup. An order Magento has paid is `PAID`. For one that is `pending_payment` or `canceled` Stripe is asked too: money taken or in work is `RECEIVED` until the webhook has come, also when the shopper paid in the moment of the cancellation, so nobody is asked to pay again or told that nothing was taken. The client secret goes out only with `UNPAID`; no answer is `UNKNOWN`.
+- **Stripe is reached only through its module's own client,** its class named by a string, so the companion compiles and does nothing without the module. The logs name an order's number and an error's class, never Stripe's message, which names payment and account IDs.
+
+Rejected:
+- **An observer on the order's save that calls Stripe:** Stripe's answer time would be part of every cancellation, and of core's cron run over all expired orders.
+- **An observer that only writes the row:** it would add a write that can fail to Magento's own transaction, for a row the job can work out.
