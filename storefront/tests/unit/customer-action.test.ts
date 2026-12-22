@@ -852,6 +852,32 @@ describe("the account pages' actions", () => {
       );
     });
 
+    it("never cancel a card order, whatever the browser sends (D-223)", async () => {
+      await signedIn();
+      answers.AccountOrderCancellation = () => ({
+        data: {
+          storeConfig: { order_cancellation_reasons: [{ description: "Other" }] },
+          customer: {
+            orders: {
+              items: [
+                {
+                  id: "MzE=",
+                  number: "000000031",
+                  payment_methods: [{ type: "stripe_payments" }],
+                },
+              ],
+            },
+          },
+        },
+      });
+      await expect(cancelOrder({ number: "000000031", reason: "Other" })).resolves.toEqual({
+        ok: false,
+        reason: "invalid",
+        fields: ["number"],
+      });
+      expect(calls.map((call) => call.operation)).toEqual(["AccountOrderCancellation"]);
+    });
+
     it("show Magento's refusal in its own words", async () => {
       await signedIn();
       canceled = {

@@ -7,7 +7,7 @@ import type {
 } from "@/lib/graphql/graphql";
 
 import { toOrderDetail } from "@/lib/customer/account";
-import { cancellationOutcome } from "@/lib/customer/cancellation";
+import { cancellationOutcome, offersCancellation } from "@/lib/customer/cancellation";
 import { fetchCancellationReasons } from "@/lib/customer/operations";
 import type { CustomerAccess } from "@/lib/customer/operations";
 import type { OrderAddress } from "@/lib/customer/types";
@@ -18,7 +18,8 @@ import {
   MagentoUnauthenticated,
 } from "@/lib/magento/magento";
 
-import type { CancellationLink, OrderConfirmation } from "./types";
+import { isNoSuchEntity } from "./errors";
+import type { CancellationLink, OrderConfirmation, OrderPaymentStatus } from "./types";
 
 // Guest orders and the order confirmation's reads (spec 06 section 7; spec 05 section 3, P6-9).
 // Every call is a POST outside any cache (spec 00 rule 1). A guest's order is read only through
@@ -78,6 +79,15 @@ const CUSTOMER_ORDER_CONFIRMATION_DOCUMENT = graphql(`
   }
 `);
 
+const ORDER_PAYMENT_STATUS_DOCUMENT = graphql(`
+  query OrderPaymentStatus($cartId: String!) {
+    orderPaymentByCartId(cart_id: $cartId) {
+      status
+      order_number
+    }
+  }
+`);
+
 const REQUEST_GUEST_CANCEL_DOCUMENT = graphql(`
   mutation RequestGuestOrderCancel($input: GuestOrderCancelInput!) {
     requestGuestOrderCancel(input: $input) {
@@ -124,13 +134,7 @@ const CONFIRM_GUEST_CANCEL_DOCUMENT = graphql(`
  * order's token is read; the lookup tells the second apart (`isAccountOrder`).
  */
 function isNotFound(error: unknown): boolean {
-  return (
-    error instanceof MagentoUnauthenticated ||
-    isAccountOrder(error) ||
-    (error instanceof MagentoGraphQLError &&
-      error.categories.length > 0 &&
-      error.categories.every((category) => category === "graphql-no-such-entity"))
-  );
+  return error instanceof MagentoUnauthenticated || isAccountOrder(error) || isNoSuchEntity(error);
 }
 
 /**
@@ -206,11 +210,39 @@ export async function fetchGuestOrderByToken(
     throw error;
   }
   if (!order) return null;
-  const cancellable = options.reasons && order.available_actions.includes("CANCEL");
+  const cancellable = options.reasons && offersCancellation(order);
   return toOrderConfirmation(
     order,
     cancellable ? await fetchCancellationReasons(access, undefined) : [],
   );
+}
+
+/**
+ * Where the payment of the card order placed from a cart stands (`Shubo_StripeCompanion`), without
+ * its client secret, which only the page that finishes a payment asks for. `UNKNOWN` when Magento
+ * answers for another order than `number`. `NO_PAYMENT` once Magento no longer answers by the cart
+ * (a guest's order is a day old by then): nothing can be said of the payment, and nobody is asked to
+ * pay. Throws when Magento cannot be asked.
+ */
+export async function fetchOrderPaymentStatus(
+  access: CustomerAccess,
+  token: string | undefined,
+  cartId: string,
+  number: string,
+): Promise<OrderPaymentStatus> {
+  let payment;
+  try {
+    const { data } = await magento(
+      ORDER_PAYMENT_STATUS_DOCUMENT,
+      { cartId },
+      { store: access.store, method: "POST", token },
+    );
+    payment = data.orderPaymentByCartId;
+  } catch (error) {
+    if (isNoSuchEntity(error)) return "NO_PAYMENT";
+    throw error;
+  }
+  return payment.order_number === number ? payment.status : "UNKNOWN";
 }
 
 /** What the lookup found: a guest's order's token, an order of an account, or none. */
@@ -326,7 +358,7 @@ export async function fetchCancellationOrder(
   }
   if (!order || order.id !== link.order_id) return null;
   const detail = toOrderDetail(order, []);
-  const open = order.available_actions.includes("CANCEL");
+  const open = offersCancellation(order);
   return {
     number: order.number,
     open,
