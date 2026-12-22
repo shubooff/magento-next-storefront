@@ -146,6 +146,21 @@ describe("a card order's confirmation", () => {
     expect(await shown({ reported: true })).toBe("confirming");
   });
 
+  it("says nothing of the payment once Magento no longer answers by the cart", async () => {
+    payment = () =>
+      Response.json({
+        errors: [
+          {
+            message: "Could not find a cart",
+            extensions: { category: "graphql-no-such-entity" },
+          },
+        ],
+        data: null,
+      });
+    expect(await shown()).toBe("settled");
+    expect(await shown({ reported: true })).toBe("settled");
+  });
+
   it("does not take the state of another order for this one's", async () => {
     payment = answered("PAID", "000000099");
     expect(await shown()).toBe("unfinished");

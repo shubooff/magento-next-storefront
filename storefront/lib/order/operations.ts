@@ -133,12 +133,15 @@ const CONFIRM_GUEST_CANCEL_DOCUMENT = graphql(`
  * order's token is read; the lookup tells the second apart (`isAccountOrder`).
  */
 function isNotFound(error: unknown): boolean {
+  return error instanceof MagentoUnauthenticated || isAccountOrder(error) || isNoSuchEntity(error);
+}
+
+/** Whether Magento answered that there is no such thing, or none it shows this caller any more. */
+export function isNoSuchEntity(error: unknown): boolean {
   return (
-    error instanceof MagentoUnauthenticated ||
-    isAccountOrder(error) ||
-    (error instanceof MagentoGraphQLError &&
-      error.categories.length > 0 &&
-      error.categories.every((category) => category === "graphql-no-such-entity"))
+    error instanceof MagentoGraphQLError &&
+    error.categories.length > 0 &&
+    error.categories.every((category) => category === "graphql-no-such-entity")
   );
 }
 
@@ -225,7 +228,9 @@ export async function fetchGuestOrderByToken(
 /**
  * Where the payment of the card order placed from a cart stands (`Shubo_StripeCompanion`), without
  * its client secret, which only the page that finishes a payment asks for. `UNKNOWN` when Magento
- * answers for another order than `number`. Throws when Magento cannot be asked.
+ * answers for another order than `number`. `NO_PAYMENT` once Magento no longer answers by the cart
+ * (a guest's order is a day old by then): nothing can be said of the payment, and nobody is asked to
+ * pay. Throws when Magento cannot be asked.
  */
 export async function fetchOrderPaymentStatus(
   access: CustomerAccess,
@@ -233,12 +238,18 @@ export async function fetchOrderPaymentStatus(
   cartId: string,
   number: string,
 ): Promise<OrderPaymentStatus> {
-  const { data } = await magento(
-    ORDER_PAYMENT_STATUS_DOCUMENT,
-    { cartId },
-    { store: access.store, method: "POST", token },
-  );
-  const payment = data.orderPaymentByCartId;
+  let payment;
+  try {
+    const { data } = await magento(
+      ORDER_PAYMENT_STATUS_DOCUMENT,
+      { cartId },
+      { store: access.store, method: "POST", token },
+    );
+    payment = data.orderPaymentByCartId;
+  } catch (error) {
+    if (isNoSuchEntity(error)) return "NO_PAYMENT";
+    throw error;
+  }
   return payment.order_number === number ? payment.status : "UNKNOWN";
 }
 
