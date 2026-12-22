@@ -1,5 +1,10 @@
 import { NextRequest } from "next/server";
-import { getRedirectUrl, getRewrittenUrl, isRewrite } from "next/experimental/testing/server";
+import {
+  getRedirectUrl,
+  getRewrittenUrl,
+  isRewrite,
+  unstable_doesMiddlewareMatch,
+} from "next/experimental/testing/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ResolvedRoute } from "@/lib/catalog/request";
@@ -21,7 +26,7 @@ vi.mock("@/lib/catalog/request", async (importActual) => {
   };
 });
 
-import { proxy } from "@/proxy";
+import { config, proxy } from "@/proxy";
 
 const ORIGIN = "http://shop.test:3000";
 
@@ -384,5 +389,24 @@ describe("Magento's URL space", () => {
   it("looks the decoded path up", async () => {
     await run("/caf%C3%A9");
     expect(routes.paths).toEqual(["café"]);
+  });
+});
+
+describe("the matcher and Stripe's webhook", () => {
+  const runs = (url: string) => unstable_doesMiddlewareMatch({ config, nextConfig: {}, url });
+
+  it.each(["/stripe/webhooks", "/stripe/webhooks/"])("leaves %s alone", (path) => {
+    expect(runs(path)).toBe(false);
+  });
+
+  it.each([
+    "/stripe/webhooks/index",
+    "/stripe/webhooks/%2e%2e/%2e%2e/graphql",
+    "/stripe/webhooks/%252e%252e/graphql",
+    "/stripe/webhooks//graphql",
+    "/stripe/webhooksx",
+    "/stripe/",
+  ])("runs the proxy for %s, like any path of the shop", (path) => {
+    expect(runs(path)).toBe(true);
   });
 });

@@ -1,12 +1,22 @@
 import { routes } from "@vercel/config/v1";
 
-// Forwards /courier/webhook/ and an undeclared /stale/, but not /psp/callback/, and sends
-// /courier/webhook/ elsewhere once more.
+// Forwards /courier/webhook/ and an undeclared /stale/, but not /psp/callback/. The other routes take
+// more than one exact path, go elsewhere, or answer every method, and a rewrite is never taken.
 export const config = {
-  rewrites: [
-    routes.rewrite("/courier/webhook/:path*", "https://magento.example/courier/webhook/:path*"),
-    routes.rewrite("/courier/webhook/:path*", `${"https://evil.example"}/$1`),
-    { source: "/courier/webhook/(.*)", destination: "https://m.example/courier/webhook/:path*" },
-    { source: "/stale/(.*)", destination: "https://magento.example/stale/$1" },
+  routes: [
+    {
+      src: "^/courier/webhook/?$",
+      methods: ["POST"],
+      dest: "https://magento.example/courier/webhook/",
+    },
+    {
+      src: "^/courier/webhook/(.*)$",
+      methods: ["POST"],
+      dest: "https://magento.example/courier/webhook/$1",
+    },
+    { src: "^/courier/webhook/?$", methods: ["POST"], dest: "https://magento.example/graphql" },
+    { src: "^/courier/webhook/?$", dest: "https://magento.example/courier/webhook/" },
+    { src: "^/stale/?$", methods: ["POST"], dest: "https://magento.example/stale/" },
   ],
+  rewrites: [routes.rewrite("/courier/webhook/:path*", "https://magento.example/$1")],
 };

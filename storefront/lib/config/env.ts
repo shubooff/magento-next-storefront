@@ -6,6 +6,7 @@ export type Deployment = "local" | "ci" | "preview" | "staging" | "production";
 type Kind =
   | "url"
   | "origin"
+  | "exactOrigin"
   | "originSecret"
   | "secret"
   | "redisUrl"
@@ -28,7 +29,7 @@ const ON_VERCEL: readonly Deployment[] = ["preview", "staging", "production"];
 
 const VARIABLES = {
   MAGENTO_GRAPHQL_URL: { kind: "url", requiredIn: EVERYWHERE, atBuild: true },
-  MAGENTO_ORIGIN: { kind: "origin", requiredIn: EXCEPT_CI, atBuild: true },
+  MAGENTO_ORIGIN: { kind: "exactOrigin", requiredIn: EXCEPT_CI, atBuild: true },
   MAGENTO_MEDIA_ORIGIN: { kind: "origin", requiredIn: EVERYWHERE, atBuild: true },
   ORIGIN_SECRET: { kind: "originSecret", requiredIn: EXCEPT_CI, atBuild: true },
   STORE_CURRENCY: { kind: "currency", requiredIn: EVERYWHERE, atBuild: true },
@@ -97,7 +98,8 @@ function parse(kind: Kind, value: string, deployment: Deployment): string | { pr
   if (value !== value.trim()) return { problem: "has leading or trailing whitespace" };
   switch (kind) {
     case "url":
-    case "origin": {
+    case "origin":
+    case "exactOrigin": {
       let url: URL;
       try {
         url = new URL(value);
@@ -116,6 +118,10 @@ function parse(kind: Kind, value: string, deployment: Deployment): string | { pr
       }
       if (kind === "url") return url.href;
       if (url.pathname !== "/") return { problem: "must be an origin, without a path" };
+      // vercel.ts's route takes the variable as it is written: a last slash would be a second one.
+      if (kind === "exactOrigin" && value !== url.origin) {
+        return { problem: "must be written as an origin: lower case, no slash at the end" };
+      }
       return url.origin;
     }
     case "originSecret":

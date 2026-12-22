@@ -6,9 +6,9 @@ export function proxy() {
 
 export const config = {
   matcher: [
-    "/((?!_next/static/|api/|psp/notify/|psp-return/|carrier/hook/).*)",
+    "/((?!_next/static/|api/|psp/notify/?$|psp-return/?$|carrier/hook/?$).*)",
     "/checkout/:path*",
-    // An exact path beside a prefix that shares its letters, a group below the root, and an object.
+    // An exact path beside a callback path that shares its letters, a group below the root, and an object.
     "/psp",
     "/shop/((?!psp/notify/).*)",
     { source: "/account/:path*", missing: [{ type: "header", key: "next-action" }] },

@@ -17,8 +17,8 @@ export type CheckoutCspHosts = { readonly [D in CheckoutCspDirective]?: readonly
 
 /**
  * `manifest.ts`: plain data with no imports, read at build time by the Content Security Policy and
- * by `check:rules` (rule 28), which compares `callbackPrefixes` with the proxy matcher, the platform
- * rewrites and the firewall bypass list (spec 06, section 6).
+ * by `check:rules` (rule 28), which compares `callbackPaths` with the proxy matcher, the platform
+ * routes and the firewall bypass list (spec 06, section 6).
  */
 export type PaymentAdapterManifest = {
   readonly id: string;
@@ -26,8 +26,8 @@ export type PaymentAdapterManifest = {
   readonly methodCodes: readonly string[];
   readonly kind: PaymentKind;
   readonly cspHosts: CheckoutCspHosts;
-  /** Path prefixes of the provider's callbacks, each `/segment/…/`, forwarded to Magento. */
-  readonly callbackPrefixes: readonly string[];
+  /** The exact paths of the provider's callbacks, each `/segment/…/`, forwarded to Magento. */
+  readonly callbackPaths: readonly string[];
 };
 
 /** The cart a checkout call acts on: a guest cart by its masked ID, a customer's with the token. */

@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { callbackPrefixes, checkoutCspHosts } from "@/lib/checkout/adapters";
+import { callbackPaths, checkoutCspHosts } from "@/lib/checkout/adapters";
 import { PAYMENT_MANIFESTS, SHIPPING_MANIFESTS } from "@/lib/checkout/manifests";
 import { OFFLINE_RESULT } from "@/lib/checkout/payment/offline/adapter";
 import { STRIPE_RESULT } from "@/lib/checkout/payment/stripe/adapter";
@@ -61,8 +61,8 @@ describe("the registries", () => {
     }
   });
 
-  it("declare Stripe's webhook alone as a callback prefix, and Stripe.js's hosts", () => {
-    expect(callbackPrefixes()).toEqual(["/stripe/webhooks/"]);
+  it("declare Stripe's webhook alone as a callback path, and Stripe.js's hosts", () => {
+    expect(callbackPaths()).toEqual(["/stripe/webhooks/"]);
     expect(checkoutCspHosts("script-src")).toEqual(["https://js.stripe.com"]);
     expect(checkoutCspHosts("frame-src")).toEqual([
       "https://hooks.stripe.com",
@@ -80,7 +80,7 @@ describe("the lookups with a second adapter registered", () => {
     manifest: { ...offline.manifest, id: "psp", methodCodes: ["psp_card", "psp_wallet"] },
   };
   const courier: ShippingAdapter = {
-    manifest: { id: "courier", carrierCodes: ["courier"], imageHosts: [], webhookPrefixes: [] },
+    manifest: { id: "courier", carrierCodes: ["courier"], imageHosts: [], webhookPaths: [] },
   };
 
   it("find each payment method's own adapter", () => {
@@ -119,7 +119,7 @@ describe("the unions over the manifests", () => {
         "frame-src": ["https://b.example", "https://a.example"],
         "img-src": ["https://i"],
       },
-      callbackPrefixes: ["/psp/notify/", "/psp/return/"],
+      callbackPaths: ["/psp/notify/", "/psp/return/"],
     },
   ];
   const shipping: ShippingAdapterManifest[] = [
@@ -127,12 +127,12 @@ describe("the unions over the manifests", () => {
       id: "c",
       carrierCodes: ["c"],
       imageHosts: ["https://i", "https://logo"],
-      webhookPrefixes: ["/c/hook/"],
+      webhookPaths: ["/c/hook/"],
     },
   ];
 
-  it("join the payment and shipping prefixes, sorted and once each", () => {
-    expect(callbackPrefixes({ payment, shipping })).toEqual([
+  it("join the payment and shipping paths, sorted and once each", () => {
+    expect(callbackPaths({ payment, shipping })).toEqual([
       "/c/hook/",
       "/psp/notify/",
       "/psp/return/",
@@ -212,7 +212,7 @@ describe("the Stripe adapter's result", () => {
 
 describe("the rate calls' timeout (spec 06 section 4.1, P6-6)", () => {
   const adapter = (rateTimeoutMs?: number): ShippingAdapter => ({
-    manifest: { id: "x", carrierCodes: ["x"], imageHosts: [], webhookPrefixes: [] },
+    manifest: { id: "x", carrierCodes: ["x"], imageHosts: [], webhookPaths: [] },
     ...(rateTimeoutMs !== undefined && { rateTimeoutMs }),
   });
 
