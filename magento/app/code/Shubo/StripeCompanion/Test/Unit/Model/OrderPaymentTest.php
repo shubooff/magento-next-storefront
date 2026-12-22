@@ -91,7 +91,6 @@ class OrderPaymentTest extends TestCase
             'processing' => ['processing', 'PAID'],
             'complete' => ['complete', 'PAID'],
             'closed' => ['closed', 'PAID'],
-            'another state' => ['holded', 'UNKNOWN'],
         ];
     }
 
@@ -160,6 +159,28 @@ class OrderPaymentTest extends TestCase
             self::answer($status, null),
             $this->read($this->order('canceled'), $statuses, $available, $available)
         );
+    }
+
+    /**
+     * @return array<string, array{string, list<string>, string}>
+     */
+    public static function heldOrders(): array
+    {
+        return [
+            'on hold, paid' => ['holded', ['succeeded'], 'RECEIVED'],
+            'in review, the money held' => ['payment_review', ['requires_capture'], 'RECEIVED'],
+            'on hold, not paid' => ['holded', ['requires_action'], 'UNKNOWN'],
+            'on hold, its payment canceled' => ['holded', ['canceled'], 'UNKNOWN'],
+        ];
+    }
+
+    /**
+     * @param list<string> $statuses
+     */
+    #[DataProvider('heldOrders')]
+    public function testAnOrderOnHoldOrInReviewNeverGivesTheSecret(string $state, array $statuses, string $status): void
+    {
+        $this->assertSame(self::answer($status, null), $this->read($this->order($state), $statuses));
     }
 
     public function testAnOpenPaymentWithoutItsSecretIsNotCalledCanceled(): void

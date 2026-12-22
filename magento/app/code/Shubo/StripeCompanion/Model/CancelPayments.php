@@ -34,14 +34,16 @@ class CancelPayments
         if (!$this->payments->available()) {
             return;
         }
-        $now ??= time();
+        $began = time();
+        $now ??= $began;
         foreach ($this->store->due($now, self::BATCH) as $order) {
             try {
                 if ($this->store->isStillCanceled($order->id)) {
                     $this->store->close($order->id, $this->settle($order));
                 }
             } catch (\Throwable $error) {
-                $this->tryAgain($order, $error, $now);
+                // From this failure on, not from the run's start: a run whose calls time out takes minutes.
+                $this->tryAgain($order, $error, $now + time() - $began);
             }
         }
     }

@@ -1,0 +1,15 @@
+{
+  "operationName": "StripeSettings",
+  "store": "default",
+  "currency": "USD",
+  "variables": {},
+  "documentHash": "1153f3b7041e5069",
+  "response": {
+    "data": {
+      "getStripeConfiguration": {
+        "apiKey": "pk_test_fixtureOriginStandIn",
+        "locale": "en"
+      }
+    }
+  }
+}

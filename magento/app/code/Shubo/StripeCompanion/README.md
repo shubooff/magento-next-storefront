@@ -26,9 +26,9 @@ Beside the status it answers the order's number, its total and the billing addre
 | `RECEIVED` | The order is `pending_payment` or `canceled`, and Stripe has the payment paid, held or in work: the webhook will bring it. Nobody is asked to pay again |
 | `PAID` | Magento has the order paid |
 | `CANCELED` | The order, or its payment, is canceled, and Stripe took nothing |
-| `UNKNOWN` | Stripe did not answer, or Magento has the order on hold or in review |
+| `UNKNOWN` | Stripe did not answer, or Magento has the order on hold or in review and Stripe has no money for it |
 
-Stripe is asked only about a `pending_payment` or a `canceled` order. The client secret lets its holder finish that one payment: it is never logged, cached or put into a URL.
+Stripe is asked about every order Magento does not call paid. The client secret lets its holder finish that one payment: it is never logged, cached or put into a URL.
 
 ## Tests
 

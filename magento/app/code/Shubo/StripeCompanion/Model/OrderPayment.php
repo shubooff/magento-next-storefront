@@ -9,7 +9,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Where an order's card payment stands. An order Magento has paid is answered from Magento alone. For one that waits
- * for its payment, or is canceled, Stripe is asked too: the money may be there before the webhook is, also when the
+ * for its payment, is canceled, on hold or in review, Stripe is asked too: the money may be there before the webhook is, also when the
  * shopper paid in the moment of the cancellation, and then nobody may be told to pay or that nothing was taken.
  * Only an unpaid order that waits for its payment is answered with the client secret.
  */
@@ -31,8 +31,7 @@ class OrderPayment
         }
         return match ($order->getState()) {
             Order::STATE_PROCESSING, Order::STATE_COMPLETE, Order::STATE_CLOSED => $this->answer('PAID', $order),
-            Order::STATE_PENDING_PAYMENT, Order::STATE_CANCELED => $this->ask($order),
-            default => $this->answer('UNKNOWN', $order),
+            default => $this->ask($order),
         };
     }
 
@@ -63,6 +62,9 @@ class OrderPayment
         }
         if ($canceled) {
             return $this->answer('CANCELED', $order);
+        }
+        if ($order->getState() !== Order::STATE_PENDING_PAYMENT) {
+            return $this->answer('UNKNOWN', $order);
         }
         foreach ($payments as $payment) {
             if ($payment->isOpen()) {

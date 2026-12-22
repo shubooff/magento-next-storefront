@@ -19,5 +19,5 @@ enum OrderPaymentStatusEnum {
     RECEIVED @doc(description: "Stripe has the payment, or is working on it, and Magento has not confirmed it yet: also for an order that was canceled in the same moment. Never ask for another payment.")
     PAID @doc(description: "Magento has the order paid.")
     CANCELED @doc(description: "The order, or its payment at Stripe, is canceled, and Stripe took nothing.")
-    UNKNOWN @doc(description: "Not known: Stripe did not answer, or Magento has the order on hold or in review, which can take days.")
+    UNKNOWN @doc(description: "Not known: Stripe did not answer, or Magento has the order on hold or in review and Stripe has no money for it.")
 }

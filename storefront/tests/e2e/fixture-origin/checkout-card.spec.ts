@@ -1,0 +1,418 @@
+import { expect, test } from "@playwright/test";
+import type { BrowserContext, Page } from "@playwright/test";
+
+import { en } from "@/messages/en";
+
+import { setCartCookie } from "../support/cart";
+import { failOnCspViolations } from "../support/csp";
+import { injectData, removeInjection, requestCount } from "../support/fixture-origin";
+import { boardOrder } from "../support/guest-order";
+import { hydrated } from "../support/hydration";
+import { CLIENT_SECRET, paymentIs, standInForStripe, STRIPE_SCRIPT } from "../support/stripe";
+
+failOnCspViolations(test);
+
+// Paying with a card in the browser (P6-7, #69; spec 06 section 5.4, D-223), Magento's answers
+// injected and Stripe.js replaced by a stand-in: when Stripe's script loads, the bank's check on a
+// placed order, another card after a failed one, a decline, a form that cannot load, and that no
+// way through it places a second order or lets the client secret into a page or an address.
+
+const FREE = {
+  carrier_code: "freeshipping",
+  method_code: "freeshipping",
+  carrier_title: "Free shipping",
+  method_title: "Orders over $100",
+  available: true,
+  amount: { value: 0, currency: "USD" },
+};
+const ADDRESS = {
+  firstname: "Anna",
+  lastname: "Berg",
+  company: null,
+  street: ["24 Harbour Street"],
+  city: "Portland",
+  region: { code: "OR", label: "Oregon", region_id: 49 },
+  postcode: "97204",
+  country: { code: "US", label: "United States" },
+  telephone: "+1 503 555 0142",
+  customer_address_uid: null,
+};
+const CARD = { code: "stripe_payments", title: "Card" };
+const BANK = { code: "banktransfer", title: "Bank transfer" };
+const TOTAL = 219.6;
+
+async function answer(operation: string, variables: Record<string, unknown>, data: unknown) {
+  await removeInjection(operation, variables);
+  await injectData(operation, variables, data, 50);
+}
+
+const quote = (total: number) => ({
+  cart: {
+    total_quantity: 1,
+    applied_coupons: null,
+    email: "anna.berg@example.com",
+    is_virtual: false,
+    shipping_addresses: [
+      { ...ADDRESS, available_shipping_methods: [FREE], selected_shipping_method: FREE },
+    ],
+    billing_address: ADDRESS,
+    available_payment_methods: [BANK, CARD],
+    selected_payment_method: { code: "" },
+    itemsV2: {
+      items: [
+        {
+          __typename: "SimpleCartItem",
+          uid: "MQ==",
+          quantity: 1,
+          errors: null,
+          product: {
+            sku: "E2E-SIMPLE",
+            name: "E2E Simple",
+            url_key: "e2e-simple",
+            small_image: null,
+          },
+          prices: {
+            price_including_tax: { value: total },
+            row_total_including_tax: { value: total },
+          },
+          customizable_options: [],
+        },
+      ],
+    },
+    prices: {
+      subtotal_including_tax: { value: total },
+      discounts: null,
+      grand_total: { value: total },
+    },
+  },
+});
+
+/** A cart of this run's own, ready to pay, and what Magento answers when its order is placed. */
+async function readyToPay(context: BrowserContext, number: string) {
+  const cartId = `e2e-checkout-card-${crypto.randomUUID()}`;
+  const token = `card-token-${cartId}`;
+  await answer("CheckoutCart", { cartId }, quote(TOTAL));
+  await answer(
+    "SetCheckoutPaymentMethod",
+    {
+      cartId,
+      method: { code: "stripe_payments", stripe_payments: { payment_method: "pm_e2eStandin" } },
+    },
+    { setPaymentMethodOnCart: { cart: { selected_payment_method: { code: "stripe_payments" } } } },
+  );
+  await answer(
+    "OrderByCartId",
+    { cartId },
+    { orderByCartId: { status: "NOT_PLACED", order: null } },
+  );
+  await answer(
+    "PlaceCheckoutOrder",
+    { cartId },
+    { placeOrder: { errors: [], orderV2: { number, token } } },
+  );
+  await answer(
+    "GuestOrderByToken",
+    { token },
+    {
+      guestOrderByToken: {
+        ...boardOrder({ name: "Card", type: "stripe_payments" }),
+        number,
+        status: "Pending Payment",
+      },
+    },
+  );
+  await setCartCookie(context, cartId);
+  return cartId;
+}
+
+const step = (page: Page) => page.locator('[data-slot="checkout-step"][data-step="payment"]');
+const placeButton = (page: Page) => step(page).locator('[data-slot="checkout-place-order"]');
+const cardRadio = (page: Page) => step(page).getByRole("radio", { name: /Card/ });
+// The live card: its placeholder can stand beside it while the page streams.
+const finishCard = (page: Page) =>
+  page.locator('section[data-slot="finish-payment-card"]:not([aria-busy])');
+const finishButton = (page: Page) => page.locator('[data-slot="finish-payment"]');
+const note = (page: Page) => page.locator('[data-slot="checkout-placement-note"]');
+const orders = (cartId: string) => requestCount("PlaceCheckoutOrder", { cartId });
+
+/** The checkout with a card chosen, the terms ticked and Stripe's form drawn. */
+async function chooseCard(page: Page) {
+  await page.goto("/checkout");
+  await hydrated(placeButton(page));
+  await cardRadio(page).check({ force: true });
+  const agreements = step(page).locator('[data-slot="checkout-agreements"]').getByRole("checkbox");
+  for (const agreement of await agreements.all()) await agreement.check({ force: true });
+  await expect(placeButton(page)).toBeEnabled();
+}
+
+test("Stripe's script loads only once a card is chosen, on a document whose policy admits it", async ({
+  page,
+  context,
+}) => {
+  await readyToPay(context, "000000801");
+  const calls = await standInForStripe(context, () => undefined);
+  const asked: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("stripe.com")) asked.push(request.url());
+  });
+  const response = await page.goto("/checkout");
+  const policy = response?.headers()["content-security-policy-report-only"] ?? "";
+  expect(policy).toContain("script-src 'self' 'unsafe-inline' https://js.stripe.com;");
+  await hydrated(placeButton(page));
+  await expect(step(page).getByRole("radio", { name: /Bank transfer/ })).toBeChecked();
+  expect(asked).toEqual([]);
+  await cardRadio(page).check({ force: true });
+  await expect(step(page).getByText("Stand-in card fields")).toBeVisible();
+  await expect(placeButton(page)).toBeEnabled();
+  expect(asked).toEqual([STRIPE_SCRIPT]);
+  // Magento's total in cents, for a card alone.
+  expect(calls.find((call) => call.name === "elements")?.input).toEqual({
+    mode: "payment",
+    amount: 21_960,
+    currency: "usd",
+    types: ["card"],
+  });
+  expect(await requestCount("StripeSettings", {})).toBeLessThanOrEqual(1);
+});
+
+test("the bank's check opens on the placed order at once, and its confirmation says the payment is being confirmed", async ({
+  page,
+  context,
+}) => {
+  const number = "000000802";
+  const cartId = await readyToPay(context, number);
+  await paymentIs(cartId, number, "UNPAID");
+  let approve = () => {};
+  const approved = new Promise<void>((resolve) => {
+    approve = resolve;
+  });
+  const calls = await standInForStripe(context, async (call) => {
+    if (call.name === "retrievePaymentIntent") return { status: "requires_action" };
+    if (call.name !== "handleNextAction") return undefined;
+    await approved;
+    await paymentIs(cartId, number, "RECEIVED");
+    return { status: "succeeded" };
+  });
+  const seen: string[] = [];
+  page.on("request", (request) => seen.push(request.url()));
+  await chooseCard(page);
+  await placeButton(page).dblclick();
+  await page.waitForURL((url) => url.search === `?payment=${number}`);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(en.checkout.finishTitle);
+  await expect(finishCard(page)).toContainText(number);
+  await expect(finishCard(page)).toContainText("$219.60");
+  await expect(note(page)).toHaveAttribute("data-state", "bank");
+  await expect(finishButton(page)).toBeDisabled();
+  await expect(finishButton(page)).toHaveText(en.checkout.bankWaiting);
+  // The secret goes to Stripe.js alone.
+  expect(await page.content()).not.toContain(CLIENT_SECRET);
+  approve();
+  await page.waitForURL(new RegExp(`/checkout/confirmation/${number}$`));
+  await expect(page.locator('main[data-template="confirmation"]')).toContainText(
+    en.checkout.confirmationPaymentReceived,
+  );
+  expect(await page.content()).not.toContain(CLIENT_SECRET);
+  expect(seen.join("\n")).not.toContain("secret");
+  expect(calls.filter((call) => call.name === "handleNextAction")).toHaveLength(1);
+  expect(calls.filter((call) => call.name === "confirmPayment")).toEqual([]);
+  expect(await orders(cartId)).toBe(1);
+});
+
+test("after a failed check the same order takes another card; nothing is ordered again", async ({
+  page,
+  context,
+}) => {
+  const number = "000000803";
+  const cartId = await readyToPay(context, number);
+  await paymentIs(cartId, number, "UNPAID");
+  let failed = false;
+  const calls = await standInForStripe(context, async (call) => {
+    if (call.name === "retrievePaymentIntent") {
+      return { status: failed ? "requires_payment_method" : "requires_action" };
+    }
+    if (call.name === "handleNextAction") {
+      failed = true;
+      return { error: "We are unable to authenticate your payment method." };
+    }
+    if (call.name === "confirmPayment") {
+      await paymentIs(cartId, number, "PAID");
+      return { status: "succeeded" };
+    }
+    return undefined;
+  });
+  await chooseCard(page);
+  await placeButton(page).click();
+  await page.waitForURL((url) => url.search === `?payment=${number}`);
+  await expect(note(page)).toHaveAttribute("data-state", "refused");
+  await expect(note(page)).toContainText(en.checkout.finishRefusedHelp);
+  await expect(finishCard(page).getByText("Stand-in card fields")).toBeVisible();
+  await expect(finishButton(page)).toBeEnabled();
+  await finishButton(page).click();
+  await page.waitForURL(new RegExp(`/checkout/confirmation/${number}$`));
+  const paid = calls.filter((call) => call.name === "confirmPayment");
+  expect(paid).toHaveLength(1);
+  // Where a bank that takes over the whole page returns to: the order's own page, no secret in it.
+  expect(paid[0]?.input).toMatchObject({ redirect: "if_required" });
+  expect(new URL(String(paid[0]?.input.return_url)).search).toBe(`?payment=${number}`);
+  expect(await orders(cartId)).toBe(1);
+});
+
+test("a reload waits for the shopper, a payment that arrived meanwhile is not asked for again", async ({
+  page,
+  context,
+}) => {
+  const number = "000000804";
+  const cartId = await readyToPay(context, number);
+  await paymentIs(cartId, number, "UNPAID");
+  const calls = await standInForStripe(context, (call) =>
+    call.name === "retrievePaymentIntent"
+      ? { status: "requires_action" }
+      : call.name === "handleNextAction"
+        ? { error: "closed" }
+        : undefined,
+  );
+  await chooseCard(page);
+  await placeButton(page).click();
+  await page.waitForURL((url) => url.search === `?payment=${number}`);
+  await expect(note(page)).toHaveAttribute("data-state", "refused");
+  const before = calls.length;
+  const response = await page.reload();
+  expect(await response?.text()).not.toContain(CLIENT_SECRET);
+  expect(response?.headers()["cache-control"]).toContain("no-store");
+  await hydrated(finishButton(page));
+  await expect(note(page)).toHaveAttribute("data-state", "unfinished");
+  await expect(note(page)).toContainText(en.checkout.finishNotCharged);
+  expect(calls).toHaveLength(before);
+  // The money arrived (another tab, the bank's own app): the press asks Magento, not Stripe.
+  await paymentIs(cartId, number, "PAID");
+  await finishButton(page).click();
+  await page.waitForURL(new RegExp(`/checkout/confirmation/${number}$`));
+  expect(calls).toHaveLength(before);
+  // Back to the checkout: the cart is ordered, so there is nothing to place.
+  await page.goto("/checkout");
+  await expect(page).toHaveURL(/\/cart$/);
+  expect(await orders(cartId)).toBe(1);
+});
+
+test("without an answer about the payment nothing says it was not charged, and the press asks again", async ({
+  page,
+  context,
+}) => {
+  const number = "000000805";
+  const cartId = await readyToPay(context, number);
+  await paymentIs(cartId, number, "UNKNOWN");
+  const calls = await standInForStripe(context, () => undefined);
+  await chooseCard(page);
+  await placeButton(page).click();
+  await page.waitForURL((url) => url.search === `?payment=${number}`);
+  await expect(note(page)).toContainText(en.checkout.finishOpen);
+  await expect(finishCard(page)).not.toContainText(en.checkout.finishNotCharged);
+  await hydrated(finishButton(page));
+  await finishButton(page).click();
+  await expect(finishButton(page)).toBeEnabled();
+  await expect(note(page)).toHaveAttribute("data-state", "unfinished");
+  await expect(finishCard(page)).not.toContainText(en.checkout.finishNotCharged);
+  expect(calls.some((call) => /Action|confirm/.test(call.name))).toBe(false);
+});
+
+test("a declined card makes no order and another card can be tried", async ({ page, context }) => {
+  const number = "000000806";
+  const cartId = await readyToPay(context, number);
+  await paymentIs(cartId, number, "PAID");
+  await standInForStripe(context, () => undefined);
+  await answer(
+    "PlaceCheckoutOrder",
+    { cartId },
+    {
+      placeOrder: {
+        errors: [{ code: "UNDEFINED", message: "Your card was declined." }],
+        orderV2: null,
+      },
+    },
+  );
+  await chooseCard(page);
+  await placeButton(page).click();
+  await expect(step(page).locator('[data-slot="checkout-card-note"]')).toHaveText(
+    en.checkout.cardDeclined,
+  );
+  await answer(
+    "PlaceCheckoutOrder",
+    { cartId },
+    { placeOrder: { errors: [], orderV2: { number, token: `card-token-${cartId}` } } },
+  );
+  await expect(placeButton(page)).toBeEnabled();
+  await placeButton(page).click();
+  await page.waitForURL(new RegExp(`/checkout/confirmation/${number}$`));
+  await expect(page.locator('main[data-template="confirmation"]')).not.toContainText(
+    en.checkout.confirmationPaymentReceived,
+  );
+});
+
+test("a total that changed is shown before a card is charged", async ({ page, context }) => {
+  const number = "000000807";
+  const cartId = await readyToPay(context, number);
+  await paymentIs(cartId, number, "PAID");
+  await standInForStripe(context, () => undefined);
+  await chooseCard(page);
+  await answer("CheckoutCart", { cartId }, quote(230));
+  await placeButton(page).click();
+  await expect(step(page).locator('[data-slot="checkout-card-note"]')).toHaveText(
+    en.checkout.totalChanged.replace("{total}", "$230.00"),
+  );
+  expect(await orders(cartId)).toBe(0);
+  await placeButton(page).click();
+  await page.waitForURL(new RegExp(`/checkout/confirmation/${number}$`));
+  expect(await orders(cartId)).toBe(1);
+});
+
+test("a form that cannot load says so, can be tried again, and leaves the other methods", async ({
+  page,
+  context,
+}) => {
+  const cartId = await readyToPay(context, "000000808");
+  await context.route(STRIPE_SCRIPT, (route) => route.abort());
+  await page.goto("/checkout");
+  await hydrated(placeButton(page));
+  await cardRadio(page).check({ force: true });
+  const failure = step(page).locator('[data-slot="card-form-failed"]');
+  await expect(failure).toContainText(en.checkout.cardFormFailed);
+  await expect(placeButton(page)).toBeDisabled();
+  await context.unroute(STRIPE_SCRIPT);
+  await standInForStripe(context, () => undefined);
+  await failure.getByRole("button", { name: en.checkout.cardFormAgain }).click();
+  await expect(step(page).getByText("Stand-in card fields")).toBeVisible();
+  await expect(placeButton(page)).toBeEnabled();
+  await step(page)
+    .getByRole("radio", { name: /Bank transfer/ })
+    .check({ force: true });
+  await expect(step(page).getByText("Stand-in card fields")).toHaveCount(0);
+  await expect(placeButton(page)).toBeEnabled();
+  expect(await orders(cartId)).toBe(0);
+});
+
+test("only the order this browser placed last can be finished; any other number is one answer", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/checkout?payment=000000809");
+  await expect(page).toHaveURL(/\/cart$/);
+  await standInForStripe(context, (call) =>
+    call.name === "handleNextAction" ? { error: "closed" } : { status: "requires_action" },
+  );
+  const [first, second] = ["000000810", "000000811"];
+  for (const number of [first, second]) {
+    const cartId = await readyToPay(context, number);
+    await paymentIs(cartId, number, "UNPAID");
+    await chooseCard(page);
+    await placeButton(page).click();
+    await page.waitForURL((url) => url.search === `?payment=${number}`);
+    await expect(note(page)).toHaveAttribute("data-state", "refused");
+  }
+  // The older order, one that does not exist, and none at all.
+  for (const address of [`?payment=${first}`, "?payment=000000999", "?payment=", "?payment=../x"]) {
+    await page.goto(`/checkout${address}`);
+    await expect(page).toHaveURL(/\/cart$/);
+  }
+  await page.goto(`/checkout?payment=${second}`);
+  await expect(finishCard(page)).toContainText(second);
+});
