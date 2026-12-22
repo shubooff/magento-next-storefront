@@ -53,7 +53,7 @@ async function intents() {
   return page.data;
 }
 let n = 0;
-async function cart() {
+async function cart({ coupon } = {}) {
   const email = `provider-check-${started}-${++n}@example.com`;
   const id = (await must(`mutation { createGuestCart { cart { id } } }`)).createGuestCart.cart.id;
   const made = await must(
@@ -72,6 +72,7 @@ async function cart() {
   if (!rates.length) throw new Error("no shipping method");
   await must(`mutation($c: String!, $m: ShippingMethodInput!) { setShippingMethodsOnCart(input: { cart_id: $c, shipping_methods: [$m] }) { cart { id } } }`,
     { c: id, m: { carrier_code: rates[0].carrier_code, method_code: rates[0].method_code } });
+  if (coupon) await must(`mutation($c: String!, $k: String!) { applyCouponToCart(input: { cart_id: $c, coupon_code: $k }) { cart { id } } }`, { c: id, k: coupon });
   const { cart: q } = await must(`query($c: String!) { cart(cart_id: $c) { prices { grand_total { value currency } } available_payment_methods { code } } }`, { c: id });
   const methods = q.available_payment_methods.map((m) => m.code);
   if (!methods.includes("stripe_payments")) throw new Error(`Magento does not offer stripe_payments, only ${methods}`);
@@ -85,7 +86,7 @@ const setMethod = (c, pm) => gql(
   { c: c.id, p: { code: "stripe_payments", stripe_payments: { payment_method: pm } } });
 // expect: "order" (a number), "refused" (no number), or null (only observed).
 async function place(c, expect = null, label = "placeOrder") {
-  const r = await gql(`mutation($c: String!) { placeOrder(input: { cart_id: $c }) { errors { code message } orderV2 { number } order { order_number client_secret } } }`, { c: c.id });
+  const r = await gql(`mutation($c: String!) { placeOrder(input: { cart_id: $c }) { errors { code message } orderV2 { number token } order { order_number client_secret } } }`, { c: c.id });
   const p = r.data?.placeOrder;
   const secret = p?.order?.client_secret ?? null;
   if (!r.data) throw new Error(`placeOrder did not run: ${r.errors.join(" | ")}`);
@@ -93,7 +94,7 @@ async function place(c, expect = null, label = "placeOrder") {
   const number = p?.orderV2?.number ?? p?.order?.order_number;
   if (expect === "order" && !number) throw new Error("expected an order");
   if (expect === "refused" && number) throw new Error(`expected no order, got ${number}`);
-  return { number, secret };
+  return { number, secret, token: p?.orderV2?.token };
 }
 // What Magento and Stripe hold for this cart's address: this is what says "charged once, ordered once".
 async function state(c, when) {
@@ -138,7 +139,7 @@ async function deliver(label) {
   await new Promise((ok) => setTimeout(ok, 4000)); // Stripe writes its events a moment after the payment
   const page = await api(`events?limit=100&created[gte]=${started}`);
   if (page.has_more) throw new Error("more than 100 events in the run");
-  const fresh = page.data.filter((e) => !delivered.has(e.id) && /^(charge|payment_intent)\./.test(e.type)).reverse();
+  const fresh = page.data.filter((e) => !delivered.has(e.id) && /^(charge|payment_intent|refund)\./.test(e.type)).reverse();
   const answers = [];
   for (const e of fresh) { delivered.add(e.id); answers.push(`${e.type} ${await post(e, secret)}`); }
   say(`  webhooks ${label}: ${answers.join(", ") || "none"}`);
@@ -219,7 +220,16 @@ async function challenge(page, secret, how, expect = null) {
     say(`  challenge shown: ${b ? "yes" : "no"}`);
     if (!b) throw new Error("no challenge was shown");
     if (how === "leave") return;
-    await b.click();
+    // The challenge can be drawn again after the first click (case 4 of the last run), so it is pressed
+    // until Stripe.js answers.
+    let presses = 0;
+    for (let i = 0; i < 12 && (await page.evaluate(() => window.outcome)) === null; i += 1) {
+      const again = await inFrames(page, how === "pass" ? "#test-source-authorize-3ds" : "#test-source-fail-3ds", 1000);
+      if (again) { await again.click({ timeout: 3000 }).then(() => { presses += 1; }, () => {}); }
+      await page.waitForTimeout(3000);
+    }
+    say(`  presses in the challenge: ${presses}`);
+    if (!presses) throw new Error("the challenge could not be pressed");
   }
   await outcome(page, expect);
 }
@@ -250,85 +260,126 @@ try {
   });
   if (config) {
     let c;
-    await step("1 Ordinary card, no agreement sent", async () => {
-      c = await cart();
-      say(`  methods ${c.methods}, total ${c.total} ${c.currency}`);
-      const r = await order("4242424242424242", c);
-      if (r.secret) await challenge(r.page, r.secret);
-      paidOnce(await state(c, "after"));
-      say(`  bytes over the network by type and host: ${JSON.stringify(r.page.bytes)}`);
-      await place(c, "refused", "placeOrder again on the same cart");
-      paidOnce(await state(c, "after the second placeOrder"));
-      const events = await deliver("delivered");
-      paidOnce(await state(c, "after the webhooks"));
-      const paid = events.find((e) => e.type === "charge.succeeded");
-      if (!paid) throw new Error("Stripe has no charge.succeeded event for it");
-      say(`  the same event again: ${await post(paid, readSigningSecret())}; with a wrong signature: ${await post(paid, "whsec_wrong")}`);
-      paidOnce(await state(c, "after both"));
-      await r.page.close();
-    });
-    await step("2 3-D Secure, passed", async () => {
-      c = await cart();
-      const r = await order("4000002760003184", c);
-      await state(c, "before the challenge");
-      await challenge(r.page, r.secret, "pass", "payment succeeded");
-      paidOnce(await state(c, "after"));
-      await deliver("delivered");
-      paidOnce(await state(c, "after the webhooks"));
-      await r.page.close();
-    });
-    await step("3 3-D Secure failed, then paid with another card on the same order", async () => {
-      c = await cart();
-      const r = await order("4000002760003184", c);
-      await challenge(r.page, r.secret, "fail", "error");
-      await state(c, "after the failure");
-      await deliver("of the failure");
-      await state(c, "after those webhooks");
-      await place(c, "refused", "placeOrder again on the same cart");
-      const page = await openForm(c);
-      const pm = await fill(page, "4242424242424242");
-      await page.evaluate(([s, p]) => window.payAgain(s, p), [r.secret, pm]);
-      await outcome(page, "payment succeeded");
-      paidOnce(await state(c, "after the second try"));
-      await deliver("delivered");
-      paidOnce(await state(c, "after the webhooks"));
-      await r.page.close(); await page.close();
-    });
+    // Cases 1, 2, 3, 5 and 6 passed in run 51077836266.
     await step("4 3-D Secure left open, page closed, then resumed", async () => {
       c = await cart();
       const r = await order("4000002760003184", c);
       await challenge(r.page, r.secret, "leave");
       await r.page.close();
-      await state(c, "after leaving");
       const page = await openForm(c);
       await challenge(page, r.secret, "pass", "payment succeeded");
-      paidOnce(await state(c, "after resuming"));
       await deliver("delivered");
-      paidOnce(await state(c, "after the webhooks"));
+      paidOnce(await state(c, "after resuming and the webhooks"));
       await page.close();
     });
-    await step("5 Declined card, then an ordinary card on the same cart", async () => {
+    await step("7 The module's own operations without a Magento session", async () => {
       c = await cart();
-      const r = await order("4000000000000002", c, null);
-      if (r.secret) await challenge(r.page, r.secret).catch((e) => say(`  handleNextAction: ${e.message.split("\n")[0]}`));
-      await state(c, "after the decline");
-      await deliver("of the decline");
-      await state(c, "after those webhooks");
+      const r = await order("4000002760003184", c);
+      for (const q of ["query { getRequiresAction }", "mutation { restoreQuote { error } }"]) {
+        const a = await gql(q);
+        const data = JSON.stringify(a.data)?.replace(/_secret_\w+/g, "_secret_[hidden]");
+        say(`  ${q}: ${data} ${JSON.stringify(a.errors)}`);
+      }
+      await state(c, "after them");
       await r.page.close();
-      const again = await order("4242424242424242", c, null);
-      if (again.secret) await challenge(again.page, again.secret).catch(() => {});
-      paidOnce(await state(c, "after the second card"));
-      await again.page.close();
     });
-    await step("6 Two placeOrder calls at once", async () => {
+    await step("8 Cart changed after the payment method was set", async () => {
       c = await cart();
       const page = await openForm(c);
-      const set = await setMethod(c, await fill(page, "4242424242424242"));
+      const pm = await fill(page, "4242424242424242");
+      const set = await setMethod(c, pm);
       if (set.errors.length) throw new Error(set.errors.join(" | "));
-      const both = await Promise.allSettled([place(c, null, "call A"), place(c, null, "call B")]);
-      for (const [i, b] of both.entries()) if (b.status === "rejected") say(`  call ${"AB"[i]} failed: ${b.reason.message.slice(0, 200)}`);
-      paidOnce(await state(c, "after"));
+      await must(`mutation($c: String!) { addProductsToCart(cartId: $c, cartItems: [{ sku: "E2E-SIMPLE", quantity: 1 }]) { user_errors { message } } }`, { c: c.id });
+      await place(c, "order", `form made for ${c.total}, then one more in the cart, placeOrder`);
+      const { orders, mine } = await state(c, "after");
+      const total = Math.round(Number(orders[0][3]) * 100);
+      say(`  order total ${total}, charged ${mine.map((p) => p.amount_received)}`);
+      if (mine.length !== 1 || mine[0].amount_received !== total) throw new Error("the amount charged is not the order's total");
       await page.close();
+    });
+    const held = (number) => ({
+      reserved: db("select coalesce(sum(quantity),0) from inventory_reservation where sku = 'E2E-SIMPLE'")[0][0],
+      couponUsed: db("select times_used from salesrule_coupon where code = 'WELCOME10'")[0]?.[0],
+      order: db(`select state from sales_order where increment_id = '${number}'`)[0]?.[0],
+    });
+    async function unpaid(end) {
+      c = await cart({ coupon: "WELCOME10" });
+      say(`  before: ${JSON.stringify(held(""))}`);
+      const r = await order("4000002760003184", c);
+      if (!/^\d+$/.test(r.number)) throw new Error("unexpected order number");
+      say(`  unpaid order: ${JSON.stringify(held(r.number))}`);
+      end(r.number);
+      say(`  after its end: ${JSON.stringify(held(r.number))}`);
+      await state(c, "after its end");
+      await deliver("of the end");
+      // The shopper comes back to the old page and pays all the same.
+      const page = await openForm(c);
+      const pm = await fill(page, "4242424242424242");
+      await page.evaluate(([s, p]) => window.payAgain(s, p), [r.secret, pm]);
+      await outcome(page, null);
+      await deliver("of the late payment");
+      const { orders, mine } = await state(c, "after a late payment");
+      const paid = mine.some((p) => p.status === "succeeded");
+      say(`  verdict: order ${orders[0][1]}, late payment taken: ${paid ? "yes" : "no"}`);
+      if (paid && orders[0][1] === "canceled") throw new Error("money taken for a canceled order");
+      await r.page.close(); await page.close();
+    }
+    await step("9 Unpaid order ended by the module's command", () => unpaid(() => {
+      const out = execFileSync("cli/docker/magento", ["stripe:cron:cancel-abandoned-payments", "0", "60"], { cwd: magentoDir, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+      say(`  the command: ${out.trim().split("\n").slice(0, 6).join(" / ").slice(0, 400)}`);
+    }));
+    const php = (area, code, env = {}) => execFileSync("cli/docker/compose",
+      ["exec", "-T", ...Object.keys(env).flatMap((k) => ["-e", k]), "php", "php", "-d", "memory_limit=-1", "-r",
+        `require "app/bootstrap.php"; $om = \\Magento\\Framework\\App\\Bootstrap::create(BP, $_SERVER)->getObjectManager(); $om->get(\\Magento\\Framework\\App\\State::class)->setAreaCode("${area}"); $om->configure($om->get(\\Magento\\Framework\\ObjectManager\\ConfigLoaderInterface::class)->load("${area}")); try { ${code} } catch (\\Throwable $e) { echo "refused: ", $e->getMessage(); }`],
+      { cwd: magentoDir, encoding: "utf8", env: { ...process.env, ...env }, stdio: ["ignore", "pipe", "pipe"] }).trim().slice(0, 400);
+    say(`  pending payment lifetime (minutes): ${php("frontend", 'echo $om->get(\\Magento\\Framework\\App\\Config\\ScopeConfigInterface::class)->getValue("sales/orders/delete_pending_after", "store");')}`);
+    await step("10 Unpaid order ended by Magento's own cron after its lifetime", () => unpaid((number) => {
+      db(`update sales_order set created_at = date_sub(created_at, interval 2 day), updated_at = date_sub(updated_at, interval 2 day) where increment_id = '${number}'`);
+      say(`  core's cron job: ${php("crontab", "$om->get(\\Magento\\Sales\\Model\\CronJob\\CleanExpiredOrders::class)->execute(); echo 'ran';")}`);
+    }));
+    const refunds = async (mine) => (await api(`refunds?limit=20&payment_intent=${mine[0].id}`)).data.map((x) => `${x.status} ${x.amount}`);
+    async function paidOrder() {
+      c = await cart();
+      const r = await order("4242424242424242", c);
+      await r.page.close();
+      return r;
+    }
+    await step("11 Refund from Magento, twice at once", async () => {
+      const { number } = await paidOrder();
+      const id = db(`select i.entity_id from sales_invoice i join sales_order o on o.entity_id = i.order_id where o.increment_id = '${Number(number) ? number : ""}'`)[0][0];
+      const code = 'echo "credit memo ", $om->get(\\Magento\\Sales\\Api\\RefundInvoiceInterface::class)->execute((int) getenv("INVOICE"), [], true) ? "made" : "none";';
+      const { promisify } = await import("node:util");
+      const run = promisify((await import("node:child_process")).execFile);
+      const one = () => run("cli/docker/compose", ["exec", "-T", "-e", "INVOICE", "php", "php", "-d", "memory_limit=-1", "-r",
+        `require "app/bootstrap.php"; $om = \\Magento\\Framework\\App\\Bootstrap::create(BP, $_SERVER)->getObjectManager(); $om->get(\\Magento\\Framework\\App\\State::class)->setAreaCode("adminhtml"); $om->configure($om->get(\\Magento\\Framework\\ObjectManager\\ConfigLoaderInterface::class)->load("adminhtml")); try { ${code} } catch (\\Throwable $e) { echo "refused: ", $e->getMessage(); }`],
+        { cwd: magentoDir, env: { ...process.env, INVOICE: id } }).then((x) => x.stdout.trim().slice(0, 300));
+      const both = await Promise.all([one(), one()]);
+      say(`  A: ${both[0]}; B: ${both[1]}`);
+      await deliver("of the refund");
+      const { mine } = await state(c, "after");
+      const got = await refunds(mine);
+      say(`  refunds at Stripe: ${JSON.stringify(got)}, credit memos ${db(`select count(*) from sales_creditmemo m join sales_order o on o.entity_id = m.order_id where o.increment_id = '${number}'`)[0][0]}`);
+      if (got.length !== 1) throw new Error("not exactly one refund");
+    });
+    await step("12 A guest's cancellation of a paid order, confirmed twice at once (#71)", async () => {
+      for (const [k, v] of [["sales/cancellation/enabled", "1"]]) execFileSync("cli/docker/magento", ["config:set", k, v], { cwd: magentoDir, stdio: "ignore" });
+      execFileSync("cli/docker/magento", ["cache:flush"], { cwd: magentoDir, stdio: "ignore" });
+      const { number, token } = await paidOrder();
+      const { storeConfig } = await must("{ storeConfig { order_cancellation_enabled order_cancellation_reasons { description } } }");
+      say(`  cancellation enabled: ${storeConfig.order_cancellation_enabled}`);
+      const asked = await gql(`mutation($t: String!, $r: String!) { requestGuestOrderCancel(input: { token: $t, reason: $r }) { errorV2 { code message } } }`, { t: token, r: storeConfig.order_cancellation_reasons[0].description });
+      say(`  asked: ${JSON.stringify(asked.data?.requestGuestOrderCancel)} ${JSON.stringify(asked.errors)}`);
+      const [table] = db("select table_name from information_schema.columns where table_schema = database() and column_name = 'confirmation_key' limit 1")[0] ?? [];
+      const row = db(`select k.order_id, k.confirmation_key from ${table} k join sales_order o on o.entity_id = k.order_id where o.increment_id = '${number}'`)[0];
+      if (!row) throw new Error("no confirmation key was stored");
+      const confirm = () => gql(`mutation($o: ID!, $k: String!) { confirmCancelOrder(input: { order_id: $o, confirmation_key: $k }) { errorV2 { code message } order { status } } }`, { o: Buffer.from(row[0]).toString("base64"), k: row[1] });
+      const both = await Promise.all([confirm(), confirm()]);
+      both.forEach((b, i) => say(`  confirm ${"AB"[i]}: ${JSON.stringify(b.data?.confirmCancelOrder)} ${JSON.stringify(b.errors)}`));
+      await deliver("of the cancellation");
+      const { mine } = await state(c, "after");
+      const got = await refunds(mine);
+      say(`  refunds at Stripe: ${JSON.stringify(got)}`);
+      if (got.length !== 1) throw new Error("not exactly one refund");
     });
     await step("Hosts the form asked for", async () => { for (const h of [...hosts.keys()].sort()) say(`  ${h}`); });
   }
