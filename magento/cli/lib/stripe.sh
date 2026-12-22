@@ -1,6 +1,9 @@
 # Stripe's keys and webhook (#64, D-222; spec 06 sections 5.4 and 6). Source it after common.sh; do not run it.
 # shellcheck shell=bash
 
+# The module's own webhook set-up: only on for the moment it registers an endpoint.
+STRIPE_AUTOMATIC=payment/stripe_payments_advanced_configuration/automatic_webhooks_configuration
+
 # Dies unless the two values are a pair of keys this stack may hold, without printing either: test keys
 # only, everywhere but in production, where a shop's live keys are allowed (both live or both test).
 check_stripe_keys() {
@@ -27,7 +30,7 @@ stripe_config() {
     if ! out="$(VALUE="$2" compose exec -T -e VALUE php \
         php -d memory_limit=-1 cli/lib/config-set.php "$1" 2>&1 >/dev/null)"; then
         # The module's own errors can name the Stripe account; the staging deploy's log is public.
-        warn "could not save $1 ($(printf '%s' "$out" | wc -l) lines of error, not shown: run it by hand)."
+        warn "could not save $1 ($(printf '%s\n' "$out" | wc -l | tr -d ' ') lines of error, not shown: run it by hand)."
         return 1
     fi
 }
@@ -53,6 +56,11 @@ stripe_setup() {
         if stripe_apply "$1" "$2"; then return 0; fi
         warn "Stripe's set-up did not succeed (try $try of 3)."
     done
+    # A try can end while the module's own set-up is on. Left on, its hourly job would move the endpoint to
+    # the API's address, and cron starts next.
+    if ! { stripe_config "$STRIPE_AUTOMATIC" 0 && magento cache:flush >/dev/null; }; then
+        warn "Stripe's automatic webhook set-up may still be on: $STRIPE_AUTOMATIC must be 0."
+    fi
     return 1
 }
 
@@ -64,7 +72,7 @@ stripe_apply() {
     if [[ "$secret" == sk_live_* ]]; then mode=live; fi
     # Off first: left on, the module registers its endpoint at the API's address by itself, where edge
     # refuses Stripe, and could move ours back.
-    stripe_config payment/stripe_payments_advanced_configuration/automatic_webhooks_configuration 0 || return 1
+    stripe_config "$STRIPE_AUTOMATIC" 0 || return 1
     stripe_config payment/stripe_payments_basic/stripe_mode "$mode" || return 1
     stripe_config "payment/stripe_payments_basic/stripe_${mode}_pk" "$publishable" || return 1
     stripe_config "payment/stripe_payments_basic/stripe_${mode}_sk" "$secret" || return 1
@@ -72,10 +80,10 @@ stripe_apply() {
     stripe_webhook "$1" "$2" || status=$?
     if [ "$status" = 3 ]; then
         # Only the module can register one: it keeps the signing secret, which Stripe shows once.
-        stripe_config payment/stripe_payments_advanced_configuration/automatic_webhooks_configuration 1 || return 1
+        stripe_config "$STRIPE_AUTOMATIC" 1 || return 1
         magento cache:flush >/dev/null || return 1
         magento stripe:webhooks:configure >/dev/null 2>&1 || true # its text names the account; checked below
-        stripe_config payment/stripe_payments_advanced_configuration/automatic_webhooks_configuration 0 || return 1
+        stripe_config "$STRIPE_AUTOMATIC" 0 || return 1
         magento cache:flush >/dev/null || return 1
         status=0
         stripe_webhook "$1" "$2" || status=$?
