@@ -26,7 +26,7 @@ State on 2026-12-22, with `main` at `f06162d` (#659) and `staging` at `7013cc3` 
   - Every hole's loading placeholder is drawn in its content's own layout (D-113, D-123).
   - Cart lines are edited in place (D-197); the home page is the overlay Hero, a brand grid and a large Banner (D-196); sign-in and registration are two pages in one account card (D-195); an order can be cancelled from its detail where the shop allows it (D-182).
   - The checkout: guests and customers place an order with bank transfer or cash on delivery, and read it on the confirmation; a guest finds it again, and can cancel it where the shop allows it, at `/sales/guest/view` (D-204 to D-208).
-  - Not built: card payments (they wait for the Stripe test account) and the production deployment (Phase 7), both in v1.
+  - Not built: card payments (they wait for the keys of the owner's Stripe test account) and the production deployment (Phase 7; not wanted yet), both in v1.
 
 ### In review
 
@@ -49,7 +49,7 @@ On 2026-12-22 only this file's own pull request (#649, for #648). The call under
 
 **v1 is the finish line (D-191, `docs/V1.md`), approved by the owner on 2026-12-14.**
 - v1 is reached when a shopper can browse, add to cart, check out and pay in test mode on production, and the owner's staging review is fixed.
-- Its issues are the milestone "v1" (D-200): 57 on 2026-12-22, 38 closed and 19 open.
+- Its issues are the milestone "v1" (D-200): 60 on 2026-12-22, 41 closed and 19 open, #175 counted as closed by its own pull request.
 - Only they are worked on: no new scope, and close first.
 - Every other open issue is on `docs/V1.md`'s later list and waits.
 
@@ -59,16 +59,16 @@ The order within v1 (`docs/WORKFLOW.md` section 9), as the milestone's descripti
    - #660: from one category to another, the hover's prefetch leaves out the category layout, so the click waits for the server. Not started.
    - #658: the progress line was seen before its 200 ms, once in each of two tests; not explained. Since #659 the test names the early frame, so the next sighting says more.
    - #661: `category-refine.spec.ts:326` failed once in CI; flaky, not reproduced.
-   - P7-8 (#82): both parts of the audit are merged. What is left is one run of every board on `main` with all of them passing; the coordinator starts it, and the issue holds its result.
-2. **Once the Stripe test account exists:** P6-0 (#61) and P6-14 (#101), then P6-3 (#64) and the card half of P6-7 (#69), then P6-12 (#74). From P6-3 on, payment callbacks cannot reach a laptop, so checkout steps are checked on staging after their batch's release.
-3. **Once the production server, domain and SMTP provider exist:** P7-1 (#75) with #161, whose repository part is merged; P7-2 (#76), P7-3 (#77) and P7-9 (#83).
-4. **After one step of the owner's each:** P7-4 (#78) enforces its policy once he has checked the console on staging; P7-5 (#79) sends its alerts once there is a Sentry account; P7-11 (#85) closes when each procedure of the runbook has been run once on staging; the first release check (#379) runs near the end, before production; #551 waits for him to read the audit, and nothing is removed or changed because of it before he decides.
+   - #664: text typed into a form before the page has hydrated is lost (sign-in, registration, contact).
+2. **Once the keys of the owner's Stripe test account are saved** (he has the account since 2026-12-22; how is on #490, point 1): P6-0 (#61) and P6-14 (#101), then P6-3 (#64) and the card half of P6-7 (#69), then P6-12 (#74). From P6-3 on, payment callbacks cannot reach a laptop, so checkout steps are checked on staging after their batch's release.
+3. **Not wanted yet** (the owner, 2026-12-22: "No need for golive and domain yet"), so nothing is asked of him meanwhile. Once he says so, and the production server, domain and e-mail provider exist: P7-1 (#75) with #161, whose repository part is merged; P7-2 (#76), P7-3 (#77) and P7-9 (#83).
+4. **After one step of the owner's each:** P7-4 (#78) enforces its policy once he has checked the console on staging ("can test this later", 2026-12-22); P7-5 (#79) sends its alerts once there is a Sentry account; P7-11 (#85) closes when each procedure of the runbook has been run once on staging; the first release check (#379) runs near the end, before production; #551 waits for him to read the audit, and nothing is removed or changed because of it before he decides.
 
 **The critical path** to v1 waits on the owner at both ends:
-- **the Stripe test account:** P6-0 and P6-14 → P6-3 → the card half of P6-7 → P6-12;
-- **the production server, domain and SMTP provider:** P7-1 and P7-2 → P7-11.
+- **the Stripe test account's keys:** P6-0 and P6-14 → P6-3 → the card half of P6-7 → P6-12;
+- **the production server, domain and SMTP provider, not wanted yet:** P7-1 and P7-2 → P7-11.
 
-**v1's edge:** `docs/V1.md` lists five places where a v1 task meets later work. Four are settled since 2026-12-21, three of them by the coordinator, to whom the owner left them (D-217). One is open: the production risks #175 and #176, which stay later unless he moves them.
+**v1's edge:** `docs/V1.md` lists five places where a v1 task meets later work. All are settled: three by the coordinator, to whom the owner left them (D-217), and the production risks by the owner on 2026-12-22, who moved #175 into v1; #176 stays later.
 
 **Also:**
 
@@ -140,10 +140,10 @@ The order within v1 (`docs/WORKFLOW.md` section 9), as the milestone's descripti
 
 Everything that needs the owner is in one list, the issue "Owner inbox", #490 (`docs/WORKFLOW.md`, section 10); this file copies only its top, as of 2026-12-22, which holds what nobody else can do:
 
-1. a **Stripe test account** (#61, #101); it holds #64, the card half of #69 and #74 too;
-2. a **production server, a domain and an SMTP provider** (#75, #76); they hold #161, #77 and #83 too;
+1. the **Stripe test account's keys and module** (#61, #101): he has the account; the steps are on #490, point 1. They hold #64, the card half of #69 and #74 too;
+2. later, when he wants it: a **production server, a domain and an e-mail provider** (#75, #76); they hold #161, #77 and #83 too;
 3. a free **Sentry account** with one project, and its `SENTRY_DSN`, for the error alerts (#79), before production;
-4. the **console check** of the Content Security Policy on staging, three steps in #641's description (#78);
+4. later, as he said on 2026-12-22: the **console check** of the Content Security Policy on staging, three steps in #641's description (#78);
 5. the **audit of our Magento additions** to read, and to say keep or remove (#551);
 6. the **runbook**: each procedure run once on staging, over SSH from his Mac (#85; the table at the end of `docs/RUNBOOK.md`);
 7. the go-ahead for the **release check** on his Mac (#379), near the end;
