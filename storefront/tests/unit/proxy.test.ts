@@ -195,6 +195,12 @@ describe("cookie presence (spec 02 check 10)", () => {
     for (const cookies of [undefined, { sf_cart: "v1.x" }]) {
       expect(await run(address, cookies)).toMatchObject({ status: 302, redirect: "/cart" });
     }
+    // What Stripe adds to a return address, the client secret among it, goes at once.
+    expect(
+      await run(`${address}&payment_intent=pi_1&payment_intent_client_secret=pi_1_secret_2`, {
+        sf_payment: "v1.x",
+      }),
+    ).toMatchObject({ status: 302, redirect: address });
     // The page has the one address: its route is not reachable by its own path.
     expect(await run("/checkout/finish", { sf_payment: "v1.x" })).toMatchObject({
       rewrite: "/default/not-found-page",

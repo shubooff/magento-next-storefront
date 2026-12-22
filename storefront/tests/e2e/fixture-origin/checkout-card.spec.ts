@@ -8,6 +8,7 @@ import { failOnCspViolations } from "../support/csp";
 import { injectData, removeInjection, requestCount } from "../support/fixture-origin";
 import { boardOrder } from "../support/guest-order";
 import { hydrated } from "../support/hydration";
+import { setPaymentCookie } from "../support/session";
 import { CLIENT_SECRET, paymentIs, standInForStripe, STRIPE_SCRIPT } from "../support/stripe";
 
 failOnCspViolations(test);
@@ -313,6 +314,31 @@ test("without an answer about the payment nothing says it was not charged, and t
   await expect(note(page)).toHaveAttribute("data-state", "unfinished");
   await expect(finishCard(page)).not.toContainText(en.checkout.finishNotCharged);
   expect(calls.some((call) => /Action|confirm/.test(call.name))).toBe(false);
+});
+
+test("when Stripe's script does not load the bank is not blamed, and the press tries again", async ({
+  page,
+  context,
+}) => {
+  const number = "000000813";
+  const cartId = `e2e-checkout-card-${crypto.randomUUID()}`;
+  await setPaymentCookie(context, { number, cartId });
+  await paymentIs(cartId, number, "UNPAID");
+  await context.route(STRIPE_SCRIPT, (route) => route.abort());
+  await page.goto(`/checkout?payment=${number}&payment_intent_client_secret=${CLIENT_SECRET}`);
+  await expect(page).toHaveURL((url) => url.search === `?payment=${number}`);
+  await hydrated(finishButton(page));
+  await finishButton(page).click();
+  await expect(finishButton(page)).toBeEnabled();
+  await expect(note(page)).toHaveAttribute("data-state", "unfinished");
+  await context.unroute(STRIPE_SCRIPT);
+  await standInForStripe(context, async (call) => {
+    if (call.name !== "handleNextAction") return { status: "requires_action" };
+    await paymentIs(cartId, number, "PAID");
+    return { status: "succeeded" };
+  });
+  await finishButton(page).click();
+  await page.waitForURL(new RegExp(`/checkout/confirmation/${number}$`));
 });
 
 test("a declined card makes no order and another card can be tried", async ({ page, context }) => {

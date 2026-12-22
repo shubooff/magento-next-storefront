@@ -176,6 +176,13 @@ function codeOwned(request: NextRequest, store: StoreContext, path: string) {
   }
   if (path === FINISH_PAYMENT_PAGE) return notFound(request, store);
   if (path === CHECKOUT_PAGE && request.nextUrl.searchParams.has("payment")) {
+    // A bank that takes over the whole page returns here through Stripe, which adds the payment's
+    // client secret to the address: it goes before anything is rendered or kept in the history.
+    if (request.nextUrl.searchParams.size > 1 && !isServerAction(request)) {
+      const clean = new URL(CHECKOUT_PAGE, request.url);
+      clean.searchParams.set("payment", request.nextUrl.searchParams.get("payment") ?? "");
+      return NextResponse.redirect(clean, 302);
+    }
     // Without the cookie there is no such order here, whatever the number: the page would say the same.
     if (!hasPaymentCookie(request) && !isServerAction(request)) {
       return NextResponse.redirect(new URL("/cart", request.url), 302);
