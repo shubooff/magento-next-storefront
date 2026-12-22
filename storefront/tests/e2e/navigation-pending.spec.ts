@@ -20,6 +20,13 @@ const LINE = '[data-slot="navigation-pending"]';
 const DELAY_MS = 200;
 /** The appearance after it takes 1 ms (`loader-appear`), and its clock stands still from then on. */
 const APPEARED_MS = DELAY_MS + 1;
+/**
+ * How far before the click's clock the line may read as started. Chromium gives the page's clock to
+ * 0.1 ms, up or down, and an animation's start exactly, so one that starts in the click's own frame
+ * can read as before it: -0.012 ms in #658, at most -0.095 ms in 750 measured starts. A line that is
+ * really early is a frame or more, 16 ms. Under 1, so that `started`'s -1 still counts as early.
+ */
+const CLOCK_ERROR_MS = 0.5;
 /** 200 ms of frames at the 60 a second a headless browser draws (a faster display allows less). */
 const START_FRAMES = 12;
 
@@ -104,7 +111,9 @@ async function recordFrames(page: Page) {
 
 /** The frames that show the line before it has waited 200 ms from the click on. */
 const early = (seen: Frame[]) =>
-  seen.filter((frame) => frame.line && (frame.waited < DELAY_MS || frame.started < 0));
+  seen.filter(
+    (frame) => frame.line && (frame.waited < DELAY_MS || frame.started < -CLOCK_ERROR_MS),
+  );
 
 /**
  * The first of the wrong frames and the frame before it, on one line, or "" without any: a failed
