@@ -3058,3 +3058,65 @@ Rejected:
 - **Dropping the limit of four for good:** he gave v1 as the reason.
 
 Known limits: nothing on GitHub holds any of this; the coordinator, the sessions and the reviews do. The review workflow names its own model in `.github/workflows/claude-code-review.yml`, which this entry does not change.
+
+## D-218 · 2026-12-22 · Accepted · Claude (#664; the number the coordinator assigned)
+
+**The two form helpers take over what a form's fields hold when the page hydrates.** Adds to D-121.
+
+React hydrates a controlled field without touching the text already in it and calls no `onChange` for it, so the form's state keeps the starting value and the next render writes that over the text. With React Hook Form that render comes at once (`useForm` sets `isReady` in its own layout effect); with `useFieldForm` it came with the first press, whose error emptied the field. React Hook Form takes over early edits of `register`ed inputs only, not of a `Controller`'s.
+
+- **`useServerForm`:** `action(send)` answers the form element's props (`ref`, `action`, `noValidate`), spread on it. A layout effect reads the form's controls by `name` and sets the values that differ from the state, before React Hook Form's render, so the field is never written again and the caret stays. An empty field never replaces a value the form starts with, and nothing is validated by it. They are set a second time once the commit's effects have run, for a `useWatch` in the form's own component, which subscribes after the helper.
+- **`useFieldForm`:** the same through the field's own ref. A send reads the field, because React replays a press made before hydration ahead of the render with the taken-over state.
+- **The address fields:** a country chosen before hydration never ran the select's `onChange`, so the fields clear the first country's region, as that does.
+- **Once:** the takeover runs on the first mount only. Next.js shows a kept page again by running the effects again, and a password the form had given up meanwhile would come back.
+- **One send at a time** (`useSend`, both helpers): React replays every press made before hydration at once, before the button is drawn disabled, so two presses registered twice. A send under way lets no other start.
+- **After a send,** both helpers cancel the reset React makes of a form after its action (#667). The fields are controlled, so the reset changed only what a checkbox, a radio or a select showed: a ticked newsletter box looked unticked and was still sent, and the checkout showed the first country while the form held another.
+- **"Find a guest order"** drew its live form as the hole's placeholder, and the text typed into it went when the hole's own form arrived; so did the profile page with its password form. Both placeholders are `inert`, as every other form's.
+
+Nothing is stored or logged: a value goes from the field into the form's state, as `onChange` puts it.
+
+Rejected:
+- **In the primitives (`Input`, `NativeSelect`, `Checkbox`):** they are also the cart's quantities and the listing's sort, where a value the browser restored on Back would change the cart or navigate.
+- **Uncontrolled fields (`register`):** the forms are controlled so that they keep what was typed when React resets a form after its action (D-121).
+- **Disabling the fields until hydration:** the shopper would wait, and it shows.
+
+## D-219 · 2026-12-22 · Accepted · Claude (#660; the number and the use of D-198's list, the coordinator)
+
+**The refine view lists the default view's categories in its `generateStaticParams`, so the segments its links prefetch are rendered for each category; its HTML is still rendered for each request.** Amends D-193 for the refine view's prefetched segments only.
+
+- **What was wrong:** on a category page that had settled, a hover on a link to another category prefetched the target's page and count but never its layout, so the click waited for the server (spec 02 section 7 means it not to).
+- **Why, read in Next.js 16.4.6 and measured:**
+  - The refine route had no static params, so one shell served every category, rendered with `uid` unknown. Since D-193 the layout awaits `params` outside a boundary, so in that shell it is unfinished. Next.js bundles so small a layout into the page segment that filter links prefetch.
+  - Next.js records a param as read when its value is read. An unknown param never resolves, so the unfinished layout says it depends on none, and the router stores it as valid for any `uid`. The shell also reports no request-time data, so the router takes it as the most a prefetch can bring.
+  - A later hover finds that entry for the other category's layout and asks for nothing.
+- **The cause shown:** with only the refine segments' requests blocked in the browser, 5 of 5 held clicks commit and the layout is prefetched; without that, 0 of 5.
+- **The fix:** the same list, order and bounds as the default view's (`warmUpCategoryUids`, D-198), so there is no second source of categories. A category outside it has its segments rendered, with its `uid`, on the first request, and stored: Next.js never answers it with a shell of an unknown `uid`. Measured with `/e2e/paging` taken out of the list: the first click on each of three fresh servers committed.
+- **Why the HTML stays per request:** a stored shell cannot know the query string. Measured without that part: the grid of `/e2e/paging?color=4` was first painted at 294 px and moved to 346 px when the chips' row came, which D-188 prevents. `RequestUrl` reads the URL in a client component with no boundary around it, so the server leaves the HTML to the request while the prefetched segments stay whole. It is in `filters-space.tsx` so that the listing's client modules stay the same set (D-193, `check:bundles`).
+- **The trap, for any route:** a layout or page that awaits `params` outside a boundary, together with a shell rendered with those params unknown. The other pages that await them outside a boundary list their params (`x-product/[urlKey]`, `x-cms/[...identifier]`). The search's query layout lists its placeholder and awaits inside boundaries. Read in the code, not measured.
+
+Measured on the fixture origin with `next start`, before and after:
+
+| | Before | After |
+| --- | --- | --- |
+| Held clicks that commit, category to its parent, page settled | 0 of 5 | 5 of 5 |
+| The same from `?color=4` and `?p=2`, and hovered while loading | 25 of 25 | 25 of 25 |
+| Prefetch requests of a load of `/e2e/paging` | 26 | 26 |
+| Their size, uncompressed | 203.6 KB | 202.7 KB |
+| The grid's top on a full load of `?color=4`, first paint and loaded | 346, 346 px | 346, 346 px |
+| Pages prerendered by `next build` | 348 | 383 |
+| Generating them (one build before, two after) | 10.9 s | 11.6 and 13.2 s |
+| `server/app` in the build | 103 MB | 112 MB |
+| Most cache tags on a refine shell (limit 128) | 21 | 53 |
+
+The first byte of a refine page is the same within its spread, and a listed category's page loads ask Magento for nothing more.
+
+**The cost:** one more prerendered page per listed category (so up to 500 more, D-198's bound), and for a category outside the list one more render on the first request for its refine view, a prefetch or a full load alike, which reads the shared parts (the frame, the menu, the blocks) through the cache.
+
+Rejected:
+- **Static params alone, without `RequestUrl`:** the grid moves on a filtered full load (above).
+- **The placeholder alone, as the search does:** it also fixes the click and builds one page, not 35 more, but each category's first visitor pays that extra render, and Next.js bundles the frame into every filter prefetch (214.5 KB).
+- **A boundary around the category's frame:** D-193 removed it.
+- **`experimental.prefetchInlining: false`:** it would keep the layout out of that response, but only for the whole app, with more requests on every page.
+- **A patch of Next.js:** not ours to carry. It should record an unknown param as read.
+
+Known limits: measured on the fixture origin, not on Vercel or local Magento.
