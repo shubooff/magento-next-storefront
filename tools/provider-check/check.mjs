@@ -449,6 +449,30 @@ try {
       say(`  core's customerPaymentTokens: ${JSON.stringify(vault.data)} ${JSON.stringify(vault.errors)}`);
       await page.close();
     });
+    await step("17 The webhook's address: chosen by hand, and with the automatic set-up off", async () => {
+      // Only this run's own endpoints are described; of any other only that it counts.
+      const endpoints = async (when) => {
+        const all = (await api("webhook_endpoints?limit=100")).data;
+        const ours = all.map((e) => new URL(e.url)).filter((u) => /^(api\.|admin\.)?shop\.test$/.test(u.hostname));
+        say(`  ${when}: ${all.length} endpoint(s), this run's: ${ours.map((u) => `${u.protocol}//${u.host}${u.pathname}`).join(", ") || "none"}`);
+      };
+      await endpoints("now");
+      // The command asks which URL to use: first only its list, then the entry on the storefront's host.
+      const ask = (input) => {
+        try { return execFileSync("cli/docker/compose", ["exec", "-T", "php", "php", "bin/magento", "stripe:webhooks:configure", "--interactive"], { cwd: magentoDir, input, encoding: "utf8", timeout: 120_000, stdio: ["pipe", "pipe", "pipe"] }); }
+        catch (e) { return `${e.stdout ?? ""}\n(ended with an error) ${(e.stderr ?? "").slice(0, 300)}`; }
+      };
+      const shown = ask("");
+      say(shown.split("\n").filter((l) => l.trim()).slice(0, 25).map((l) => `  | ${l.slice(0, 200)}`).join("\n"));
+      const entry = /\[\s*(\d+)\s*\]\s*https?:\/\/shop\.test/.exec(shown);
+      if (entry) say(ask(`${entry[1]}\n`).split("\n").filter((l) => l.trim()).slice(-6).map((l) => `  > ${l.slice(0, 200)}`).join("\n"));
+      else say("  the list offers no address on the storefront's host");
+      await endpoints("after choosing");
+      say(`  automatic set-up off: ${await cli("config:set", "payment/stripe_payments_advanced_configuration/automatic_webhooks_configuration", "0")}`);
+      await cli("cache:flush");
+      await cli("cron:run", "--group=stripe_payments");
+      await endpoints("after the module's cron group ran with it off");
+    });
     await step("Hosts the form asked for", async () => { for (const h of [...hosts.keys()].sort()) say(`  ${h}`); });
   }
 } finally {

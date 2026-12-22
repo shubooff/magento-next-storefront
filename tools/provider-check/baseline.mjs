@@ -84,7 +84,7 @@ async function setting(label, modules) {
     return m;
   } catch (e) {
     failed = true;
-    say(`  FAILED: ${String(e.stderr || e.message).split("\n").filter(Boolean).slice(0, 4).join(" / ").slice(0, 500)}`);
+    say(`  FAILED: ${`${e.stdout ?? ""}\n${e.stderr ?? ""}\n${e.message}`.split("\n").filter(Boolean).slice(0, 12).join(" / ").slice(0, 1200)}`);
     return null;
   }
 }
