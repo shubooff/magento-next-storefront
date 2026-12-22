@@ -6,12 +6,12 @@ What the headless storefront needs beside Stripe's own Magento module (`stripe/s
 
 An order placed with a card that needs a bank check waits in `pending_payment`. When Magento cancels it (core's cron after the pending payment lifetime, a merchant, a customer), its payment stays open at Stripe: the shopper could still pay, and Stripe's webhook would reopen an order whose stock is free again.
 
-- The cron job `shubo_stripe_cancel_payments` (every minute, in its own cron group and process) reads the canceled `stripe_payments` orders changed in the last 30 days that it has not finished with, and cancels their open payments at Stripe.
+- The cron job `shubo_stripe_cancel_payments` (every minute, in its own cron group and process) reads the canceled `stripe_payments` orders that it has not finished with, however old, 50 at a time, and cancels their open payments at Stripe.
 - It runs after the cancellation, in another process: nothing at Stripe can stop or slow a cancellation in Magento. Between the two there is up to about a minute in which a payment can still go through; the webhook then reopens the order.
 - A paid payment is left alone, and so is a held one (authorised, not captured), which is Stripe's module's to release.
 - When Stripe does not answer or refuses, the order is tried again after 1, 2, 4 … minutes, at most an hour apart, and a warning with the order's number is logged (never a payment ID, an account ID or Stripe's message).
-- An order Stripe's module keeps no payment for is tried five more times, then closed as `none` with an error in the log: the merchant looks at Stripe.
-- `shubo_stripe_cancellation` keeps one row per order: its `outcome` (`canceled`, `paid`, `held`, `none`; null while it is to be tried again), the failed attempts and the next one's time.
+- An order stays in the list until Stripe has said that its payment is closed. One Stripe's module keeps no payment for is looked at once a day after five tries, each time with an error in the log: the merchant looks at Stripe.
+- `shubo_stripe_cancellation` keeps one row per order: its `outcome` (`canceled`, `paid`, `held`; null while it is to be tried again), the failed attempts and the next one's time.
 
 ## `orderPaymentByCartId(cart_id)`
 

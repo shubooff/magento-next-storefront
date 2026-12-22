@@ -8,13 +8,12 @@ use Magento\Sales\Model\Order;
 
 /**
  * Reads the canceled orders from Magento's own tables, so nothing is hooked into a cancellation and nothing here can
- * stop one. An order is looked for while it was changed in the last 30 days.
+ * stop one. However old it is, a canceled order stays due until its payment at Stripe is known to be closed.
  */
 class CancellationStore implements CancellationStoreInterface
 {
     public const METHOD = 'stripe_payments';
     private const TABLE = 'shubo_stripe_cancellation';
-    private const LOOK_BACK = 30 * 86400;
 
     public function __construct(private readonly ResourceConnection $resource)
     {
@@ -33,8 +32,6 @@ class CancellationStore implements CancellationStoreInterface
             )
             ->where('o.state = ?', Order::STATE_CANCELED)
             ->where('p.method = ?', self::METHOD)
-            // Magento's connection runs in UTC.
-            ->where('o.updated_at >= ?', gmdate('Y-m-d H:i:s', $now - self::LOOK_BACK))
             ->where('c.outcome IS NULL')
             ->where('c.next_attempt_at IS NULL OR c.next_attempt_at <= ?', $now)
             ->order('o.entity_id ASC')

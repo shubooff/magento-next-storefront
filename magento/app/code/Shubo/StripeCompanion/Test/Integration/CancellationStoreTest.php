@@ -53,14 +53,14 @@ class CancellationStoreTest extends TestCase
         ));
     }
 
-    public function testOnlyRecentCanceledStripeOrdersAreDue(): void
+    public function testCanceledStripeOrdersAreDueHoweverOld(): void
     {
         $id = $this->order('shubo-it-canceled', 'canceled');
         $this->order('shubo-it-waiting', 'pending_payment');
         $this->order('shubo-it-paid', 'processing');
         $this->order('shubo-it-bank', 'canceled', 'banktransfer');
-        $this->order('shubo-it-old', 'canceled', age: 31 * 86400);
-        $this->assertSame(['shubo-it-canceled'], $this->due());
+        $this->order('shubo-it-old', 'canceled', age: 400 * 86400);
+        $this->assertSame(['shubo-it-canceled', 'shubo-it-old'], $this->due());
         $this->assertTrue($this->store->isStillCanceled($id));
     }
 
