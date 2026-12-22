@@ -29,9 +29,10 @@ import type {
 // throws, so the hole shows its error and retry.
 
 /**
- * What the confirmation says of a payment. Magento's and Stripe's answer decides. Without one, what
- * Stripe reported in this browser (`reported`) only chooses the words: a shopper who has just paid
- * never reads that the order is unpaid (spec 06 section 7).
+ * What the confirmation says of a payment. Magento's and Stripe's answer decides. Without one it
+ * says nothing, since the order can be a paid one on hold, unless Stripe reported success in this
+ * browser (`reported`): then the payment is being confirmed. Only an order known to be unpaid is
+ * called unfinished (spec 06 section 7).
  */
 export function confirmationPayment(
   status: OrderPaymentStatus,
@@ -45,7 +46,7 @@ export function confirmationPayment(
     case "CANCELED":
       return "canceled";
     case "UNKNOWN":
-      return reported ? "confirming" : "unfinished";
+      return reported ? "confirming" : "settled";
     case "PAID":
     case "NO_PAYMENT":
       return "settled";

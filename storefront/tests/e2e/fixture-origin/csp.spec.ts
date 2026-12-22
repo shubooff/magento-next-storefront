@@ -28,7 +28,9 @@ test("every route answers with the policy; the build's own files do not", async 
   for (const { url, method = "GET" } of probes) {
     const response = await request.fetch(url, { method, maxRedirects: 0 });
     const policy = response.headers()[HEADER];
-    expect(policy, url).toContain("script-src 'self' 'unsafe-inline';");
+    // The payment provider's script on the checkout's own address alone (D-223).
+    const provider = new URL(url, "http://shop").pathname === "/checkout" ? " https://js.stripe.com" : "";
+    expect(policy, url).toContain(`script-src 'self' 'unsafe-inline'${provider};`);
     expect(policy, url).toContain("object-src 'none'");
   }
   const home = await (await request.get("/")).text();

@@ -242,6 +242,10 @@ describe("findGuestOrder", () => {
 });
 
 describe("requestGuestCancellation", () => {
+  beforeEach(() => {
+    answers.GuestOrderByToken = () =>
+      Response.json({ data: { guestOrderByToken: magentoOrder("000000042") } });
+  });
   const REASONS = () =>
     Response.json({
       data: { storeConfig: { order_cancellation_reasons: [{ description: "Changed my mind" }] } },
@@ -286,7 +290,25 @@ describe("requestGuestCancellation", () => {
     await expect(
       requestGuestCancellation({ number: "000000042", reason: "Changed my mind", token: "x" }),
     ).resolves.toMatchObject({ ok: false, reason: "invalid" });
-    expect(calls.map((call) => call.operation)).toEqual(["OrderCancellationReasons"]);
+    expect(calls.map((call) => call.operation)).not.toContain("RequestGuestOrderCancel");
+  });
+
+  it("asks nothing for a card order, whose page offers no cancellation (D-223)", async () => {
+    await holdGuestOrder("000000042");
+    answers.OrderCancellationReasons = REASONS;
+    answers.GuestOrderByToken = () =>
+      Response.json({
+        data: {
+          guestOrderByToken: {
+            ...magentoOrder("000000042"),
+            payment_methods: [{ name: "Card", type: "stripe_payments" }],
+          },
+        },
+      });
+    await expect(
+      requestGuestCancellation({ number: "000000042", reason: "Changed my mind" }),
+    ).resolves.toEqual({ ok: false, reason: "unavailable" });
+    expect(calls.map((call) => call.operation)).not.toContain("RequestGuestOrderCancel");
   });
 
   it("says it could not ask when the store's reasons cannot be read", async () => {

@@ -44,7 +44,7 @@ function noteParts(state: PlacementNoteState, t: ReturnType<typeof useTranslator
       return [TriangleAlertIcon, t("checkout.placeBusy"), t("checkout.placeBusyHelp"), "warning"];
     case "failed": {
       // Magento's own words, when it gave any, then what to do.
-      const body = [state.message, t("checkout.placeFailedHelp")].filter(Boolean).join(" ");
+      const body = [sentence(state.message), t("checkout.placeFailedHelp")].filter(Boolean).join(" ");
       return [CircleAlertIcon, t("checkout.placeFailed"), body, "destructive"];
     }
     case "error":
@@ -68,6 +68,11 @@ function noteParts(state: PlacementNoteState, t: ReturnType<typeof useTranslator
     case "received":
       return [ClockIcon, t("checkout.finishReceived"), t("checkout.finishReceivedHelp"), "ink"];
   }
+}
+
+/** Magento's words as a sentence: some of its messages end without a full stop. */
+function sentence(message: string | null): string | null {
+  return message && /[\p{L}\p{N})"”]$/u.test(message.trim()) ? `${message.trim()}.` : message;
 }
 
 export function PlacementNote({ state }: { state: PlacementNoteState }) {

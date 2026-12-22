@@ -113,7 +113,7 @@ describe("a card order's confirmation", () => {
     ["RECEIVED", "confirming", "confirming"],
     ["UNPAID", "unfinished", "unfinished"],
     ["CANCELED", "canceled", "canceled"],
-    ["UNKNOWN", "unfinished", "confirming"],
+    ["UNKNOWN", "settled", "confirming"],
   ] as const)("%s reads %s, and %s once Stripe reported success", async (status, plain, hinted) => {
     payment = answered(status);
     expect(await shown()).toBe(plain);
@@ -142,7 +142,7 @@ describe("a card order's confirmation", () => {
 
   it("shows the order when the payment's state cannot be read", async () => {
     payment = () => new Response("down", { status: 503 });
-    expect(await shown()).toBe("unfinished");
+    expect(await shown()).toBe("settled");
     expect(await shown({ reported: true })).toBe("confirming");
   });
 
@@ -163,7 +163,7 @@ describe("a card order's confirmation", () => {
 
   it("does not take the state of another order for this one's", async () => {
     payment = answered("PAID", "000000099");
-    expect(await shown()).toBe("unfinished");
+    expect(await shown()).toBe("settled");
   });
 
   it.each([
