@@ -343,8 +343,8 @@ describe("design:source", () => {
 });
 
 describe("the manifest", () => {
-  it("lists the 123 boards; the shell, P3-9's areas included, enforced on every active board", () => {
-    expect(BOARDS).toHaveLength(123);
+  it("lists the 128 boards; the shell, P3-9's areas included, enforced on every active board", () => {
+    expect(BOARDS).toHaveLength(128);
     const notFound = BOARDS.find((entry) => entry.board === "NotFound.dc.html")!;
     expect(notFound.status).toBe("active");
     expect(notFound.regions?.map((region) => [region.name, region.status, region.issue])).toEqual([
@@ -483,7 +483,7 @@ describe("the manifest", () => {
     )) {
       expect(entry.regions!.find((region) => region.name === "header")?.status).toBe("enforced");
     }
-    expect(BOARDS.filter((entry) => entry.status === "template")).toHaveLength(9);
+    expect(BOARDS.filter((entry) => entry.status === "template")).toHaveLength(10);
   });
 
   it("pins the image by digest, and holds the budgets of spec 11 section 5.7", () => {

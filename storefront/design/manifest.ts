@@ -4006,8 +4006,8 @@ const CHECKOUT_PAYMENT_MOBILE: Partial<Board> = {
 
 // The board is a collage of the Place order area by state; the test page
 // (tests/e2e/pages/checkout-placement-states.test) frames the real note and button the same way. Its
-// fourth panel, "failed, payment released", needs a payment provider's payment state (part 2 of
-// #69): it is on no region and not on the page. The note is announced (a status while placing and
+// fourth panel, the bank's check open after a card order, is the card form's (#69): it is on no region
+// and not on the page until then. The note is announced (a status while placing and
 // confirming, an alert when the order is refused), where the board draws plain text.
 const BOARD_PLACEMENT_PANEL = (index: number) => `section:nth-of-type(${index})`;
 
@@ -5321,6 +5321,50 @@ export const BOARDS: Board[] = [
     CHECKOUT_STATES_PAYMENT,
   ),
   board(
+    "Checkout-finish.dc.html",
+    "checkout",
+    "Checkout · desktop · finish your payment",
+    P6_7,
+    1440,
+    560,
+    "light",
+    true,
+    { reason: "Built with the card half of P6-7 (#69): the page that finishes a card payment" },
+  ),
+  board(
+    "Checkout-finish-mobile.dc.html",
+    "checkout",
+    "Checkout · mobile · finish your payment",
+    P6_7,
+    390,
+    560,
+    "light",
+    true,
+    { reason: "Built with the card half of P6-7 (#69): the page that finishes a card payment" },
+  ),
+  board(
+    "Checkout-finish-failed-mobile.dc.html",
+    "checkout",
+    "Checkout · mobile · finish your payment, the bank check failed",
+    P6_7,
+    390,
+    720,
+    "light",
+    true,
+    { reason: "Built with the card half of P6-7 (#69): the page that finishes a card payment" },
+  ),
+  board(
+    "Confirmation-payment-states.dc.html",
+    "checkout",
+    "Order confirmation · card payment states",
+    P6_7,
+    390,
+    860,
+    "light",
+    true,
+    { reason: "Built with the card half of P6-7 (#69): the confirmation's card states" },
+  ),
+  board(
     "SignIn.dc.html",
     "account",
     "Account · desktop · sign in, error",
@@ -5893,6 +5937,16 @@ export const BOARDS: Board[] = [
     P7_8,
     390,
     1700,
+    "light",
+    true,
+  ),
+  board(
+    "CheckoutFinish.dc.html",
+    "templates",
+    "Template · finish your payment",
+    P7_8,
+    1440,
+    560,
     "light",
     true,
   ),

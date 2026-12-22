@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Finish your payment</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="nl-tokens.css">
+<link rel="stylesheet" href="ds/northloom/components/bundle.css">
+<script src="ds/northloom/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=JetBrains+Mono:wght@400..700&amp;display=swap">
+<style>body{margin:0}</style>
+</helmet>
+<div class="wf {{notesClass}}" data-theme="{{theme}}" style="width: 100%; min-height: 100%; background: var(--background); color: var(--foreground);">
+<dc-import name="Header" variant="checkout" notes="{{notes}}" hint-size="100%,60px"></dc-import>
+<main class="wf-page" style="display: flex; flex-direction: column; gap: 24px; padding-block: 24px 64px;">
+<h1 class="heading h-page" style="margin: 0; font-size: 44px; line-height: 48px;">Finish your payment</h1>
+<section style="width: 100%; max-width: 640px; display: flex; flex-direction: column; gap: 16px; padding: 20px; border: 1px solid var(--border); background: var(--card);">
+<p style="margin: 0;">Your order <span class="figure" style="font-weight: 500;">[000000042]</span> is placed. You pay <span class="figure" style="font-weight: 500;">$219.60</span>.</p>
+<sc-if value="{{open}}" hint-placeholder-val="{{ true }}">
+<div role="status" style="display: flex; gap: 8px; align-items: flex-start;">
+<x-import component-from-global-scope="NorthLoom.Icon" name="clock"></x-import>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<p style="margin: 0; font-weight: 600;">Your payment is not finished yet.</p>
+<p style="margin: 0; color: var(--muted-foreground);">Your bank still has to confirm it. Nothing was charged.</p>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{failed}}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="display: flex; gap: 8px; align-items: flex-start; color: var(--destructive);">
+<x-import component-from-global-scope="NorthLoom.Icon" name="circle-alert"></x-import>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<p style="margin: 0; font-weight: 600;">Your bank did not confirm the payment.</p>
+<p style="margin: 0; color: var(--muted-foreground);">Nothing was charged. Try again, or use another card.</p>
+</div>
+</div>
+<div class="wf-region" style="min-height: 132px; display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center;"><span class="wf-tag">Stripe's own card form, as in step 3</span></div>
+</sc-if>
+<x-import component-from-global-scope="NorthLoom.Button" size="lg">Finish payment</x-import>
+<span class="wf-tag">The same order and the same payment: never a second order, never a second charge (spec 06 §5.4)</span>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"state":{"editor":"enum","options":["open","failed"],"default":"open"},"notes":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const notes = this.props.notes ?? true;
+    const state = this.props.state ?? 'open';
+    return { theme: this.props.theme ?? 'light', notes, notesClass: notes ? '' : 'wf-hide-notes', open: state === 'open', failed: state === 'failed' };
+  }
+}
+</script>
+</body>
+</html>
