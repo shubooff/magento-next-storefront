@@ -45,14 +45,20 @@ found = {}
 for p in files("system.xml"):
     def walk(node, path):
         for n in node:
-            if n.tag in ("section", "group"): walk(n, path + [n.get("id")])
+            if n.tag == "include":
+                # Vendor_Module::rest is <module>/etc/adminhtml/rest
+                rest = (n.get("path") or "").split("::")[-1]
+                hits = [q for q in glob.glob(root + "/**/*.xml", recursive=True) if q.endswith("/etc/adminhtml/" + rest)]
+                print("include", rest, "found" if hits else "NOT FOUND in this package")
+                for q in hits: walk(tree(q), path)
+            if n.tag in ("section", "group", "system"): walk(n, path + [n.get("id")])
             elif n.tag == "field":
                 full = (n.findtext("config_path") or "/".join(path + [n.get("id")])).strip()
                 i = n.get("id")
                 print("setting", full, "backend", (n.findtext("backend_model") or "-").strip().split("\\")[-1])
                 for key, pat in (("mode", r"stripe_mode$"), ("pk", r"test_pk$"), ("sk", r"test_sk$")):
-                    if re.search(pat, i): found.setdefault(key, full)
-                if i == "active" and "basic" not in full and re.search(r"payment/stripe_payments/active$", full): found["active"] = full
+                    if re.search(pat, i): found.setdefault(key, set()).add(full)
+                if i == "active" and "basic" not in full and re.search(r"payment/stripe_payments/active$", full): found["active"] = {full}
     r = tree(p)
     if r is not None: walk(r.find("system") if r.find("system") is not None else r, [])
 for p in files("config.xml"):
@@ -63,5 +69,6 @@ for p in files("config.xml"):
         for k in n: flat(k, path + "/" + k.tag)
     if d is not None:
         for k in d: flat(k, k.tag)
-json.dump(found, open(out, "w"))
-print("paths used", json.dumps(found))
+# One candidate or none: with two, the run stops and the log shows both.
+print("candidate paths", {k: sorted(v) for k, v in found.items()})
+json.dump({k: next(iter(v)) for k, v in found.items() if len(v) == 1}, open(out, "w"))

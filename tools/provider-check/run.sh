@@ -25,6 +25,19 @@ db "select path from core_config_data where path like '%stripe%'" | sed 's/^/con
 db "select job_code, status, count(*) from cron_schedule where job_code like '%stripe%' group by 1,2" | sed 's/^/cron: /'
 echo "::endgroup::"
 
+# On every way out: the module's cron stopped, then the endpoints this run made in the owner's Stripe
+# test account deleted.
+cleanup() {
+  local status=$?
+  trap - EXIT
+  cd "$ROOT/magento"
+  cli/docker/compose stop cron >/dev/null 2>&1 || true
+  CHECK_SK="$sk" node "$HERE/endpoints.mjs" after "$RUNNER_TEMP/endpoints.json" || { echo "webhook endpoints NOT cleaned up"; status=1; }
+  echo "Left in the Stripe test account: this run's test payments, and the customers the module made."
+  exit "$status"
+}
+CHECK_SK="$sk" node "$HERE/endpoints.mjs" before "$RUNNER_TEMP/endpoints.json"
+trap cleanup EXIT
 echo "::group::Configure: test mode, the two test keys"
 # The paths as the module's own system.xml names them. The value reaches the container through its
 # environment, never through a printed command.
