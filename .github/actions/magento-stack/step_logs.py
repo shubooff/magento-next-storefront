@@ -95,7 +95,8 @@ def holds(archive, values):
             data = z.read(name)
             if any(value.encode() in data for value in values) or KEYS.search(data.decode(errors="replace")):
                 return True
-            if data[:4] == b"PK\x03\x04" and holds(io.BytesIO(data), values):
+            # What only begins like an archive has been searched as it is, above.
+            if zipfile.is_zipfile(io.BytesIO(data)) and holds(io.BytesIO(data), values):
                 return True
     return False
 

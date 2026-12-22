@@ -88,6 +88,10 @@ class StepLogs(unittest.TestCase):
         })
         self.assertEqual(out, {"local-checks/a.log": "ok"})
 
+    def test_a_file_in_a_trace_that_only_begins_like_an_archive_does_not_cost_the_trace(self):
+        out = self.run_on({"storefront/test-results/a/trace.zip": archive(b"PK\x03\x04 cut")})
+        self.assertEqual(list(out), ["test-results/a/trace.zip"])
+
     def test_symbolic_links_are_not_followed(self):
         links = [("storefront/.local-checks/env.log", "magento/.env"), ("storefront/test-results", "elsewhere")]
         out = self.run_on({"storefront/.local-checks/a.log": "ok", "elsewhere/a/error-context.md": "x"}, links=links)
