@@ -61,7 +61,7 @@ Most cases ran once. A timing-dependent result (two calls at once) is one observ
 
 **The shopper pays after the cancellation.** The payment intent stays open at Stripe, so the payment succeeds and the webhook reopens the order. **Its stock is not reserved again**, so the shop can oversell. With the intent canceled through the module's Stripe client, a late payment is refused and the order stays canceled.
 
-**Paid in the same second as the cancellation.** Stripe refuses to cancel a paid intent. The webhook reopens the order and writes on it: "The order was unexpectedly in a canceled state when a payment was collected. Attempting to re-open the order."
+**Paid in the same second as the cancellation.** Stripe refuses to cancel a paid intent. The webhook reopens the order, whose stock is not reserved again, and writes on it: "The order was unexpectedly in a canceled state when a payment was collected. Attempting to re-open the order."
 
 **The answer to `placeOrder` is lost.** The client secret came only from that answer. `restoreQuote` did nothing and `getRequiresAction` answered an error, for a guest and for a customer with a token. So a shopper whose answer was lost, and whose card needs 3-D Secure, cannot finish that order.
 
@@ -76,7 +76,7 @@ Most cases ran once. A timing-dependent result (two calls at once) is one observ
 | Offline refund (`RefundOrder`) of a card order | Magento closes the order as refunded, **Stripe pays nothing back** |
 | A customer cancels a paid card order (`confirmCancelOrder`) | **Fail:** "Internal server error". Nothing is refunded, the order stays |
 
-The last one is Magento's: `QuantityValidator.php` line 107 in `Magento_Sales` wants a float and gets a string, reached through `RefundInvoice`. The same call fails on a bank transfer order. It is [magento/magento2 #40302](https://github.com/magento/magento2/issues/40302), with a proposed fix in #40303; a web search says the 2.4.10-alpha1 release notes list it as fixed (the pages were not read). A paid bank transfer order can be canceled, because that goes another way. GraphQL does not warn: a paid card order lists `CANCEL` in `available_actions`, with `payment_methods { type }` `stripe_payments`.
+The last one is Magento's: `QuantityValidator.php` line 107 in `Magento_Sales` wants a float and gets a string, reached through `RefundInvoice`. That refund call, run by itself, fails on an invoiced bank transfer order too. Magento's cancellation of such an order does not use it and **worked**: an invoiced bank transfer order was canceled and closed. So the failure is limited to paid orders that are refunded online. It is [magento/magento2 #40302](https://github.com/magento/magento2/issues/40302), with a proposed fix in #40303; a web search says the 2.4.10-alpha1 release notes list it as fixed (the pages were not read). GraphQL does not warn: a paid card order lists `CANCEL` in `available_actions`, with `payment_methods { type }` `stripe_payments`.
 
 ## 6. What the module does to a shop
 
@@ -115,7 +115,7 @@ The last one is Magento's: `QuantityValidator.php` line 107 in `Magento_Sales` w
 **#64 (P6-3), the module and its webhook on staging**
 1. `stripe/stripe-payments` in `magento/composer.json` and the lock (names only; the package stays at `repo.magento.com`).
 2. `cli/setup` reads the two keys from `magento/.env`, refuses live keys outside production, saves them, moves the endpoint to `STOREFRONT_URL` and turns `automatic_webhooks_configuration` off. It does nothing without keys. It checks that a second run leaves one endpoint at the right address.
-3. The adapter's `manifest.ts`: `order-first`, `stripe_payments`, the hosts of section 8, the callback prefix. A prefix ends in a slash and the module's path does not: register the endpoint as `/stripe/webhooks/` if Magento accepts it, else declare `/stripe/`.
+3. The adapter's `manifest.ts`: `order-first`, `stripe_payments`, the hosts of section 8, the callback prefix. A prefix ends in a slash and the module's path does not: register the endpoint as `/stripe/webhooks/`. Never `/stripe/`, which would open all of the module's controllers.
 4. The rewrite, the proxy matcher and the bypass list; then a real event from Stripe through staging's domain.
 
 **#69 (P6-7), the card half**

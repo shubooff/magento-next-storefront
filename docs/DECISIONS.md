@@ -3157,6 +3157,7 @@ Known limits:
 - **It works headless on 2.4.9:** installed from the Marketplace with the project's keys; cards, 3-D Secure, declines, a resumed payment and refunds through GraphQL and the admin's code, in test mode. No case charged twice or made two orders of one cart.
 - **Order first.** Magento places the order, then the shopper finishes 3-D Secure. Such an order is `pending_payment` until Stripe's webhook.
 - **The client secret is sealed in an httpOnly cookie** beside the placement's state: Magento gives it once, and nothing in the module's GraphQL gives it again.
+- **The companion is an addition, not a change of core** (D-185; the coordinator): it does nothing for other methods or without Stripe's module. It also answers an unfinished payment's state and client secret, to the holder of its cart only.
 - **The payment is canceled with its order,** by the companion. Without that a shopper can pay an order Magento has canceled, and the reopened order's stock is not reserved.
 - **The webhook goes through the storefront's domain.** The module registers it at Magento's API host, which refuses it. `cli/setup` moves the endpoint, whose signing secret stays, and turns the module's automatic set-up off. The edge stays closed.
 - **The storefront enforces the terms:** core GraphQL does not.
@@ -3164,6 +3165,7 @@ Known limits:
 - **What a shop takes on:** the two modules register 70 plugins, nearly all on Magento's core classes, and add 22 tables. They are Stripe's, and come only where a shop installs them. Installed without keys, the checkout worked as before.
 
 Rejected:
+- **Declaring the callback prefix `/stripe/`:** it would pass every controller of the module to Magento, and only the webhook checks a signature.
 - **Opening the edge for `/stripe/webhooks`:** the origin secret would no longer hold for all of Magento.
 - **Placing a new order after a failed 3-D Secure:** the same order takes another card.
 - **Repairing a lost webhook with the module's commands:** they left the order unpaid, and the ordinary event then no longer completed it.
