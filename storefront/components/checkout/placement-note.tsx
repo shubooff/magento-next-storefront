@@ -1,5 +1,6 @@
 "use client";
 
+import type { ComponentType } from "react";
 import { CircleAlertIcon, ClockIcon, TriangleAlertIcon } from "lucide-react";
 
 import { useTranslator } from "@/components/shell/locale-provider";
@@ -16,26 +17,62 @@ export type PlacementNoteState =
   | { readonly kind: "unknown" }
   | { readonly kind: "failed"; readonly message: string | null }
   | { readonly kind: "busy" }
-  | { readonly kind: "error"; readonly message: string };
+  | { readonly kind: "error"; readonly message: string }
+  /** A placed card order: the bank's check is open. */
+  | { readonly kind: "bank" }
+  /** Its payment is not finished; `unpaid` once Stripe has said that nothing was taken. */
+  | { readonly kind: "unfinished"; readonly unpaid: boolean }
+  /** The bank's check failed, and Stripe has said that nothing was taken. */
+  | { readonly kind: "refused" }
+  /** Stripe has the money and Magento has not confirmed it yet. */
+  | { readonly kind: "received" };
+
+type Parts = readonly [
+  ComponentType<{ className?: string }>,
+  string,
+  string,
+  "ink" | "destructive" | "warning",
+];
+
+function noteParts(state: PlacementNoteState, t: ReturnType<typeof useTranslator>): Parts {
+  switch (state.kind) {
+    case "placing":
+      return [Spinner, t("checkout.placing"), t("checkout.placingHelp"), "ink"];
+    case "unknown":
+      return [ClockIcon, t("checkout.confirming"), t("checkout.confirmingHelp"), "ink"];
+    case "busy":
+      return [TriangleAlertIcon, t("checkout.placeBusy"), t("checkout.placeBusyHelp"), "warning"];
+    case "failed": {
+      // Magento's own words, when it gave any, then what to do.
+      const body = [state.message, t("checkout.placeFailedHelp")].filter(Boolean).join(" ");
+      return [CircleAlertIcon, t("checkout.placeFailed"), body, "destructive"];
+    }
+    case "error":
+      return [CircleAlertIcon, t("checkout.placeFailed"), state.message, "destructive"];
+    case "bank":
+      return [Spinner, t("checkout.bankCheck"), t("checkout.bankCheckHelp"), "ink"];
+    case "unfinished": {
+      const body = [
+        t("checkout.finishOpenHelp"),
+        ...(state.unpaid ? [t("checkout.finishNotCharged")] : []),
+      ].join(" ");
+      return [ClockIcon, t("checkout.finishOpen"), body, "ink"];
+    }
+    case "refused":
+      return [
+        CircleAlertIcon,
+        t("checkout.finishRefused"),
+        t("checkout.finishRefusedHelp"),
+        "destructive",
+      ];
+    case "received":
+      return [ClockIcon, t("checkout.finishReceived"), t("checkout.finishReceivedHelp"), "ink"];
+  }
+}
 
 export function PlacementNote({ state }: { state: PlacementNoteState }) {
   const t = useTranslator();
-  const [Icon, title, body, tone] =
-    state.kind === "placing"
-      ? [Spinner, t("checkout.placing"), t("checkout.placingHelp"), "ink"]
-      : state.kind === "unknown"
-        ? [ClockIcon, t("checkout.confirming"), t("checkout.confirmingHelp"), "ink"]
-        : state.kind === "busy"
-          ? [TriangleAlertIcon, t("checkout.placeBusy"), t("checkout.placeBusyHelp"), "warning"]
-          : state.kind === "failed"
-            ? [
-                CircleAlertIcon,
-                t("checkout.placeFailed"),
-                // Magento's own words, when it gave any, then what to do.
-                [state.message, t("checkout.placeFailedHelp")].filter(Boolean).join(" "),
-                "destructive",
-              ]
-            : [CircleAlertIcon, t("checkout.placeFailed"), state.message, "destructive"];
+  const [Icon, title, body, tone] = noteParts(state, t);
   const alert = tone !== "ink";
   return (
     <div

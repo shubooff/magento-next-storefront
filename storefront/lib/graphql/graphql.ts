@@ -1172,6 +1172,7 @@ export type PaymentMethodInput = {
   paypal_express?: PaypalExpressInput | null | undefined;
   /** The purchase order number. Optional for most payment methods. */
   purchase_order_number?: string | null | undefined;
+  stripe_payments?: StripePaymentsInput | null | undefined;
 };
 
 /** Contains required input for Express Checkout and Payments Standard payments. */
@@ -1302,6 +1303,10 @@ export type StorefrontUrlTypeEnum =
   | 'CATEGORY'
   | 'CMS_PAGE'
   | 'PRODUCT';
+
+export type StripePaymentsInput = {
+  payment_method?: string | null | undefined;
+};
 
 /** Indicates the status of the request. */
 export type SubscriptionStatusesEnum =
@@ -2476,6 +2481,13 @@ export type OrderByCartIdQueryVariables = Exact<{
 
 export type OrderByCartIdQuery = { orderByCartId: { status: OrderByCartIdStatusEnum, order: { number: string, token: string | null } | null } };
 
+export type OrderPaymentQueryVariables = Exact<{
+  cartId: string;
+}>;
+
+
+export type OrderPaymentQuery = { orderPaymentByCartId: { status: OrderPaymentStatusEnum, order_number: string | null, billing_country: string | null, client_secret: string | null, grand_total: { value: number | null, currency: CurrencyEnum | null } | null } };
+
 export type CmsPageQueryVariables = Exact<{
   identifier: string;
 }>;
@@ -3063,6 +3075,11 @@ export type PaymentSettingsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 export type PaymentSettingsQuery = { checkoutAgreements: Array<{ agreement_id: number, name: string, checkbox_text: string, mode: CheckoutAgreementMode } | null> | null, storeConfig: { check_money_order_make_check_payable_to: string | null, check_money_order_send_check_to: string | null } | null };
+
+export type StripeSettingsQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type StripeSettingsQuery = { getStripeConfiguration: { apiKey: string | null, locale: string | null } | null };
 
 export type StorefrontUrlsQueryVariables = Exact<{
   type: StorefrontUrlTypeEnum;
@@ -6933,6 +6950,20 @@ export const OrderByCartIdDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<OrderByCartIdQuery, OrderByCartIdQueryVariables>;
+export const OrderPaymentDocument = new TypedDocumentString(`
+    query OrderPayment($cartId: String!) {
+  orderPaymentByCartId(cart_id: $cartId) {
+    status
+    order_number
+    grand_total {
+      value
+      currency
+    }
+    billing_country
+    client_secret
+  }
+}
+    `) as unknown as TypedDocumentString<OrderPaymentQuery, OrderPaymentQueryVariables>;
 export const CmsPageDocument = new TypedDocumentString(`
     query CmsPage($identifier: String!) {
   cmsPage(identifier: $identifier) {
@@ -8013,6 +8044,14 @@ export const PaymentSettingsDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<PaymentSettingsQuery, PaymentSettingsQueryVariables>;
+export const StripeSettingsDocument = new TypedDocumentString(`
+    query StripeSettings {
+  getStripeConfiguration {
+    apiKey
+    locale
+  }
+}
+    `) as unknown as TypedDocumentString<StripeSettingsQuery, StripeSettingsQueryVariables>;
 export const StorefrontUrlsDocument = new TypedDocumentString(`
     query StorefrontUrls($type: StorefrontUrlTypeEnum!, $after: Int!, $size: Int!) {
   storefrontUrls(type: $type, after_id: $after, page_size: $size) {

@@ -17,11 +17,13 @@ const NAME = "checkout_tab";
 const Tab = z.object({
   cartId: z.string().min(1).max(255),
   store: z.string().min(1).max(64),
+  /** The total the page showed: a card order is placed only while it is still Magento's. */
+  total: z.number().nullable().default(null),
   /** Whose cart: the signed-in customer's ID, or null for a guest's. */
   customerId: z.number().int().positive().nullable(),
 });
 
-export type CheckoutTab = Readonly<z.infer<typeof Tab>>;
+export type CheckoutTab = Readonly<z.input<typeof Tab>>;
 
 /** Lives as long as a placement's state is kept: after it there is nothing to find. */
 export function sealCheckoutTab(tab: CheckoutTab): Promise<string> {
@@ -30,7 +32,9 @@ export function sealCheckoutTab(tab: CheckoutTab): Promise<string> {
 }
 
 /** The cart the page was drawn from; null when this server did not seal it, or it has expired. */
-export async function openCheckoutTab(value: string): Promise<CheckoutTab | null> {
+export async function openCheckoutTab(
+  value: string,
+): Promise<Readonly<z.infer<typeof Tab>> | null> {
   const previous = env.sessionSealSecretPrevious;
   const secrets = previous ? [env.sessionSealSecret, previous] : [env.sessionSealSecret];
   const parsed = Tab.safeParse(await unseal(NAME, value, { secrets }));

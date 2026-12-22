@@ -65,20 +65,46 @@ export type PaymentSessionResult =
 export type PaymentMethodInput = {
   readonly code: string;
   readonly purchase_order_number?: string;
+  readonly stripe_payments?: { readonly payment_method: string };
 };
+
+/** What a provider's client form is drawn with: public data only, never a secret. */
+export type PaymentFormData = {
+  /** The provider's publishable key; null when the shop has none, which the form shows as an error. */
+  readonly publishableKey: string | null;
+  readonly locale: string | null;
+  /** The total the form is drawn for. Magento charges the order's total, whatever this says. */
+  readonly amount: PaymentAmount;
+  /** The billing address's country, which the form otherwise guesses from the browser's network. */
+  readonly country: string | null;
+  readonly postcode: string | null;
+};
+
+/** What the page can ask of a form that is ready. */
+export type PaymentFormHandle = {
+  /** The entered card as the provider's ID; `message` null when the form shows the error itself. */
+  readonly tokenise: () => Promise<
+    | { readonly ok: true; readonly paymentMethod: string }
+    | { readonly ok: false; readonly message: string | null }
+  >;
+  /** Pays an order's existing payment with the entered card, the bank's check included. */
+  readonly pay: (clientSecret: string, returnUrl: string) => Promise<PaymentOutcome>;
+};
+
+/** How an attempt to finish a payment ended, as the provider's script says it: never proof. */
+export type PaymentOutcome =
+  | { readonly kind: "reported" }
+  | { readonly kind: "failed" }
+  /** The form shows what is wrong with what was entered; nothing was sent. */
+  | { readonly kind: "incomplete" };
 
 /** Props of an adapter's client form (`'use client'`; it never imports Magento code, rule 12). */
 export type PaymentFormProps = {
-  readonly methodCode: string;
-  readonly session: PaymentSessionData | null;
-  readonly disabled: boolean;
-  readonly onResult: (result: unknown) => void;
-  readonly onError: (message: string) => void;
-};
-
-/** What the client must still do after `placeOrder`, for an order-first adapter. */
-export type AfterPlacement = {
-  readonly next: (cart: CheckoutCart, orderNumber: string) => Promise<"done" | "challenge">;
+  readonly data: PaymentFormData;
+  /** Called with the handle once the form can be used, and with null when it no longer can. */
+  readonly onReady: (handle: PaymentFormHandle | null) => void;
+  /** The form's error offers another payment method: false once the order exists. */
+  readonly otherMethods: boolean;
 };
 
 /** The test-mode credentials' variable names and the test cards the browser tests use. */
@@ -102,7 +128,6 @@ export type PaymentAdapter<Result = unknown> = {
   readonly paymentState?: (cart: CheckoutCart) => Promise<PaymentState>;
   readonly result: z.ZodType<Result>;
   readonly toPaymentInput: (result: Result) => PaymentMethodInput;
-  readonly afterPlacement?: AfterPlacement;
   readonly form?: ComponentType<PaymentFormProps>;
   readonly testData: PaymentTestData;
 };

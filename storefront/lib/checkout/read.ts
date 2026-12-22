@@ -33,13 +33,19 @@ export async function readCheckout(store: StoreContext): Promise<CheckoutState> 
     cart: `${store.code}:${cookie.cartId}`,
     now: Date.now,
   });
-  const tab = await sealCheckoutTab({
-    cartId: cookie.cartId,
-    store: store.code,
-    customerId: session?.customerId ?? null,
-  });
-  if (placement.kind === "placed") return { kind: "placement", state: "placed", tab };
-  if (placement.kind === "pending") return { kind: "placement", state: placement.state, tab };
+  const sealed = (total: number | null) =>
+    sealCheckoutTab({
+      cartId: cookie.cartId,
+      store: store.code,
+      customerId: session?.customerId ?? null,
+      total,
+    });
+  if (placement.kind === "placed") {
+    return { kind: "placement", state: "placed", tab: await sealed(null) };
+  }
+  if (placement.kind === "pending") {
+    return { kind: "placement", state: placement.state, tab: await sealed(null) };
+  }
   // After the placement, which a pause never hides: the hole shows that it is unavailable.
   if (await salesPaused()) {
     throw new MagentoUnavailable("The checkout is paused", { operation: "CheckoutCart" });
@@ -57,7 +63,7 @@ export async function readCheckout(store: StoreContext): Promise<CheckoutState> 
     return {
       kind: "open",
       quote,
-      tab,
+      tab: await sealed(quote.cart.total),
       signedIn: session !== null,
       addresses: customer?.addresses ?? [],
     };

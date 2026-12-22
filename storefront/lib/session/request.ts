@@ -30,6 +30,10 @@ export function hasCartCookie(request: WithCookies): boolean {
   return present(request, CART_COOKIE);
 }
 
+export function hasPaymentCookie(request: WithCookies): boolean {
+  return present(request, PAYMENT_COOKIE);
+}
+
 export function hasEditorCookie(request: WithCookies): boolean {
   return present(request, EDITOR_COOKIE);
 }

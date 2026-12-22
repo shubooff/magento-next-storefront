@@ -14,12 +14,14 @@ import {
 } from "@/lib/magento/magento";
 import type { MagentoErrorEntry } from "@/lib/magento/magento";
 
+import type { OrderPaymentStatus } from "@/lib/order/types";
+
 import { toCheckoutAddress } from "./address";
 import { rateTimeoutMs } from "./shipping/registry";
 import { toShippingMethods } from "./shipping-methods";
 import type { QuoteShippingMethods } from "./shipping-methods";
 import type { PlaceAnswer, OrderLookup } from "./placement";
-import type { PaymentMethodInput } from "./payment/types";
+import type { PaymentAmount, PaymentMethodInput } from "./payment/types";
 import type { CheckoutCart } from "./types";
 
 // The checkout's Magento calls (spec 06, section 2). Every one is a POST outside any cache (spec 00
@@ -394,7 +396,9 @@ export async function fetchPlaceOrder(
   if (number) return { kind: "placed", order: { number, token: placed.orderV2?.token || null } };
   // Magento's own refusal: the output's `errors`, each with one of its codes.
   const own = (placed?.errors ?? []).flatMap((entry) => (entry ? [entry] : []));
-  if (own.length > 0) return { kind: "refused", message: own[0]?.message || null };
+  if (own.length > 0) {
+    return { kind: "refused", message: own[0]?.message || null, code: own[0]?.code };
+  }
   // Errors beside a null order: a refusal only when each is about the request.
   return errors.length > 0 && refusedOnly(errors) ? refusal(errors) : { kind: "unknown" };
 }
@@ -442,4 +446,53 @@ export async function fetchOrderByCartId(access: CartAccess, cartId: string): Pr
   return found.status === "PLACED" && found.order?.number
     ? { kind: "placed", order: { number: found.order.number, token: found.order.token || null } }
     : { kind: "none" };
+}
+
+const ORDER_PAYMENT_DOCUMENT = graphql(`
+  query OrderPayment($cartId: String!) {
+    orderPaymentByCartId(cart_id: $cartId) {
+      status
+      order_number
+      grand_total {
+        value
+        currency
+      }
+      billing_country
+      client_secret
+    }
+  }
+`);
+
+/** Where the payment of a cart's card order stands, with what finishing it needs. */
+export type OrderPayment = {
+  readonly status: OrderPaymentStatus;
+  readonly number: string | null;
+  readonly total: PaymentAmount | null;
+  readonly billingCountry: string | null;
+  /** Lets its holder finish this one payment; only while `UNPAID`. Never logged or put into HTML. */
+  readonly clientSecret: string | null;
+};
+
+/**
+ * The payment of the card order placed from a cart (`Shubo_StripeCompanion`). Only a Server Action
+ * passes the client secret on, to the visitor whose sealed cookie names the order.
+ */
+export async function fetchOrderPayment(access: CartAccess, cartId: string): Promise<OrderPayment> {
+  const { data } = await magento(
+    ORDER_PAYMENT_DOCUMENT,
+    { cartId },
+    { store: access.store, method: "POST", token: access.token },
+  );
+  const found = data.orderPaymentByCartId;
+  const total = found.grand_total;
+  return {
+    status: found.status,
+    number: found.order_number || null,
+    total:
+      typeof total?.value === "number" && total.currency
+        ? { value: total.value, currency: total.currency }
+        : null,
+    billingCountry: found.billing_country || null,
+    clientSecret: found.status === "UNPAID" ? found.client_secret || null : null,
+  };
 }

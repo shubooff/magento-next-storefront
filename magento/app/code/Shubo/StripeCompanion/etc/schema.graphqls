@@ -8,6 +8,8 @@ type Query {
 type OrderPaymentByCartIdOutput @doc(description: "The state of an order's card payment.") {
     status: OrderPaymentStatusEnum!
     order_number: String @doc(description: "The order's number; null when the cart has no order.")
+    grand_total: Money @doc(description: "The order's total, which the payment is for; null when the cart has no order.")
+    billing_country: String @doc(description: "The billing address's two-letter country code, for the card form.")
     client_secret: String @doc(description: "What Stripe.js needs to finish this one payment. Only with status UNPAID. Never to be logged, cached or put into a URL.")
 }
 

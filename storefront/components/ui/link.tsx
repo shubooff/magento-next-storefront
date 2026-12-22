@@ -85,11 +85,21 @@ export function isSitePath(href: string): boolean {
 }
 
 /**
+ * Whether a site path is entered only by a full page load: the checkout, whose security policy admits
+ * its payment provider's hosts. A document keeps the policy it was loaded with (spec 06 section 5.3,
+ * D-212), so a client navigation would leave them out.
+ */
+export function isFullLoad(href: string): boolean {
+  return /^\/checkout\/?(?:[?#]|$)/.test(href);
+}
+
+/**
  * A link: the prefetching next/link for a path on this site, a plain anchor for anything else (an
- * http(s) URL, `mailto:`, `tel:`), so callers never make that choice themselves (#346).
+ * http(s) URL, `mailto:`, `tel:`) and for the checkout, so callers never make that choice themselves
+ * (#346).
  */
 export function Link(props: LinkProps) {
-  if (typeof props.href === "string" && !isSitePath(props.href)) {
+  if (typeof props.href === "string" && (!isSitePath(props.href) || isFullLoad(props.href))) {
     return <ExternalLink {...props} href={props.href} />;
   }
   return <SiteLink {...props} />;

@@ -16,7 +16,12 @@ import {
   querySegment,
   SEARCH_PATH,
 } from "@/lib/search/request";
-import { hasCartCookie, hasEditorCookie, hasSessionCookie } from "@/lib/session/request";
+import {
+  hasCartCookie,
+  hasEditorCookie,
+  hasPaymentCookie,
+  hasSessionCookie,
+} from "@/lib/session/request";
 import { storeCodes, storeFromHost } from "@/lib/store/request";
 import type { StoreContext } from "@/lib/store/request";
 
@@ -39,6 +44,11 @@ const EMAIL_LINK_PREFIXES = ["/customer/", "/newsletter/", "/sales/", "/shipping
 // `action=cancel`; it opens a page of its own, its query unchanged. Opening it changes nothing.
 const GUEST_ORDER_VIEW = /^\/sales\/guest\/view\/?$/;
 const GUEST_CANCEL_PAGE = "/sales/guest/cancel";
+
+// A placed card order's payment is finished on the checkout's own address, `?payment=<number>` (D-223),
+// so it has the checkout's security policy; a page of its own serves it, with no address of its own.
+const CHECKOUT_PAGE = "/checkout";
+const FINISH_PAYMENT_PAGE = "/checkout/finish";
 
 const CODE_OWNED = new Set([
   "search",
@@ -163,6 +173,14 @@ function codeOwned(request: NextRequest, store: StoreContext, path: string) {
       new URL(`/sign-in?next=${encodeURIComponent(next)}`, request.url),
       302,
     );
+  }
+  if (path === FINISH_PAYMENT_PAGE) return notFound(request, store);
+  if (path === CHECKOUT_PAGE && request.nextUrl.searchParams.has("payment")) {
+    // Without the cookie there is no such order here, whatever the number: the page would say the same.
+    if (!hasPaymentCookie(request) && !isServerAction(request)) {
+      return NextResponse.redirect(new URL("/cart", request.url), 302);
+    }
+    return rewrite(request, store, FINISH_PAYMENT_PAGE);
   }
   if (
     first === "checkout" &&

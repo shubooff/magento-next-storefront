@@ -25,7 +25,7 @@ class OrderPaymentByCartId implements ResolverInterface
     /**
      * @param array<string, mixed>|null $value
      * @param array<string, mixed>|null $args
-     * @return array{status: string, order_number: string|null, client_secret: string|null}
+     * @return array<string, mixed>
      */
     public function resolve(Field $field, $context, ResolveInfo $info, ?array $value = null, ?array $args = null): array
     {

@@ -1,10 +1,12 @@
 "use client";
 
 import { CircleAlertIcon } from "lucide-react";
-import { unstable_isUnrecognizedActionError } from "next/navigation";
+import { unstable_isUnrecognizedActionError, useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useId, useState, useTransition } from "react";
 import type { ReactNode } from "react";
 
+import { CardForm } from "@/components/checkout/card/form";
+import { CheckoutAlert } from "@/components/checkout/checkout-alert";
 import { continueFromQuote } from "@/components/checkout/address-step";
 import { PlacementNote } from "@/components/checkout/placement-note";
 import type { PlacementNoteState } from "@/components/checkout/placement-note";
@@ -18,6 +20,7 @@ import { FieldError } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import { RadioGroupItem } from "@/components/ui/radio-group";
 import { checkoutPlacementStatus, placeCheckoutOrder } from "@/lib/checkout/action";
+import type { PaymentFormData, PaymentFormHandle } from "@/lib/checkout/payment/types";
 import type { PlacementResult } from "@/lib/checkout/types";
 import { useKeepFocus } from "@/lib/hooks/use-keep-focus";
 
@@ -29,8 +32,12 @@ import { useKeepFocus } from "@/lib/hooks/use-keep-focus";
 // unknown, the step shows its state with the button disabled, and asks the action where it stands
 // every few seconds until the order is found (spec 06 section 5.2), never placing it again.
 
-/** One of Magento's methods for the quote, its label drawn by the server. */
-export type PaymentOption = { readonly code: string; readonly label: ReactNode };
+/** One of Magento's methods for the quote, its label drawn by the server; a card's with its form. */
+export type PaymentOption = {
+  readonly code: string;
+  readonly label: ReactNode;
+  readonly card?: PaymentFormData;
+};
 
 /** An agreement to tick: its ID, and its words drawn by the server (`AgreementText`). */
 export type PaymentAgreement = { readonly id: number; readonly label: ReactNode };
@@ -109,9 +116,12 @@ function usePlacementWatch(
  */
 export function PlaceOrderButton({
   state,
+  disabled = false,
   onClick,
 }: {
   state: "idle" | "placing" | "confirming";
+  /** The chosen method's form is not ready. */
+  disabled?: boolean;
   onClick?: () => void;
 }) {
   const t = useTranslator();
@@ -119,13 +129,25 @@ export function PlaceOrderButton({
     <button
       type="button"
       data-slot="checkout-place-order"
-      disabled={state !== "idle"}
+      disabled={state !== "idle" || disabled}
       aria-busy={state === "placing" || undefined}
       className={buttonVariants({ size: "lg" })}
       onClick={onClick}
     >
       {state === "placing" ? t("checkout.placingOrder") : t("checkout.placeOrder")}
     </button>
+  );
+}
+
+/** A message with the total in the figures' type; `\u0000` stands where it goes. */
+export function WithTotal({ text, total }: { text: string; total: string }) {
+  const [before, after] = text.split("\u0000");
+  return (
+    <>
+      {before}
+      <span className="figure">{total}</span>
+      {after}
+    </>
   );
 }
 
@@ -203,7 +225,12 @@ function PaymentBody({
   const [methodError, setMethodError] = useState(false);
   const [agreementError, setAgreementError] = useState(false);
   const [placement, setPlacement] = useState<Placement>(null);
+  /** The card was declined, the total changed, or Stripe refused what was entered (its words). */
+  const [cardNote, setCardNote] = useState<"declined" | "total" | { message: string } | null>(null);
+  const [form, setForm] = useState<PaymentFormHandle | null>(null);
   const [pending, startTransition] = useTransition();
+  const router = useRouter();
+  const card = options.find((option) => option.code === method)?.card;
 
   useEffect(() => {
     if (botCheck) void botIdGuard().start();
@@ -223,6 +250,13 @@ function PaymentBody({
       setPlacement(null);
       return;
     }
+    if (result.reason === "declined" || result.reason === "total") {
+      setCardNote(result.reason);
+      setPlacement(null);
+      // Magento's new total, on the page and in its seal.
+      if (result.reason === "total") router.refresh();
+      return;
+    }
     setPlacement(shown(result, t));
   };
 
@@ -235,9 +269,20 @@ function PaymentBody({
     setAgreementError(missingAgreement);
     if (missingMethod || missingAgreement || method === null) return;
     setPlacement(null);
+    setCardNote(null);
     startTransition(async () => {
-      const request = () =>
-        placeCheckoutOrder({ payment: { code: method }, agreements: [...ticked], tab });
+      let payment: Parameters<typeof placeCheckoutOrder>[0] = { code: method };
+      if (card) {
+        if (!form) return;
+        // The card goes from Stripe's frame to Stripe; the shop gets its ID.
+        const entered = await form.tokenise().catch(() => ({ ok: false, message: null }) as const);
+        if (!entered.ok) {
+          if (entered.message) setCardNote({ message: entered.message });
+          return;
+        }
+        payment = { code: method, paymentMethod: entered.paymentMethod };
+      }
+      const request = () => placeCheckoutOrder({ payment, agreements: [...ticked], tab });
       try {
         await answer(await (botCheck ? botIdGuard().send(request) : request()));
       } catch (error) {
@@ -272,20 +317,47 @@ function PaymentBody({
           className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0"
         >
           <legend className="sr-only">{t("checkout.paymentMethod")}</legend>
-          {options.map((option) => (
-            <Label key={option.code} variant="option" data-slot="checkout-payment-method">
-              <RadioGroupItem
-                name={`${id}-method`}
-                value={option.code}
-                checked={method === option.code}
-                onChange={() => {
-                  setMethod(option.code);
-                  setMethodError(false);
-                }}
-              />
-              {option.label}
-            </Label>
-          ))}
+          {options.map((option) => {
+            const row = (
+              <>
+                <RadioGroupItem
+                  name={`${id}-method`}
+                  value={option.code}
+                  checked={method === option.code}
+                  onChange={() => {
+                    setMethod(option.code);
+                    setMethodError(false);
+                    setCardNote(null);
+                  }}
+                />
+                {option.label}
+              </>
+            );
+            if (!option.card) {
+              return (
+                <Label key={option.code} variant="option" data-slot="checkout-payment-method">
+                  {row}
+                </Label>
+              );
+            }
+            return (
+              <div
+                key={option.code}
+                data-slot="checkout-payment-card"
+                className="rounded-lg border border-input has-checked:border-2 has-checked:border-foreground"
+              >
+                <Label variant="optionRow" data-slot="checkout-payment-method">
+                  {row}
+                </Label>
+                {/* Stripe's script loads only now, when a card is chosen. */}
+                {method === option.code && (
+                  <div className="me-3.5 mb-3.5 ms-3.5 sm:ms-11" inert={locked}>
+                    <CardForm data={option.card} onReady={setForm} otherMethods />
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </fieldset>
       )}
       {methodError && (
@@ -327,21 +399,29 @@ function PaymentBody({
         </div>
       )}
       {note && <PlacementNote state={note} />}
-      <PlaceOrderButton state={buttonState(placement, pending)} onClick={place} />
+      {cardNote && !note && (
+        <CheckoutAlert
+          tone={cardNote === "total" ? "warning" : "destructive"}
+          data-slot="checkout-card-note"
+        >
+          {cardNote === "declined" ? (
+            t("checkout.cardDeclined")
+          ) : cardNote === "total" ? (
+            <WithTotal text={t("checkout.totalChanged", { total: "\u0000" })} total={total ?? ""} />
+          ) : (
+            cardNote.message
+          )}
+        </CheckoutAlert>
+      )}
+      <PlaceOrderButton
+        state={buttonState(placement, pending)}
+        disabled={card !== undefined && form === null}
+        onClick={place}
+      />
       {total && (
         <p data-slot="checkout-you-pay" className="m-0 text-xs leading-4 text-muted-foreground">
-          {t("checkout.youPay", { total: "\u0000" })
-            .split("\u0000")
-            .flatMap((part, index) =>
-              index === 0
-                ? [part]
-                : [
-                    <span key="total" className="figure">
-                      {total}
-                    </span>,
-                    part,
-                  ],
-            )}
+          <WithTotal text={t("checkout.youPay", { total: "\u0000" })} total={total} />
+          {card && ` ${t("checkout.youPayCard")}`}
         </p>
       )}
     </div>

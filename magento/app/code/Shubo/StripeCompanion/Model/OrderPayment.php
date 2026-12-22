@@ -22,7 +22,7 @@ class OrderPayment
     }
 
     /**
-     * @return array{status: string, order_number: string|null, client_secret: string|null}
+     * @return array{status: string, order_number: string|null, grand_total: array{value: float, currency: string}|null, billing_country: string|null, client_secret: string|null}
      */
     public function read(?OrderInterface $order): array
     {
@@ -37,7 +37,7 @@ class OrderPayment
     }
 
     /**
-     * @return array{status: string, order_number: string|null, client_secret: string|null}
+     * @return array{status: string, order_number: string|null, grand_total: array{value: float, currency: string}|null, billing_country: string|null, client_secret: string|null}
      */
     private function ask(OrderInterface $order): array
     {
@@ -76,7 +76,7 @@ class OrderPayment
     }
 
     /**
-     * @return array{status: string, order_number: string|null, client_secret: string|null}
+     * @return array{status: string, order_number: string|null, grand_total: array{value: float, currency: string}|null, billing_country: string|null, client_secret: string|null}
      */
     private function answer(
         string $status,
@@ -86,6 +86,10 @@ class OrderPayment
         return [
             'status' => $status,
             'order_number' => $order === null ? null : (string) $order->getIncrementId(),
+            'grand_total' => $order === null
+                ? null
+                : ['value' => (float) $order->getGrandTotal(), 'currency' => (string) $order->getOrderCurrencyCode()],
+            'billing_country' => $order?->getBillingAddress()?->getCountryId() ?: null,
             'client_secret' => $clientSecret,
         ];
     }

@@ -4,6 +4,7 @@
 import type { Cart } from "@/lib/cart/types";
 import type { AccountAddress } from "@/lib/customer/types";
 
+import type { PaymentAmount } from "./payment/types";
 import type { ShippingMethod } from "./shipping/types";
 
 /** An address on the quote. */
@@ -102,6 +103,26 @@ export type ShippingMethodResult =
   | { readonly ok: false; readonly reason: "invalid" | "gone" | "unavailable" };
 
 /**
+ * Where a placed card order's payment stands (`finishCardPayment`). `next` leaves for the
+ * confirmation; `unpaid` carries what Stripe.js needs to finish this one payment; `received`: Stripe
+ * has the money and Magento has not confirmed it; `unknown`: neither could be asked; `gone`: this
+ * browser holds no such order.
+ */
+export type CardPaymentResult =
+  | { readonly ok: true; readonly next: string }
+  | { readonly ok: false; readonly reason: "unpaid"; readonly clientSecret: string }
+  | { readonly ok: false; readonly reason: "received" | "unknown" | "gone" };
+
+/** The page that finishes a card order's payment, as it is first drawn (no secret in it). */
+export type CardOrder = {
+  readonly number: string;
+  /** `open`: Stripe has said, for this request, that nothing is paid; `unknown`: it did not answer. */
+  readonly state: "open" | "received" | "unknown";
+  readonly total: PaymentAmount | null;
+  readonly billingCountry: string | null;
+};
+
+/**
  * The placement's answer (`placeCheckoutOrder`, `checkoutPlacementStatus`; spec 06 section 5.2).
  * `placed` leaves for the confirmation page (`next`); `pending` waits on another attempt or an
  * outcome not known yet, and the page asks again; `failed` is Magento's refusal, with its words when
@@ -118,4 +139,8 @@ export type PlacementResult =
       readonly field: "payment" | "agreements" | "steps";
     }
   | { readonly ok: false; readonly reason: "refused"; readonly message: string }
+  /** The card was declined: no order was placed and nothing was charged. */
+  | { readonly ok: false; readonly reason: "declined" }
+  /** The cart's total is not the one the page showed: nothing was sent (a card order only). */
+  | { readonly ok: false; readonly reason: "total" }
   | { readonly ok: false; readonly reason: "none" | "busy" | "bot" | "gone" | "unavailable" };

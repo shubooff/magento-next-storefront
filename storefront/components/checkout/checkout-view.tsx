@@ -20,7 +20,7 @@ import type { AccountAddress } from "@/lib/customer/types";
 import { formatMoney } from "@/lib/format/money";
 import type { MoneyFormat } from "@/lib/format/money";
 import type { Translate } from "@/lib/i18n/messages";
-import type { PaymentSettings } from "@/lib/settings/types";
+import type { PaymentSettings, StripeSettings } from "@/lib/settings/types";
 import type { AddressFormConfig } from "@/lib/store/types";
 
 // The checkout's steps and order summary (the Checkout boards, spec 06 section 2): three steps that
@@ -67,6 +67,7 @@ function deliveryQuote(quote: CheckoutCart, money: MoneyFormat, t: Translate): D
 function paymentQuote(
   quote: CheckoutCart,
   settings: PaymentSettings,
+  stripe: StripeSettings | null,
   money: MoneyFormat,
   t: Translate,
 ): PaymentQuote {
@@ -79,11 +80,19 @@ function paymentQuote(
     });
     return false;
   });
+  const card = {
+    publishableKey: stripe?.publishableKey ?? null,
+    locale: stripe?.locale ?? null,
+    amount: { value: quote.cart.total ?? 0, currency: money.currency },
+    country: quote.billingAddress?.countryCode ?? null,
+    postcode: quote.billingAddress?.postcode ?? null,
+  };
   const chosen = methods.find((method) => method.code === quote.paymentMethod) ?? methods[0];
   return {
     options: methods.map((method) => ({
       code: method.code,
       label: <PaymentMethodLabel method={method} settings={settings} t={t} />,
+      card: paymentAdapterFor(method.code)?.form ? card : undefined,
     })),
     selected: chosen?.code ?? null,
     agreements: settings.agreements.map((agreement) => ({
@@ -154,6 +163,7 @@ export function CheckoutView({
   addresses,
   addressForm,
   paymentSettings,
+  stripeSettings,
   botCheck,
   money,
   t,
@@ -165,6 +175,8 @@ export function CheckoutView({
   addresses: readonly AccountAddress[];
   addressForm: AddressFormConfig;
   paymentSettings: PaymentSettings;
+  /** Null without a card method, or when the shop has no key. */
+  stripeSettings: StripeSettings | null;
   botCheck: boolean;
   money: MoneyFormat;
   t: Translate;
@@ -181,7 +193,7 @@ export function CheckoutView({
             billingAddress: quote.billingAddress,
           }}
           delivery={deliveryQuote(quote, money, t)}
-          payment={paymentQuote(quote, paymentSettings, money, t)}
+          payment={paymentQuote(quote, paymentSettings, stripeSettings, money, t)}
           tab={tab}
           signedIn={signedIn}
           addresses={addresses}

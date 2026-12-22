@@ -17,6 +17,8 @@ An order placed with a card that needs a bank check waits in `pending_payment`. 
 
 Where the card payment of the order placed from a cart stands. Who may ask is `orderByCartId`'s rule (`Shubo_HeadlessGraphQl`): the signed-in customer for their own cart, or the holder of a guest cart's masked ID while the order is younger than a day.
 
+Beside the status it answers the order's number, its total and the billing address's country, which the page that finishes a payment shows and gives to the card form.
+
 | `status` | When |
 |---|---|
 | `NO_PAYMENT` | The cart has no order, or its order was not paid through Stripe |
