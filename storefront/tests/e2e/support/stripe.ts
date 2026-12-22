@@ -52,6 +52,9 @@ window.Stripe = (key, options) => {
     },
     async retrievePaymentIntent() { return intent(await call("retrievePaymentIntent", {})); },
     async handleNextAction() { return intent(await call("handleNextAction", {})); },
+    // The real script did not take the shop's form for a payment Magento's module had made (run
+    // 51132369248): the card's ID is what it takes.
+    async confirmPayment() { throw new Error("IntegrationError: the form is not this payment's"); },
     async confirmCardPayment(_secret, data) {
       return intent(await call("confirmCardPayment", data));
     },
