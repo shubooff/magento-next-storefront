@@ -4,5 +4,5 @@ export const manifest = {
   id: "builtin",
   carrierCodes: ["flatrate", "tablerate", "freeshipping"],
   imageHosts: [],
-  webhookPrefixes: [],
+  webhookPaths: [],
 } as const;

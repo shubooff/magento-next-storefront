@@ -1,4 +1,4 @@
-// Not plain data: an import, a prefix that is not a literal, and one that is not /segment/…/.
+// Not plain data: an import, a path that is not a literal, and one that is not /segment/…/.
 import { PREFIX } from "./prefix";
 
 export const manifest = {
@@ -6,5 +6,5 @@ export const manifest = {
   methodCodes: ["broken"],
   kind: "none",
   cspHosts: {},
-  callbackPrefixes: [PREFIX, "/broken/exact"],
+  callbackPaths: [PREFIX, "/broken/exact"],
 } as const;

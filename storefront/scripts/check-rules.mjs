@@ -2465,17 +2465,18 @@ function checkPlaceholderShapes(mod) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Rule 28: the callback prefixes the adapters declare (spec 06, section 6) are the proxy matcher's
-// callback exclusions, the platform rewrites in vercel.ts and the firewall bypass list in spec 09,
+// Rule 28: the callback paths the adapters declare (spec 06, section 6) are the proxy matcher's
+// callback exclusions, the platform routes in vercel.ts and the firewall bypass list in spec 09,
 // no more and no fewer.
 
 const MANIFEST_FILE = /^lib\/checkout\/(payment|shipping)\/[^/]+\/manifest\.[cm]?[jt]sx?$/;
-const PREFIX_FIELD = { payment: "callbackPrefixes", shipping: "webhookPrefixes" };
-// A prefix is one or more path segments with a slash after each: matched by prefix, never exactly.
+const PATH_FIELD = { payment: "callbackPaths", shipping: "webhookPaths" };
+// One or more path segments with a slash after each. It names exactly that path, with or without
+// its last slash, and nothing below it.
 // A segment of dots alone is not one: the platform normalises it away.
-const CALLBACK_PREFIX = /^\/(?:(?!\.{1,2}\/)[A-Za-z0-9._~-]+\/)+$/;
+const CALLBACK_PATH = /^\/(?:(?!\.{1,2}\/)[A-Za-z0-9._~-]+\/)+$/;
 // The matcher's own exclusions (spec 02, section 5, step 1), unescaped. Every other alternative of
-// its `(?!…)` group is a callback prefix without its leading slash.
+// its `(?!…)` group is a callback path without its leading slash, as `<path>?$`.
 const MATCHER_OWN_EXCLUSIONS = new Set([
   "_next/static/",
   "_next/image",
@@ -2491,8 +2492,8 @@ const BYPASS_DOCS = [
   "docs/specs/09-hosting-and-environments.md",
   "../docs/specs/09-hosting-and-environments.md",
 ];
-const BYPASS_BEGIN = "<!-- callback-prefixes:begin -->";
-const BYPASS_END = "<!-- callback-prefixes:end -->";
+const BYPASS_BEGIN = "<!-- callback-paths:begin -->";
+const BYPASS_END = "<!-- callback-paths:end -->";
 
 function exportedConst(mod, name) {
   for (const s of mod.program.body) {
@@ -2513,7 +2514,7 @@ function objectProperty(obj, name) {
   return null;
 }
 
-// The first path segments the storefront serves itself, which no callback prefix may take: the
+// The first path segments the storefront serves itself, which no callback path may take: the
 // folders of its routes, the proxy's own paths (PROXY_OWN_PATHS),
 // the matcher's own exclusions and the store codes.
 const PROXY_OWN_PATHS = [
@@ -2621,14 +2622,14 @@ function checkManifestHosts(mod, kind) {
   }
 }
 
-function declaredPrefixes(files) {
+function declaredPaths(files) {
   const declared = new Map();
   const own = ownFirstSegments();
   for (const f of files) {
     const m = MANIFEST_FILE.exec(f);
     if (!m) continue;
     const mod = loadModule(f);
-    const field = PREFIX_FIELD[m[1]];
+    const field = PATH_FIELD[m[1]];
     checkManifestHosts(mod, m[1]);
     for (const s of mod.program.body) {
       if (s.type === "ImportDeclaration" || s.type === "ExportAllDeclaration" || s.source) {
@@ -2645,13 +2646,8 @@ function declaredPrefixes(files) {
       const value = literalString(unwrap(el));
       if (value === null) {
         report(28, mod, el ?? list, `each of ${field} is a string literal`);
-      } else if (!CALLBACK_PREFIX.test(value)) {
-        report(
-          28,
-          mod,
-          el,
-          `${JSON.stringify(value)} is not a path prefix of the form /segment/…/`,
-        );
+      } else if (!CALLBACK_PATH.test(value)) {
+        report(28, mod, el, `${JSON.stringify(value)} is not a path of the form /segment/…/`);
       } else if (own.has(firstSegment(value))) {
         report(
           28,
@@ -2679,7 +2675,7 @@ function compareSets(declared, found, onMissing, onExtra) {
 }
 
 // The top-level alternatives of the first `(?!…)` group of a matcher pattern, unescaped.
-// Only a group that starts the pattern (`/((?!…)…)`) excludes prefixes from the root.
+// Only a group that starts the pattern (`/((?!…)…)`) excludes paths from the root.
 const ROOT_LOOKAHEAD = "/((?!";
 
 function lookaheadAlternatives(pattern) {
@@ -2727,12 +2723,7 @@ function checkMatcher(declared) {
   const entries =
     matcher?.type === "ArrayExpression" ? matcher.elements.map(unwrap) : matcher ? [matcher] : [];
   if (entries.length === 0) {
-    report(
-      28,
-      mod,
-      null,
-      "proxy.ts exports no config.matcher to exclude the callback prefixes from",
-    );
+    report(28, mod, null, "proxy.ts exports no config.matcher to exclude the callback paths from");
     return;
   }
   for (const entry of entries) {
@@ -2749,7 +2740,7 @@ function checkMatcher(declared) {
       const head = /^[^:(*?+[\\]*/.exec(pattern)[0];
       const exact = head === pattern;
       for (const p of [...declared.keys()].sort()) {
-        if (exact ? pattern.startsWith(p) : p.startsWith(head) || head.startsWith(p)) {
+        if (exact ? `${pattern}/`.startsWith(p) : p.startsWith(head) || head.startsWith(p)) {
           report(28, mod, entry, `this matcher entry has no (?!…) group and matches ${p}`);
         }
       }
@@ -2758,12 +2749,19 @@ function checkMatcher(declared) {
     const found = new Set(
       lookaheadAlternatives(pattern)
         .filter((a) => !MATCHER_OWN_EXCLUSIONS.has(a))
-        .map((a) => `/${a}`),
+        // Only `<path>?$` is that path alone; any other form is reported as it is written.
+        .map((a) => (a.endsWith("/?$") ? `/${a.slice(0, -2)}` : `/${a} (no ?$)`)),
     );
     compareSets(
       declared,
       found,
-      (p) => report(28, mod, entry, `the matcher does not exclude the callback prefix ${p}`),
+      (p) =>
+        report(
+          28,
+          mod,
+          entry,
+          `the matcher does not exclude the callback path ${p} as ${p.slice(1)}?$`,
+        ),
       (p) =>
         report(
           28,
@@ -2776,79 +2774,78 @@ function checkMatcher(declared) {
   }
 }
 
-// A rewrite's source as a prefix: `<prefix>:path*` or `<prefix>(.*)`.
-function rewritePrefix(source) {
-  const m = /^(.*\/)(?::path\*|\(\.\*\))$/.exec(source);
-  return m ? m[1] : null;
+// The one path a route's `src` matches: `^<path>?$`, where only the last slash is optional.
+function exactRoutePath(src) {
+  const m = /^\^((?:\/|[A-Za-z0-9_~-]|\\\.)+\/)\?\$$/.exec(src);
+  return m ? m[1].replaceAll("\\.", ".") : null;
 }
 
-// The literal end of a rewrite's destination: a string, or a template's last part. Anything else
-// (a call) is not read, and its path is a review item with its origin.
-function destinationTail(node) {
+// The path of a destination: of a string that is a URL, or a template's literal end after its one
+// expression, the origin. Anything else is not read, and is reported.
+function destinationPath(node) {
   const literal = literalString(node);
-  if (literal !== null) return literal;
-  if (node?.type === "TemplateLiteral") {
-    const last = node.quasis.at(-1).value;
-    return last.cooked ?? last.raw;
-  }
-  return null;
+  if (literal !== null) return /^https:\/\/[^/?#]+(\/[^?#]*)$/.exec(literal)?.[1] ?? null;
+  if (node?.type !== "TemplateLiteral" || node.quasis.length !== 2) return null;
+  const [head, tail] = node.quasis.map((q) => q.value.cooked ?? q.value.raw);
+  return head === "" ? tail : null;
 }
 
-function checkRewrites(declared) {
+function isPostOnly(node) {
+  const list = unwrap(node);
+  return (
+    list?.type === "ArrayExpression" &&
+    list.elements.length === 1 &&
+    literalString(unwrap(list.elements[0])) === "POST"
+  );
+}
+
+// Every entry of `routes` in vercel.ts carries the origin secret to Magento, so each forwards one
+// exact path to the same fixed path: a captured rest (`/%2e%2e/graphql`) would reach any of it.
+function checkRoutes(declared) {
   if (!existsSync(path.join(ROOT, "vercel.ts"))) {
     if (!PARTIAL) report(28, { rel: "vercel.ts" }, null, "vercel.ts is missing");
     return;
   }
   const mod = loadModule("vercel.ts");
   const config = exportedConst(mod, "config");
-  const prop = objectProperty(config, "rewrites");
+  const rewrites = objectProperty(config, "rewrites");
+  if (rewrites) {
+    report(28, mod, rewrites, "vercel.ts forwards callbacks with `routes`, never with `rewrites`");
+  }
+  const prop = objectProperty(config, "routes");
   const list = unwrap(prop?.value);
   const found = new Set();
   if (prop && list?.type !== "ArrayExpression") {
-    report(28, mod, prop, "config.rewrites is an array literal");
+    report(28, mod, prop, "config.routes is an array literal");
     return;
   }
   for (const el of list?.elements ?? []) {
     const item = unwrap(el);
-    const sourceNode =
-      item?.type === "CallExpression"
-        ? unwrap(item.arguments[0])
-        : unwrap(objectProperty(item, "source")?.value);
-    const destinationNode =
-      item?.type === "CallExpression"
-        ? unwrap(item.arguments[1])
-        : unwrap(objectProperty(item, "destination")?.value);
-    const source = literalString(sourceNode);
-    const prefix = source === null ? null : rewritePrefix(source);
-    const tail = destinationTail(destinationNode);
-    // The destination names the rest as the source captures it: `:path*` by name, `(.*)` as `$1`.
-    const rest = source?.endsWith(":path*") ? ":path*" : "$1";
-    if (prefix !== null && tail !== null && !tail.endsWith(`${prefix}${rest}`)) {
+    const src = literalString(unwrap(objectProperty(item, "src")?.value));
+    const route = src === null ? null : exactRoutePath(src);
+    if (route === null) {
       report(
         28,
         mod,
-        el,
-        `the rewrite of ${source} does not end in ${prefix}${rest}: a pass-through keeps the path ` +
-          "(its origin is a review item)",
+        el ?? list,
+        "every route in vercel.ts is a callback pass-through whose literal src is ^<path>?$, one " +
+          "exact path with its last slash optional (spec 09, section 4)",
       );
+      continue;
     }
-    if (prefix === null) {
-      report(
-        28,
-        mod,
-        el,
-        "every rewrite in vercel.ts is a callback pass-through whose literal source is " +
-          "<prefix>:path* or <prefix>(.*) (spec 09, section 4)",
-      );
-    } else {
-      found.add(prefix);
+    found.add(route);
+    if (destinationPath(unwrap(objectProperty(item, "dest")?.value)) !== route) {
+      report(28, mod, el, `the route of ${route} does not go to exactly <origin>${route}`);
+    }
+    if (!isPostOnly(objectProperty(item, "methods")?.value)) {
+      report(28, mod, el, `the route of ${route} is not limited to methods: ["POST"]`);
     }
   }
   compareSets(
     declared,
     found,
-    (p) => report(28, mod, prop ?? config, `no platform rewrite forwards the callback prefix ${p}`),
-    (p) => report(28, mod, prop, `a platform rewrite forwards ${p}, which no adapter declares`),
+    (p) => report(28, mod, prop ?? config, `no platform route forwards the callback path ${p}`),
+    (p) => report(28, mod, prop, `a platform route forwards ${p}, which no adapter declares`),
   );
 }
 
@@ -2874,21 +2871,21 @@ function checkBypassList(declared) {
     const m = /^- `([^`]+)`$/.exec(lines[i]);
     if (m && found.has(m[1])) at(i + 1, `the firewall bypass list repeats ${m[1]}`);
     else if (m) found.set(m[1], i + 1);
-    else at(i + 1, "each line of the firewall bypass list is - `<prefix>`");
+    else at(i + 1, "each line of the firewall bypass list is - `<path>`");
   }
   compareSets(
     declared,
     new Set(found.keys()),
-    (p) => at(begin + 1, `the firewall bypass list lacks the callback prefix ${p}`),
+    (p) => at(begin + 1, `the firewall bypass list lacks the callback path ${p}`),
     (p) => at(found.get(p), `the firewall bypass list holds ${p}, which no adapter declares`),
   );
 }
 
-function checkCallbackPrefixes(files) {
+function checkCallbackPaths(files) {
   if (PARTIAL && !files.some((f) => MANIFEST_FILE.test(f))) return;
-  const declared = declaredPrefixes(files);
+  const declared = declaredPaths(files);
   checkMatcher(declared);
-  checkRewrites(declared);
+  checkRoutes(declared);
   checkBypassList(declared);
 }
 
@@ -2933,7 +2930,7 @@ for (const f of files) {
 checkLoadingFiles(files);
 checkEnsureStatic(files);
 checkEnvExample(files);
-checkCallbackPrefixes(files);
+checkCallbackPaths(files);
 
 violations.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line || a.rule - b.rule);
 

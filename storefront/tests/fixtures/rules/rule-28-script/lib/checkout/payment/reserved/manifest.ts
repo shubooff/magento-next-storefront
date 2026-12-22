@@ -1,4 +1,4 @@
-// Prefixes under the storefront's own paths, and hosts that are not https origins.
+// Paths under the storefront's own paths, and hosts that are not https origins.
 export const manifest = {
   id: "reserved",
   methodCodes: ["reserved"],
@@ -8,5 +8,5 @@ export const manifest = {
     "frame-src": ["https://Frame.example", "data:", "https://a.example; script-src *"],
     "style-src": ["https://style.example"],
   },
-  callbackPrefixes: ["/checkout/callback/", "/api/revalidate/"],
+  callbackPaths: ["/checkout/callback/", "/api/revalidate/"],
 } as const;

@@ -269,7 +269,7 @@ export const config = {
   matcher: [
     // Vercel BotID's script and proxy (`withBotId` in next.config.ts rewrites them to Vercel's API;
     // the prefix is the package's own, D-111) pass by untouched. So do the payment provider's
-    // callbacks, which vercel.ts forwards to Magento (spec 09, section 4; `check:rules` rule 28).
-    "/((?!_next/static/|_next/image|\\.well-known/|api/|favicon\\.ico$|robots\\.txt$|sitemap\\.xml$|sitemap/.*\\.xml$|149e9513-01fa-4fb0-aad4-566afd725d1b/|stripe/webhooks/).*)",
+    // callbacks, exact paths which vercel.ts forwards to Magento (spec 09, section 4; `check:rules` rule 28).
+    "/((?!_next/static/|_next/image|\\.well-known/|api/|favicon\\.ico$|robots\\.txt$|sitemap\\.xml$|sitemap/.*\\.xml$|149e9513-01fa-4fb0-aad4-566afd725d1b/|stripe/webhooks/?$).*)",
   ],
 };

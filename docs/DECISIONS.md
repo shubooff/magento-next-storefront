@@ -3172,3 +3172,14 @@ Rejected:
 - **Trusting Stripe.js's result as proof of payment:** it comes from the browser. It only chooses the words on the shopper's own confirmation.
 
 Known limits: test mode, a plain page and events posted by the check itself; Stripe's own delivery, our security policy, the Next.js form, wallets and saved cards were not tried. Two refunds pressed at the same moment made one refund at Stripe and two credit memos in Magento (one try).
+
+## D-224 · 2026-12-22 · Accepted · Claude (#64, P6-3; the coordinator)
+
+**A provider's callback is forwarded as one exact path to one fixed address, POST only; never as a prefix.** Changes P6-15's rule of prefixes (spec 06, section 6; spec 09, section 4).
+
+- **Why:** the platform route adds the origin secret. With the rest of the path captured, `/stripe/webhooks/%2e%2e/%2e%2e/graphql` might be passed on as written and normalised on our server: anyone would have Magento behind our secret. Whether Vercel normalises first was not checked, and it does not matter now.
+- **How it is held:** the adapters declare paths (`callbackPaths`, `webhookPaths`), and rule 28 of `check:rules` refuses any other form of route, matcher exclusion or destination.
+- **A path with a part that varies** needs a change of that rule first: a strict pattern with no dot, percent sign or double slash.
+- **Cookies pass in neither direction.** The query string and the caller's other headers do pass (spec 09, section 4, says what they can do).
+
+Rejected: relying on Vercel, `edge` or nginx to normalise the path. Three programs would have to agree.

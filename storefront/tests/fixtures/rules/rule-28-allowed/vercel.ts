@@ -1,9 +1,10 @@
-import { routes } from "@vercel/config/v1";
+const origin = "https://magento.example";
 
+// The destination as a template after the origin, and as a whole URL; a dot in the path escaped.
 export const config = {
-  rewrites: [
-    routes.rewrite("/psp/notify/:path*", "https://magento.example/psp/notify/:path*"),
-    routes.rewrite("/psp-return/(.*)", "https://magento.example/psp-return/$1"),
-    { source: "/carrier/hook/:path*", destination: "https://magento.example/carrier/hook/:path*" },
+  routes: [
+    { src: "^/psp/notify/?$", methods: ["POST"], dest: `${origin}/psp/notify/` },
+    { src: "^/psp-return/?$", methods: ["POST"], dest: "https://magento.example/psp-return/" },
+    { src: "^/carrier/hook/?$", methods: ["POST"], dest: `${origin}/carrier/hook/` },
   ],
 };

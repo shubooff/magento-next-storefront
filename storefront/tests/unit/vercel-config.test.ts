@@ -1,3 +1,4 @@
+import type { Route } from "@vercel/config/v1";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -41,31 +42,45 @@ describe("vercel.ts git.deploymentEnabled", () => {
   });
 });
 
-describe("vercel.ts rewrites", () => {
-  // The compiled route, as Vercel receives it (spec 09, section 4).
-  const route = config.rewrites?.[0] as unknown as {
-    src: string;
-    dest: string;
-    env: string[];
-    transforms: { type: string; op: string; target: { key: string }; args: string }[];
-  };
+// Each would reach another part of Magento, with the shop's origin secret, if a path were passed on.
+const NOT_THE_WEBHOOK = [
+  "/stripe/webhooks/%2e%2e/%2e%2e/graphql",
+  "/stripe/webhooks/%252e%252e/%252e%252e/graphql",
+  "/stripe/webhooks/..%2f..%2fgraphql",
+  "/stripe/webhooks/../../rest/V1/orders",
+  "/stripe/webhooks//graphql",
+  "/stripe/webhooks//",
+  "//stripe/webhooks/",
+  "/stripe/webhooks/index/index",
+  "/stripe/webhooks%2f",
+  "/stripe/webhooks;/graphql",
+  "/stripe/webhooksx",
+  "/stripe/",
+  "/stripe/other/index/",
+  "/x/stripe/webhooks/",
+];
 
-  it("forwards Stripe's webhook to Magento with its path, and nothing else of the module", () => {
-    expect(config.rewrites).toHaveLength(1);
-    const src = new RegExp(route.src);
-    expect("/stripe/webhooks/").toMatch(src);
-    for (const other of [
-      "/stripe/",
-      "/stripe/other/index/",
-      "/stripe/webhooksx/",
-      "/x/stripe/webhooks/",
-    ])
-      expect(other).not.toMatch(src);
-    expect("/stripe/webhooks/".replace(src, route.dest)).toBe("$MAGENTO_ORIGIN/stripe/webhooks/");
+describe("vercel.ts routes", () => {
+  // As Vercel receives it (spec 09, section 4).
+  const route = config.routes?.[0] as Route;
+
+  it("sends POSTs of exactly Stripe's webhook path to one fixed address", () => {
+    expect(config.routes).toHaveLength(1);
+    expect(config.rewrites).toBeUndefined();
+    expect(route.methods).toEqual(["POST"]);
+    // No `$1`: nothing of the caller's path reaches Magento.
+    expect(route.dest).toBe("$MAGENTO_ORIGIN/stripe/webhooks/");
     expect(route.env).toEqual(["MAGENTO_ORIGIN"]);
+    const src = new RegExp(route.src ?? "");
+    expect("/stripe/webhooks").toMatch(src);
+    expect("/stripe/webhooks/").toMatch(src);
   });
 
-  it("sets the origin secret from the environment and keeps the answer out of the cache", () => {
+  it.each(NOT_THE_WEBHOOK)("does not send %s to Magento", (path) => {
+    expect(path).not.toMatch(new RegExp(route.src ?? ""));
+  });
+
+  it("sets the origin secret from the environment passes no cookie either way, and keeps the answer out of the cache", () => {
     expect(route.transforms).toEqual([
       {
         type: "request.headers",
@@ -74,6 +89,8 @@ describe("vercel.ts rewrites", () => {
         args: "$ORIGIN_SECRET",
         env: ["ORIGIN_SECRET"],
       },
+      { type: "request.headers", op: "delete", target: { key: "cookie" } },
+      { type: "response.headers", op: "delete", target: { key: "set-cookie" } },
       {
         type: "response.headers",
         op: "set",

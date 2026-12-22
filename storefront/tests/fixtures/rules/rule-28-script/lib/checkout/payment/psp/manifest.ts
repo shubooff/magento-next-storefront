@@ -4,5 +4,5 @@ export const manifest = {
   methodCodes: ["psp_card"],
   kind: "pay-first",
   cspHosts: { "frame-src": ["https://js.psp.example"] },
-  callbackPrefixes: ["/psp/callback/"],
+  callbackPaths: ["/psp/callback/"],
 } as const;

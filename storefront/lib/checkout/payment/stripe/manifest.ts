@@ -7,5 +7,5 @@ export const manifest = {
   methodCodes: ["stripe_payments"],
   kind: "order-first",
   cspHosts: {},
-  callbackPrefixes: ["/stripe/webhooks/"],
+  callbackPaths: ["/stripe/webhooks/"],
 } as const;

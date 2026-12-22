@@ -71,7 +71,7 @@ request
       paths that START with /api/ (the editor's /editor/api/* is not excluded),
       the app's own files (/favicon.ico, /robots.txt, /sitemap.xml, /sitemap/…​.xml),
       Vercel BotID's path prefix (`withBotId` in next.config.ts, D-111),
-      and the callback prefixes the payment and shipping adapters declare (spec 06, section 6)
+      and the exact callback paths the payment and shipping adapters declare (spec 06, section 6)
  2. store = storeFromHost(host)
  3. Magento e-mail link prefixes (/customer/, /newsletter/, /sales/, /shipping/)
                                               → rewrite to /[store]/… unchanged (no case or slash normalisation:
@@ -193,7 +193,7 @@ Checks 1–5 can be run with `curl` against `next build && next start` and local
 4. `/Cordless-Drills/` returns 301 to `/cordless-drills`.
 5. `/x-product/anything` returns 404.
 6. `/cordless-drills?utm_source=x` serves the static default view; `/cordless-drills?brand=17` serves the refine view; clicking a filter from the default view changes the grid without a full page load and without remounting the header or filter panel.
-7. A POST to a path under a declared callback prefix (the payment provider's) is not redirected and does not run the proxy.
+7. A POST to a declared callback path (the payment provider's) is not redirected and does not run the proxy.
 8. With Magento stopped for longer than ten minutes, a previously visited product URL still resolves and renders from cache; an unvisited one returns 503 with `Retry-After`.
 9. `/customer/account/createPassword?token=x` reaches its route without a case or slash redirect.
 10. `/account/orders` without a session cookie returns 302 to `/sign-in?next=%2Faccount%2Forders`; `/checkout` without a cart cookie returns 302 to `/cart` (a Server Action posted to it is let through); `/editor/cms-page/1` without the editor cookie returns 404.
