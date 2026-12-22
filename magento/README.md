@@ -110,6 +110,15 @@ After changing a module's `di.xml`, clean both `config` and `compiled_config` (`
 
 Magento's sample data is not installed (D-044). The owner's modules from the reference store are copied only by the unscheduled packs (analytics: D-037; Georgia: D-036), which record their commits here.
 
+## Card payments (Stripe)
+
+Stripe's own module, `stripe/stripe-payments` (#64, D-222; spec 06 section 5.4): a package of the Adobe Marketplace that brings `StripeIntegration_Payments` and `StripeIntegration_Tax`; the second is switched off in `app/etc/config.php`, because nothing uses it. It is in `composer.json` and the lock, so **the account of the `repo.magento.com` keys must have the module** (an order on the Marketplace); with other keys `composer install` stops and nothing is changed. The package itself is never committed. Without Stripe keys it offers no payment method.
+
+- **The keys:** `cli/stripe-keys` asks for the publishable and the secret key without showing them and saves them in `.env`. Only test keys (`pk_test_`, `sk_test_`), except on a production stack, which also takes a live pair (not tried). On staging, from the Mac: `ssh -t <staging-ssh> 'magento-next-storefront/magento/cli/stripe-keys'`; the next deploy, or `cli/setup`, gives them to Magento. Not before the storefront there forwards the webhook and has the payment form (#64, #69): Stripe's events would be lost.
+- **The webhook:** `cli/setup` has the module register its endpoint at Stripe, moves it to `<STOREFRONT_URL>stripe/webhooks/`, and keeps the module's automatic set-up off, which would put it at the API host, where `edge` refuses Stripe. It deletes endpoints at this shop's two own addresses that an earlier database left behind, and no other. Two installs with the same Stripe account and the same address replace each other's endpoint. Don't change the keys in the admin: the webhook would not follow.
+- **Stripe is down, or refuses the key:** `cli/setup` tries three times, finishes everything else, and ends with an error. Magento is up; run it again.
+- **A new domain:** change `STOREFRONT_URL` and run `cli/setup`; the endpoint moves with it.
+
 ## What is committed
 
 `composer.json`, `composer.lock`, `compose.yaml`, `compose.staging.yaml` and `compose.production.yaml`, `app/etc/config.php`, `app/code/`, Adobe's security patches (`patches/`, below), the Docker and CLI files, and the integration-test files in `dev/tests/integration/`. Everything Composer deploys (`vendor/`, `bin/`, `pub/`, `lib/`, `setup/`, the rest of `app/etc/` and `dev/`) and everything generated (`.env`, `app/etc/env.php`, `generated/`, `var/`, `pub/media/`, `pub/static/`) is git-ignored (`magento/.gitignore`).
