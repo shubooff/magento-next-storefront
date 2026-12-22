@@ -2780,14 +2780,19 @@ function exactRoutePath(src) {
   return m ? m[1].replaceAll("\\.", ".") : null;
 }
 
-// The path of a destination: of a string that is a URL, or a template's literal end after its one
-// expression, the origin. Anything else is not read, and is reported.
-function destinationPath(node) {
-  const literal = literalString(node);
-  if (literal !== null) return /^https:\/\/[^/?#]+(\/[^?#]*)$/.exec(literal)?.[1] ?? null;
-  if (node?.type !== "TemplateLiteral" || node.quasis.length !== 2) return null;
-  const [head, tail] = node.quasis.map((q) => q.value.cooked ?? q.value.raw);
-  return head === "" ? tail : null;
+// Vercel validates vercel.ts for a deployment from Git before any build, and took a call in a route
+// for a missing value. So a route is plain data: objects, arrays and literals.
+const PLAIN_DATA = new Set(["ObjectExpression", "ArrayExpression", "Property", "Literal"]);
+
+function computedPart(node) {
+  const value = unwrap(node);
+  if (!value || !PLAIN_DATA.has(value.type)) return node;
+  if (value.type === "Property") return value.computed ? value : computedPart(value.value);
+  for (const child of value.properties ?? value.elements ?? []) {
+    const found = computedPart(child);
+    if (found !== undefined) return found;
+  }
+  return undefined;
 }
 
 function isPostOnly(node) {
@@ -2834,8 +2839,12 @@ function checkRoutes(declared) {
       continue;
     }
     found.add(route);
-    if (destinationPath(unwrap(objectProperty(item, "dest")?.value)) !== route) {
-      report(28, mod, el, `the route of ${route} does not go to exactly <origin>${route}`);
+    if (literalString(unwrap(objectProperty(item, "dest")?.value)) !== `$MAGENTO_ORIGIN${route}`) {
+      report(28, mod, el, `the route of ${route} does not go to exactly "$MAGENTO_ORIGIN${route}"`);
+    }
+    const computed = computedPart(item);
+    if (computed !== undefined) {
+      report(28, mod, computed ?? el, `the route of ${route} holds something other than literals`);
     }
     if (!isPostOnly(objectProperty(item, "methods")?.value)) {
       report(28, mod, el, `the route of ${route} is not limited to methods: ["POST"]`);
