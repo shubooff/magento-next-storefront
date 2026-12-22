@@ -3173,6 +3173,23 @@ Rejected:
 
 Known limits: test mode, a plain page and events posted by the check itself; Stripe's own delivery, our security policy, the Next.js form, wallets and saved cards were not tried. Two refunds pressed at the same moment made one refund at Stripe and two credit memos in Magento (one try).
 
+## D-222 · 2026-12-22 · Accepted · Claude (#64, P6-3; the module in every install, the owner)
+
+**Stripe's module is part of every install, its keys come from `magento/.env`, and `cli/setup` keeps its webhook at the storefront's address.** Carries out D-221.
+
+- **In `composer.json`, not optional.** v1 has one shop, and it uses Stripe. The price: every `repo.magento.com` account that installs this repository needs the module from the Marketplace. Without Stripe keys the module offers nothing.
+- **It hooks into Magento's own code:** `StripeIntegration_Payments` registers 58 plugins, nearly all on core classes (quote, order, invoice, credit memo, e-mails). That is a change of core behaviour (D-185). The owner said yes on 2026-12-22 (recorded on #64), on the condition that the integration test that failed with the module shows no harm to a real shop; the cause was the tax module, below, and with it off all 236 integration tests pass (run 51133341482).
+- **`StripeIntegration_Tax` is switched off** in `config.php`: nothing uses it, and its 12 plugins go with it. A card payment, a refund and four carts' totals were the same without it (`research/22-stripe-magento-module.md`). The integration tests' own Magento leaves out what `config.php` has off: with Tax on there, its plugin on every invoice's tax total failed one of our e-mail tests.
+- **The keys** are saved with `cli/stripe-keys`, which asks for them hidden. Only test keys are taken, except on a production stack, which also takes a live pair.
+- **The webhook** is registered by the module, because only then does it hold the signing secret, and then moved through Stripe's API to `<STOREFRONT_URL>stripe/webhooks/`. The module's automatic set-up stays off, or it would register the API host again.
+- **What is deleted at Stripe:** endpoints at exactly this shop's own webhook addresses that this Magento does not know. An earlier database made them, and their secrets are lost with it. No other endpoint is touched. Two installs that share a Stripe account and a storefront address (two laptops on `http://shop.test:3000/`) therefore replace each other's endpoint; Stripe reaches neither.
+- **Stripe being down does not take the shop down:** three tries, then everything else is finished and `cli/setup` ends with an error. A wrong kind of key stops it at the start, before maintenance.
+
+Rejected:
+- **Keys saved in Magento's admin:** the webhook would not be moved with them.
+- **An endpoint made by us at Stripe:** the module would not know its secret, and refuse its events.
+- **An optional install per shop:** later, with a second shop.
+
 ## D-223 · 2026-12-22 · Accepted · Claude (#69, the card half; the number the coordinator assigned)
 
 **What the storefront needs beside Stripe's Magento module is `Shubo_StripeCompanion`: a cron job that cancels at Stripe the open payments of orders Magento has canceled, and a query, `orderPaymentByCartId`. The storefront finishes a placed card payment on a page of its own and never keeps the client secret.** Builds the companion of D-221, and changes its "the client secret is sealed in an httpOnly cookie" (spec 06 section 5.4).

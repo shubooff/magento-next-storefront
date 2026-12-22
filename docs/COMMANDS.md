@@ -49,6 +49,7 @@ Storefront (run in `storefront/`; pnpm comes from Corepack, so call it as `corep
 Magento (run in `magento/`; details in `magento/README.md`):
 
 - `cli/setup` — install local Magento from a clean checkout, or upgrade it and re-apply the configuration. Re-runnable. Reads the `repo.magento.com` keys from `COMPOSER_AUTH` or `~/.composer/auth.json` and never prints them; secrets go to the git-ignored `magento/.env`.
+- `cli/stripe-keys` — saves the shop's two Stripe keys in `magento/.env`, asked for without showing them (#64; test keys only, except on a production stack); `cli/setup` then gives them to Magento and puts the webhook at the storefront's address. On staging, the owner from the Mac: `ssh -t <staging-ssh> 'magento-next-storefront/magento/cli/stripe-keys'`.
 - `cli/test [unit|integration]` — PHPUnit for `app/code/Shubo/*` and the smoke test, against the second database.
 - `cli/production/check` — on the production server: read-only checks of what is installed and what the public hosts answer (`magento/README.md`, "Production server"; D-215). `cli/production/rehearse [--demo] [--keep]` — the production set-up without a server, in a temporary copy and Compose project, then the same checks; needs ports 80 and 443 and this checkout's stack down.
 - `cli/docker/compose` — `docker compose` with this stack's files (a server's overlay included).

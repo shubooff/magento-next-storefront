@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Saves the shop's two Stripe keys in .env (#64), asked for without showing them, and prints neither.
+#
+#   cli/stripe-keys                                                     on the machine itself
+#   ssh -t <staging-ssh> 'magento-next-storefront/magento/cli/stripe-keys'    from the Mac
+#
+# Test keys only (pk_test_, sk_test_), except on a production stack, which also takes a live pair. A wrong
+# value changes nothing. Then run cli/setup (on staging: the next deploy), which gives them to Magento.
+set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/lib/stripe.sh"
+[ -f "$ENV_FILE" ] || die "No .env yet: run cli/setup first."
+
+ask() {
+    local value
+    read -rsp "$1 (not shown): " value || true
+    echo >&2
+    printf '%s' "$value"
+}
+publishable="$(ask "Publishable key, pk_test_…")"
+secret="$(ask "Secret key, sk_test_…")"
+check_stripe_keys "$publishable" "$secret"
+
+# Where .env is a symbolic link, the file it points to is replaced and the link stays.
+file="$(readlink -f "$ENV_FILE" 2>/dev/null || true)"
+[ -n "$file" ] && [ -f "$file" ] || die "$ENV_FILE does not lead to a file."
+umask 077
+tmp="$(mktemp "$(dirname "$file")/.env.XXXXXX")"
+trap 'rm -f "$tmp"' EXIT
+grep -vE '^STRIPE_(PUBLISHABLE|SECRET)_KEY=' "$file" >"$tmp"
+printf 'STRIPE_PUBLISHABLE_KEY=%s\nSTRIPE_SECRET_KEY=%s\n' "$publishable" "$secret" >>"$tmp"
+mv "$tmp" "$file"
+info "Saved both Stripe keys in .env. Run cli/setup to give them to Magento (on staging: the next deploy does)."
