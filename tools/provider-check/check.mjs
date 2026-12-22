@@ -369,6 +369,47 @@ try {
       const seen = await gql("query($t: String!) { guestOrderByToken(input: { token: $t }) { status available_actions payment_methods { type name } } }", { t: token });
       say(`  ${JSON.stringify(seen.data)} ${JSON.stringify(seen.errors)}`);
     });
+    await step("34 A lost webhook: the module's command, then its retry job", async () => {
+      c = await cart();
+      const r = await order("4000002760003184", c);
+      await challenge(r.page, r.secret, "pass", "payment succeeded");
+      await r.page.close();
+      await new Promise((ok) => setTimeout(ok, 6000));
+      const event = (await api(`events?limit=100&created[gte]=${started}&type=charge.succeeded`)).data.find((e) => Object.values(e.data.object.metadata ?? {}).some((v) => String(v) === r.number));
+      if (!event) throw new Error("no charge.succeeded for this order");
+      const row = (when) => say(`  ${when}: order ${held(r.number).order}, event rows ${JSON.stringify(db(`select event_type, is_processed, retries, last_error_status_code, left(last_error, 120) from stripe_webhook_events where order_increment_id = '${digits(r.number)}' or event_id = '${/^evt_\w+$/.test(event.id) ? event.id : ""}'`))}`);
+      say(`  command: ${(await cli("stripe:webhooks:process-event", event.id)).replace(/\s+/g, " ").slice(0, 300)}`);
+      row("after the command");
+      say(`  retry-events --help: ${(await cli("stripe:cron:retry-events", "--help")).replace(/\s+/g, " ").slice(0, 260)}`);
+      const job = () => php("crontab", 'foreach ($om->get(\\Magento\\Cron\\Model\\ConfigInterface::class)->getJobs() as $jobs) foreach ($jobs as $n => $j) if ($n === "stripe_webhook_events_retry") { $om->create($j["instance"])->{$j["method"]}(); echo "ran"; }');
+      say(`  its 15-minute job: ${await job()}`);
+      row("after the job");
+      db("update stripe_webhook_events set created_at = date_sub(created_at, interval 1 hour), updated_at = date_sub(updated_at, interval 1 hour)");
+      say(`  the job again, the events an hour old: ${await job()}`);
+      row("after that");
+      age(r.number, 3);
+      await job();
+      row("after the job once more, the order three hours old");
+      await state(c, "at the end");
+    });
+    await step("35 The tax module really off, with keys", async () => {
+      const long = async (...args) => {
+        try { return (await promisify(execFile)("cli/docker/magento", args, { cwd: magentoDir, timeout: 300_000, maxBuffer: 20_000_000 })).stdout.trim().replace(/\s+/g, " ").slice(-200); }
+        catch (e) { return `FAILED: ${`${e.stdout ?? ""} ${e.stderr ?? ""}`.trim().replace(/\s+/g, " ").slice(0, 400)}`; }
+      };
+      // The cron container writes into generated/ while the command empties it (run 51098328064).
+      execFileSync("cli/docker/compose", ["stop", "cron"], { cwd: magentoDir, stdio: "ignore" });
+      say(`  disable: ${await long("module:disable", "--force", "StripeIntegration_Tax")}`);
+      await long("setup:upgrade", "--no-interaction");
+      say(`  compile: ${await long("setup:di:compile", "--no-interaction")}`);
+      await long("cache:flush");
+      say(`  status: ${await long("module:status", "StripeIntegration_Tax", "StripeIntegration_Payments")}`);
+      for (let i = 0; i < 60; i += 1) { try { await must("{ storeConfig { store_code } }"); break; } catch { await new Promise((ok) => setTimeout(ok, 3000)); } }
+      const { number } = await paidOrder();
+      paidOnce(await state(c, "paid"));
+      say(`  refund: ${await refund(number, false)}`);
+      await books(number, "refunded");
+    });
     await step("Hosts the form asked for", async () => { for (const h of [...hosts.keys()].sort()) say(`  ${h}`); });
   }
 } finally {
