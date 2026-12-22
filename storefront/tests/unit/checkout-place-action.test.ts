@@ -3,7 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   readCartCookie,
   readGuestOrder,
+  readPaymentCookie,
   writeCartCookie,
+  writePaymentCookie,
   writeSession,
 } from "@/lib/session/cookies";
 
@@ -33,6 +35,7 @@ const settings = vi.hoisted(() => ({ agreements: [{ id: 1, checkboxText: "I agre
 vi.mock("@/lib/settings/server", () => ({
   getPaymentSettings: async () => ({ ...settings, checkPayableTo: null, checkSendTo: null }),
 }));
+vi.mock("@/lib/store/server", () => ({ getStoreConfig: async () => ({ locale: "en-US" }) }));
 const sales = vi.hoisted(() => ({ paused: false }));
 vi.mock("@/lib/platform/maintenance", () => ({ salesPaused: async () => sales.paused }));
 const redis = vi.hoisted(() => ({ entries: new Map<string, string>(), down: false }));
@@ -62,7 +65,8 @@ vi.mock("@/lib/checkout/placement-store", async () => {
   };
 });
 
-const { checkoutPlacementStatus, placeCheckoutOrder } = await import("@/lib/checkout/action");
+const { checkoutPlacementStatus, finishCardPayment, placeCheckoutOrder } =
+  await import("@/lib/checkout/action");
 const { sealCheckoutTab } = await import("@/lib/checkout/tab");
 
 type Call = { operation: string; variables: Record<string, unknown> };
@@ -137,11 +141,24 @@ const PLACED = {
   data: { placeOrder: { errors: [], orderV2: { number: "000000101", token: "tok" } } },
 };
 
+/** The cart's total once the payment method is set. */
+let methodTotal: number | null = 125;
+
+/** The companion's answer for an order placed with another method. */
+const NOT_A_CARD = {
+  status: "NO_PAYMENT",
+  order_number: "000000101",
+  grand_total: null,
+  billing_country: null,
+  client_secret: null,
+};
+
 beforeEach(() => {
   jar.clear();
   calls.length = 0;
   redis.entries.clear();
   redis.down = false;
+  methodTotal = 125;
   tab = "";
   sales.paused = false;
   bot.human = true;
@@ -163,12 +180,16 @@ beforeEach(() => {
     SetCheckoutPaymentMethod: (v) => ({
       data: {
         setPaymentMethodOnCart: {
-          cart: { selected_payment_method: { code: (v.method as { code: string }).code } },
+          cart: {
+            selected_payment_method: { code: (v.method as { code: string }).code },
+            prices: { grand_total: { value: methodTotal } },
+          },
         },
       },
     }),
     PlaceCheckoutOrder: () => PLACED,
     OrderByCartId: () => ({ data: { orderByCartId: { status: "NOT_PLACED", order: null } } }),
+    OrderPayment: () => ({ data: { orderPaymentByCartId: NOT_A_CARD } }),
   };
   vi.stubGlobal("fetch", async (_url: URL, init: RequestInit) => {
     const body = JSON.parse(String(init.body)) as {
@@ -267,7 +288,10 @@ describe("while sales are paused (maintenance, or an open circuit; P7-7)", () =>
       return {
         data: {
           setPaymentMethodOnCart: {
-            cart: { selected_payment_method: { code: (v.method as { code: string }).code } },
+            cart: {
+              selected_payment_method: { code: (v.method as { code: string }).code },
+              prices: { grand_total: { value: methodTotal } },
+            },
           },
         },
       };
@@ -648,5 +672,348 @@ describe("checkoutPlacementStatus", () => {
     await guest();
     await expect(status()).resolves.toEqual({ ok: false, reason: "none" });
     expect(calls).toEqual([]);
+  });
+});
+
+// The card half of P6-7 (D-223). Magento places the order first; where its payment stands is only
+// ever what the companion answers for the cart in the sealed cookie.
+const SECRET = "pi_1_secret_2";
+const NUMBER = "000000101";
+const CARD = { payment: { code: "stripe_payments", paymentMethod: "pm_1AbC" }, agreements: [1] };
+const FINISH = `/checkout?payment=${NUMBER}#check`;
+const CONFIRMED = `/checkout/confirmation/${NUMBER}`;
+
+/** The companion's answer about the card order's payment. */
+const paymentIs = (paymentStatus: string, number: string | null = NUMBER) => {
+  answers.OrderPayment = () => ({
+    data: {
+      orderPaymentByCartId: {
+        status: paymentStatus,
+        order_number: number,
+        grand_total: { value: 125, currency: "USD" },
+        billing_country: "US",
+        // Given out whatever the status, to see that only UNPAID passes it on.
+        client_secret: SECRET,
+      },
+    },
+  });
+};
+const refusal = (message: string, code = "UNDEFINED") => ({
+  data: { placeOrder: { errors: [{ code, message }], orderV2: null } },
+});
+const cardCart = async (total: number | null = 125) => {
+  await guest();
+  tab = await sealCheckoutTab({ cartId: "mine", store: "default", customerId: null, total });
+  answers.CheckoutCart = () => ({
+    data: {
+      cart: {
+        ...QUOTE,
+        available_payment_methods: [
+          ...QUOTE.available_payment_methods,
+          { code: "stripe_payments", title: "Card" },
+        ],
+      },
+    },
+  });
+};
+const everything = () => JSON.stringify([[...jar.values()], [...redis.entries.values()]]);
+
+describe("placing an order with a card", () => {
+  it("sends Stripe's payment method ID, and leads an unpaid order to the bank's check", async () => {
+    await cardCart();
+    paymentIs("UNPAID");
+    const answered = await place(CARD);
+    expect(answered).toEqual({ ok: true, next: FINISH });
+    expect(sent("SetCheckoutPaymentMethod")[0]?.variables).toEqual({
+      cartId: "mine",
+      method: { code: "stripe_payments", stripe_payments: { payment_method: "pm_1AbC" } },
+    });
+    expect(sent("PlaceCheckoutOrder")).toHaveLength(1);
+    expect(await readPaymentCookie()).toEqual({
+      number: NUMBER,
+      cartId: "mine",
+      store: "default",
+      customerId: null,
+      reported: false,
+    });
+    expect(await readCartCookie()).toBeNull();
+    // The secret is in no answer, address, cookie or record.
+    expect(JSON.stringify(answered)).not.toContain(SECRET);
+    expect(everything()).not.toContain("secret");
+  });
+
+  it.each([
+    ["PAID", CONFIRMED, true],
+    ["RECEIVED", CONFIRMED, true],
+    ["CANCELED", CONFIRMED, false],
+    ["UNKNOWN", FINISH, false],
+  ])("leads an order whose payment is %s to %s", async (state, next, reported) => {
+    await cardCart();
+    paymentIs(state);
+    await expect(place(CARD)).resolves.toEqual({ ok: true, next });
+    expect(await readPaymentCookie()).toMatchObject({ number: NUMBER, reported });
+  });
+
+  it("keeps the order when its payment cannot be read, and never places it again", async () => {
+    await cardCart();
+    answers.OrderPayment = () => {
+      throw new TypeError("socket hang up");
+    };
+    await expect(place(CARD)).resolves.toEqual({ ok: true, next: FINISH });
+    await expect(place(CARD)).resolves.toEqual({ ok: true, next: FINISH });
+    expect(sent("PlaceCheckoutOrder")).toHaveLength(1);
+  });
+
+  it("leads a second press and a second tab to the same unpaid order", async () => {
+    await cardCart();
+    paymentIs("UNPAID");
+    await place(CARD);
+    // A second press, whose cart cookie the first has cleared; then over a new cart.
+    await expect(place(CARD)).resolves.toEqual({ ok: true, next: FINISH });
+    await writeCartCookie({ cartId: "next", owner: "guest", store: "default" });
+    await expect(place(CARD)).resolves.toEqual({ ok: true, next: FINISH });
+    await expect(status()).resolves.toEqual({ ok: true, next: FINISH });
+    expect(sent("PlaceCheckoutOrder")).toHaveLength(1);
+    expect(sent("SetCheckoutPaymentMethod")).toHaveLength(1);
+    expect(await readCartCookie()).toMatchObject({ cartId: "next" });
+  });
+
+  it("finds a card order after a lost answer, and keeps its way to be paid", async () => {
+    await cardCart();
+    answers.PlaceCheckoutOrder = () => {
+      throw new TypeError("socket hang up");
+    };
+    await expect(place(CARD)).resolves.toMatchObject({ reason: "pending", state: "unknown" });
+    expect(await readPaymentCookie()).toBeNull();
+    answers.OrderByCartId = () => ({
+      data: { orderByCartId: { status: "PLACED", order: { number: NUMBER, token: "tok" } } },
+    });
+    paymentIs("UNPAID");
+    await expect(status()).resolves.toEqual({ ok: true, next: FINISH });
+    expect(await readPaymentCookie()).toMatchObject({ number: NUMBER, cartId: "mine" });
+    expect(sent("PlaceCheckoutOrder")).toHaveLength(1);
+  });
+
+  it("calls a decline the card's, with no order made, and lets another card be tried", async () => {
+    await cardCart();
+    answers.PlaceCheckoutOrder = () => refusal("Your card was declined.");
+    await expect(place(CARD)).resolves.toEqual({ ok: false, reason: "declined" });
+    expect(await readPaymentCookie()).toBeNull();
+    answers.PlaceCheckoutOrder = () => PLACED;
+    paymentIs("PAID");
+    await expect(place(CARD)).resolves.toEqual({ ok: true, next: CONFIRMED });
+  });
+
+  it.each([
+    ["another refusal", CARD, refusal("Some products are out of stock.")],
+    ["a refusal with a code of Magento's", CARD, refusal("The card is off.", "CART_NOT_ACTIVE")],
+    ["another method's refusal", BANK, refusal("Your card was declined.")],
+  ])("shows Magento's words for %s", async (_name, input, answer) => {
+    await cardCart();
+    answers.PlaceCheckoutOrder = () => answer;
+    await expect(place(input)).resolves.toMatchObject({ ok: false, reason: "failed" });
+  });
+
+  it("does not call it a decline when Magento has the order, or does not say", async () => {
+    await cardCart();
+    answers.PlaceCheckoutOrder = () => refusal("Your card was declined.");
+    answers.OrderByCartId = () => {
+      throw new TypeError("socket hang up");
+    };
+    await expect(place(CARD)).resolves.toMatchObject({ reason: "pending", state: "unknown" });
+    answers.OrderByCartId = () => ({
+      data: { orderByCartId: { status: "PLACED", order: { number: NUMBER, token: "tok" } } },
+    });
+    paymentIs("UNPAID");
+    await expect(status()).resolves.toEqual({ ok: true, next: FINISH });
+    expect(sent("PlaceCheckoutOrder")).toHaveLength(1);
+  });
+
+  it("charges no card a total the page did not show", async () => {
+    for (const total of [124.99, null]) {
+      await cardCart(total);
+      await expect(place(CARD)).resolves.toEqual({
+        ok: false,
+        reason: "total",
+        total: "$125.00",
+      });
+    }
+    expect(sent("SetCheckoutPaymentMethod")).toEqual([]);
+    expect(sent("PlaceCheckoutOrder")).toEqual([]);
+    // Nothing is taken from another method here, so it is placed as it always was.
+    await expect(place(BANK)).resolves.toMatchObject({ ok: true });
+  });
+
+  it("charges no card a total that setting the method has changed, and says so", async () => {
+    await cardCart();
+    for (const [total, words] of [
+      [130, "$130.00"],
+      [null, null],
+    ] as const) {
+      methodTotal = total;
+      await expect(place(CARD)).resolves.toEqual({ ok: false, reason: "total", total: words });
+    }
+    expect(sent("PlaceCheckoutOrder")).toEqual([]);
+    // The page shows the new total, and its seal holds it: the next press places the order.
+    methodTotal = 130;
+    tab = await sealCheckoutTab({
+      cartId: "mine",
+      store: "default",
+      customerId: null,
+      total: 130,
+    });
+    answers.CheckoutCart = () => ({
+      data: {
+        cart: {
+          ...QUOTE,
+          available_payment_methods: [{ code: "stripe_payments", title: "Card" }],
+          prices: { ...QUOTE.prices, grand_total: { value: 130 } },
+        },
+      },
+    });
+    paymentIs("PAID");
+    await expect(place(CARD)).resolves.toEqual({ ok: true, next: CONFIRMED });
+    expect(sent("PlaceCheckoutOrder")).toHaveLength(1);
+  });
+
+  it("knows a card order found after a lost answer for one, also when its payment is not known", async () => {
+    await cardCart();
+    answers.PlaceCheckoutOrder = () => {
+      throw new TypeError("socket hang up");
+    };
+    await place(CARD);
+    answers.OrderByCartId = () => ({
+      data: { orderByCartId: { status: "PLACED", order: { number: NUMBER, token: "tok" } } },
+    });
+    paymentIs("UNKNOWN");
+    await expect(status()).resolves.toEqual({ ok: true, next: FINISH });
+  });
+
+  it("keeps a waiting payment's way back from a tab whose cart is another's now", async () => {
+    await cardCart();
+    paymentIs("UNPAID");
+    await place(CARD);
+    await writePaymentCookie({
+      number: "000000099",
+      cartId: "older",
+      store: "default",
+      customerId: null,
+      reported: false,
+    });
+    await expect(place(CARD)).resolves.toEqual({ ok: true, next: FINISH });
+    expect(await readPaymentCookie()).toMatchObject({ number: NUMBER, cartId: "mine" });
+  });
+
+  it("places no card order where Magento does not offer the method", async () => {
+    await cardCart();
+    answers.CheckoutCart = () => ({ data: { cart: QUOTE } });
+    await expect(place(CARD)).resolves.toMatchObject({ reason: "invalid", field: "payment" });
+    expect(sent("PlaceCheckoutOrder")).toEqual([]);
+  });
+});
+
+describe("finishCardPayment", () => {
+  const placed = {
+    number: NUMBER,
+    cartId: "mine",
+    store: "default",
+    customerId: null as number | null,
+    reported: false,
+  };
+  const finish = (reported = false, number = NUMBER) => finishCardPayment({ number, reported });
+  const GONE = { ok: false, reason: "gone" };
+
+  it("gives the client secret of an unpaid order to the browser that placed it", async () => {
+    await writePaymentCookie(placed);
+    paymentIs("UNPAID");
+    await expect(finish()).resolves.toEqual({
+      ok: false,
+      reason: "unpaid",
+      clientSecret: SECRET,
+    });
+    expect(calls).toEqual([{ operation: "OrderPayment", variables: { cartId: "mine" } }]);
+    expect(everything()).not.toContain("secret");
+  });
+
+  it("gives it for no other status, and asks nobody to pay again", async () => {
+    await writePaymentCookie(placed);
+    for (const [state, expected] of [
+      ["PAID", { ok: true, next: CONFIRMED }],
+      ["CANCELED", { ok: true, next: CONFIRMED }],
+      ["NO_PAYMENT", { ok: true, next: CONFIRMED }],
+      ["RECEIVED", { ok: false, reason: "received" }],
+      ["UNKNOWN", { ok: false, reason: "unknown" }],
+    ] as const) {
+      paymentIs(state);
+      const answered = await finish();
+      expect(answered, state).toEqual(expected);
+      expect(JSON.stringify(answered)).not.toContain(SECRET);
+    }
+  });
+
+  it("answers every other number alike, and asks Magento nothing", async () => {
+    paymentIs("UNPAID");
+    await expect(finish()).resolves.toEqual(GONE);
+    await writePaymentCookie(placed);
+    await expect(finish(false, "000000100")).resolves.toEqual(GONE);
+    await writePaymentCookie({ ...placed, store: "other" });
+    await expect(finish()).resolves.toEqual(GONE);
+    await writePaymentCookie({ ...placed, customerId: 42 });
+    await expect(finish()).resolves.toEqual(GONE);
+    await writeSession({ token: "o.t.h", expiresAt: NOW / 1000 + 86_400, customerId: 7 });
+    await expect(finish()).resolves.toEqual(GONE);
+    expect(calls).toEqual([]);
+  });
+
+  it("refuses input outside the strict schema", async () => {
+    await writePaymentCookie(placed);
+    for (const input of [
+      null,
+      { number: NUMBER },
+      { number: NUMBER, reported: "yes" },
+      { number: "../1", reported: false },
+      { number: NUMBER, reported: false, cartId: "someone-else" },
+    ]) {
+      await expect(finishCardPayment(input)).resolves.toEqual(GONE);
+    }
+    expect(calls).toEqual([]);
+  });
+
+  it("takes Stripe's report as a choice of words, never as payment", async () => {
+    await writePaymentCookie(placed);
+    paymentIs("UNPAID");
+    await expect(finish(true)).resolves.toMatchObject({ reason: "unpaid" });
+    expect(await readPaymentCookie()).toMatchObject({ reported: true });
+    // Once reported, no answer is "being confirmed", also after a reload.
+    paymentIs("UNKNOWN");
+    await expect(finish(false)).resolves.toEqual({ ok: false, reason: "received" });
+  });
+
+  it("does not take another order's payment for this one's", async () => {
+    await writePaymentCookie(placed);
+    paymentIs("UNPAID", "000000999");
+    await expect(finish()).resolves.toEqual({ ok: false, reason: "unknown" });
+  });
+
+  it("neither asks to pay nor fails once Magento no longer answers by the cart", async () => {
+    await writePaymentCookie(placed);
+    answers.OrderPayment = () => ({
+      errors: [
+        { message: "Could not find a cart", extensions: { category: "graphql-no-such-entity" } },
+      ],
+      data: null,
+    });
+    await expect(finish()).resolves.toEqual({ ok: true, next: CONFIRMED });
+  });
+
+  it("answers unknown, with nothing of the secret logged, when Magento cannot be asked", async () => {
+    await writePaymentCookie(placed);
+    answers.OrderPayment = () => {
+      throw new TypeError("socket hang up");
+    };
+    await expect(finish()).resolves.toEqual({ ok: false, reason: "unknown" });
+    paymentIs("UNPAID");
+    await finish();
+    expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain("secret");
   });
 });

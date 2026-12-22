@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 
 import { setCartCookie } from "./support/cart";
+import { loadStaticShell } from "./support/static-shell";
 
 // The reveal check of the loading check (spec 11 section 5.3.1, D-113; DS-12): a click navigates to
 // a page with request-time holes while `instant()` holds it at its static stage, so each hole shows
@@ -416,24 +417,45 @@ for (const cart of ["e2e-board-cart-nocoupon", "e2e-board-cart"]) {
 
 // The checkout (P6-13): its hole's placeholder is the three steps' heads and the summary's heading,
 // whose lines and form follow with the quote; nothing above them moves (the reduced header, the
-// heading), and what is below or inside them may.
+// heading), and what is below or inside them may. Every way in is a full page load (D-223), which
+// instant() does not hold (support/static-shell.ts), so the state before is the static shell on a
+// page of its own, and the shifts are those of the whole load, not only of the reveal.
 test("the checkout reveals the quote from its placeholder, nothing above it moved", async ({
   page,
   context,
+  browser,
+  baseURL,
 }) => {
+  const around = { header: HEADER, title: "main h1" };
+  const checkout = '[data-slot="checkout"]';
   await setCartCookie(context, "e2e-board-cart");
+  const still = await browser.newContext({ baseURL, javaScriptEnabled: false });
+  await setCartCookie(still, "e2e-board-cart");
+  const shell = await still.newPage();
+  await loadStaticShell(shell, still.request, "/checkout");
+  await expect(visible(shell, `main ${checkout}[aria-busy="true"]`)).toBeVisible();
+  await expect(shell.locator(`main ${checkout}:not([aria-busy])`)).toHaveCount(0);
+  await shell.evaluate(() => document.fonts.ready.then(() => undefined));
+  const before = await boxesOf(shell, around);
+  await still.close();
+
   await page.goto("/default/e2e/reveal-links.test");
   await page.waitForLoadState("networkidle");
-  const result = await revealLoader(page, {
-    link: page.getByRole("link", { name: "Open the checkout" }),
-    url: (url) => url.pathname === "/checkout",
-    fallback: (page) => visible(page, 'main [data-slot="checkout"][aria-busy="true"]'),
-    content: (page) => visible(page, 'main [data-slot="checkout"]:not([aria-busy])'),
-    around: { header: HEADER, title: "main h1" },
-  });
-  expect(result.around).toEqual(["header", "title"]);
-  expect(result.moved).toEqual([]);
-  expect(result.cls, result.shifts.join("\n")).toBeLessThanOrEqual(CLS_BUDGET);
+  await page.evaluate(() => Object.assign(window, { __sameDocument: true }));
+  const settled = trackRequests(page);
+  await page.getByRole("link", { name: "Open the checkout" }).click();
+  await page.waitForURL((url) => url.pathname === "/checkout");
+  await expect(visible(page, `main ${checkout}:not([aria-busy])`)).toBeVisible({ timeout: 15_000 });
+  await settled();
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => "__sameDocument" in window)).toBe(false);
+  expect(Object.keys(before)).toEqual(["header", "title"]);
+  expect(moved(before, await boxesOf(page, around))).toEqual([]);
+  const shifts = await shiftsSince(page, 0);
+  expect(
+    shifts.reduce((sum, shift) => sum + shift.value, 0),
+    shifts.map((shift) => `${shift.value.toFixed(4)} ${shift.sources.join(", ")}`).join("\n"),
+  ).toBeLessThanOrEqual(CLS_BUDGET);
   await expect(page.locator('main [data-slot="checkout-step"]')).toHaveCount(3);
 });
 

@@ -10,9 +10,10 @@ import {
   injectErrors,
   removeInjection,
 } from "../../e2e/support/fixture-origin";
-import { CANCELLATION_INPUT } from "../../e2e/support/guest-order";
+import { BOARD_ORDER_NUMBER, CANCELLATION_INPUT } from "../../e2e/support/guest-order";
 import { hydrated } from "../../e2e/support/hydration";
-import { setSessionCookie } from "../../e2e/support/session";
+import { setPaymentCookie, setSessionCookie } from "../../e2e/support/session";
+import { paymentIs, standInForStripe } from "../../e2e/support/stripe";
 
 import { ACCOUNT_STATE_TOKEN } from "./account-states";
 import { DRAWERS } from "./drawers";
@@ -121,6 +122,24 @@ export async function lookupNotFound(
   await submit.click();
   await form.getByRole("alert").waitFor();
   await blur(page);
+}
+
+/** The page that finishes the board's card order, on a cart of this state's own; its button. */
+async function openFinishPayment(
+  page: Page,
+  status: "UNPAID" | "UNKNOWN" = "UNPAID",
+): Promise<Locator> {
+  const cartId = `e2e-design-checkout-finish-${crypto.randomUUID()}`;
+  await paymentIs(cartId, BOARD_ORDER_NUMBER, status);
+  await setPaymentCookie(page.context(), { number: BOARD_ORDER_NUMBER, cartId });
+  await page.goto(`/checkout?payment=${BOARD_ORDER_NUMBER}`);
+  const button = page.locator(
+    `[data-slot="${status === "UNPAID" ? "finish-payment" : "check-payment"}"]`,
+  );
+  // "Check again" comes once the page has asked by itself (three times, 3 s apart).
+  await button.waitFor({ timeout: 20_000 });
+  await hydrated(button);
+  return button;
 }
 
 export const SETUP: Record<string, (page: Page) => Promise<void>> = {
@@ -234,8 +253,8 @@ export const SETUP: Record<string, (page: Page) => Promise<void>> = {
   },
   /**
    * "Checkout · 3 payment and review" (P6-7, #69): the board cart's quote with steps 1 and 2 done,
-   * on a cart of this state's own: Anna Berg's address, free shipping chosen, and Magento's offline
-   * methods for it (the demo's bank transfer and cash on delivery). The page opens on the payment
+   * on a cart of this state's own: Anna Berg's address, free shipping chosen, a card and Magento's
+   * offline methods for it (the demo's bank transfer and cash on delivery), Stripe.js a stand-in. The page opens on the payment
    * step, as the board draws, its first method chosen; the store's agreement is its recording's.
    */
   "open-checkout-payment": async (page) => {
@@ -275,6 +294,7 @@ export const SETUP: Record<string, (page: Page) => Promise<void>> = {
           ],
           billing_address: quoted,
           available_payment_methods: [
+            { code: "stripe_payments", title: "Card" },
             { code: "banktransfer", title: "Bank transfer" },
             { code: "cashondelivery", title: "Cash on delivery" },
           ],
@@ -283,10 +303,37 @@ export const SETUP: Record<string, (page: Page) => Promise<void>> = {
       },
       20,
     );
+    await standInForStripe(page.context(), () => undefined);
     await setCartCookie(page.context(), cartId);
     await page.goto("/checkout");
     const step = page.locator('[data-slot="checkout-step"][data-step="payment"]');
     await hydrated(step.locator('[data-slot="checkout-place-order"]'));
+    // The first method, the card, is chosen when the step opens: its form is drawn.
+    await step.locator('[data-slot="card-form"]:not([aria-busy])').waitFor();
+    await blur(page);
+  },
+  /**
+   * "Checkout · finish your payment" (#69, D-223): a card order this browser placed, its payment
+   * open at Stripe. The number is the Confirmation boards'.
+   */
+  "open-checkout-finish": async (page) => {
+    await openFinishPayment(page);
+  },
+  /** The same with no answer about the payment, once the page has asked by itself. */
+  "open-checkout-finish-checking": async (page) => {
+    await openFinishPayment(page, "UNKNOWN");
+  },
+  /** The same after the bank's check failed: the refusal, and Stripe's form for another card. */
+  "open-checkout-finish-failed": async (page) => {
+    // As the bank's refusal is: the payment waits for a card again. An error alone blames nobody.
+    await standInForStripe(page.context(), (call) =>
+      call.name === "handleNextAction"
+        ? { error: "failed", status: "requires_payment_method" }
+        : { status: "requires_action" },
+    );
+    const button = await openFinishPayment(page);
+    await button.click();
+    await page.locator('[data-slot="card-form"]:not([aria-busy])').waitFor();
     await blur(page);
   },
   /**

@@ -2,7 +2,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { cartKey } from "@/lib/cart/cart-key";
 
-import { readCartCookie, readSession, writeCartCookie, writeSession } from "@/lib/session/cookies";
+import {
+  readCartCookie,
+  readGuestOrder,
+  readPaymentCookie,
+  readSession,
+  writeCartCookie,
+  writeSession,
+} from "@/lib/session/cookies";
 
 // The cart's Server Actions against a stubbed Magento (fetch) and an in-memory cookie jar: the
 // strict schemas (spec 05 check 9), the lazy cart, the cookie's renewal and the lifecycle rules of
@@ -29,7 +36,15 @@ const withLock = vi.hoisted(() =>
     result: await fn(),
   })),
 );
-vi.mock("@/lib/platform/redis", () => ({ withLock }));
+const kv = vi.hoisted(() => ({ entries: new Map<string, string>(), down: false }));
+vi.mock("@/lib/platform/redis", () => ({
+  withLock,
+  read: async (key: string) => {
+    if (kv.down) throw new Error("down");
+    return kv.entries.get(key) ?? null;
+  },
+  setEx: async (key: string, value: string) => void kv.entries.set(key, value),
+}));
 
 const sales = vi.hoisted(() => ({ paused: false }));
 vi.mock("@/lib/platform/maintenance", () => ({ salesPaused: async () => sales.paused }));
@@ -100,6 +115,8 @@ function graphqlError(category: string, message = "refused") {
 beforeEach(() => {
   jar.clear();
   calls.length = 0;
+  kv.entries.clear();
+  kv.down = false;
   sales.paused = false;
   checkBotId.mockReset();
   vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
@@ -722,5 +739,116 @@ describe("changeLine (#547)", () => {
       },
     });
     expect(calls.map((call) => call.operation)).toEqual(["Cart", "AddToCart"]);
+  });
+});
+
+// Spec 06 section 5.2: an order whose answer was lost closes its cart, and the cart's cookie is then
+// this browser's only way to it. A shop page or an add must not drop it unseen.
+describe("a cart that is gone because its order was placed", () => {
+  const RECORD = "checkout:placement:default:mine";
+  const record = (state: Record<string, unknown>) =>
+    kv.entries.set(RECORD, JSON.stringify({ at: NOW, ...state }));
+  const orderIs = (payment: string) => {
+    answers.OrderByCartId = () => ({
+      data: { orderByCartId: { status: "PLACED", order: { number: "000000101", token: "tok" } } },
+    });
+    answers.OrderPayment = () => ({
+      data: {
+        orderPaymentByCartId: {
+          status: payment,
+          order_number: "000000101",
+          grand_total: null,
+          billing_country: null,
+          client_secret: payment === "UNPAID" ? "pi_1_secret_2" : null,
+        },
+      },
+    });
+  };
+  beforeEach(async () => {
+    await writeCartCookie({ cartId: "mine", owner: "guest", store: "default" });
+    answers.CartQuantity = () => graphqlError("graphql-no-such-entity");
+    answers.Cart = () => graphqlError("graphql-no-such-entity");
+    answers.AddToCart = (v) =>
+      v.cartId === "mine"
+        ? graphqlError("graphql-no-such-entity")
+        : { data: { addProductsToCart: { user_errors: [], cart: cart(1) } } };
+  });
+  const kept = async () => ({
+    guest: (await readGuestOrder())?.number ?? null,
+    payment: (await readPaymentCookie())?.number ?? null,
+    cart: (await readCartCookie())?.cartId ?? null,
+  });
+
+  it.each([
+    ["a card's", true],
+    ["a bank transfer's", false],
+  ])(
+    "keeps the cookie when a shop page finds %s order placed: it leads there",
+    async (_name, card) => {
+      record({ state: "unknown", since: NOW, card });
+      orderIs(card ? "UNPAID" : "NO_PAYMENT");
+      await repairCart();
+      expect((await kept()).cart).toBe("mine");
+      // Recorded, so the next page and the checkout ask Magento no more.
+      expect(JSON.parse(kv.entries.get(RECORD) ?? "")).toMatchObject({
+        state: "placed",
+        order: { number: "000000101", card },
+      });
+      calls.length = 0;
+      await repairCart();
+      expect(calls.map((call) => call.operation)).toEqual(["CartQuantity"]);
+    },
+  );
+
+  it("keeps the cart's cookie while the outcome is not known, or cannot be asked", async () => {
+    record({ state: "unknown", since: NOW, card: true });
+    answers.OrderByCartId = () => ({
+      data: { orderByCartId: { status: "NOT_PLACED", order: null } },
+    });
+    await repairCart();
+    expect(await kept()).toEqual({ guest: null, payment: null, cart: "mine" });
+    await expect(
+      addToCart({ kind: "simple", sku: "E2E-SIMPLE", quantity: 1 }),
+    ).resolves.toMatchObject({ ok: false, reason: "unavailable" });
+    kv.down = true;
+    await repairCart();
+    expect((await kept()).cart).toBe("mine");
+    // Half an hour with no order: the cart is only gone, and the visitor can shop again.
+    kv.down = false;
+    vi.setSystemTime(NOW + 31 * 60 * 1000);
+    await repairCart();
+    expect((await kept()).cart).toBeNull();
+  });
+
+  it("keeps the cookie when an older tab changes the cart that was ordered", async () => {
+    record({ state: "unknown", since: NOW, card: true });
+    orderIs("UNPAID");
+    for (const operation of ["UpdateCartLine", "RemoveCartLine", "ApplyCoupon"]) {
+      answers[operation] = () => graphqlError("graphql-no-such-entity");
+    }
+    checkBotId.mockResolvedValue({ isBot: false });
+    for (const change of [
+      () => updateLine({ line: "MQ==", quantity: 2 }),
+      () => removeLine({ line: "MQ==" }),
+      () => applyCoupon({ code: "WELCOME10" }),
+    ]) {
+      await expect(change()).resolves.toMatchObject({ ok: false, reason: "refused" });
+      expect((await kept()).cart).toBe("mine");
+    }
+    // Without an order the cookie of a gone cart goes, as before.
+    kv.entries.clear();
+    await removeLine({ line: "MQ==" });
+    expect((await kept()).cart).toBeNull();
+  });
+
+  it("keeps the order when an add starts a new cart", async () => {
+    record({ state: "placed", order: { number: "000000101", token: "tok", card: true } });
+    orderIs("UNPAID");
+    await expect(
+      addToCart({ kind: "simple", sku: "E2E-SIMPLE", quantity: 1 }),
+    ).resolves.toMatchObject({ ok: true });
+    expect(await kept()).toEqual({ guest: "000000101", payment: "000000101", cart: "new-cart" });
+    // Never the client secret.
+    expect(JSON.stringify([...jar.values()])).not.toContain("secret");
   });
 });

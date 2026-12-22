@@ -1064,6 +1064,14 @@
       "title": "Checkout · mobile · finish your payment, the bank check failed",
       "page": "checkout"
     },
+    "Checkout-finish-checking-mobile.dc.html": {
+      "x": 4700,
+      "y": 2420,
+      "w": 390,
+      "h": 560,
+      "title": "Checkout · mobile · finish your payment, no answer about it yet",
+      "page": "checkout"
+    },
     "Confirmation-payment-states.dc.html": {
       "x": 4230,
       "y": 2420,
@@ -1208,6 +1216,7 @@
     "Checkout-finish.dc.html",
     "Checkout-finish-mobile.dc.html",
     "Checkout-finish-failed-mobile.dc.html",
+    "Checkout-finish-checking-mobile.dc.html",
     "Confirmation-payment-states.dc.html",
     "CheckoutFinish.dc.html"
   ],

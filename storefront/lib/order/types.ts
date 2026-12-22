@@ -43,7 +43,8 @@ export type ConfirmationRead =
       readonly order: OrderConfirmation;
       readonly payment: ConfirmationPayment;
     }
-  | { readonly kind: "number" };
+  /** Without the order; `payment` when this browser placed it with a card not settled yet. */
+  | { readonly kind: "number"; readonly payment: ConfirmationPayment };
 
 /**
  * The lookup form's answer: the browser goes to the found order (`next`), or the form says why not.

@@ -364,7 +364,16 @@ export function ConfirmationView({
  * Without the order (the cookie expired, another device, a number this visitor cannot read): the
  * number from the address, and the way to "Find a guest order" (spec 06 section 7).
  */
-export function ConfirmationNumberOnly({ number, t }: { number: string | null; t: Translate }) {
+export function ConfirmationNumberOnly({
+  number,
+  confirming = false,
+  t,
+}: {
+  number: string | null;
+  /** A card payment Stripe has and Magento has not confirmed yet. */
+  confirming?: boolean;
+  t: Translate;
+}) {
   return (
     <div data-slot="confirmation" className="flex flex-col gap-8">
       <Head t={t} title={t("checkout.confirmationTitle")}>
@@ -376,6 +385,7 @@ export function ConfirmationNumberOnly({ number, t }: { number: string | null; t
             />
           </p>
         )}
+        {confirming && <p className="m-0">{t("checkout.confirmationPaymentReceived")}</p>}
         <p data-slot="confirmation-find" className="m-0 wrap-label">
           {t("checkout.confirmationFindBefore")}{" "}
           <Link href={GUEST_ORDER_PAGE} prefetch="hover" className={textLinkVariants()}>
@@ -401,10 +411,9 @@ export function ConfirmationUnfinished({ number, t }: { number: string; t: Trans
           />
         </p>
         <div>
-          {/* A full load: the checkout's security policy admits the payment form's hosts (D-212). */}
-          <a href={finishPaymentPath(number)} className={buttonVariants({ size: "lg" })}>
+          <Link href={finishPaymentPath(number)} className={buttonVariants({ size: "lg" })}>
             {t("checkout.finishPayment")}
-          </a>
+          </Link>
         </div>
       </Head>
     </div>

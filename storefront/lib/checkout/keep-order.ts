@@ -1,0 +1,150 @@
+import "server-only";
+
+import type { BrowserContext } from "@/lib/magento/magento";
+import { finishPaymentPath } from "@/lib/order/paths";
+import { readPaymentCookie, writeGuestOrder, writePaymentCookie } from "@/lib/session/cookies";
+import type { CartCookie, CustomerSession } from "@/lib/session/cookies";
+import type { StoreContext } from "@/lib/store/request";
+
+import { askPayment } from "./card";
+import { fetchCheckoutCart, fetchOrderByCartId } from "./operations";
+import type { CartAccess } from "@/lib/cart/operations";
+import { settlePlacement } from "./placement";
+import type { PlacedOrder, Placement, PlacementDeps } from "./placement";
+import { redisPlacementStore } from "./placement-store";
+
+// What becomes of a cart's order once it is placed, or found (spec 06 sections 5.2 and 5.4): the
+// cookies that lead this browser back to it, and the page it leaves for. Shared by the placement's
+// actions and by the cart's, which must not drop a cart whose order nobody has heard of.
+
+/** A cart whose order may exist: how to reach it, and whose it is. */
+export type OrderedCart = {
+  readonly access: CartAccess;
+  readonly cartId: string;
+  /** The signed-in customer's ID, or null for a guest's cart. */
+  readonly customerId: number | null;
+};
+
+export function placementDeps(store: StoreContext, cartId: string): PlacementDeps {
+  return { store: redisPlacementStore, cart: `${store.code}:${cartId}`, now: Date.now };
+}
+
+/**
+ * Where the cart's placement stands, `orderByCartId` settling an unknown outcome; never `placeOrder`.
+ * `onFound` hears the order when this call is the one that finds it in Magento.
+ */
+export function settle(
+  { access, cartId }: OrderedCart,
+  onFound?: (order: PlacedOrder) => void,
+  cartActive: () => Promise<boolean> = async () =>
+    (await fetchCheckoutCart(access, cartId)) !== null,
+): Promise<Placement> {
+  return settlePlacement(
+    placementDeps(access.store, cartId),
+    async () => {
+      const found = await fetchOrderByCartId(access, cartId);
+      if (found.kind === "placed") onFound?.(found.order);
+      return found;
+    },
+    cartActive,
+  );
+}
+
+export function confirmationPath(order: Pick<PlacedOrder, "number">): string {
+  return `/checkout/confirmation/${encodeURIComponent(order.number)}`;
+}
+
+/**
+ * Keeps this browser's way back to a placed order, and answers the page to leave for: its
+ * confirmation, or, for a card order whose payment may still wait for the shopper, the page that
+ * finishes it (`#check`: it opens the bank's check at once). With `keep`, a guest keeps the order's
+ * number and token for the confirmation (spec 06 section 7), and a card order is noted in
+ * `sf_payment` with its cart, never with its client secret (D-223). Without it the cookies are
+ * another tab's and are not renewed; a payment that still waits is noted all the same when
+ * `sf_payment` names another order, or none. An order found by its cart whose attempt did not
+ * record how it is paid does not say so, so Magento is asked.
+ */
+export async function keepOrder(
+  order: PlacedOrder,
+  { access, cartId, customerId }: OrderedCart,
+  keep: boolean,
+): Promise<string> {
+  if (keep && customerId === null && order.token) {
+    await writeGuestOrder({ number: order.number, token: order.token });
+  }
+  if (order.card === false) return confirmationPath(order);
+  const { status } = await askPayment(access, cartId, order.number);
+  if (status === "NO_PAYMENT") return confirmationPath(order);
+  const waits = status === "UNPAID" || (status === "UNKNOWN" && order.card === true);
+  if (keep || (waits && (await readPaymentCookie())?.number !== order.number)) {
+    await writePaymentCookie({
+      number: order.number,
+      cartId,
+      store: access.store.code,
+      customerId,
+      reported: status === "RECEIVED" || status === "PAID",
+    });
+  }
+  return waits ? `${finishPaymentPath(order.number)}#check` : confirmationPath(order);
+}
+
+/** The cart a cookie names, for a visitor who may ask for its order; null when they may not. */
+export function orderedCart(
+  cookie: CartCookie | null,
+  session: CustomerSession | null,
+  store: StoreContext,
+  browser?: BrowserContext,
+): OrderedCart | null {
+  if (!cookie || cookie.store !== store.code) return null;
+  if (cookie.owner === "guest") {
+    return { access: { store, browser }, cartId: cookie.cartId, customerId: null };
+  }
+  return session
+    ? {
+        access: { store, browser, token: session.token },
+        cartId: cookie.cartId,
+        customerId: session.customerId,
+      }
+    : null;
+}
+
+/**
+ * Where the order of a cart Magento no longer has stands. The cart may be gone because its order was
+ * placed and the answer was lost, and its cookie is then the only way to that order (spec 06 section
+ * 5.2). After `UNKNOWN_LIMIT_MS` with no order in Magento it is given up.
+ */
+function orderOfGoneCart(cart: OrderedCart): Promise<Placement> {
+  return settle(cart, undefined, async () => true);
+}
+
+/**
+ * Whether a cart Magento no longer has must keep its cookie: its order is placed, or may be, or that
+ * cannot be asked now. The checkout then leads to the order (`readCheckout`), and clears the cookie
+ * when it leaves for it.
+ */
+export async function leadsToOrder(cart: OrderedCart | null): Promise<boolean> {
+  if (!cart) return false;
+  const { kind } = await orderOfGoneCart(cart);
+  return kind !== "none" && kind !== "failed";
+}
+
+/**
+ * Before the cookie of a cart Magento no longer has is replaced by a new cart's. `clear`: it leads to
+ * no order, or to one that is now kept in its own cookies. `wait`: an attempt may still place it, or
+ * it cannot be asked now, so the cart stays.
+ */
+export async function releaseCart(cart: OrderedCart | null): Promise<"clear" | "wait"> {
+  if (!cart) return "clear";
+  const placement = await orderOfGoneCart(cart);
+  switch (placement.kind) {
+    case "none":
+    case "failed":
+      return "clear";
+    case "pending":
+    case "unavailable":
+      return "wait";
+    case "placed":
+      await keepOrder(placement.order, cart, true);
+      return "clear";
+  }
+}

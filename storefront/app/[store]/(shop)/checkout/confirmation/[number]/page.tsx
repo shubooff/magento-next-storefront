@@ -53,9 +53,13 @@ async function Confirmation({
   const number = param !== PLACEHOLDER_PARAM && ORDER_NUMBER.test(param) ? param : null;
   if (!number) return <ConfirmationNumberOnly number={null} t={t} />;
   const read = await readConfirmation(store, number);
-  if (read.kind !== "order") return <ConfirmationNumberOnly number={number} t={t} />;
   if (read.payment === "unfinished") return <ConfirmationUnfinished number={number} t={t} />;
   if (read.payment === "canceled") return <ConfirmationCanceled number={number} t={t} />;
+  if (read.kind !== "order") {
+    return (
+      <ConfirmationNumberOnly number={number} confirming={read.payment === "confirming"} t={t} />
+    );
+  }
   return (
     <ConfirmationView
       order={read.order}

@@ -28,8 +28,6 @@ import type {
 // token (`sf_guest_order`) for that number, or the customer's session. A failure to reach Magento
 // throws, so the hole shows its error and retry.
 
-const NUMBER_ONLY: ConfirmationRead = { kind: "number" };
-
 /**
  * What the confirmation says of a payment. Magento's and Stripe's answer decides. Without one it
  * says nothing, since the order can be a paid one on hold, unless Stripe reported success in this
@@ -62,7 +60,7 @@ export function confirmationPayment(
  */
 async function readPayment(
   store: StoreContext,
-  order: OrderConfirmation,
+  order: Pick<OrderConfirmation, "number" | "paymentCode">,
 ): Promise<ConfirmationPayment> {
   if (order.paymentCode !== CARD_METHOD) return "settled";
   const [placed, session] = await Promise.all([readPaymentCookie(), readSession()]);
@@ -96,14 +94,21 @@ export async function readConfirmation(
       return { kind: "order", order, payment: await readPayment(store, order) };
     }
   }
+  // The guest's order is no longer readable here after 30 minutes; its payment still is.
+  const numberOnly = async (): Promise<ConfirmationRead> => ({
+    kind: "number",
+    payment: await readPayment(store, { number, paymentCode: CARD_METHOD }),
+  });
   const session = await readSession();
-  if (!session) return NUMBER_ONLY;
+  if (!session) return numberOnly();
   try {
     const order = await fetchCustomerOrderConfirmation({ store }, session.token, number);
-    return order ? { kind: "order", order, payment: await readPayment(store, order) } : NUMBER_ONLY;
+    return order
+      ? { kind: "order", order, payment: await readPayment(store, order) }
+      : numberOnly();
   } catch (error) {
     // A session Magento no longer takes shows what a guest without the cookie sees.
-    if (error instanceof MagentoUnauthenticated) return NUMBER_ONLY;
+    if (error instanceof MagentoUnauthenticated) return numberOnly();
     throw error;
   }
 }

@@ -32,6 +32,11 @@ export type LinkProps = Omit<ComponentProps<typeof NextLink>, "prefetch" | "ref"
    * click, or one whose prefetch is still on its way, never calls it.
    */
   onPrefetchedNavigate?: () => void;
+  /**
+   * A full page load, not a client navigation: the links out of the checkout, whose document holds
+   * the payment provider's script and the policy that admits its hosts (spec 06 section 5.3).
+   */
+  fullLoad?: boolean;
 };
 
 const SCROLL_SETTLE_MS = 150;
@@ -85,12 +90,23 @@ export function isSitePath(href: string): boolean {
 }
 
 /**
- * A link: the prefetching next/link for a path on this site, a plain anchor for anything else (an
- * http(s) URL, `mailto:`, `tel:`), so callers never make that choice themselves (#346).
+ * Whether a site path is entered only by a full page load: the checkout, whose security policy admits
+ * its payment provider's hosts. A document keeps the policy it was loaded with (spec 06 section 5.3,
+ * D-212), so a client navigation would leave them out.
  */
-export function Link(props: LinkProps) {
-  if (typeof props.href === "string" && !isSitePath(props.href)) {
-    return <ExternalLink {...props} href={props.href} />;
+export function isFullLoad(href: string): boolean {
+  return /^\/checkout\/?(?:[?#]|$)/.test(href);
+}
+
+/**
+ * A link: the prefetching next/link for a path on this site, a plain anchor for anything else (an
+ * http(s) URL, `mailto:`, `tel:`) and into the checkout, so callers never make that choice themselves
+ * (#346); `fullLoad` asks for one out of the checkout.
+ */
+export function Link({ fullLoad = false, ...props }: LinkProps) {
+  const { href } = props;
+  if (typeof href === "string" && (fullLoad || !isSitePath(href) || isFullLoad(href))) {
+    return <ExternalLink {...props} href={href} />;
   }
   return <SiteLink {...props} />;
 }

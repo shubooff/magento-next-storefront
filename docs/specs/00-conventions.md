@@ -29,7 +29,7 @@ storefront/               the Next.js app (Vercel "Root Directory")
         search/  cart/  checkout/confirmation/[number]/  account/
         sign-in/  register/  forgot-password/  signed-out/
         customer/ newsletter/ sales/ shipping/    Magento's e-mail link paths (spec 05)
-      (checkout)/         layout.tsx: the reduced header (shop name, "Back to cart"), no footer; checkout/ (spec 06)
+      (checkout)/         layout.tsx: the reduced header (shop name, "Back to cart"), no footer; checkout/, checkout/finish/ (spec 06)
       (editor)/editor/    the visual CMS editor: own layout (no shop header, no cart), pages, /editor/api/* handlers
     api/                  route handlers outside [store]; they resolve the store from the host
       revalidate/route.ts           cache-bridge webhook

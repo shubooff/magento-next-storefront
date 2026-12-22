@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { callbackPaths, checkoutCspHosts } from "@/lib/checkout/adapters";
 import { PAYMENT_MANIFESTS, SHIPPING_MANIFESTS } from "@/lib/checkout/manifests";
 import { OFFLINE_RESULT } from "@/lib/checkout/payment/offline/adapter";
+import { STRIPE_RESULT } from "@/lib/checkout/payment/stripe/adapter";
 import { PAYMENT_ADAPTERS, paymentAdapterFor } from "@/lib/checkout/payment/registry";
 import type { RegisteredPaymentAdapter } from "@/lib/checkout/payment/registry";
 import type { PaymentAdapterManifest } from "@/lib/checkout/payment/types";
@@ -60,11 +61,15 @@ describe("the registries", () => {
     }
   });
 
-  it("declare Stripe's webhook alone as a callback path, and no host until its form is built", () => {
+  it("declare Stripe's webhook alone as a callback path, and Stripe.js's hosts", () => {
     expect(callbackPaths()).toEqual(["/stripe/webhooks/"]);
-    for (const d of ["script-src", "frame-src", "connect-src", "img-src"] as const) {
-      expect(checkoutCspHosts(d)).toEqual([]);
-    }
+    expect(checkoutCspHosts("script-src")).toEqual(["https://js.stripe.com"]);
+    expect(checkoutCspHosts("frame-src")).toEqual([
+      "https://hooks.stripe.com",
+      "https://js.stripe.com",
+    ]);
+    expect(checkoutCspHosts("connect-src")).toEqual(["https://api.stripe.com"]);
+    expect(checkoutCspHosts("img-src")).toEqual([]);
   });
 });
 
@@ -93,8 +98,7 @@ describe("the lookups with a second adapter registered", () => {
     expect(paymentAdapterFor("psp_card", [offline, formless])).toBeNull();
     const withForm = { ...formless, form: () => null };
     expect(paymentAdapterFor("psp_card", [offline, withForm])).toBe(withForm);
-    // Stripe today: registered for its webhook, not offered.
-    expect(paymentAdapterFor("stripe_payments")).toBeNull();
+    expect(paymentAdapterFor("stripe_payments")?.manifest.id).toBe("stripe");
   });
 
   it("find a carrier's own adapter, and fall back to the built-in one", () => {
@@ -176,6 +180,32 @@ describe("the offline adapter's result", () => {
     ]) {
       expect(OFFLINE_RESULT.safeParse(bad).success, JSON.stringify(bad)).toBe(false);
       expect(() => offline?.toPaymentInput(bad)).toThrow();
+    }
+  });
+});
+
+describe("the Stripe adapter's result", () => {
+  const stripe = paymentAdapterFor("stripe_payments");
+
+  it("maps the payment method's ID to Magento's payment input, and nothing else", () => {
+    expect(stripe?.toPaymentInput({ code: "stripe_payments", paymentMethod: "pm_1AbC" })).toEqual({
+      code: "stripe_payments",
+      stripe_payments: { payment_method: "pm_1AbC" },
+    });
+  });
+
+  it("is strict: only a payment method's ID, no secret, no card and no extra field", () => {
+    for (const bad of [
+      { code: "stripe_payments" },
+      { code: "stripe_payments", paymentMethod: "" },
+      { code: "stripe_payments", paymentMethod: "pi_1AbC_secret_x" },
+      { code: "stripe_payments", paymentMethod: "4242424242424242" },
+      { code: "stripe_payments", paymentMethod: "pm_1 or 1=1" },
+      { code: "stripe_payments", paymentMethod: `pm_${"x".repeat(251)}` },
+      { code: "stripe_payments", paymentMethod: "pm_1AbC", save: true },
+      { code: "checkmo", paymentMethod: "pm_1AbC" },
+    ]) {
+      expect(STRIPE_RESULT.safeParse(bad).success, JSON.stringify(bad)).toBe(false);
     }
   });
 });

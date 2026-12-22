@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Shubo\StripeCompanion\Test\Unit\Model;
 
+use Magento\Sales\Api\Data\OrderAddressInterface;
 use Magento\Sales\Api\Data\OrderInterface;
 use Magento\Sales\Api\Data\OrderPaymentInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -20,6 +21,20 @@ class OrderPaymentTest extends TestCase
 {
     private const SECRET = 'the-client-secret';
 
+    /**
+     * @return array<string, mixed>
+     */
+    private static function answer(string $status, ?string $secret): array
+    {
+        return [
+            'status' => $status,
+            'order_number' => '000000042',
+            'grand_total' => ['value' => 60.0, 'currency' => 'USD'],
+            'billing_country' => 'DE',
+            'client_secret' => $secret,
+        ];
+    }
+
     private function order(string $state, string $method = 'stripe_payments'): OrderInterface
     {
         $payment = $this->createStub(OrderPaymentInterface::class);
@@ -29,12 +44,17 @@ class OrderPaymentTest extends TestCase
         $order->method('getState')->willReturn($state);
         $order->method('getIncrementId')->willReturn('000000042');
         $order->method('getStoreId')->willReturn(1);
+        $order->method('getGrandTotal')->willReturn('60.0000');
+        $order->method('getOrderCurrencyCode')->willReturn('USD');
+        $address = $this->createStub(OrderAddressInterface::class);
+        $address->method('getCountryId')->willReturn('DE');
+        $order->method('getBillingAddress')->willReturn($address);
         return $order;
     }
 
     /**
      * @param list<string>|\Throwable $statuses
-     * @return array{status: string, order_number: string|null, client_secret: string|null}
+     * @return array<string, mixed>
      */
     private function read(?OrderInterface $order, array|\Throwable $statuses = [], bool $available = true, bool $asked = true): array
     {
@@ -51,7 +71,7 @@ class OrderPaymentTest extends TestCase
     public function testACartWithoutAnOrderHasNoPayment(): void
     {
         $this->assertSame(
-            ['status' => 'NO_PAYMENT', 'order_number' => null, 'client_secret' => null],
+            ['status' => 'NO_PAYMENT', 'order_number' => null, 'grand_total' => null, 'billing_country' => null, 'client_secret' => null],
             $this->read(null, asked: false)
         );
     }
@@ -71,7 +91,6 @@ class OrderPaymentTest extends TestCase
             'processing' => ['processing', 'PAID'],
             'complete' => ['complete', 'PAID'],
             'closed' => ['closed', 'PAID'],
-            'another state' => ['holded', 'UNKNOWN'],
         ];
     }
 
@@ -79,7 +98,7 @@ class OrderPaymentTest extends TestCase
     public function testMagentosStateDecidesWithoutAskingStripe(string $state, string $status): void
     {
         $this->assertSame(
-            ['status' => $status, 'order_number' => '000000042', 'client_secret' => null],
+            self::answer($status, null),
             $this->read($this->order($state), asked: false)
         );
     }
@@ -110,7 +129,7 @@ class OrderPaymentTest extends TestCase
     public function testAnUnpaidOrderIsAnsweredFromStripe(array $statuses, string $status, ?string $secret): void
     {
         $this->assertSame(
-            ['status' => $status, 'order_number' => '000000042', 'client_secret' => $secret],
+            self::answer($status, $secret),
             $this->read($this->order('pending_payment'), $statuses)
         );
     }
@@ -137,9 +156,31 @@ class OrderPaymentTest extends TestCase
     public function testACanceledOrderNeverHidesMoneyTakenNorGivesTheSecret(array|\Throwable $statuses, bool $available, string $status): void
     {
         $this->assertSame(
-            ['status' => $status, 'order_number' => '000000042', 'client_secret' => null],
+            self::answer($status, null),
             $this->read($this->order('canceled'), $statuses, $available, $available)
         );
+    }
+
+    /**
+     * @return array<string, array{string, list<string>, string}>
+     */
+    public static function heldOrders(): array
+    {
+        return [
+            'on hold, paid' => ['holded', ['succeeded'], 'RECEIVED'],
+            'in review, the money held' => ['payment_review', ['requires_capture'], 'RECEIVED'],
+            'on hold, not paid' => ['holded', ['requires_action'], 'UNKNOWN'],
+            'on hold, its payment canceled' => ['holded', ['canceled'], 'UNKNOWN'],
+        ];
+    }
+
+    /**
+     * @param list<string> $statuses
+     */
+    #[DataProvider('heldOrders')]
+    public function testAnOrderOnHoldOrInReviewNeverGivesTheSecret(string $state, array $statuses, string $status): void
+    {
+        $this->assertSame(self::answer($status, null), $this->read($this->order($state), $statuses));
     }
 
     public function testAnOpenPaymentWithoutItsSecretIsNotCalledCanceled(): void
