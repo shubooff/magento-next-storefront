@@ -31,7 +31,8 @@ export function PlacementNote({ state }: { state: PlacementNoteState }) {
             ? [
                 CircleAlertIcon,
                 t("checkout.placeFailed"),
-                state.message ?? t("checkout.placeFailedHelp"),
+                // Magento's own words, when it gave any, then what to do.
+                [state.message, t("checkout.placeFailedHelp")].filter(Boolean).join(" "),
                 "destructive",
               ]
             : [CircleAlertIcon, t("checkout.placeFailed"), state.message, "destructive"];
