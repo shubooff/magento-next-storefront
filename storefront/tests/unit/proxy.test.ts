@@ -192,7 +192,7 @@ describe("cookie presence (spec 02 check 10)", () => {
       rewrite: `/default/checkout/finish?payment=000000123`,
     });
     // No order here, whatever the number and whatever cart the visitor has: one answer.
-    for (const cookies of [{}, { sf_cart: "v1.x" }]) {
+    for (const cookies of [undefined, { sf_cart: "v1.x" }]) {
       expect(await run(address, cookies)).toMatchObject({ status: 302, redirect: "/cart" });
     }
     // The page has the one address: its route is not reachable by its own path.

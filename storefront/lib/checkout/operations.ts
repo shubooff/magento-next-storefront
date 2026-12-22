@@ -4,7 +4,7 @@ import type { CartAccess } from "@/lib/cart/operations";
 import { toCart } from "@/lib/cart/to-cart";
 import type { AddressFields } from "@/lib/address/types";
 import { graphql } from "@/lib/graphql/gql";
-import { isNoSuchEntity } from "@/lib/order/operations";
+import { isNoSuchEntity } from "@/lib/order/errors";
 import type { CartAddressInput } from "@/lib/graphql/graphql";
 import {
   MagentoBadRequest,
