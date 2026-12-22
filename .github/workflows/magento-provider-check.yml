@@ -142,7 +142,11 @@ jobs:
         env:
           COMPOSER_AUTH: ${{ secrets.COMPOSER_AUTH }}
         run: |
-          cli/docker/compose stop cron
+          # From here until the compile below has ended nothing may ask Magento: in developer mode every
+          # request writes classes into generated/, which the upgrade and the compile empty, and
+          # Varnish's probe asks every 2 s (D-220). Two of the first thirteen runs broke there ("cannot
+          # be deleted", a class that "does not exist").
+          cli/docker/compose stop cron varnish web
           cli/docker/composer show --all --no-interaction stripe/stripe-payments ||
             { echo "::error title=Not available::No repository Composer asks (repo.magento.com with these keys, Packagist) offers stripe/stripe-payments."; exit 1; }
           cli/docker/composer require --no-interaction --no-progress stripe/stripe-payments
@@ -158,7 +162,7 @@ jobs:
           cli/docker/magento setup:upgrade --no-interaction | tail -n 15
           cli/docker/magento setup:di:compile --no-interaction | tail -n 15
           cli/docker/magento cache:flush >/dev/null
-          cli/docker/compose start cron
+          cli/docker/compose start web varnish cron
           cli/docker/magento module:status --enabled | grep -i stripe | tee -a "$GITHUB_STEP_SUMMARY"
           # Varnish answers 503 until its probe has seen web healthy again (the stack action's last step).
           secret="$(grep '^ORIGIN_SECRET=' .env | cut -d= -f2-)"
@@ -193,7 +197,7 @@ jobs:
             sed -u -E 's/(sk|rk|pk|ek)_(test|live)_[A-Za-z0-9]+/[stripe key]/g; s/whsec_[A-Za-z0-9+\/=]+/[webhook secret]/g; s/_secret_[A-Za-z0-9]+/_secret_[hidden]/g'
 
       - name: Both keys were there
-        if: ${{ !cancelled() && steps.keys.outputs.ok == 'no' }}
+        if: ${{ !cancelled() && steps.keys.outcome == 'success' && steps.keys.outputs.ok == 'no' }}
         run: |
           echo "::error title=Stripe test keys::One is missing: see the step \"The Stripe test keys\"."
           exit 1
