@@ -32,7 +32,8 @@ rows() { cli/docker/db -N -e "select count(*), sum(active) from stripe_webhooks"
 automatic() { cli/docker/magento config:show payment/stripe_payments_advanced_configuration/automatic_webhooks_configuration; }
 printf '%s\n%s\n' "$pk" "$sk" | cli/stripe-keys
 # Whether the text in a file is among any process's arguments, looked for as root; first tried on a made-up word.
-in_arguments() { sudo cat /proc/[0-9]*/cmdline 2>/dev/null | grep -aFf "$1" >/dev/null; }
+# A process that ends meanwhile makes cat fail: only grep decides.
+in_arguments() { { sudo cat /proc/[0-9]*/cmdline 2>/dev/null || true; } | grep -aFf "$1" >/dev/null; }
 printf 'made-up-word-4711' > "$RUNNER_TEMP/word"
 if in_arguments "$RUNNER_TEMP/word"; then echo "the look at the arguments is wrong"; exit 1; fi
 bash -c 'sleep 5; :' x "$(cat "$RUNNER_TEMP/word")" & sleep 1
