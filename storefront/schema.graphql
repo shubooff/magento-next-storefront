@@ -6748,6 +6748,17 @@ type OrderItemPrices {
   total_item_discount: Money!
 }
 
+"""The state of an order's card payment."""
+type OrderPaymentByCartIdOutput {
+  """
+  What Stripe.js needs to finish this one payment. Only with status UNPAID. Never to be logged, cached or put into a URL.
+  """
+  client_secret: String
+  """The order's number; null when the cart has no order."""
+  order_number: String
+  status: OrderPaymentStatusEnum!
+}
+
 """Contains details about the payment method used to pay for the order."""
 type OrderPaymentMethod {
   """Additional data per payment method type."""
@@ -6756,6 +6767,23 @@ type OrderPaymentMethod {
   name: String!
   """The payment method code that indicates how the order was paid for."""
   type: String!
+}
+
+enum OrderPaymentStatusEnum {
+  """The order, or its payment at Stripe, is canceled."""
+  CANCELED
+  """The cart has no order, or its order is not a Stripe one."""
+  NO_PAYMENT
+  """
+  Paid, or the amount is held; the order itself may still wait for Stripe's webhook.
+  """
+  PAID
+  """
+  Stripe could not be asked, or is still working on the payment. Ask again.
+  """
+  UNKNOWN
+  """The order waits for its payment, which the shopper can finish."""
+  UNPAID
 }
 
 """Contains order shipment details."""
@@ -8321,6 +8349,13 @@ type Query {
     """The cart's masked ID, as placeOrder took it."""
     cart_id: String!
   ): OrderByCartIdOutput! @cache(cacheable: false)
+  """
+  Where the card payment of the order placed from a cart stands, for the shopper who placed it. Authorised as orderByCartId. Read-only.
+  """
+  orderPaymentByCartId(
+    """The cart's masked ID, as placeOrder took it."""
+    cart_id: String!
+  ): OrderPaymentByCartIdOutput! @cache(cacheable: false)
   """
   The pickup locations query searches for locations that match the search request requirements.
   """

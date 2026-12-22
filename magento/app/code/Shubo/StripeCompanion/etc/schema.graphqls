@@ -1,0 +1,20 @@
+type Query {
+    orderPaymentByCartId(cart_id: String! @doc(description: "The cart's masked ID, as placeOrder took it.")): OrderPaymentByCartIdOutput!
+        @resolver(class: "Shubo\\StripeCompanion\\Model\\Resolver\\OrderPaymentByCartId")
+        @doc(description: "Where the card payment of the order placed from a cart stands, for the shopper who placed it. Authorised as orderByCartId. Read-only.")
+        @cache(cacheable: false)
+}
+
+type OrderPaymentByCartIdOutput @doc(description: "The state of an order's card payment.") {
+    status: OrderPaymentStatusEnum!
+    order_number: String @doc(description: "The order's number; null when the cart has no order.")
+    client_secret: String @doc(description: "What Stripe.js needs to finish this one payment. Only with status UNPAID. Never to be logged, cached or put into a URL.")
+}
+
+enum OrderPaymentStatusEnum {
+    NO_PAYMENT @doc(description: "The cart has no order, or its order is not a Stripe one.")
+    UNPAID @doc(description: "The order waits for its payment, which the shopper can finish.")
+    PAID @doc(description: "Paid, or the amount is held; the order itself may still wait for Stripe's webhook.")
+    CANCELED @doc(description: "The order, or its payment at Stripe, is canceled.")
+    UNKNOWN @doc(description: "Stripe could not be asked, or is still working on the payment. Ask again.")
+}
