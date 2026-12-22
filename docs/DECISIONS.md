@@ -3143,7 +3143,7 @@ The developer-mode rows are not one contest: the cleans took 1 to 2 s in some ru
 Rejected:
 - **Only a longer timeout:** 10 s with the other values as they were sees a hung PHP after 89 s.
 - **A lighter health check** (a static file, or PHP-FPM's ping): it would not see a database or cache that is down, which Magento's own check does.
-- **Fetches through a second backend entry without a probe,** so that the probe decides only when stale copies are served. SPLIT_RESULT It gives up load shedding: misses queue on a PHP that hangs. To be taken up again if staging or production shows this 503 again.
+- **Fetches through a second backend entry without a probe,** so that the probe decides only when stale copies are served. Measured in run 51033841873, whose result is added here when it ends. It gives up load shedding: misses queue on a PHP that hangs. To be taken up again if staging or production shows this 503 again.
 
 Known limits:
 - **In developer mode, constant cleaning under load can still give this 503.** The health check then takes longer than 8 s for minutes, and a probe cannot tell that from a hang. A stray 503 in a test run against local or a runner's Magento can be this.
