@@ -7,3 +7,8 @@ export const GUEST_ORDER_PAGE = "/sales/guest/view";
 export function guestOrderPath(number: string, query: Record<string, string> = {}): string {
   return `${GUEST_ORDER_PAGE}?${new URLSearchParams({ order: number, ...query })}`;
 }
+
+/** Where a placed card order's payment is finished (spec 06 section 5.4): on the checkout's page. */
+export function finishPaymentPath(number: string): string {
+  return `/checkout?${new URLSearchParams({ payment: number })}`;
+}
