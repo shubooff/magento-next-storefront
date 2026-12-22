@@ -49,17 +49,14 @@ On 2026-12-22 only this file's own pull request (#649, for #648). The call under
 
 **v1 is the finish line (D-191, `docs/V1.md`), approved by the owner on 2026-12-14.**
 - v1 is reached when a shopper can browse, add to cart, check out and pay in test mode on production, and the owner's staging review is fixed.
-- Its issues are the milestone "v1" (D-200): 60 on 2026-12-22, 41 closed and 19 open, #175 counted as closed by its own pull request.
+- Its issues are the milestone "v1" (D-200): 61 on 2026-12-22, 45 closed and 16 open, #175 counted as closed by its own pull request.
 - Only they are worked on: no new scope, and close first.
 - Every other open issue is on `docs/V1.md`'s later list and waits.
 
 The order within v1 (`docs/WORKFLOW.md` section 9), as the milestone's description groups it:
 
 1. **What a session can do now:**
-   - #660: from one category to another, the hover's prefetch leaves out the category layout, so the click waits for the server. Not started.
    - #658: the progress line was seen before its 200 ms, once in each of two tests; not explained. Since #659 the test names the early frame, so the next sighting says more.
-   - #661: `category-refine.spec.ts:326` failed once in CI; flaky, not reproduced.
-   - #664: text typed into a form before the page has hydrated is lost (sign-in, registration, contact).
 2. **Once the keys of the owner's Stripe test account are saved** (he has the account since 2026-12-22; how is on #490, point 1): P6-0 (#61) and P6-14 (#101), then P6-3 (#64) and the card half of P6-7 (#69), then P6-12 (#74). From P6-3 on, payment callbacks cannot reach a laptop, so checkout steps are checked on staging after their batch's release.
 3. **Not wanted yet** (the owner, 2026-12-22: "No need for golive and domain yet"), so nothing is asked of him meanwhile. Once he says so, and the production server, domain and e-mail provider exist: P7-1 (#75) with #161, whose repository part is merged; P7-2 (#76), P7-3 (#77) and P7-9 (#83).
 4. **After one step of the owner's each:** P7-4 (#78) enforces its policy once he has checked the console on staging ("can test this later", 2026-12-22); P7-5 (#79) sends its alerts once there is a Sentry account; P7-11 (#85) closes when each procedure of the runbook has been run once on staging; the first release check (#379) runs near the end, before production; #551 waits for him to read the audit, and nothing is removed or changed because of it before he decides.

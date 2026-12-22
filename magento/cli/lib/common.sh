@@ -68,7 +68,7 @@ php_exec() {
 
 # Restarts Varnish when it runs another VCL than docker/varnish/default.vcl. It compiles the file at start, and
 # after a git update its single-file bind mount still shows the old one; `compose up` sees no change and leaves
-# it running. A restart mounts the new file, and empties the cache.
+# it running (#175). A restart mounts the new file, and empties the cache.
 reload_varnish_vcl() {
     local running
     running="$(compose exec -T varnish varnishadm vcl.show boot 2>/dev/null)" || true

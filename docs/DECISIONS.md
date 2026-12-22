@@ -3120,3 +3120,32 @@ Rejected:
 - **A patch of Next.js:** not ours to carry. It should record an unknown param as read.
 
 Known limits: measured on the fixture origin, not on Vercel or local Magento.
+
+## D-220 · 2026-12-22 · Accepted · Claude (#175; the values, the coordinator; the number the coordinator assigned)
+
+**Varnish's health probe waits 8 s instead of 2 s, asks every 2 s instead of 5 s, and calls Magento sick after four failures in the last five probes. `cli/setup` restarts Varnish when its VCL changed.** Changes the probe that spec 08 took unchanged from Magento's generated VCL.
+
+- **Why.** `/health_check.php` boots Magento. While the configuration is rebuilt after a cache clean it can take longer than 2 s, and Varnish then marked a working Magento sick and answered every miss and POST with 503. Reproduced twice on a runner, in developer mode.
+- **Why these values.** Varnish waits the interval after a probe has ended, so four failures of a hung PHP take 4 × (8 + 2) s: a longer timeout is paid for with a shorter interval, and a hang is seen as fast as before.
+- **The restart.** A `git merge` replaces the VCL file, and the container's single-file mount keeps showing the old one. `compose up` sees no change, so a deploy left Varnish on the old VCL. The step compares the VCL that runs with the file, and does nothing when they are equal.
+
+Measured on a GitHub runner (4 CPUs, 8 parallel clients with uncached queries, a clean or a flush every 10 s or, where it took longer, back to back). Runs 51014665345, 51019980681, 51025038136 and 51028860300:
+
+| Probe (timeout, interval, window, threshold) | Developer mode | Production mode, 4 workers | Hung PHP sick after |
+|---|---|---|---|
+| 2 s, 5 s, 10, 5 (before) | sick after 67 and 71 s; 6 and 89 requests with 503 | no 503, slowest probe 1.1 s | 40 to 41 s |
+| 5 s, 5 s, 5, 2 | sick after 141 s; 257 | no 503, 0.7 s | 37 s |
+| 12 s, 2 s, 4, 2 | sick after 88 s; 308 | no 503, 1.0 s | 42 s |
+| **8 s, 2 s, 5, 2** | sick after 64 s; 287 | no 503, 1.2 s | 39 s |
+
+The developer-mode rows are not one contest: the cleans took 1 to 2 s in some runs and 10 to 20 s in others, so each row had another load.
+
+Rejected:
+- **Only a longer timeout:** 10 s with the other values as they were sees a hung PHP after 89 s.
+- **A lighter health check** (a static file, or PHP-FPM's ping): it would not see a database or cache that is down, which Magento's own check does.
+- **Fetches through a second backend entry without a probe,** so that the probe decides only when stale copies are served. SPLIT_RESULT It gives up load shedding: misses queue on a PHP that hangs. To be taken up again if staging or production shows this 503 again.
+
+Known limits:
+- **In developer mode, constant cleaning under load can still give this 503.** The health check then takes longer than 8 s for minutes, and a probe cannot tell that from a hang. A stray 503 in a test run against local or a runner's Magento can be this.
+- In production mode the runner showed no 503 with the old probe either. What the change gives there is room for a slower server: 8 s in place of 2 s.
+- Staging's own time was not measured; `docs/RUNBOOK.md` has the open step.
