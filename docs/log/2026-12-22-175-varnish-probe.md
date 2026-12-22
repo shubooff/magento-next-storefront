@@ -12,7 +12,7 @@
 - A hung PHP is sick after 39 s (before: 41 s).
 - `compose up` left the old VCL running, `reload_varnish_vcl` loaded the new one, and a second call did nothing. The restart gave two 502s within 0.4 s.
 
-**Not fixed:** in developer mode, cleaning without a pause under that load still gives 503s; no probe tried avoided it (runs and numbers in D-220).
+**Not fixed:** in developer mode, cleaning without a pause under that load still gives 503s; no probe tried avoided it. Sending fetches through a backend without a probe did avoid it, and was not chosen (runs, numbers and reasons in D-220).
 
 **Not verified:** staging, whose server is smaller than the runner. Its own number is an open step in `docs/RUNBOOK.md`. Refused connections (PHP gone, nginx answering 502) should be seen in about 8 s, by calculation only.
 
