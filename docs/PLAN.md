@@ -37,7 +37,7 @@ Out of scope for the first version: features that exist only in Adobe Commerce (
 Visitor
   │
   ▼
-Vercel firewall ── rate limits, bot rules; bypass for the callback prefixes the adapters declare
+Vercel firewall ── rate limits, bot rules; bypass for the callback paths the adapters declare
   │
   ▼
 proxy.ts (runs in the Vercel region nearest the visitor)

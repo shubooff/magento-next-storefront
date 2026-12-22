@@ -5,5 +5,5 @@ export const manifest = {
   methodCodes: ["checkmo", "banktransfer", "cashondelivery", "purchaseorder", "free"],
   kind: "none",
   cspHosts: {},
-  callbackPrefixes: [],
+  callbackPaths: [],
 } as const;

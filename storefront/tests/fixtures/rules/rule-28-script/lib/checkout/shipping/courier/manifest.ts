@@ -3,5 +3,5 @@ export const manifest = {
   id: "courier",
   carrierCodes: ["courier"],
   imageHosts: [],
-  webhookPrefixes: ["/courier/webhook/"],
+  webhookPaths: ["/courier/webhook/"],
 } as const;
