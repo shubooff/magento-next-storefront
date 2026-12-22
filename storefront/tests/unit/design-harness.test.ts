@@ -425,6 +425,7 @@ describe("the manifest", () => {
       "CmsPage-mobile.dc.html",
       "CmsPage.dc.html",
       "Confirmation-mobile.dc.html",
+      "Confirmation-payment-states.dc.html",
       "Confirmation.dc.html",
       "Contact.dc.html",
       "Email-confirm.dc.html",
