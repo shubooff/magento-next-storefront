@@ -1322,6 +1322,36 @@
     "summary-totals.png": "38dc6ae1558a3c1624397760d694ea7af513f8aeb461ccf6874924c995c0aafa"
    }
   },
+  "Checkout-finish-failed-mobile.dc.html": {
+   "page": "checkout",
+   "source": "962f642185bd6f4a5ff0e7e562c983b121cb924a07da52b092ff4b921949905d",
+   "files": {
+    "board.png": "942e956fb43c7e5e8cbbd793d248b716faf62c3e8bf3fd4dd9235c7f5b995026",
+    "dark/board.png": "eecd2d51a4d4c223567d1985b8b5cb55497cc8e7135c2b27377ff902b8e96ef0",
+    "dark/layout.json": "62793da403d61104b827bd271a2962f0a4d58e4cae4938de01623a26b89055c4",
+    "layout.json": "8052af89cb57a43ced6c0225704435ebb85cd9798b369e128a6ca878039cb43e"
+   }
+  },
+  "Checkout-finish-mobile.dc.html": {
+   "page": "checkout",
+   "source": "dcb1010f08fea77024fe3c04635edfd6c00bfef504f5d1e43e98bb913035e7d1",
+   "files": {
+    "board.png": "019f0705c00e24c887eed1918cab7b18183d42a24a2f41e1b6db86df1914f781",
+    "dark/board.png": "bb7a28ed4cd8f166bc51c275d6bb039373d76e2d49b4985fb2eb125e2ef97807",
+    "dark/layout.json": "73144542b6086ef7ceb2c32aa07e840c0b721578f89eaff6617c9a672780cd58",
+    "layout.json": "1018fc14e1c4bd9844cc31f7a96820a68c59e921c81d3aeae151f458be2e6ab2"
+   }
+  },
+  "Checkout-finish.dc.html": {
+   "page": "checkout",
+   "source": "5c1003926fa7c25a3b8c6d34bc85f0413e44f3514144ce06a6b320e98a32c214",
+   "files": {
+    "board.png": "66b47c6c2c6535ca7b88945c4dd2d35e0b785f139dc411992e2e76104f10d585",
+    "dark/board.png": "c54497fad5b2df632eb21b8885708c452494fe656adbc983b6ba33d9c3d47217",
+    "dark/layout.json": "aa7445f2ea89c9efda17c750b97e1bedb37dd3e80a9c592298c6e71fabdc3870",
+    "layout.json": "7b2b4de4f52ffa0db1cfc7a0bb536fd016da623dd17010b0f282a58fcc2af352"
+   }
+  },
   "Checkout-mobile.dc.html": {
    "page": "checkout",
    "source": "3e357c2699dd0e8078aab6eb109af9dd56a7d673ed4e2f24358089a55371e5c1",
@@ -1470,6 +1500,16 @@
     "summary-totals.png": "0bce8a17801b9c99bfc633a79fa58fbdb5d165ad1d7802013d38778f9ecb0159"
    }
   },
+  "CheckoutFinish.dc.html": {
+   "page": "templates",
+   "source": "006a192e328b6cc3af8ab97b83655ce8363bf1fa2a337545d51c7a142da549ca",
+   "files": {
+    "board.png": "66b47c6c2c6535ca7b88945c4dd2d35e0b785f139dc411992e2e76104f10d585",
+    "dark/board.png": "40475f93701c397d7b70ff575d677d112f049d306e6d1625d66829090d449cb2",
+    "dark/layout.json": "6933b46e4aab53a8de9543ac78ad7d33b6828c0ba334d0776a7705c0f4ab95fd",
+    "layout.json": "ec40c684ce9d4bbadfe552c45edf41e3e609aa7ee89ecabef4d27ed15da3992b"
+   }
+  },
   "CheckoutStates-address.dc.html": {
    "page": "checkout",
    "source": "6fb06971dd1d6b7d79c53e00072c13164863bd1a0b4f44cb4e02de18a36105d3",
@@ -1508,7 +1548,7 @@
   },
   "CheckoutStates.dc.html": {
    "page": "templates",
-   "source": "52470220cee22fe38ee64b7f91d2989b1af363a1d884f5b1e5336b49c579225c",
+   "source": "7aa42eff1710e6a97e41c1fd0cbcffc999f6ce050b7b2866b7fe543b0c30ff2d",
    "files": {
     "board.png": "f3b39ce3e5437af85aebc66b7775362db40e7bede265b1765930ae1408f33b86",
     "dark/board.png": "78c307b3c6966d0c90f9615958dbb230c68dbf7de7f3286363c0bda6f6dc177b",

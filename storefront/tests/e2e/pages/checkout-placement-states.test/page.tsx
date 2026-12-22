@@ -23,7 +23,7 @@ const STATES: readonly {
     slot: "failed",
     note: {
       kind: "failed",
-      message: "Linen Wrap Dress, Olive, S is no longer in stock. Check your cart and try again.",
+      message: "Linen Wrap Dress, Olive, S is no longer in stock.",
     },
     button: "idle",
   },
