@@ -78,7 +78,7 @@ echo "::endgroup::"
 cd "$ROOT/storefront"
 status=0
 CHECK_SK="$sk" ORIGIN_SECRET="$(grep '^ORIGIN_SECRET=' ../magento/.env | cut -d= -f2-)" \
-  timeout 1500 node "$HERE/check.mjs" || status=$?
+  timeout 2700 node "$HERE/check.mjs" || status=$?
 
 cd "$ROOT/magento"
 echo "::group::What the module and Magento logged (cut short)"
