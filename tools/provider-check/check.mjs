@@ -333,6 +333,8 @@ try {
     one(row(r.number)?.[0] === "canceled", "its row says canceled");
     const before = await state(c, "canceled on both sides");
     one(before.orders[0]?.[1] === "canceled" && before.mine.every((p) => p.status === "canceled"), "order and payment are canceled");
+    // A guest's order answers for a day, and this one was made two days old for core's cron.
+    db(`update sales_order set created_at = date_add(created_at, interval 48 hour) where increment_id = '${digits(r.number)}'`);
     await payment(c, "of a canceled order", "CANCELED");
     const page = await openForm(c);
     await page.evaluate((s) => window.next(s), r.secret);
@@ -365,8 +367,10 @@ try {
     const path = /^[\w/]+$/.exec(process.env.SK_PATH ?? "")?.[0];
     if (!path) throw new Error("no path of the secret key");
     const flush = () => execFileSync("cli/docker/magento", ["cache:flush"], { cwd: magentoDir, stdio: "ignore" });
-    const spoil = () => { db(`update core_config_data set value = concat('broken', value) where path = '${path}' and value not like 'broken%'`); flush(); };
-    const mend = () => { db(`update core_config_data set value = substring(value, 7) where path = '${path}' and value like 'broken%'`); flush(); };
+    // Eight characters put before the ciphertext ("0:3:<ciphertext>"), so Magento cannot decrypt it: put before the whole
+    // value they would leave it readable, because Magento takes the first part as a number.
+    const spoil = () => { db(`update core_config_data set value = concat(substring_index(value, ':', 2), ':QUFBQUFB', substring(value, char_length(substring_index(value, ':', 2)) + 2)) where path = '${path}' and value like '%:%:%' and value not like '%:QUFBQUFB%'`); flush(); };
+    const mend = () => { db(`update core_config_data set value = replace(value, ':QUFBQUFB', ':') where path = '${path}'`); flush(); };
     try {
       spoil();
       await payment(c, "without a working key", "UNKNOWN");
