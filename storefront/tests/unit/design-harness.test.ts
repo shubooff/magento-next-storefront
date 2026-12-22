@@ -483,7 +483,7 @@ describe("the manifest", () => {
     )) {
       expect(entry.regions!.find((region) => region.name === "header")?.status).toBe("enforced");
     }
-    expect(BOARDS.filter((entry) => entry.status === "template")).toHaveLength(9);
+    expect(BOARDS.filter((entry) => entry.status === "template")).toHaveLength(10);
   });
 
   it("pins the image by digest, and holds the budgets of spec 11 section 5.7", () => {
