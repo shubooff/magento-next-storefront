@@ -12,6 +12,7 @@ import {
   CART_LINES_COOKIE,
   EDITOR_COOKIE,
   GUEST_ORDER_COOKIE,
+  PAYMENT_COOKIE,
   SESSION_COOKIE,
 } from "./request";
 
@@ -45,6 +46,20 @@ export type GuestOrderCookie = {
 };
 
 /**
+ * `sf_payment`: the card order this browser placed last (spec 06 section 5.4, D-223). It finds the
+ * order's payment through its cart, a guest cart's masked ID or, with `customerId`, that customer's
+ * cart, and holds no client secret. `reported`: Stripe said the payment went through, a hint for
+ * the words the shopper reads and never proof for anything.
+ */
+export type PaymentCookie = {
+  readonly number: string;
+  readonly cartId: string;
+  readonly store: string;
+  readonly customerId: number | null;
+  readonly reported: boolean;
+};
+
+/**
  * `sf_editor`: the CMS editor session (spec 04 section 5) for one admin and one store view; the token's
  * expiry (Unix seconds) and what Magento allowed at the exchange (`<type>:<action>`).
  */
@@ -64,6 +79,8 @@ type Spec<T> = {
 const DAY = 24 * 60 * 60;
 const CART_LIFETIME = 30 * DAY;
 const GUEST_ORDER_LIFETIME = 30 * 60;
+/** As long as a placement's state is kept, and a guest's order is found by its cart. */
+const PAYMENT_LIFETIME = DAY;
 const EDITOR_LIFETIME = 8 * 60 * 60;
 // Browsers drop a cookie whose name, value and attributes exceed 4096 bytes.
 const MAX_VALUE_LENGTH = 3800;
@@ -105,6 +122,14 @@ const GuestOrderPayload = z.object({
   token: Text(1024),
 }) satisfies z.ZodType<GuestOrderCookie>;
 
+const PaymentPayload = z.object({
+  number: Text(64),
+  cartId: Text(255),
+  store: StoreCode,
+  customerId: z.number().int().positive().nullable(),
+  reported: z.boolean(),
+}) satisfies z.ZodType<PaymentCookie>;
+
 const EditorPayload = z.object({
   token: Text(255),
   expiresAt: Seconds,
@@ -131,6 +156,13 @@ const GUEST_ORDER: Spec<GuestOrderCookie> = {
   name: GUEST_ORDER_COOKIE,
   path: "/",
   parse: parser(GuestOrderPayload),
+};
+
+// The checkout and its confirmation alone read it.
+const PAYMENT: Spec<PaymentCookie> = {
+  name: PAYMENT_COOKIE,
+  path: "/checkout",
+  parse: parser(PaymentPayload),
 };
 
 const EDITOR: Spec<EditorSession> = {
@@ -237,6 +269,18 @@ export function writeGuestOrder(order: GuestOrderCookie): Promise<void> {
 
 export function clearGuestOrder(): Promise<void> {
   return clear(GUEST_ORDER);
+}
+
+export function readPaymentCookie(): Promise<PaymentCookie | null> {
+  return read(PAYMENT);
+}
+
+export function writePaymentCookie(payment: PaymentCookie): Promise<void> {
+  return write(PAYMENT, payment, fromNow(PAYMENT_LIFETIME));
+}
+
+export function clearPaymentCookie(): Promise<void> {
+  return clear(PAYMENT);
 }
 
 export function readEditorSession(): Promise<EditorSession | null> {
