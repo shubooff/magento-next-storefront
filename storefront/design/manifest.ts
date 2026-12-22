@@ -5329,6 +5329,7 @@ export const BOARDS: Board[] = [
     560,
     "light",
     true,
+    { reason: "Built with the card half of P6-7 (#69): the page that finishes a card payment" },
   ),
   board(
     "Checkout-finish-mobile.dc.html",
@@ -5339,6 +5340,7 @@ export const BOARDS: Board[] = [
     560,
     "light",
     true,
+    { reason: "Built with the card half of P6-7 (#69): the page that finishes a card payment" },
   ),
   board(
     "Checkout-finish-failed-mobile.dc.html",
@@ -5349,6 +5351,7 @@ export const BOARDS: Board[] = [
     720,
     "light",
     true,
+    { reason: "Built with the card half of P6-7 (#69): the page that finishes a card payment" },
   ),
   board(
     "Confirmation-payment-states.dc.html",
@@ -5359,6 +5362,7 @@ export const BOARDS: Board[] = [
     860,
     "light",
     true,
+    { reason: "Built with the card half of P6-7 (#69): the confirmation's card states" },
   ),
   board(
     "SignIn.dc.html",
