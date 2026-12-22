@@ -3,6 +3,7 @@
 import { unstable_rethrow } from "next/navigation";
 import type { z } from "zod";
 
+import { CARD_METHOD } from "@/lib/customer/cancellation";
 import { fetchCancellationReasons } from "@/lib/customer/operations";
 import { isHuman } from "@/lib/platform/bot-check";
 import { browserContext, requestStore } from "@/lib/session/context";
@@ -13,6 +14,7 @@ import { cancellationLinkSchema, findGuestOrderSchema, guestCancellationSchema }
 import {
   fetchCancellationOrder,
   fetchConfirmGuestCancellation,
+  fetchGuestOrderByToken,
   fetchGuestOrderToken,
   fetchRequestGuestCancellation,
 } from "./operations";
@@ -75,7 +77,12 @@ export async function requestGuestCancellation(input: unknown): Promise<GuestCan
     const guest = await readGuestOrder();
     if (!guest || guest.number !== number) return { ok: false, reason: "expired" };
     const [store, browser] = await Promise.all([requestStore(), browserContext()]);
-    const reasons = await fetchCancellationReasons({ store }, undefined);
+    const [reasons, order] = await Promise.all([
+      fetchCancellationReasons({ store }, undefined),
+      fetchGuestOrderByToken({ store }, guest.token),
+    ]);
+    // Its page offers none, and the link Magento would send is refused (D-223).
+    if (order?.paymentCode === CARD_METHOD) return { ok: false, reason: "unavailable" };
     // None: Magento did not give them just now, since the button shows only with some.
     if (reasons.length === 0) return { ok: false, reason: "unavailable" };
     if (!reasons.includes(reason)) return { ok: false, reason: "invalid", fields: ["reason"] };
