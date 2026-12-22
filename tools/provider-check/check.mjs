@@ -353,6 +353,7 @@ try {
     const mend = () => { db(`update core_config_data set value = substring(value, 7) where path = '${path}' and value like 'broken%'`); flush(); };
     try {
       spoil();
+      await payment(c, "without a working key", "UNKNOWN");
       say(`  canceled by hand: ${await cancelByHand(r.number)}`);
       say(`  the companion's job: ${await job()}`);
       say(`  its row: ${row(r.number)}`);
