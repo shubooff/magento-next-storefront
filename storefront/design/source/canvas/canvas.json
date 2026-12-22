@@ -1039,6 +1039,38 @@
       "h": 1240,
       "title": "Guest order cancellation · mobile · link no longer works",
       "page": "account"
+    },
+    "Checkout-finish.dc.html": {
+      "x": 6600,
+      "y": 0,
+      "w": 1440,
+      "h": 560,
+      "title": "Checkout · desktop · finish your payment",
+      "page": "checkout"
+    },
+    "Checkout-finish-mobile.dc.html": {
+      "x": 3290,
+      "y": 2420,
+      "w": 390,
+      "h": 560,
+      "title": "Checkout · mobile · finish your payment",
+      "page": "checkout"
+    },
+    "Checkout-finish-failed-mobile.dc.html": {
+      "x": 3760,
+      "y": 2420,
+      "w": 390,
+      "h": 720,
+      "title": "Checkout · mobile · finish your payment, the bank check failed",
+      "page": "checkout"
+    },
+    "Confirmation-payment-states.dc.html": {
+      "x": 4230,
+      "y": 2420,
+      "w": 390,
+      "h": 860,
+      "title": "Order confirmation · card payment states",
+      "page": "checkout"
     }
   },
   "order": [
@@ -1164,7 +1196,12 @@
     "Account-cancel-done.dc.html",
     "Account-cancel-done-mobile.dc.html",
     "Account-cancel-invalid.dc.html",
-    "Account-cancel-invalid-mobile.dc.html"
+    "Account-cancel-invalid-mobile.dc.html",
+    "Checkout-finish.dc.html",
+    "Checkout-finish-mobile.dc.html",
+    "Checkout-finish-failed-mobile.dc.html",
+    "Confirmation-payment-states.dc.html",
+    "CheckoutFinish.dc.html"
   ],
   "notes": {
     "n-home": {
@@ -1218,7 +1255,7 @@
       "w": 440,
       "size": "m",
       "fill": "gray",
-      "text": "One page, three steps that open in order (spec 06 §2); a finished step collapses to a summary with Change. Guest checkout by default, sign-in offered.\n\nMethods are the owner's P5-0 answers: flat rate, and free shipping above $100; bank transfer, cash on delivery, and a card form from the provider still to be chosen (Stripe or Flitt, after P5-14).\n\nPlaceholders in [brackets]: the flat-rate amount, bank details, terms text, order number.\n\nThe header is reduced to the wordmark and Back to cart (open question).",
+      "text": "One page, three steps that open in order (spec 06 §2); a finished step collapses to a summary with Change. Guest checkout by default, sign-in offered.\n\nMethods are the owner's P5-0 answers: flat rate, and free shipping above $100; bank transfer, cash on delivery, and a card through Stripe, whose own form takes the card (D-221).\n\nPlaceholders in [brackets]: the flat-rate amount, bank details, terms text, order number.\n\nThe header is reduced to the wordmark and Back to cart (open question).",
       "page": "checkout"
     },
     "n-account": {

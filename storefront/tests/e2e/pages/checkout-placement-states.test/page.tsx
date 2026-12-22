@@ -5,10 +5,8 @@ import type { PlacementNoteState } from "@/components/checkout/placement-note";
 // The canvas's "Checkout · placing the order: states" (design/manifest.ts, spec 11; P6-7, #69): the
 // Place order area by state, each the real note (`PlacementNote`) and button (`PlaceOrderButton`) in
 // the board's frame, with the board's state code above. The failed panel's message stands in for
-// Magento's refusal: it is the board's whole line, whose second sentence ("Your payment is safe…")
-// the provider's payment state adds (part 2 of #69); an offline method's refusal is Magento's words
-// alone. The board's fourth panel, "failed, payment released", needs that payment state too and is
-// not drawn here.
+// Magento's refusal. The board's fourth panel, the bank's check open after a card order, comes with
+// the card form (#69) and is not drawn here.
 
 export const ensureStatic = "navigation";
 
@@ -25,8 +23,7 @@ const STATES: readonly {
     slot: "failed",
     note: {
       kind: "failed",
-      message:
-        "Linen Wrap Dress, Olive, S is no longer in stock. Your payment is safe; it will be released if the order cannot be completed.",
+      message: "Linen Wrap Dress, Olive, S is no longer in stock. Check your cart and try again.",
     },
     button: "idle",
   },

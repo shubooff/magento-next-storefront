@@ -94,16 +94,16 @@
 </section>
 
 <section style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--border); background: var(--card);">
-<p class="figure wf-muted" style="margin: 0; font-size: 12px;">card declined or 3-D Secure abandoned</p>
+<p class="figure wf-muted" style="margin: 0; font-size: 12px;">card declined, no order placed</p>
 <div role="alert" style="display: flex; gap: 8px; align-items: flex-start; color: var(--destructive);"><x-import component-from-global-scope="NorthLoom.Icon" name="circle-alert"></x-import><span>Your bank declined the payment. Nothing was charged. Try another card or method.</span></div>
-<span class="wf-tag">The exact wording and whether the order exists yet depend on the provider (pay first or order first, P5-14)</span>
+<span class="wf-tag">A bank check that fails comes after the order is placed: the Finish your payment boards</span>
 </section>
 
 <section style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--border); background: var(--card);">
-<p class="figure wf-muted" style="margin: 0; font-size: 12px;">payment confirmed after a reload</p>
-<div role="status" style="display: flex; gap: 8px; align-items: flex-start; color: var(--success);"><x-import component-from-global-scope="NorthLoom.Icon" name="circle-check"></x-import><span>Payment confirmed. Place the order to finish.</span></div>
+<p class="figure wf-muted" style="margin: 0; font-size: 12px;">total changed since the page was drawn</p>
+<div role="alert" style="display: flex; gap: 8px; align-items: flex-start; color: var(--warning);"><x-import component-from-global-scope="NorthLoom.Icon" name="triangle-alert"></x-import><span>The total is now <span class="figure">$244.00</span>. Nothing was charged. Check your order and place it again.</span></div>
 <x-import component-from-global-scope="NorthLoom.Button" size="lg">Place order</x-import>
-<span class="wf-tag">Spec 06 §8 case 3: never a second charge; the form is not shown again</span>
+<span class="wf-tag">Spec 06 §8 case 1: a change in another tab; the summary shows Magento's new total</span>
 </section>
 
 <section style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--border); background: var(--card);">
