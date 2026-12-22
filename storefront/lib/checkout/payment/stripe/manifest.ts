@@ -11,5 +11,5 @@ export const manifest = {
     "frame-src": ["https://js.stripe.com", "https://hooks.stripe.com"],
     "connect-src": ["https://api.stripe.com"],
   },
-  callbackPrefixes: ["/stripe/webhooks/"],
+  callbackPaths: ["/stripe/webhooks/"],
 } as const;
