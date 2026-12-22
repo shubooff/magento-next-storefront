@@ -20,11 +20,12 @@ check_stripe_env() {
     [ -z "$publishable$secret" ] || check_stripe_keys "$publishable" "$secret"
 }
 
-# One configuration value, given to the container through its environment: not on the host's command line.
+# One configuration value, as `bin/magento config:set` saves it. It reaches the command through the
+# environment (cli/lib/config-set.php): every user of the host can read a process's command line.
 stripe_config() {
     local out
-    if ! out="$(VALUE="$2" compose exec -T -e VALUE php sh -c \
-        'exec php -d memory_limit=-1 bin/magento config:set "$1" "$VALUE"' sh "$1" 2>&1 >/dev/null)"; then
+    if ! out="$(VALUE="$2" compose exec -T -e VALUE php \
+        php -d memory_limit=-1 cli/lib/config-set.php "$1" 2>&1 >/dev/null)"; then
         # The module's own errors can name the Stripe account; the staging deploy's log is public.
         warn "could not save $1 ($(printf '%s' "$out" | wc -l) lines of error, not shown: run it by hand)."
         return 1
