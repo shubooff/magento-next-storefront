@@ -55,7 +55,7 @@ let n = 0;
 async function cart() {
   const email = `provider-check-${started}-${++n}@example.com`;
   const id = (await must(`mutation { createGuestCart { cart { id } } }`)).createGuestCart.cart.id;
-  await must(
+  const made = await must(
     `mutation($c: String!, $e: String!, $a: CartAddressInput!) {
       addProductsToCart(cartId: $c, cartItems: [{ sku: "E2E-SIMPLE", quantity: 1 }]) { user_errors { message } }
       setGuestEmailOnCart(input: { cart_id: $c, email: $e }) { cart { email } }
@@ -64,16 +64,20 @@ async function cart() {
     }`,
     { c: id, e: email, a: { firstname: "Test", lastname: "Shopper", street: ["1 Test Street"], city: "Austin", region: "TX", postcode: "78701", country_code: "US", telephone: "5125550100" } },
   );
+  const refused = made.addProductsToCart.user_errors;
+  if (refused.length) throw new Error(`the product was refused: ${refused[0].message}`);
   const rates = (await must(`query($c: String!) { cart(cart_id: $c) { shipping_addresses { available_shipping_methods { carrier_code method_code available } } } }`, { c: id }))
     .cart.shipping_addresses[0].available_shipping_methods.filter((m) => m.available);
   if (!rates.length) throw new Error("no shipping method");
   await must(`mutation($c: String!, $m: ShippingMethodInput!) { setShippingMethodsOnCart(input: { cart_id: $c, shipping_methods: [$m] }) { cart { id } } }`,
     { c: id, m: { carrier_code: rates[0].carrier_code, method_code: rates[0].method_code } });
   const { cart: q } = await must(`query($c: String!) { cart(cart_id: $c) { prices { grand_total { value currency } } available_payment_methods { code } } }`, { c: id });
+  const methods = q.available_payment_methods.map((m) => m.code);
+  if (!methods.includes("stripe_payments")) throw new Error(`Magento does not offer stripe_payments, only ${methods}`);
   // The cases run one after another, so every intent the account gets from here on is this cart's, also
   // one whose order was never saved.
   const before = new Set((await intents()).map((p) => p.id));
-  return { id, email, before, total: Math.round(q.prices.grand_total.value * 100), currency: q.prices.grand_total.currency.toLowerCase(), methods: q.available_payment_methods.map((m) => m.code) };
+  return { id, email, before, total: Math.round(q.prices.grand_total.value * 100), currency: q.prices.grand_total.currency.toLowerCase(), methods };
 }
 const setMethod = (c, pm) => gql(
   `mutation($c: String!, $p: PaymentMethodInput!) { setPaymentMethodOnCart(input: { cart_id: $c, payment_method: $p }) { cart { selected_payment_method { code } } } }`,

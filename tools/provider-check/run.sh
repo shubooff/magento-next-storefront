@@ -50,7 +50,7 @@ set_config() {
 set_config "$(path mode)" test
 set_config "$(path pk)" "$pk"
 set_config "$(path sk)" "$sk"
-[ -z "$(path active)" ] || set_config "$(path active)" 1
+if [ -n "$(path active)" ]; then set_config "$(path active)" 1; else echo "no \"active\" setting found: left at its default"; fi
 cli/docker/magento cache:flush >/dev/null
 echo "::endgroup::"
 

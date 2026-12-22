@@ -2,7 +2,7 @@
 <div id="payment" style="width:480px"></div>
 <script src="https://js.stripe.com/v3/"></script>
 <script>
-  // THROWAWAY (#101). The browser never calls Magento: it posts to this page's own server.
+  // THROWAWAY (#101). The browser never calls Magento: check.mjs does, from Node; this page talks only to Stripe.
   window.mountForm = async (config, amount, currency) => {
     const o = config.options || {};
     const init = { locale: config.locale };

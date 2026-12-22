@@ -7,14 +7,16 @@ def rel(p): return os.path.relpath(p, root)
 def files(name): return sorted(p for p in glob.glob(root + "/**/" + name, recursive=True) if "/Test/" not in p)
 def tree(p):
     try: return ET.parse(p).getroot()
-    except ET.ParseError as e: print("unreadable", rel(p), e)
+    except ET.ParseError as e:
+        print("unreadable", rel(p), e)
+        return ET.Element("unreadable")
 
 c = json.load(open(root + "/composer.json"))
 print("package", c.get("name"), c.get("version"), "licence", c.get("license"))
 print("requires", json.dumps(c.get("require", {})))
 print("licence files", [rel(p) for p in glob.glob(root + "/**/LICENSE*", recursive=True)][:10])
 for p in files("module.xml"):
-    print("module", tree(p).find("module").get("name"), "after", ",".join(m.get("name") for m in tree(p).findall("module/sequence/module")))
+    print("module", (tree(p).find("module").get("name") if tree(p).find("module") is not None else "?"), "after", ",".join(m.get("name") for m in tree(p).findall("module/sequence/module")))
 for p in files("db_schema.xml"):
     for t in tree(p).findall("table"):
         print("table", t.get("name"), "columns", ",".join(x.get("name") or "" for x in t.findall("column")))
