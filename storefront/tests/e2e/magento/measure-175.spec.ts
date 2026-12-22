@@ -100,7 +100,7 @@ async function loadVcl(name: string, timeout: string, window = 10, threshold = 5
 async function only(vcl: string) {
   await varnishadm("vcl.state", vcl, "warm");
   await varnishadm("vcl.use", vcl);
-  for (const other of ["boot", "slow20"])
+  for (const other of ["boot", "five"])
     if (other !== vcl) await varnishadm("vcl.state", other, "cold");
 }
 
@@ -146,7 +146,7 @@ async function phase(name: string, vcl: string, cleans: string[][], ms: number, 
   await only(vcl);
   for (let i = 0; i < 30; i++) {
     const last = probes.findLast((p) => p.vcl === vcl && p.at > ready);
-    if (last && last.state === "healthy" && last.good >= (vcl === "slow20" ? 4 : 9)) break;
+    if (last && last.state === "healthy" && last.good >= (vcl === "five" ? 5 : 9)) break;
     if (i === 29) say(`${vcl} never got healthy: ${JSON.stringify(last)}`);
     await sleep(2000);
   }
@@ -202,7 +202,7 @@ async function dead(name: string, vcls: string[], kill: string[], revive: string
       vcls.every(
         (v) =>
           (probes.findLast((p) => p.vcl === v && p.at > ready)?.good ?? 0) >=
-          (v === "slow20" ? 4 : 10),
+          (v === "five" ? 5 : 10),
       )
     )
       break;
@@ -237,12 +237,12 @@ test("measure the probe through cache cleans", async () => {
   test.setTimeout(1_800_000);
   const watcher = watchProbes();
   try {
-    await loadVcl("slow20", "20s", 4, 2);
+    await loadVcl("five", "5s", 5, 2);
     await sleep(8000);
     if (probes.length === 0) throw new Error("no probe was read");
     say("---- developer mode, 16 workers");
     await phase("clean config / flush", "boot", [CONFIG, FLUSH], 75_000);
-    await phase("clean config / flush", "slow20", [CONFIG, FLUSH], 120_000);
+    await phase("clean config / flush", "five", [CONFIG, FLUSH], 150_000);
 
     // As staging runs: production mode, compiled, four workers.
     const compile = Date.now();
@@ -259,11 +259,27 @@ test("measure the probe through cache cleans", async () => {
     say(
       `---- production mode, 4 workers (${Math.round((Date.now() - compile) / 1000)} s to set up)`,
     );
-    await phase("clean config / flush", "slow20", [CONFIG, FLUSH], 75_000);
+    await phase("clean config / flush", "five", [CONFIG, FLUSH], 75_000);
 
     await varnishadm("vcl.state", "boot", "warm");
-    await dead("stopped", ["boot", "slow20"], ["stop", "-t", "2", "php"], ["start", "php"]);
-    await dead("hung", ["boot", "slow20"], ["pause", "php"], ["unpause", "php"]);
+    await dead("stopped", ["boot", "five"], ["stop", "-t", "2", "php"], ["start", "php"]);
+    await dead("hung", ["boot", "five"], ["pause", "php"], ["unpause", "php"]);
+    // What a shopper sees of `compose restart varnish`, as cli/setup does it.
+    for (let i = 0; i < 20 && (await shopper(true)).kind !== "200"; i++) await sleep(1000);
+    const seen: string[] = [];
+    const start = Date.now();
+    let restarted = 0;
+    const restart = compose("restart", "varnish").then(() => (restarted = Date.now() - start));
+    while (Date.now() - start < 25_000) {
+      const at = Date.now() - start;
+      const { kind } = await shopper(true);
+      if (kind !== "200") seen.push(`${at} ms: ${kind}`);
+      await sleep(100);
+    }
+    await restart;
+    say(
+      `== restart: done after ${restarted} ms; not 200: ${seen.length}, ${seen[0]} to ${seen.at(-1)}`,
+    );
   } catch (error) {
     say(`stopped: ${String(error).slice(0, 1500)}`);
   } finally {
