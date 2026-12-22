@@ -115,6 +115,15 @@ class OrderPaymentTest extends TestCase
         );
     }
 
+    public function testAnOpenPaymentWithoutItsSecretIsNotCalledCanceled(): void
+    {
+        $stripe = $this->createStub(PaymentsInterface::class);
+        $stripe->method('available')->willReturn(true);
+        $stripe->method('ofOrder')->willReturn([new Payment('pi', 'requires_action')]);
+        $answer = (new OrderPayment($stripe, new NullLogger()))->read($this->order('pending_payment'));
+        $this->assertSame('UNKNOWN', $answer['status']);
+    }
+
     public function testStripeNotAnsweringIsUnknown(): void
     {
         $answer = $this->read($this->order('pending_payment'), new \RuntimeException('no answer'));

@@ -16,5 +16,5 @@ enum OrderPaymentStatusEnum {
     UNPAID @doc(description: "The order waits for its payment, which the shopper can finish.")
     PAID @doc(description: "Paid, or the amount is held; the order itself may still wait for Stripe's webhook.")
     CANCELED @doc(description: "The order, or its payment at Stripe, is canceled.")
-    UNKNOWN @doc(description: "Stripe could not be asked, or is still working on the payment. Ask again.")
+    UNKNOWN @doc(description: "Neither paid nor open for payment as far as is known: Stripe did not answer or is still working on the payment, or Magento has the order on hold or in review, which can take days.")
 }
