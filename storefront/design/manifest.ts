@@ -4137,6 +4137,86 @@ const CONFIRMATION: Partial<Board> = {
   regions: confirmationRegions(),
 };
 
+// ---- Order confirmation · card payment states (#69) ----------------------------------------------
+
+// A collage: the payment panel of a card payment on its way, and the head of an order not paid and of
+// one canceled, on the test page tests/e2e/pages/confirmation-payment-states.test. The board draws
+// the two heads' titles as paragraphs, since it holds three pages; each is its page's heading.
+const CONFIRMATION_PAYMENT_STATES: Partial<Board> = {
+  status: "active",
+  route: "/default/e2e/confirmation-payment-states.test",
+  origin: "fixtures",
+  regions: [
+    {
+      name: "heading",
+      board: "h1",
+      page: 'main[data-template="confirmation-payment-states"] > h1',
+      owner: P6_7,
+      status: "enforced",
+    },
+    {
+      name: "confirming",
+      board: "section:nth-of-type(1)",
+      page: '[data-slot="states-payment-confirming"]',
+      owner: P6_7,
+      status: "enforced",
+    },
+    {
+      name: "unfinished",
+      board: "section:nth-of-type(2)",
+      page: '[data-slot="states-payment-unfinished"]',
+      owner: P6_7,
+      status: "enforced",
+      // Only the number's own span: the state's line above, a figure too, is compared.
+      mask: { ...CONFIRMATION_NUMBER, board: ["p > .figure"], page: ["p > .figure"] },
+      pairs: [
+        {
+          board: 'paragraph "Your payment is not finished yet."',
+          page: 'heading[1] "Your payment is not finished yet."',
+          reason: "the page's own heading; the board holds three pages",
+        },
+        {
+          board: 'paragraph "Your order [000000042] is placed. We prepare it once it is paid."',
+          page: 'paragraph "Your order 00000000042 is placed. We prepare it once it is paid."',
+          reason: CONFIRMATION_NUMBER.reason ?? "",
+        },
+        {
+          board: 'button "Finish payment"',
+          page: 'link "Finish payment"',
+          reason:
+            "it goes to the page that finishes the payment: a link drawn as the board's button",
+        },
+      ],
+    },
+    {
+      name: "canceled",
+      board: "section:nth-of-type(3)",
+      page: '[data-slot="states-payment-canceled"]',
+      owner: P6_7,
+      status: "enforced",
+      // Only the number's own span: the state's line above, a figure too, is compared.
+      mask: { ...CONFIRMATION_NUMBER, board: ["p > .figure"], page: ["p > .figure"] },
+      pairs: [
+        {
+          board: 'paragraph "Your order was canceled."',
+          page: 'heading[1] "Your order was canceled."',
+          reason: "the page's own heading; the board holds three pages",
+        },
+        {
+          board: 'paragraph "Order [000000042] was canceled before it was paid."',
+          page: 'paragraph "Order 00000000042 was canceled before it was paid."',
+          reason: CONFIRMATION_NUMBER.reason ?? "",
+        },
+        {
+          board: 'button "Continue shopping"',
+          page: 'link "Continue shopping"',
+          reason: "it goes to the home page: a link drawn as the board's button",
+        },
+      ],
+    },
+  ],
+};
+
 // ---- Checkout · steps 2 and 3 states (P6-6's panel; P6-7, #69) --------------------------------
 
 // The board is a collage of panels; its first, "delivery options loading", is the delivery step's
@@ -5359,6 +5439,7 @@ export const BOARDS: Board[] = [
     860,
     "light",
     true,
+    CONFIRMATION_PAYMENT_STATES,
   ),
   board(
     "SignIn.dc.html",

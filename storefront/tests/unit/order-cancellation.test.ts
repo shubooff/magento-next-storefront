@@ -55,6 +55,17 @@ describe("the order's cancellation (#401)", () => {
     expect(toOrderDetail(magentoOrder(["CANCEL"]), [])).toMatchObject({ canCancel: false });
   });
 
+  it("is never offered on a card order, which Magento lists it for and then fails", () => {
+    const card = {
+      ...magentoOrder(["REORDER", "CANCEL"]),
+      payment_methods: [{ name: "Card", type: "stripe_payments" }],
+    } as Detail;
+    expect(toOrderDetail(card, REASONS)).toMatchObject({
+      canCancel: false,
+      cancellationReasons: [],
+    });
+  });
+
   it("is done once Magento canceled the items of an unpaid order", () => {
     expect(
       cancellationOutcome(toOrderDetail(magentoOrder(["REORDER"], { canceled: true }), REASONS)),

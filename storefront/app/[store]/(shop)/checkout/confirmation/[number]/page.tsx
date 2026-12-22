@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 
-import { ConfirmationNumberOnly, ConfirmationView } from "@/components/checkout/confirmation-view";
+import {
+  ConfirmationCanceled,
+  ConfirmationNumberOnly,
+  ConfirmationUnfinished,
+  ConfirmationView,
+} from "@/components/checkout/confirmation-view";
 import { Hole } from "@/components/shell/hole";
 import { PLACEHOLDER_PARAM } from "@/components/shell/static-params";
 import { ORDER_NUMBER } from "@/lib/customer/limits";
@@ -48,10 +53,16 @@ async function Confirmation({
   const number = param !== PLACEHOLDER_PARAM && ORDER_NUMBER.test(param) ? param : null;
   if (!number) return <ConfirmationNumberOnly number={null} t={t} />;
   const read = await readConfirmation(store, number);
-  return read.kind === "order" ? (
-    <ConfirmationView order={read.order} t={t} locale={locale} />
-  ) : (
-    <ConfirmationNumberOnly number={number} t={t} />
+  if (read.kind !== "order") return <ConfirmationNumberOnly number={number} t={t} />;
+  if (read.payment === "unfinished") return <ConfirmationUnfinished number={number} t={t} />;
+  if (read.payment === "canceled") return <ConfirmationCanceled number={number} t={t} />;
+  return (
+    <ConfirmationView
+      order={read.order}
+      confirming={read.payment === "confirming"}
+      t={t}
+      locale={locale}
+    />
   );
 }
 
