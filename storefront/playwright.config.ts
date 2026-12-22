@@ -37,18 +37,12 @@ export default defineConfig({
       // One worker: these specs share one Magento's fixtures and its cache bridge (a reset in one
       // spec undoes another's price; save-to-page.spec.ts points the bridge at this server), #319.
       workers: 1,
-      use: {
-        ...devices["Desktop Chrome"],
-        launchOptions: { executablePath: "/opt/pw-browsers/chromium" },
-      },
+      use: { ...devices["Desktop Chrome"] },
     },
     {
       name: "fixture-origin",
       testIgnore: "magento/**",
-      use: {
-        ...devices["Desktop Chrome"],
-        launchOptions: { executablePath: "/opt/pw-browsers/chromium" },
-      },
+      use: { ...devices["Desktop Chrome"] },
     },
     {
       name: "design",

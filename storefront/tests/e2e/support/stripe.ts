@@ -13,11 +13,20 @@ export const CLIENT_SECRET = "pi_e2e_secret_standin";
 
 export type StripeCall = { readonly name: string; readonly input: Record<string, unknown> };
 /** What Stripe.js answers to a call; `status` is the payment's afterwards. */
-type Answer = { readonly status?: string; readonly error?: string };
+type Answer = {
+  readonly status?: string;
+  readonly error?: string;
+  /** Stripe.js throws instead of answering. */
+  readonly throws?: string;
+};
 
 const SCRIPT = `
 window.Stripe = (key, options) => {
-  const call = (name, input) => window.__stripeCall({ name, input: { ...input } });
+  const call = async (name, input) => {
+    const answer = await window.__stripeCall({ name, input: { ...input } });
+    if (answer.throws) throw new Error(answer.throws);
+    return answer;
+  };
   const intent = ({ status, error }) =>
     error
       ? { error: { message: error, payment_intent: status && { status } } }

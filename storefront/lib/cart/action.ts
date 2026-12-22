@@ -158,6 +158,11 @@ async function cartExists(visitor: Visitor, cartId: string): Promise<Cart | null
   }
 }
 
+/** Whether the cookie of a cart Magento no longer has still leads to its order. */
+function ordered({ cookie, session, store, access }: Visitor): Promise<boolean> {
+  return leadsToOrder(orderedCart(cookie, session, store, access.browser));
+}
+
 /**
  * Whether a new cart may take the cookie of one Magento no longer has: not while the cart's order may be on its
  * way to being placed; one placed without the shopper hearing of it is kept in its own cookies.
@@ -224,11 +229,15 @@ async function mutate(
         await keepCookie(shopper, cartId);
         return of(cartId, { ok: false, reason: "refused", cart, errors: refusalMessages(error) });
       }
+      if (!create) {
+        // Nothing takes the cookie's place, so it stays while the checkout finds an order by it.
+        if (!(await ordered(shopper))) await clearCartCookie();
+        return { ok: false, reason: "refused", cart: EMPTY_CART, errors: [] };
+      }
       if (!(await released(shopper))) {
         return { ok: false, reason: "unavailable", cart: null, errors: [] };
       }
       await clearCartCookie();
-      if (!create) return { ok: false, reason: "refused", cart: EMPTY_CART, errors: [] };
       // Once, on a new cart, whose cookie is written first: a refusal of the second try keeps it.
       cartId = await newCartId({ ...shopper, cookie: null });
       holder = await writeFreshCookie(shopper, cartId);
@@ -506,9 +515,7 @@ export async function repairCart(): Promise<void> {
         }
         if (!isCartGone(error)) throw error;
       }
-      if (await leadsToOrder(orderedCart(cookie, session, shopper.store, shopper.access.browser))) {
-        return;
-      }
+      if (await ordered(shopper)) return;
     }
     await clearCartCookie();
   } catch (error) {

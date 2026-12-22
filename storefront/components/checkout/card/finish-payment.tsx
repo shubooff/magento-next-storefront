@@ -146,11 +146,12 @@ export function FinishPayment({
         const secret = await ask(false);
         if (secret === null) return;
         // A script that throws may have sent the payment: Magento says what came of it.
-        const outcome = await attempt(secret).catch((): PaymentOutcome => ({ kind: "none" }));
-        if (outcome.kind === "incomplete") return setProblem(outcome.message);
-        const still = await ask(outcome.kind === "reported");
+        const outcome = await attempt(secret).catch(() => null);
+        if (outcome?.kind === "incomplete") return setProblem(outcome.message);
+        const still = await ask(outcome?.kind === "reported");
         if (still === null) return;
-        if (outcome.kind === "none") {
+        if (outcome?.kind === "none") return setView("open");
+        if (outcome === null) {
           setProblem(t("checkout.cardFormFailedOnly"));
           return setView("open");
         }
