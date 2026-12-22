@@ -7,6 +7,7 @@
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"
 source "$(dirname "${BASH_SOURCE[0]}")/lib/patches.sh"
+source "$(dirname "${BASH_SOURCE[0]}")/lib/stripe.sh"
 TTY_FLAG=(-T) # output is captured or piped; a TTY would add \r to it
 cd "$MAGENTO_DIR"
 
@@ -524,6 +525,9 @@ if [ "$FIXTURES" = 1 ]; then
     tail -n 10 "$fixtures_log"
     rm -f "$fixtures_log"
 fi
+
+# After the stores and their URLs, and before cron starts again: the module's hourly job checks its webhook.
+stripe_setup "$STOREFRONT_URL" "$API_URL"
 
 info "Enabling caches and reindexing"
 quiet magento cache:enable
