@@ -3887,6 +3887,31 @@ const STRIPE_FORM: NonNullable<Region["mask"]> = {
   reason: "the fields are Stripe's own frames; the board draws the box they take",
 };
 
+/**
+ * The look of the wireframe's dashed box (`.wf-region`), by which a board marks the place of a
+ * provider's form and which the shop does not draw. Its place and size stay compared.
+ */
+function wireframeBox(element: string, properties: string[]): Waiver[] {
+  return properties.map((property) => ({
+    element,
+    property,
+    reason:
+      "the wireframe's dashed box marks the place of the provider's form; the shop does not draw it",
+    decision: "D-223: the card's fields are Stripe's own frames",
+  }));
+}
+const SIDES = ["Top", "Right", "Bottom", "Left"];
+const BOX_COLOURS = SIDES.map((side) => `border${side}Color`);
+const BOX_CORNERS = ["TopLeft", "TopRight", "BottomRight", "BottomLeft"].map(
+  (corner) => `border${corner}Radius`,
+);
+const STRIPE_FORM_BOX = [
+  ...SIDES.map((side) => `border${side}Width`),
+  ...BOX_COLOURS,
+  ...BOX_CORNERS,
+  ...SIDES.map((side) => `padding${side}`),
+];
+
 function paymentRegions(phone: boolean): Region[] {
   const own = (name: string, board: string, page: string): Region => ({
     name,
@@ -3942,6 +3967,7 @@ function paymentRegions(phone: boolean): Region[] {
         '[data-slot="checkout-payment-card"]',
       ),
       mask: STRIPE_FORM,
+      waived: wireframeBox("slot", STRIPE_FORM_BOX),
     },
     {
       ...own(
@@ -4188,6 +4214,8 @@ function finishRegions(failed = false): Region[] {
         page: [number, ...(failed ? STRIPE_FORM.page : [])],
         reason: `${CONFIRMATION_NUMBER.reason}${failed ? `; ${STRIPE_FORM.reason}` : ""}`,
       },
+      // The first slot is the order's number.
+      ...(failed && { waived: wireframeBox("slot #2", STRIPE_FORM_BOX) }),
       pairs: [
         {
           board: 'paragraph "Your order [000000042] is placed. You pay $219.60 ."',
@@ -4346,6 +4374,7 @@ const CHECKOUT_STATES_PAYMENT: Partial<Board> = {
         reason:
           "the board draws the loading fields in the wireframe's dashed box, which the shop does not draw",
       },
+      waived: wireframeBox("slot", [...BOX_COLOURS, ...BOX_CORNERS, "rowGap", "columnGap"]),
     },
     statesPanel("card-failed", 3),
     statesPanel("card-declined", 4),

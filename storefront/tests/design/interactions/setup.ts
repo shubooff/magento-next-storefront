@@ -325,8 +325,11 @@ export const SETUP: Record<string, (page: Page) => Promise<void>> = {
   },
   /** The same after the bank's check failed: the refusal, and Stripe's form for another card. */
   "open-checkout-finish-failed": async (page) => {
+    // As the bank's refusal is: the payment waits for a card again. An error alone blames nobody.
     await standInForStripe(page.context(), (call) =>
-      call.name === "handleNextAction" ? { error: "failed" } : { status: "requires_action" },
+      call.name === "handleNextAction"
+        ? { error: "failed", status: "requires_payment_method" }
+        : { status: "requires_action" },
     );
     const button = await openFinishPayment(page);
     await button.click();
