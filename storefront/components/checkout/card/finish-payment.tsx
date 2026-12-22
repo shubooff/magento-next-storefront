@@ -105,7 +105,7 @@ export function FinishPayment({
       const back = new URL(finishPaymentPath(order.number), window.location.origin);
       return handle.pay(clientSecret, back.href);
     }
-    if (!form.publishableKey) return { kind: "failed" };
+    if (!form.publishableKey) throw new Error("the shop has no publishable key");
     const { openBankCheck } = await import("./stripe");
     return openBankCheck(form.publishableKey, form.locale, clientSecret);
   };
@@ -116,10 +116,11 @@ export function FinishPayment({
         const secret = await ask(false);
         if (secret === null) return;
         // A script that throws may have sent the payment: Magento says what came of it.
-        const outcome = await attempt(secret).catch((): PaymentOutcome => ({ kind: "failed" }));
-        if (outcome.kind === "incomplete") return;
-        const still = await ask(outcome.kind === "reported");
+        const outcome = await attempt(secret).catch(() => null);
+        if (outcome?.kind === "incomplete") return;
+        const still = await ask(outcome?.kind === "reported");
         if (still === null) return;
+        if (outcome === null) return setView("open");
         if (outcome.kind === "reported") return setView("unknown");
         setView("refused");
         setAsksCard(true);
