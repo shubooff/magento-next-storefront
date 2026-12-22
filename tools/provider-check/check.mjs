@@ -1,0 +1,248 @@
+// THROWAWAY (#101, P6-14): carts, orders and cards through GraphQL and a browser on shop.test:3000.
+// Prints outcomes, never a key, a client secret or a header. Test mode only.
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const magentoDir = join(here, "../../magento");
+const { chromium } = createRequire(join(here, "../../storefront/package.json"))("@playwright/test");
+const sk = process.env.CHECK_SK;
+const originSecret = process.env.ORIGIN_SECRET;
+delete process.env.CHECK_SK; // not for the browser or the database client
+delete process.env.ORIGIN_SECRET;
+if (!/^sk_test_[A-Za-z0-9]+$/.test(sk ?? "")) throw new Error("not a test key");
+
+const started = Math.floor(Date.now() / 1000) - 5;
+const say = (...a) => console.log(...a);
+const short = (id) => (id ? `…${id.slice(-6)}` : String(id));
+
+async function gql(query, variables = {}) {
+  const r = await fetch("http://api.shop.test:8180/graphql", {
+    method: "POST",
+    headers: { "content-type": "application/json", "X-Origin-Secret": originSecret },
+    body: JSON.stringify({ query, variables }),
+    signal: AbortSignal.timeout(60_000),
+  });
+  const json = await r.json();
+  return { data: json.data, errors: (json.errors ?? []).map((e) => e.message) };
+}
+async function must(query, variables) {
+  const r = await gql(query, variables);
+  if (r.errors.length) throw new Error(r.errors.join(" | "));
+  return r.data;
+}
+async function api(path) {
+  const r = await fetch(`https://api.stripe.com/v1/${path}`, { headers: { Authorization: `Bearer ${sk}` } });
+  const json = await r.json();
+  if (!r.ok) throw new Error(`Stripe API ${path.split("?")[0]}: ${r.status} ${json.error?.code ?? json.error?.type}`);
+  return json;
+}
+// Only literals and an e-mail address made here ever reach the SQL.
+const db = (sql) =>
+  execFileSync("cli/docker/db", ["-N", "-e", sql], { cwd: magentoDir, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] })
+    .trim().split("\n").filter(Boolean).map((l) => l.split("\t"));
+
+let n = 0;
+async function cart() {
+  const email = `provider-check-${started}-${++n}@example.com`;
+  const id = (await must(`mutation { createGuestCart { cart { id } } }`)).createGuestCart.cart.id;
+  await must(
+    `mutation($c: String!, $e: String!, $a: CartAddressInput!) {
+      addProductsToCart(cartId: $c, cartItems: [{ sku: "E2E-SIMPLE", quantity: 1 }]) { user_errors { message } }
+      setGuestEmailOnCart(input: { cart_id: $c, email: $e }) { cart { email } }
+      setShippingAddressesOnCart(input: { cart_id: $c, shipping_addresses: [{ address: $a }] }) { cart { id } }
+      setBillingAddressOnCart(input: { cart_id: $c, billing_address: { address: $a } }) { cart { id } }
+    }`,
+    { c: id, e: email, a: { firstname: "Test", lastname: "Shopper", street: ["1 Test Street"], city: "Austin", region: "TX", postcode: "78701", country_code: "US", telephone: "5125550100" } },
+  );
+  const rates = (await must(`query($c: String!) { cart(cart_id: $c) { shipping_addresses { available_shipping_methods { carrier_code method_code available } } } }`, { c: id }))
+    .cart.shipping_addresses[0].available_shipping_methods.filter((m) => m.available);
+  if (!rates.length) throw new Error("no shipping method");
+  await must(`mutation($c: String!, $m: ShippingMethodInput!) { setShippingMethodsOnCart(input: { cart_id: $c, shipping_methods: [$m] }) { cart { id } } }`,
+    { c: id, m: { carrier_code: rates[0].carrier_code, method_code: rates[0].method_code } });
+  const { cart: q } = await must(`query($c: String!) { cart(cart_id: $c) { prices { grand_total { value currency } } available_payment_methods { code } } }`, { c: id });
+  return { id, email, total: Math.round(q.prices.grand_total.value * 100), currency: q.prices.grand_total.currency.toLowerCase(), methods: q.available_payment_methods.map((m) => m.code) };
+}
+const setMethod = (c, pm) => gql(
+  `mutation($c: String!, $p: PaymentMethodInput!) { setPaymentMethodOnCart(input: { cart_id: $c, payment_method: $p }) { cart { selected_payment_method { code } } } }`,
+  { c: c.id, p: { code: "stripe_payments", stripe_payments: { payment_method: pm } } });
+async function place(c) {
+  const r = await gql(`mutation($c: String!) { placeOrder(input: { cart_id: $c }) { errors { code message } orderV2 { number } order { order_number client_secret } } }`, { c: c.id });
+  const p = r.data?.placeOrder;
+  const secret = p?.order?.client_secret ?? null;
+  say(`  placeOrder: number ${p?.orderV2?.number ?? p?.order?.order_number ?? "none"}, client secret ${secret ? "yes" : "no"}, errors ${JSON.stringify([...(p?.errors ?? []).map((e) => `${e.code}: ${e.message}`), ...r.errors])}`);
+  return { number: p?.orderV2?.number ?? p?.order?.order_number, secret };
+}
+// What Magento and Stripe hold for this cart's address: this is what says "charged once, ordered once".
+async function state(c, when) {
+  const orders = db(`select increment_id, state, status, grand_total, coalesce(total_paid,0), (select count(*) from sales_invoice i where i.order_id = o.entity_id) from sales_order o where customer_email = '${c.email}'`);
+  const quote = db(`select is_active from quote where customer_email = '${c.email}'`).map((r) => r[0]);
+  const numbers = new Set(orders.map((o) => o[0]));
+  const all = (await api(`payment_intents?limit=100&created[gte]=${started}&expand[]=data.latest_charge`)).data;
+  const mine = all.filter((p) => (p.receipt_email === c.email) || Object.values(p.metadata ?? {}).some((v) => numbers.has(String(v))) || [...numbers].some((x) => (p.description ?? "").includes(x)) || c.intents?.has(p.id));
+  say(`  ${when}: orders ${JSON.stringify(orders.map(([a, b, d, e, f, g]) => ({ number: a, state: b, status: d, total: e, paid: f, invoices: g })))}, quote active ${quote.join(",")}`);
+  say(`    Stripe: ${JSON.stringify(mine.map((p) => ({ intent: short(p.id), status: p.status, amount: p.amount, received: p.amount_received, metadata: Object.keys(p.metadata ?? {}), livemode: p.livemode })))} (${all.length} intents in the run)`);
+  return { orders, mine };
+}
+
+const results = [];
+async function step(name, run) {
+  say(`\n== ${name}`);
+  try { await run(); results.push([name, "ran"]); }
+  catch (e) { say(`  FAILED: ${String(e.message).split("\n")[0].slice(0, 300)}`); results.push([name, "FAILED"]); }
+}
+
+const html = readFileSync(join(here, "page.html"));
+const server = createServer((_, res) => res.writeHead(200, { "content-type": "text/html" }).end(html));
+await new Promise((ok) => server.listen(3000, "127.0.0.1", ok));
+const browser = await chromium.launch();
+let config;
+
+const hosts = new Map();
+async function openForm(c) {
+  const page = await browser.newPage();
+  page.setDefaultTimeout(30_000);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Network.enable");
+  const type = new Map();
+  cdp.on("Network.responseReceived", (e) => type.set(e.requestId, [e.type, new URL(e.response.url).host]));
+  cdp.on("Network.loadingFinished", (e) => { const t = type.get(e.requestId); if (t) page.bytes[t.join(" ")] = (page.bytes[t.join(" ")] ?? 0) + e.encodedDataLength; });
+  page.bytes = {};
+  page.on("request", (r) => { const u = new URL(r.url()); if (u.protocol.startsWith("http")) hosts.set(`${r.frame() === page.mainFrame() ? "page" : "frame"} ${r.resourceType()} ${u.host}`, true); });
+  await page.goto("http://shop.test:3000/");
+  await page.evaluate(([cfg, a, cur]) => window.mountForm(cfg, a, cur), [config, c.total, c.currency]);
+  return page;
+}
+async function inFrames(page, selector, ms = 25_000) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    for (const f of page.frames()) {
+      const l = f.locator(selector).first();
+      if (await l.isVisible().catch(() => false)) return l;
+    }
+    await page.waitForTimeout(250);
+  }
+  return null;
+}
+async function fill(page, card) {
+  let number = await inFrames(page, 'input[name="number"]', 8000);
+  if (!number) { await (await inFrames(page, '[data-value="card"], #card-tab', 5000))?.click(); number = await inFrames(page, 'input[name="number"]', 8000); }
+  if (!number) throw new Error("no card number field");
+  await number.pressSequentially(card);
+  await (await inFrames(page, 'input[name="expiry"]')).pressSequentially("1234");
+  await (await inFrames(page, 'input[name="cvc"]')).pressSequentially("123");
+  const zip = await inFrames(page, 'input[name="postalCode"]', 1500);
+  if (zip) await zip.fill("78701");
+  const t = await page.evaluate(() => window.token());
+  if (t.error) throw new Error(`createPaymentMethod: ${t.error}`);
+  return t.id;
+}
+async function challenge(page, secret, how) {
+  await page.evaluate((s) => window.next(s), secret);
+  if (how) {
+    const b = await inFrames(page, how === "pass" ? "#test-source-authorize-3ds" : "#test-source-fail-3ds", 30_000);
+    say(`  challenge shown: ${b ? "yes" : "no"}`);
+    if (how === "leave") return;
+    if (b) await b.click();
+  }
+  await page.waitForFunction(() => window.outcome !== null, null, { timeout: 45_000 });
+  say(`  Stripe.js: ${await page.evaluate(() => window.outcome)}`);
+}
+async function order(card, c) {
+  const page = await openForm(c);
+  const pm = await fill(page, card);
+  const set = await setMethod(c, pm);
+  say(`  setPaymentMethodOnCart: ${set.data?.setPaymentMethodOnCart?.cart?.selected_payment_method?.code ?? "refused"} ${JSON.stringify(set.errors)}`);
+  return { page, ...(await place(c)) };
+}
+
+try {
+  await step("Configuration query", async () => {
+    config = (await must(`{ getStripeConfiguration { apiKey locale appInfo options { betas apiVersion } elementsOptions } }`)).getStripeConfiguration;
+    say(`  apiKey is a test key: ${/^pk_test_/.test(config.apiKey ?? "")}, locale ${config.locale}, apiVersion ${config.options?.apiVersion}, betas ${JSON.stringify(config.options?.betas)}, elementsOptions ${JSON.stringify(config.elementsOptions)?.slice(0, 600)}`);
+    if (!/^pk_test_/.test(config.apiKey ?? "")) throw new Error("no test key from Magento");
+    const a = await must(`{ storeConfig { is_checkout_agreements_enabled } checkoutAgreements { name mode } }`);
+    say(`  agreements: ${JSON.stringify(a)}`);
+  });
+  if (config) {
+    let c;
+    await step("1 Ordinary card, no agreement sent", async () => {
+      c = await cart();
+      say(`  methods ${c.methods}, total ${c.total} ${c.currency}`);
+      const r = await order("4242424242424242", c);
+      if (r.secret) await challenge(r.page, r.secret).catch((e) => say(`  handleNextAction: ${e.message.split("\n")[0]}`));
+      await state(c, "after");
+      say(`  bytes over the network by type and host: ${JSON.stringify(r.page.bytes)}`);
+      say("  placeOrder again on the same cart:");
+      await place(c);
+      await state(c, "after the second placeOrder");
+      await r.page.close();
+    });
+    await step("2 3-D Secure, passed", async () => {
+      c = await cart();
+      const r = await order("4000002760003184", c);
+      await state(c, "before the challenge");
+      await challenge(r.page, r.secret, "pass");
+      await state(c, "after");
+      await r.page.close();
+    });
+    await step("3 3-D Secure failed, then paid with another card on the same order", async () => {
+      c = await cart();
+      const r = await order("4000002760003184", c);
+      await challenge(r.page, r.secret, "fail");
+      await state(c, "after the failure");
+      say("  placeOrder again on the same cart:");
+      await place(c);
+      const page = await openForm(c);
+      const pm = await fill(page, "4242424242424242");
+      await page.evaluate(([s, p]) => window.payAgain(s, p), [r.secret, pm]);
+      await page.waitForFunction(() => window.outcome !== null, null, { timeout: 45_000 });
+      say(`  second try: ${await page.evaluate(() => window.outcome)}`);
+      await state(c, "after the second try");
+      await r.page.close(); await page.close();
+    });
+    await step("4 3-D Secure left open, page closed, then resumed", async () => {
+      c = await cart();
+      const r = await order("4000002760003184", c);
+      await challenge(r.page, r.secret, "leave");
+      await r.page.close();
+      await state(c, "after leaving");
+      const page = await openForm(c);
+      await challenge(page, r.secret, "pass");
+      await state(c, "after resuming");
+      await page.close();
+    });
+    await step("5 Declined card, then an ordinary card on the same cart", async () => {
+      c = await cart();
+      const r = await order("4000000000000002", c);
+      if (r.secret) await challenge(r.page, r.secret).catch((e) => say(`  handleNextAction: ${e.message.split("\n")[0]}`));
+      await state(c, "after the decline");
+      await r.page.close();
+      const again = await order("4242424242424242", c);
+      if (again.secret) await challenge(again.page, again.secret).catch(() => {});
+      await state(c, "after the second card");
+      await again.page.close();
+    });
+    await step("6 Two placeOrder calls at once", async () => {
+      c = await cart();
+      const page = await openForm(c);
+      const set = await setMethod(c, await fill(page, "4242424242424242"));
+      if (set.errors.length) throw new Error(set.errors.join(" | "));
+      await Promise.all([place(c), place(c)]);
+      await state(c, "after");
+      await page.close();
+    });
+    await step("Hosts the form asked for", async () => { for (const h of [...hosts.keys()].sort()) say(`  ${h}`); });
+  }
+} finally {
+  await browser.close();
+  server.closeAllConnections();
+  await new Promise((ok) => server.close(ok));
+}
+say("\n== Steps");
+for (const [name, r] of results) say(`${r.padEnd(7)} ${name}`);
+process.exitCode = results.some(([, r]) => r === "FAILED") ? 1 : 0;

@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# THROWAWAY (#101, P6-14): the check of Stripe's Magento module. Never merged.
+# Run by .github/workflows/magento-provider-check.yml, whose log is public: nothing here prints a key,
+# a client secret, a signing secret or a line of the module's code; nothing is uploaded, nothing goes
+# into the run's summary, and no process is left behind.
+set -euo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$HERE/../.." && pwd)"
+export MODULE_DIR="$ROOT/magento/vendor/stripe/stripe-payments"
+# Out of the environment: only the commands below that need a key are given it.
+pk="$STRIPE_TEST_PUBLISHABLE_KEY"
+sk="$STRIPE_TEST_SECRET_KEY"
+unset STRIPE_TEST_PUBLISHABLE_KEY STRIPE_TEST_SECRET_KEY
+[[ "$pk" =~ ^pk_test_[A-Za-z0-9]+$ && "$sk" =~ ^sk_test_[A-Za-z0-9]+$ ]] || { echo "not test keys: refused"; exit 1; }
+
+cd "$ROOT/magento"
+echo "::group::Inventory of the module (names only)"
+python3 -I "$HERE/inventory.py" "$MODULE_DIR" "$RUNNER_TEMP/provider-paths.json"
+cli/docker/magento list --raw | grep -i '^stripe' || echo "no stripe commands"
+echo "::endgroup::"
+
+echo "::group::Before the module is configured"
+db() { cli/docker/db -N -e "$1"; }
+db "select path from core_config_data where path like '%stripe%'" | sed 's/^/config row: /'
+db "select job_code, status, count(*) from cron_schedule where job_code like '%stripe%' group by 1,2" | sed 's/^/cron: /'
+echo "::endgroup::"
+
+echo "::group::Configure: test mode, the two test keys"
+# The paths as the module's own system.xml names them. The value reaches the container through its
+# environment, never through a printed command.
+path() { python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get(sys.argv[2],""))' "$RUNNER_TEMP/provider-paths.json" "$1"; }
+set_config() {
+  [ -n "$1" ] || { echo "a configuration path was not found in system.xml: see the inventory"; exit 1; }
+  VALUE="$2" cli/docker/compose exec -T -e VALUE php sh -c 'exec php bin/magento config:set "$1" "$VALUE" >/dev/null' sh "$1"
+  echo "set $1"
+}
+set_config "$(path mode)" test
+set_config "$(path pk)" "$pk"
+set_config "$(path sk)" "$sk"
+[ -z "$(path active)" ] || set_config "$(path active)" 1
+cli/docker/magento cache:flush >/dev/null
+echo "::endgroup::"
+
+cd "$ROOT/storefront"
+status=0
+CHECK_SK="$sk" ORIGIN_SECRET="$(grep '^ORIGIN_SECRET=' ../magento/.env | cut -d= -f2-)" \
+  timeout 1500 node "$HERE/check.mjs" || status=$?
+
+cd "$ROOT/magento"
+echo "::group::What the module and Magento logged (cut short)"
+for f in var/log/*stripe* var/log/exception.log var/log/system.log; do
+  [ -f "$f" ] || continue
+  echo "$f: $(wc -l < "$f") lines"
+  grep -iE 'stripe' "$f" | grep -vE '^#[0-9]+ ' | tail -n 12 | cut -c1-260 || true
+done
+echo "::endgroup::"
+exit "$status"
