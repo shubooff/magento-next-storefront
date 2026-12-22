@@ -4,6 +4,7 @@ import type { CartAccess } from "@/lib/cart/operations";
 import { toCart } from "@/lib/cart/to-cart";
 import type { AddressFields } from "@/lib/address/types";
 import { graphql } from "@/lib/graphql/gql";
+import { isNoSuchEntity } from "@/lib/order/operations";
 import type { CartAddressInput } from "@/lib/graphql/graphql";
 import {
   MagentoBadRequest,
@@ -475,15 +476,25 @@ export type OrderPayment = {
 
 /**
  * The payment of the card order placed from a cart (`Shubo_StripeCompanion`). Only a Server Action
- * passes the client secret on, to the visitor whose sealed cookie names the order.
+ * passes the client secret on, to the visitor whose sealed cookie names the order. Null once Magento
+ * no longer answers by the cart (a guest's order is a day old by then).
  */
-export async function fetchOrderPayment(access: CartAccess, cartId: string): Promise<OrderPayment> {
-  const { data } = await magento(
-    ORDER_PAYMENT_DOCUMENT,
-    { cartId },
-    { store: access.store, method: "POST", token: access.token },
-  );
-  const found = data.orderPaymentByCartId;
+export async function fetchOrderPayment(
+  access: CartAccess,
+  cartId: string,
+): Promise<OrderPayment | null> {
+  let found;
+  try {
+    const { data } = await magento(
+      ORDER_PAYMENT_DOCUMENT,
+      { cartId },
+      { store: access.store, method: "POST", token: access.token },
+    );
+    found = data.orderPaymentByCartId;
+  } catch (error) {
+    if (isNoSuchEntity(error)) return null;
+    throw error;
+  }
   const total = found.grand_total;
   return {
     status: found.status,

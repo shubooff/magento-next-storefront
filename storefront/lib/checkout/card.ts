@@ -44,6 +44,8 @@ export async function askPayment(
 ): Promise<OrderPayment> {
   try {
     const payment = await fetchOrderPayment(access, cartId);
+    // Nothing can be said of it any more, and nobody is asked to pay.
+    if (payment === null) return { ...UNKNOWN, status: "NO_PAYMENT" };
     return payment.number === number ? payment : UNKNOWN;
   } catch (error) {
     unstable_rethrow(error);

@@ -528,7 +528,10 @@ describe("the confirmation's and the guest order page's reads", () => {
     ]);
 
     calls.length = 0;
-    await expect(readConfirmation(STORE(), "000000041")).resolves.toEqual({ kind: "number" });
+    await expect(readConfirmation(STORE(), "000000041")).resolves.toEqual({
+      kind: "number",
+      payment: "settled",
+    });
     await expect(readGuestOrderView(STORE(), "000000041")).resolves.toBeNull();
     expect(calls).toEqual([]);
   });
@@ -536,7 +539,10 @@ describe("the confirmation's and the guest order page's reads", () => {
   it("shows only the number when Magento no longer finds the cookie's order", async () => {
     await holdGuestOrder("000000042");
     answers.GuestOrderByToken = graphqlError("graphql-no-such-entity");
-    await expect(readConfirmation(STORE(), "000000042")).resolves.toEqual({ kind: "number" });
+    await expect(readConfirmation(STORE(), "000000042")).resolves.toEqual({
+      kind: "number",
+      payment: "settled",
+    });
   });
 
   it("reads a signed-in customer's order by number with the session's token", async () => {
