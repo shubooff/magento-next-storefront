@@ -4,6 +4,12 @@
 # a client secret, a signing secret or a line of the module's code; nothing is uploaded, nothing goes
 # into the run's summary, and no process is left behind.
 set -euo pipefail
+# Everything below runs inside this filter: the module's own texts name the Stripe account and its IDs.
+if [ -z "${CHECK_FILTERED:-}" ]; then
+  CHECK_FILTERED=1 bash "${BASH_SOURCE[0]}" 2>&1 |
+    sed -u -E 's/for account .*/for account [hidden]/; s/(acct|we|cus|evt|pm|pi|ch|py|req|seti)_[A-Za-z0-9]{8,}/\1_[hidden]/g'
+  exit # with the inner run's status (pipefail)
+fi
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 # stripe/stripe-payments is a metapackage with no folder: its code is these two modules.
@@ -69,8 +75,7 @@ echo "::group::What the module and Magento logged (cut short)"
 for f in var/log/*stripe* var/log/exception.log var/log/system.log; do
   [ -f "$f" ] || continue
   echo "$f: $(wc -l < "$f") lines"
-  grep -iE 'stripe' "$f" | grep -vE '^#[0-9]+ ' | tail -n 12 |
-    sed -E 's/for account .*/for account [hidden]/; s/(acct|we|cus|evt|pm|pi|ch|req)_[A-Za-z0-9]+/\1_[hidden]/g' | cut -c1-260 || true
+  grep -iE 'stripe' "$f" | grep -vE '^#[0-9]+ ' | tail -n 12 | cut -c1-260 || true
 done
 echo "::endgroup::"
 exit "$status"
