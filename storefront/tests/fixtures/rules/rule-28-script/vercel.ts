@@ -1,7 +1,7 @@
 import { deploymentEnv, routes } from "@vercel/config/v1";
 
 // Forwards /courier/webhook/ and an undeclared /stale/, but not /psp/callback/. The other routes take
-// more than one exact path, go elsewhere, answer every method or hold a call, and a rewrite is never taken.
+// more than one exact path, go elsewhere, answer every method, or hold a call, and a rewrite is never taken.
 export const config = {
   routes: [
     {

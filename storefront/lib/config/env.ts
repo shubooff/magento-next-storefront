@@ -120,7 +120,9 @@ function parse(kind: Kind, value: string, deployment: Deployment): string | { pr
       if (url.pathname !== "/") return { problem: "must be an origin, without a path" };
       // vercel.ts's route takes the variable as it is written: a last slash would be a second one.
       if (kind === "exactOrigin" && value !== url.origin) {
-        return { problem: "must be written as an origin: lower case, no slash at the end" };
+        return {
+          problem: "must be written as an origin: lower case, no default port, no slash at the end",
+        };
       }
       return url.origin;
     }

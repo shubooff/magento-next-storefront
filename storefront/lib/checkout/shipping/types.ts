@@ -8,7 +8,7 @@ import type { TypedDocumentString } from "@/lib/graphql/graphql";
 /**
  * `manifest.ts`: plain data with no imports, read at build time by the Content Security Policy and
  * by `check:rules` (rule 28), which compares `webhookPaths` with the proxy matcher, the platform
- * rewrites and the firewall bypass list (spec 06, section 6).
+ * routes and the firewall bypass list (spec 06, section 6).
  */
 export type ShippingAdapterManifest = {
   readonly id: string;

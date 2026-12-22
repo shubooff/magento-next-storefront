@@ -13,6 +13,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 import { parseSync } from "oxc-parser";
 
 const args = process.argv.slice(2);
@@ -2781,28 +2782,49 @@ function exactRoutePath(src) {
 }
 
 // Vercel validates vercel.ts for a deployment from Git before any build, and took a call in a route
-// for a missing value. So a route is plain data: objects, arrays and literals.
-const PLAIN_DATA = new Set(["ObjectExpression", "ArrayExpression", "Property", "Literal"]);
-
-function computedPart(node) {
+// for a missing value. So a route is plain data; anything else in it reads as `undefined`.
+function plainData(node) {
   const value = unwrap(node);
-  if (!value || !PLAIN_DATA.has(value.type)) return node;
-  if (value.type === "Property") return value.computed ? value : computedPart(value.value);
-  for (const child of value.properties ?? value.elements ?? []) {
-    const found = computedPart(child);
-    if (found !== undefined) return found;
+  if (value?.type === "Literal") return value.value;
+  if (value?.type === "ArrayExpression") {
+    const items = value.elements.map(plainData);
+    return items.includes(undefined) ? undefined : items;
   }
-  return undefined;
+  if (value?.type !== "ObjectExpression") return undefined;
+  const out = {};
+  for (const p of value.properties) {
+    const key = p.type === "Property" ? propName(p.key, p.computed) : null;
+    const item = key === null || Object.hasOwn(out, key) ? undefined : plainData(p.value);
+    if (item === undefined) return undefined;
+    out[key] = item;
+  }
+  return out;
 }
 
-function isPostOnly(node) {
-  const list = unwrap(node);
-  return (
-    list?.type === "ArrayExpression" &&
-    list.elements.length === 1 &&
-    literalString(unwrap(list.elements[0])) === "POST"
-  );
-}
+// A pass-through but for its `src`: whatever else a route may hold (`status`, `headers`, another
+// transform) could send the secret to the caller or the request to another path.
+const passThrough = (route) => ({
+  methods: ["POST"],
+  dest: `$MAGENTO_ORIGIN${route}`,
+  env: ["MAGENTO_ORIGIN"],
+  transforms: [
+    {
+      type: "request.headers",
+      op: "set",
+      target: { key: "x-origin-secret" },
+      args: "$ORIGIN_SECRET",
+      env: ["ORIGIN_SECRET"],
+    },
+    { type: "request.headers", op: "delete", target: { key: "cookie" } },
+    { type: "response.headers", op: "delete", target: { key: "set-cookie" } },
+    {
+      type: "response.headers",
+      op: "set",
+      target: { key: "x-vercel-enable-rewrite-caching" },
+      args: "0",
+    },
+  ],
+});
 
 // Every entry of `routes` in vercel.ts carries the origin secret to Magento, so each forwards one
 // exact path to the same fixed path: a captured rest (`/%2e%2e/graphql`) would reach any of it.
@@ -2839,15 +2861,24 @@ function checkRoutes(declared) {
       continue;
     }
     found.add(route);
-    if (literalString(unwrap(objectProperty(item, "dest")?.value)) !== `$MAGENTO_ORIGIN${route}`) {
-      report(28, mod, el, `the route of ${route} does not go to exactly "$MAGENTO_ORIGIN${route}"`);
+    const expected = passThrough(route);
+    const fields = item.properties.map((p) =>
+      p.type === "Property" ? propName(p.key, p.computed) : null,
+    );
+    // A spread, a computed key or a repeated one could replace a field that reads right.
+    if (fields.includes(null) || new Set(fields).size < fields.length) {
+      report(28, mod, el, `the route of ${route} has a field that is spread, computed or repeated`);
     }
-    const computed = computedPart(item);
-    if (computed !== undefined) {
-      report(28, mod, computed ?? el, `the route of ${route} holds something other than literals`);
-    }
-    if (!isPostOnly(objectProperty(item, "methods")?.value)) {
-      report(28, mod, el, `the route of ${route} is not limited to methods: ["POST"]`);
+    const keys = new Set([...Object.keys(expected), ...fields.filter((f) => f && f !== "src")]);
+    const differs = (k) =>
+      !isDeepStrictEqual(plainData(objectProperty(item, k)?.value), expected[k]);
+    for (const key of [...keys].filter((k) => !(k in expected) || differs(k))) {
+      report(
+        28,
+        mod,
+        objectProperty(item, key) ?? el,
+        `the route of ${route}: ${key} is ${key in expected ? `not exactly, in literals, ${JSON.stringify(expected[key])}` : "not part of a pass-through"}`,
+      );
     }
   }
   compareSets(
