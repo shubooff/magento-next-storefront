@@ -29,12 +29,21 @@ export type PlacedOrder = {
   readonly card?: boolean;
 };
 
-/** A cart's placement, as recorded in Redis. `at` and `since` are Unix milliseconds. */
+/**
+ * A cart's placement, as recorded in Redis. `at` and `since` are Unix milliseconds. `card`: the
+ * attempt pays with a card, kept so that an order found after a lost answer is not taken for one
+ * with nothing left to pay.
+ */
 export type PlacementRecord =
-  | { readonly state: "placing"; readonly at: number }
+  | { readonly state: "placing"; readonly at: number; readonly card?: boolean }
   | { readonly state: "placed"; readonly at: number; readonly order: PlacedOrder }
   | { readonly state: "failed"; readonly at: number; readonly message: string | null }
-  | { readonly state: "unknown"; readonly at: number; readonly since: number };
+  | {
+      readonly state: "unknown";
+      readonly at: number;
+      readonly since: number;
+      readonly card?: boolean;
+    };
 
 /** What `placeOrder` answered: an order, Magento's refusal, or no answer that can be trusted. */
 export type PlaceAnswer =
@@ -141,6 +150,7 @@ export async function placeUnderLock<Refusal>(
   deps: PlacementDeps,
   prepare: () => Promise<Refusal | null>,
   place: () => Promise<PlaceAnswer>,
+  card?: boolean,
 ): Promise<Placement | { readonly kind: "refused"; readonly refusal: Refusal }> {
   try {
     const before = outcomeOf(await readRecord(deps));
@@ -152,7 +162,7 @@ export async function placeUnderLock<Refusal>(
       const refusal = await prepare();
       if (refusal !== null) return { kind: "refused" as const, refusal };
       logState(deps, "info", "placing");
-      await writeRecord(deps, { state: "placing", at: deps.now() });
+      await writeRecord(deps, { state: "placing", at: deps.now(), card });
       // From here on placeOrder may have reached Magento: whatever happens is recorded, and a store
       // that fails now leaves `placing`, which reads as unknown once the lock has expired.
       const answer = await place().catch((): PlaceAnswer => ({ kind: "unknown" }));
@@ -162,7 +172,7 @@ export async function placeUnderLock<Refusal>(
           ? { state: "placed", at, order: answer.order }
           : answer.kind === "refused"
             ? { state: "failed", at, message: answer.message }
-            : { state: "unknown", at, since: at };
+            : { state: "unknown", at, since: at, card };
       // A refusal (stock, a declined payment) is Magento's ordinary answer; no answer is an alarm.
       const level = { placed: "info", refused: "warn", unknown: "error" } as const;
       logState(deps, level[answer.kind], record.state);
@@ -203,7 +213,12 @@ export async function settlePlacement(
       const converted = await deps.store.withLock(lockKey(deps.cart), LOCK_TTL_MS, async () => {
         const current = await readRecord(deps);
         if (current?.state !== "placing") return current;
-        const unknown: PlacementRecord = { state: "unknown", at: deps.now(), since: current.at };
+        const unknown: PlacementRecord = {
+          state: "unknown",
+          at: deps.now(),
+          since: current.at,
+          card: current.card,
+        };
         logState(deps, "error", "unknown");
         await writeRecord(deps, unknown);
         return unknown;
@@ -225,9 +240,10 @@ export async function settlePlacement(
       return { kind: "pending", state: "unknown" };
     }
     if (found.kind === "placed") {
+      const order = record.card === undefined ? found.order : { ...found.order, card: record.card };
       logState(deps, "info", "placed");
-      await writeRecord(deps, { state: "placed", at: deps.now(), order: found.order });
-      return { kind: "placed", order: found.order };
+      await writeRecord(deps, { state: "placed", at: deps.now(), order });
+      return { kind: "placed", order };
     }
     if (deps.now() - record.since >= UNKNOWN_LIMIT_MS && (await cartActive().catch(() => false))) {
       logState(deps, "error", "failed");

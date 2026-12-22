@@ -125,12 +125,19 @@ export async function lookupNotFound(
 }
 
 /** The page that finishes the board's card order, on a cart of this state's own; its button. */
-async function openFinishPayment(page: Page): Promise<Locator> {
+async function openFinishPayment(
+  page: Page,
+  status: "UNPAID" | "UNKNOWN" = "UNPAID",
+): Promise<Locator> {
   const cartId = `e2e-design-checkout-finish-${crypto.randomUUID()}`;
-  await paymentIs(cartId, BOARD_ORDER_NUMBER, "UNPAID");
+  await paymentIs(cartId, BOARD_ORDER_NUMBER, status);
   await setPaymentCookie(page.context(), { number: BOARD_ORDER_NUMBER, cartId });
   await page.goto(`/checkout?payment=${BOARD_ORDER_NUMBER}`);
-  const button = page.locator('[data-slot="finish-payment"]');
+  const button = page.locator(
+    `[data-slot="${status === "UNPAID" ? "finish-payment" : "check-payment"}"]`,
+  );
+  // "Check again" comes once the page has asked by itself (three times, 3 s apart).
+  await button.waitFor({ timeout: 20_000 });
   await hydrated(button);
   return button;
 }
@@ -311,6 +318,10 @@ export const SETUP: Record<string, (page: Page) => Promise<void>> = {
    */
   "open-checkout-finish": async (page) => {
     await openFinishPayment(page);
+  },
+  /** The same with no answer about the payment, once the page has asked by itself. */
+  "open-checkout-finish-checking": async (page) => {
+    await openFinishPayment(page, "UNKNOWN");
   },
   /** The same after the bank's check failed: the refusal, and Stripe's form for another card. */
   "open-checkout-finish-failed": async (page) => {

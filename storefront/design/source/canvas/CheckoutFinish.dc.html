@@ -39,18 +39,31 @@
 </div>
 <div class="wf-region" style="min-height: 132px; display: flex; align-items: center; justify-content: center; padding: 16px; text-align: center;"><span class="wf-tag">Stripe's own card form, as in step 3</span></div>
 </sc-if>
+<sc-if value="{{checking}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="display: flex; gap: 8px; align-items: flex-start;">
+<x-import component-from-global-scope="NorthLoom.Icon" name="clock"></x-import>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
+<p style="margin: 0; font-weight: 600;">We are checking your payment.</p>
+<p style="margin: 0; color: var(--muted-foreground);">Your order is placed. Do not pay again while we check.</p>
+</div>
+</div>
+<x-import component-from-global-scope="NorthLoom.Button" size="lg" variant="secondary">Check again</x-import>
+<span class="wf-tag">No answer about the payment: the page asks again by itself a few times, then shows this button. "Finish payment" only once the payment is known to be open</span>
+</sc-if>
+<sc-if value="{{canPay}}" hint-placeholder-val="{{ true }}">
 <x-import component-from-global-scope="NorthLoom.Button" size="lg">Finish payment</x-import>
+</sc-if>
 <span class="wf-tag">The same order and the same payment: never a second order, never a second charge (spec 06 §5.4)</span>
 </section>
 </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"state":{"editor":"enum","options":["open","failed"],"default":"open"},"notes":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":560}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"state":{"editor":"enum","options":["open","failed","checking"],"default":"open"},"notes":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":560}}'>
 class Component extends DCLogic {
   renderVals() {
     const notes = this.props.notes ?? true;
     const state = this.props.state ?? 'open';
-    return { theme: this.props.theme ?? 'light', notes, notesClass: notes ? '' : 'wf-hide-notes', open: state === 'open', failed: state === 'failed' };
+    return { theme: this.props.theme ?? 'light', notes, notesClass: notes ? '' : 'wf-hide-notes', open: state === 'open', failed: state === 'failed', checking: state === 'checking', canPay: state !== 'checking' };
   }
 }
 </script>

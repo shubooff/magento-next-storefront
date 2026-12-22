@@ -4166,8 +4166,9 @@ const CONFIRMATION: Partial<Board> = {
 // ---- Checkout · finish your payment (#69, D-223) ---------------------------------------------------
 
 // A placed card order whose payment waits (the set-ups `open-checkout-finish` and `…-failed`: the
-// payment's cookie, Magento's answer injected, Stripe.js a stand-in). The note is announced.
-function finishRegions(failed: boolean): Region[] {
+// payment's cookie, Magento's answer injected, Stripe.js a stand-in; `…-checking`: nobody can say where
+// the payment stands). The note is announced.
+function finishRegions(failed = false): Region[] {
   const own = (name: string, board: string, page: string): Region => ({
     name,
     board,
@@ -4204,12 +4205,17 @@ const CHECKOUT_FINISH: Partial<Board> = {
   origin: "fixtures",
   cart: "e2e-board-cart",
   setup: ["open-checkout-finish"],
-  regions: finishRegions(false),
+  regions: finishRegions(),
 };
 const CHECKOUT_FINISH_FAILED: Partial<Board> = {
   ...CHECKOUT_FINISH,
   setup: ["open-checkout-finish-failed"],
   regions: finishRegions(true),
+};
+
+const CHECKOUT_FINISH_CHECKING: Partial<Board> = {
+  ...CHECKOUT_FINISH,
+  setup: ["open-checkout-finish-checking"],
 };
 
 // ---- Order confirmation · card payment states (#69) ----------------------------------------------
@@ -5528,6 +5534,17 @@ export const BOARDS: Board[] = [
     "light",
     true,
     CHECKOUT_FINISH_FAILED,
+  ),
+  board(
+    "Checkout-finish-checking-mobile.dc.html",
+    "checkout",
+    "Checkout · mobile · finish your payment, no answer about it yet",
+    P6_7,
+    390,
+    560,
+    "light",
+    true,
+    CHECKOUT_FINISH_CHECKING,
   ),
   board(
     "Confirmation-payment-states.dc.html",

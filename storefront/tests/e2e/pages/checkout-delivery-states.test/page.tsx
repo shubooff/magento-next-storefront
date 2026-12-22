@@ -48,7 +48,7 @@ export default function CheckoutDeliveryStatesFixture() {
         <CardNote note="declined" total="" />
       </Panel>
       <Panel slot="total-changed" note="total changed since the page was drawn">
-        <CardNote note="total" total="$244.00" />
+        <CardNote note={{ total: null }} total="$244.00" />
         <PlaceOrderButton state="idle" />
       </Panel>
     </main>

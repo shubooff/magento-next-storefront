@@ -20,8 +20,10 @@ export type PlacementNoteState =
   | { readonly kind: "error"; readonly message: string }
   /** A placed card order: the bank's check is open. */
   | { readonly kind: "bank" }
-  /** Its payment is not finished; `unpaid` once Stripe has said that nothing was taken. */
-  | { readonly kind: "unfinished"; readonly unpaid: boolean }
+  /** Its payment is not finished: Stripe has said that nothing was taken. */
+  | { readonly kind: "unfinished" }
+  /** Nobody has said where its payment stands. */
+  | { readonly kind: "checking" }
   /** The bank's check failed, and Stripe has said that nothing was taken. */
   | { readonly kind: "refused" }
   /** Stripe has the money and Magento has not confirmed it yet. */
@@ -54,12 +56,11 @@ function noteParts(state: PlacementNoteState, t: ReturnType<typeof useTranslator
     case "bank":
       return [Spinner, t("checkout.bankCheck"), t("checkout.bankCheckHelp"), "ink"];
     case "unfinished": {
-      const body = [
-        t("checkout.finishOpenHelp"),
-        ...(state.unpaid ? [t("checkout.finishNotCharged")] : []),
-      ].join(" ");
+      const body = `${t("checkout.finishOpenHelp")} ${t("checkout.finishNotCharged")}`;
       return [ClockIcon, t("checkout.finishOpen"), body, "ink"];
     }
+    case "checking":
+      return [ClockIcon, t("checkout.finishChecking"), t("checkout.finishCheckingHelp"), "ink"];
     case "refused":
       return [
         CircleAlertIcon,

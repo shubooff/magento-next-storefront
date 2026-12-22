@@ -35,6 +35,7 @@ const settings = vi.hoisted(() => ({ agreements: [{ id: 1, checkboxText: "I agre
 vi.mock("@/lib/settings/server", () => ({
   getPaymentSettings: async () => ({ ...settings, checkPayableTo: null, checkSendTo: null }),
 }));
+vi.mock("@/lib/store/server", () => ({ getStoreConfig: async () => ({ locale: "en-US" }) }));
 const sales = vi.hoisted(() => ({ paused: false }));
 vi.mock("@/lib/platform/maintenance", () => ({ salesPaused: async () => sales.paused }));
 const redis = vi.hoisted(() => ({ entries: new Map<string, string>(), down: false }));
@@ -140,6 +141,9 @@ const PLACED = {
   data: { placeOrder: { errors: [], orderV2: { number: "000000101", token: "tok" } } },
 };
 
+/** The cart's total once the payment method is set. */
+let methodTotal: number | null = 125;
+
 /** The companion's answer for an order placed with another method. */
 const NOT_A_CARD = {
   status: "NO_PAYMENT",
@@ -154,6 +158,7 @@ beforeEach(() => {
   calls.length = 0;
   redis.entries.clear();
   redis.down = false;
+  methodTotal = 125;
   tab = "";
   sales.paused = false;
   bot.human = true;
@@ -175,7 +180,10 @@ beforeEach(() => {
     SetCheckoutPaymentMethod: (v) => ({
       data: {
         setPaymentMethodOnCart: {
-          cart: { selected_payment_method: { code: (v.method as { code: string }).code } },
+          cart: {
+            selected_payment_method: { code: (v.method as { code: string }).code },
+            prices: { grand_total: { value: methodTotal } },
+          },
         },
       },
     }),
@@ -280,7 +288,10 @@ describe("while sales are paused (maintenance, or an open circuit; P7-7)", () =>
       return {
         data: {
           setPaymentMethodOnCart: {
-            cart: { selected_payment_method: { code: (v.method as { code: string }).code } },
+            cart: {
+              selected_payment_method: { code: (v.method as { code: string }).code },
+              prices: { grand_total: { value: methodTotal } },
+            },
           },
         },
       };
@@ -309,12 +320,7 @@ describe("while sales are paused (maintenance, or an open circuit; P7-7)", () =>
       data: { orderByCartId: { status: "PLACED", order: { number: "000000101", token: "tok" } } },
     });
     await expect(status()).resolves.toEqual(confirmation);
-    expect(calls.map((call) => call.operation)).toEqual([
-      "OrderByCartId",
-      "OrderByCartId",
-      // Found by its cart, the order does not say how it is paid.
-      "OrderPayment",
-    ]);
+    expect(calls.map((call) => call.operation)).toEqual(["OrderByCartId", "OrderByCartId"]);
   });
 });
 
@@ -826,12 +832,76 @@ describe("placing an order with a card", () => {
   it("charges no card a total the page did not show", async () => {
     for (const total of [124.99, null]) {
       await cardCart(total);
-      await expect(place(CARD)).resolves.toEqual({ ok: false, reason: "total" });
+      await expect(place(CARD)).resolves.toEqual({
+        ok: false,
+        reason: "total",
+        total: "$125.00",
+      });
     }
     expect(sent("SetCheckoutPaymentMethod")).toEqual([]);
     expect(sent("PlaceCheckoutOrder")).toEqual([]);
     // Nothing is taken from another method here, so it is placed as it always was.
     await expect(place(BANK)).resolves.toMatchObject({ ok: true });
+  });
+
+  it("charges no card a total that setting the method has changed, and says so", async () => {
+    await cardCart();
+    for (const [total, words] of [
+      [130, "$130.00"],
+      [null, null],
+    ] as const) {
+      methodTotal = total;
+      await expect(place(CARD)).resolves.toEqual({ ok: false, reason: "total", total: words });
+    }
+    expect(sent("PlaceCheckoutOrder")).toEqual([]);
+    // The page shows the new total, and its seal holds it: the next press places the order.
+    methodTotal = 130;
+    tab = await sealCheckoutTab({
+      cartId: "mine",
+      store: "default",
+      customerId: null,
+      total: 130,
+    });
+    answers.CheckoutCart = () => ({
+      data: {
+        cart: {
+          ...QUOTE,
+          available_payment_methods: [{ code: "stripe_payments", title: "Card" }],
+          prices: { ...QUOTE.prices, grand_total: { value: 130 } },
+        },
+      },
+    });
+    paymentIs("PAID");
+    await expect(place(CARD)).resolves.toEqual({ ok: true, next: CONFIRMED });
+    expect(sent("PlaceCheckoutOrder")).toHaveLength(1);
+  });
+
+  it("knows a card order found after a lost answer for one, also when its payment is not known", async () => {
+    await cardCart();
+    answers.PlaceCheckoutOrder = () => {
+      throw new TypeError("socket hang up");
+    };
+    await place(CARD);
+    answers.OrderByCartId = () => ({
+      data: { orderByCartId: { status: "PLACED", order: { number: NUMBER, token: "tok" } } },
+    });
+    paymentIs("UNKNOWN");
+    await expect(status()).resolves.toEqual({ ok: true, next: FINISH });
+  });
+
+  it("keeps a waiting payment's way back from a tab whose cart is another's now", async () => {
+    await cardCart();
+    paymentIs("UNPAID");
+    await place(CARD);
+    await writePaymentCookie({
+      number: "000000099",
+      cartId: "older",
+      store: "default",
+      customerId: null,
+      reported: false,
+    });
+    await expect(place(CARD)).resolves.toEqual({ ok: true, next: FINISH });
+    expect(await readPaymentCookie()).toMatchObject({ number: NUMBER, cartId: "mine" });
   });
 
   it("places no card order where Magento does not offer the method", async () => {
