@@ -51,7 +51,7 @@ Consequences:
 | `[store]/(shop)/unavailable-page/route.ts` | (rewrite target for 503) | — |
 | `[store]/(shop)/search/x-query/[query]/` | `/search?q=linen` (rewrite target, spec 03; D-078) | the normalised query |
 | `[store]/(shop)/x-design/page.tsx` | `/design-preview` (local deployments only, section 3) | — |
-| `[store]/(shop)/search`, `cart`, `checkout`, `checkout/confirmation/[number]`, `account/*`, `sign-in`, `register`, `forgot-password`, `signed-out`, `contact` | same | code-owned |
+| `[store]/(shop)/search`, `cart`, `checkout`, `checkout/finish` (served at `/checkout?payment=<number>`), `checkout/confirmation/[number]`, `account/*`, `sign-in`, `register`, `forgot-password`, `signed-out`, `contact` | same | code-owned |
 | `[store]/(shop)/customer/*`, `newsletter/*`, `sales/*`, `shipping/*` | Magento's e-mail link paths | code-owned route handlers and pages (spec 05) |
 | `[store]/(editor)/editor/*` | `/editor/...` | code-owned (spec 04) |
 | `app/api/*`, `app/sitemap.xml`, `app/sitemap/*`, `app/robots.txt` | same | route handlers outside `[store]`; never pass through the proxy |
@@ -86,6 +86,8 @@ request
  6. code-owned paths (/, /search, /cart, /checkout, /account, /sign-in, /register, /forgot-password,
     /signed-out, /contact, /editor), each by cookie PRESENCE only:
       /account/* without sf_session                    → 302 to /sign-in?next=<path and query>
+      /checkout?payment=<number> (D-223) → rewrite to /[store]/checkout/finish; without sf_payment → 302 to /cart;
+        /checkout/finish requested directly → 404
       /checkout (not /checkout/confirmation/*) without sf_cart → 302 to /cart
       /search with a searchable q                     → rewrite to /[store]/search/x-query/<segment> (D-078); without one → rewrite to /[store]/search;
         any other path under /search/ → 404

@@ -119,6 +119,20 @@ export const ROUTES: readonly LeakRoute[] = [
     ],
   },
   {
+    // Reached only through `/checkout?payment=<number>` (D-223), which the proxy sends to the cart
+    // without the payment's cookie; the browser tests read it with one (checkout-card.spec.ts).
+    file: "[store]/(checkout)/checkout/finish/page.tsx",
+    probes: [
+      {
+        url: "/checkout?payment=000000123",
+        status: 302,
+        cache: "none",
+        location: "/cart",
+        withCookies: false,
+      },
+    ],
+  },
+  {
     // With a session the page reads the customer's order by its number (P6-9), as the account does:
     // the two-visitor test covers that with real sessions.
     file: `${SHOP}/checkout/confirmation/[number]/page.tsx`,

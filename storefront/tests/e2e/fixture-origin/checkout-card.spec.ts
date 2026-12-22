@@ -390,6 +390,45 @@ test("a form that cannot load says so, can be tried again, and leaves the other 
   expect(await orders(cartId)).toBe(0);
 });
 
+test("Back to cart leads to an empty cart, and the way back to the payment still works", async ({
+  page,
+  context,
+}) => {
+  const number = "000000812";
+  const cartId = await readyToPay(context, number);
+  await paymentIs(cartId, number, "UNPAID");
+  let approves = false;
+  const calls = await standInForStripe(context, async (call) => {
+    if (call.name === "retrievePaymentIntent") return { status: "requires_action" };
+    if (call.name !== "handleNextAction") return undefined;
+    if (!approves) return { error: "closed" };
+    await paymentIs(cartId, number, "PAID");
+    return { status: "succeeded" };
+  });
+  await chooseCard(page);
+  await placeButton(page).click();
+  await page.waitForURL((url) => url.search === `?payment=${number}`);
+  await expect(note(page)).toHaveAttribute("data-state", "refused");
+  await page.getByRole("link", { name: en.checkout.backToCart }).click();
+  await expect(page).toHaveURL(/\/cart$/);
+  await expect(page.locator('[data-slot="cart-empty"]')).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL((url) => url.search === `?payment=${number}`);
+  await expect(finishCard(page)).toContainText(number);
+  await hydrated(finishButton(page));
+  await expect(finishButton(page)).toBeEnabled();
+  // Back opens nothing by itself: the shopper presses.
+  const checks = () => calls.filter((call) => call.name === "handleNextAction").length;
+  expect(checks()).toBe(1);
+  approves = true;
+  await page.reload();
+  await hydrated(finishButton(page));
+  await finishButton(page).click();
+  await page.waitForURL(new RegExp(`/checkout/confirmation/${number}$`));
+  expect(checks()).toBe(2);
+  expect(await orders(cartId)).toBe(1);
+});
+
 test("only the order this browser placed last can be finished; any other number is one answer", async ({
   page,
   context,

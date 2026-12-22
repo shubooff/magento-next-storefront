@@ -1,12 +1,9 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 
-import { CheckoutAlert } from "@/components/checkout/checkout-alert";
-import { useTranslator } from "@/components/shell/locale-provider";
-import { buttonVariants } from "@/components/ui/button-variants";
 import type { PaymentFormHandle, PaymentFormProps } from "@/lib/checkout/payment/types";
 
-import { CardFormLoading } from "./form";
+import { CardFormFailed, CardFormLoading } from "./form";
 import { loadStripe, minorUnits, outcomeOf } from "./stripe";
 import type { StripeClient, StripeElements } from "./stripe";
 
@@ -92,7 +89,6 @@ function DrawnForm({
   otherMethods,
   onAgain,
 }: PaymentFormProps & { onAgain: () => void }) {
-  const t = useTranslator();
   const place = useRef<HTMLDivElement>(null);
   const drawn = useRef<StripeElements | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
@@ -171,22 +167,7 @@ function DrawnForm({
   }, [minor, currency]);
 
   if (state === "failed") {
-    return (
-      <div data-slot="card-form-failed" className="flex flex-col gap-2.5">
-        <CheckoutAlert tone="destructive">
-          {t(otherMethods ? "checkout.cardFormFailed" : "checkout.cardFormFailedOnly")}
-        </CheckoutAlert>
-        <div>
-          <button
-            type="button"
-            className={buttonVariants({ variant: "outline", size: "sm" })}
-            onClick={onAgain}
-          >
-            {t("checkout.cardFormAgain")}
-          </button>
-        </div>
-      </div>
-    );
+    return <CardFormFailed otherMethods={otherMethods} onAgain={onAgain} />;
   }
   return (
     <div data-slot="card-form" aria-busy={state === "loading" || undefined} className="relative">

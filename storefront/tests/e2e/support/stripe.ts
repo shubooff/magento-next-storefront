@@ -33,6 +33,7 @@ window.Stripe = (key, options) => {
             mount(node) {
               frame = document.createElement("p");
               frame.textContent = "Stand-in card fields";
+              frame.style.cssText = "margin:0;height:132px";
               node.append(frame);
               setTimeout(() => listeners.ready?.(), 20);
             },
@@ -56,18 +57,26 @@ window.Stripe = (key, options) => {
 };
 `;
 
+type Respond = (call: StripeCall) => Promise<Answer | undefined> | Answer | undefined;
+/** What answers a context's calls now: a function can be exposed to a context only once. */
+const responders = new WeakMap<BrowserContext, { calls: StripeCall[]; respond: Respond }>();
+
 /**
  * Answers the script's address in every page of the context. `respond` is asked for each call, and
  * can change what Magento says before Stripe.js answers, as the bank's check does.
  */
 export async function standInForStripe(
   context: BrowserContext,
-  respond: (call: StripeCall) => Promise<Answer | undefined> | Answer | undefined,
+  respond: Respond,
 ): Promise<readonly StripeCall[]> {
   const calls: StripeCall[] = [];
+  const known = responders.has(context);
+  responders.set(context, { calls, respond });
+  if (known) return calls;
   await context.exposeFunction("__stripeCall", async (call: StripeCall) => {
-    calls.push(call);
-    return (await respond(call)) ?? {};
+    const now = responders.get(context)!;
+    now.calls.push(call);
+    return (await now.respond(call)) ?? {};
   });
   await context.route(STRIPE_SCRIPT, (route) =>
     route.fulfill({ contentType: "text/javascript", body: SCRIPT }),

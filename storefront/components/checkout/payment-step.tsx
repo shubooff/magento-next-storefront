@@ -151,6 +151,27 @@ export function WithTotal({ text, total }: { text: string; total: string }) {
   );
 }
 
+/** What the payment step says of the card: declined, a total that changed, or Stripe's own words. */
+export type CardNoteState = "declined" | "total" | { readonly message: string };
+
+export function CardNote({ note, total }: { note: CardNoteState; total: string }) {
+  const t = useTranslator();
+  return (
+    <CheckoutAlert
+      tone={note === "total" ? "warning" : "destructive"}
+      data-slot="checkout-card-note"
+    >
+      {note === "declined" ? (
+        t("checkout.cardDeclined")
+      ) : note === "total" ? (
+        <WithTotal text={t("checkout.totalChanged", { total: "\u0000" })} total={total} />
+      ) : (
+        note.message
+      )}
+    </CheckoutAlert>
+  );
+}
+
 /** The button's state for a placement (and an attempt being sent). */
 function buttonState(placement: Placement, sending: boolean): "idle" | "placing" | "confirming" {
   if (sending || placement?.kind === "placing" || placement?.kind === "leaving") return "placing";
@@ -226,7 +247,7 @@ function PaymentBody({
   const [agreementError, setAgreementError] = useState(false);
   const [placement, setPlacement] = useState<Placement>(null);
   /** The card was declined, the total changed, or Stripe refused what was entered (its words). */
-  const [cardNote, setCardNote] = useState<"declined" | "total" | { message: string } | null>(null);
+  const [cardNote, setCardNote] = useState<CardNoteState | null>(null);
   const [form, setForm] = useState<PaymentFormHandle | null>(null);
   const [pending, startTransition] = useTransition();
   const router = useRouter();
@@ -351,7 +372,7 @@ function PaymentBody({
                 </Label>
                 {/* Stripe's script loads only now, when a card is chosen. */}
                 {method === option.code && (
-                  <div className="me-3.5 mb-3.5 ms-3.5 sm:ms-11" inert={locked}>
+                  <div className="me-3.5 mb-3.5 ms-11" inert={locked}>
                     <CardForm data={option.card} onReady={setForm} otherMethods />
                   </div>
                 )}
@@ -387,7 +408,9 @@ function PaymentBody({
                 }}
               />
               {/* The design system's `nl-check-text`: a flex box, 8 px between its parts. */}
-              <span className="flex min-w-0 flex-1 justify-between gap-2">{agreement.label}</span>
+              <span className="flex min-w-0 flex-1 justify-between gap-2">
+                <span>{agreement.label}</span>
+              </span>
             </Label>
           ))}
           {agreementError && (
@@ -399,20 +422,7 @@ function PaymentBody({
         </div>
       )}
       {note && <PlacementNote state={note} />}
-      {cardNote && !note && (
-        <CheckoutAlert
-          tone={cardNote === "total" ? "warning" : "destructive"}
-          data-slot="checkout-card-note"
-        >
-          {cardNote === "declined" ? (
-            t("checkout.cardDeclined")
-          ) : cardNote === "total" ? (
-            <WithTotal text={t("checkout.totalChanged", { total: "\u0000" })} total={total ?? ""} />
-          ) : (
-            cardNote.message
-          )}
-        </CheckoutAlert>
-      )}
+      {cardNote && !note && <CardNote note={cardNote} total={total ?? ""} />}
       <PlaceOrderButton
         state={buttonState(placement, pending)}
         disabled={card !== undefined && form === null}

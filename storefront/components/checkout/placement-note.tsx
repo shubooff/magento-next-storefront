@@ -44,7 +44,9 @@ function noteParts(state: PlacementNoteState, t: ReturnType<typeof useTranslator
       return [TriangleAlertIcon, t("checkout.placeBusy"), t("checkout.placeBusyHelp"), "warning"];
     case "failed": {
       // Magento's own words, when it gave any, then what to do.
-      const body = [sentence(state.message), t("checkout.placeFailedHelp")].filter(Boolean).join(" ");
+      const body = [sentence(state.message), t("checkout.placeFailedHelp")]
+        .filter(Boolean)
+        .join(" ");
       return [CircleAlertIcon, t("checkout.placeFailed"), body, "destructive"];
     }
     case "error":

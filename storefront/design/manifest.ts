@@ -3870,14 +3870,22 @@ const CHECKOUT_DELIVERY_MOBILE: Partial<Board> = {
 
 // The board cart's quote with steps 1 and 2 done (the setup `open-checkout-payment`, on a cart of
 // the board's own): Anna Berg's address, free shipping chosen, and Magento's offline methods for it.
-// The board draws a payment provider's card first, chosen, with its form; the provider is part 2 of
-// #69, so the methods' list is in no region here (the browser tests check the offline methods), and
-// neither is the line under the button, whose second sentence is the card's ("With a card, …").
+// The board draws a card first, chosen, with its form: Stripe's own frames, which the board leaves as
+// a box and the tests fill with a stand-in (tests/e2e/support/stripe.ts). The methods after it are in no
+// region: the board writes Magento's bank transfer instructions as a placeholder under the second,
+// where GraphQL exposes none (the browser tests check the offline methods).
 
 const BOARD_DONE_DELIVERY = "main ol > li:nth-child(2)";
 const BOARD_PAYMENT_STEP = "main ol > li:nth-child(3)";
 const BOARD_PAYMENT_BODY = `${BOARD_PAYMENT_STEP} > div:nth-child(2)`;
 const PAGE_PAYMENT_STEP = '[data-slot="checkout-step"][data-step="payment"]';
+
+/** Stripe's own form: the board draws its box alone, and the shop never draws what is in it. */
+const STRIPE_FORM: NonNullable<Region["mask"]> = {
+  board: [".wf-region"],
+  page: ['[data-slot="card-form"]'],
+  reason: "the fields are Stripe's own frames; the board draws the box they take",
+};
 
 function paymentRegions(phone: boolean): Region[] {
   const own = (name: string, board: string, page: string): Region => ({
@@ -3929,6 +3937,14 @@ function paymentRegions(phone: boolean): Region[] {
     ),
     {
       ...own(
+        "payment-card",
+        `${BOARD_PAYMENT_BODY} > fieldset > div:nth-of-type(1)`,
+        '[data-slot="checkout-payment-card"]',
+      ),
+      mask: STRIPE_FORM,
+    },
+    {
+      ...own(
         "agreements",
         `${BOARD_PAYMENT_BODY} > div:nth-child(3)`,
         '[data-slot="checkout-agreements"]',
@@ -3965,6 +3981,7 @@ function paymentRegions(phone: boolean): Region[] {
       `${BOARD_PAYMENT_BODY} > .sc-host-x > button`,
       '[data-slot="checkout-place-order"]',
     ),
+    own("you-pay", `${BOARD_PAYMENT_BODY} > p`, '[data-slot="checkout-you-pay"]'),
     ...(phone
       ? []
       : [
@@ -4006,8 +4023,8 @@ const CHECKOUT_PAYMENT_MOBILE: Partial<Board> = {
 
 // The board is a collage of the Place order area by state; the test page
 // (tests/e2e/pages/checkout-placement-states.test) frames the real note and button the same way. Its
-// fourth panel, the bank's check open after a card order, is the card form's (#69): it is on no region
-// and not on the page until then. The note is announced (a status while placing and
+// fourth panel, the bank's check open on a placed card order, shows on the page that finishes a
+// payment (D-223). The note is announced (a status while placing and
 // confirming, an alert when the order is refused), where the board draws plain text.
 const BOARD_PLACEMENT_PANEL = (index: number) => `section:nth-of-type(${index})`;
 
@@ -4055,6 +4072,15 @@ const CHECKOUT_PLACEMENT_STATES: Partial<Board> = {
     },
     placementPanel("unknown", 2, "status"),
     placementPanel("failed", 3, "alert"),
+    {
+      ...placementPanel("bank", 4, "status"),
+      mask: {
+        board: ["div > .sc-host-x > svg"],
+        page: ['[data-slot="spinner"]'],
+        reason:
+          "the waiting icon turns, as the placing one does (the owner, #69 point 7), where the board draws it still",
+      },
+    },
     placementPanel("busy", 5, "alert"),
   ],
 };
@@ -4135,6 +4161,55 @@ const CONFIRMATION: Partial<Board> = {
   origin: "fixtures",
   account: "guest-confirmation",
   regions: confirmationRegions(),
+};
+
+// ---- Checkout · finish your payment (#69, D-223) ---------------------------------------------------
+
+// A placed card order whose payment waits (the set-ups `open-checkout-finish` and `…-failed`: the
+// payment's cookie, Magento's answer injected, Stripe.js a stand-in). The note is announced.
+function finishRegions(failed: boolean): Region[] {
+  const own = (name: string, board: string, page: string): Region => ({
+    name,
+    board,
+    page,
+    owner: P6_7,
+    status: "enforced",
+  });
+  // Only the number's own span: the total, a figure too, is compared.
+  const number = "p:first-child > .figure:first-child";
+  return [
+    own("header", BOARD_HEADER, PAGE_HEADER),
+    own("heading", "main > h1", 'main[data-template="checkout-finish"] > h1'),
+    {
+      ...own("card", "main > section", 'section[data-slot="finish-payment-card"]'),
+      mask: {
+        board: [number, ...(failed ? STRIPE_FORM.board : [])],
+        page: [number, ...(failed ? STRIPE_FORM.page : [])],
+        reason: `${CONFIRMATION_NUMBER.reason}${failed ? `; ${STRIPE_FORM.reason}` : ""}`,
+      },
+      pairs: [
+        {
+          board: 'paragraph "Your order [000000042] is placed. You pay $219.60 ."',
+          page: 'paragraph "Your order 00000000042 is placed. You pay $219.60 ."',
+          reason: CONFIRMATION_NUMBER.reason ?? "",
+        },
+      ],
+    },
+  ];
+}
+
+const CHECKOUT_FINISH: Partial<Board> = {
+  status: "active",
+  route: "/checkout",
+  origin: "fixtures",
+  cart: "e2e-board-cart",
+  setup: ["open-checkout-finish"],
+  regions: finishRegions(false),
+};
+const CHECKOUT_FINISH_FAILED: Partial<Board> = {
+  ...CHECKOUT_FINISH,
+  setup: ["open-checkout-finish-failed"],
+  regions: finishRegions(true),
 };
 
 // ---- Order confirmation · card payment states (#69) ----------------------------------------------
@@ -4221,7 +4296,16 @@ const CONFIRMATION_PAYMENT_STATES: Partial<Board> = {
 
 // The board is a collage of panels; its first, "delivery options loading", is the delivery step's
 // (P6-6). The test page (tests/e2e/pages/checkout-delivery-states.test) frames the real step's
-// loading body the same way; the payment panels are P6-7's and are not on it yet.
+// loading body the same way, and the payment step's card states (P6-7). The last panel, the phone's
+// order summary opened, is on no region: the browser tests open the real one.
+const statesPanel = (name: string, index: number): Region => ({
+  name,
+  board: `section:nth-of-type(${index})`,
+  page: `[data-slot="states-${name}"]`,
+  owner: P6_7,
+  status: "enforced",
+});
+
 const CHECKOUT_STATES_PAYMENT: Partial<Board> = {
   status: "active",
   route: "/default/e2e/checkout-delivery-states.test",
@@ -4248,6 +4332,18 @@ const CHECKOUT_STATES_PAYMENT: Partial<Board> = {
       owner: P6_6,
       status: "enforced",
     },
+    {
+      ...statesPanel("card-loading", 2),
+      mask: {
+        board: [".wf-region"],
+        page: ['[data-slot="states-provider-region"]'],
+        reason:
+          "the board draws the loading fields in the wireframe's dashed box, which the shop does not draw",
+      },
+    },
+    statesPanel("card-failed", 3),
+    statesPanel("card-declined", 4),
+    statesPanel("total-changed", 5),
   ],
 };
 
@@ -5409,7 +5505,7 @@ export const BOARDS: Board[] = [
     560,
     "light",
     true,
-    { reason: "Built with the card half of P6-7 (#69): the page that finishes a card payment" },
+    CHECKOUT_FINISH,
   ),
   board(
     "Checkout-finish-mobile.dc.html",
@@ -5420,7 +5516,7 @@ export const BOARDS: Board[] = [
     560,
     "light",
     true,
-    { reason: "Built with the card half of P6-7 (#69): the page that finishes a card payment" },
+    CHECKOUT_FINISH,
   ),
   board(
     "Checkout-finish-failed-mobile.dc.html",
@@ -5431,7 +5527,7 @@ export const BOARDS: Board[] = [
     720,
     "light",
     true,
-    { reason: "Built with the card half of P6-7 (#69): the page that finishes a card payment" },
+    CHECKOUT_FINISH_FAILED,
   ),
   board(
     "Confirmation-payment-states.dc.html",
