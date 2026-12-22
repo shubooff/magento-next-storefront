@@ -3149,3 +3149,24 @@ Known limits:
 - **In developer mode, constant cleaning under load can still give this 503.** The health check then takes longer than 8 s for minutes, and a probe cannot tell that from a hang. A stray 503 in a test run against local or a runner's Magento can be this.
 - In production mode the runner showed no 503 with the old probe either. What the change gives there is room for a slower server: 8 s in place of 2 s.
 - Staging's own time was not measured; `docs/RUNBOOK.md` has the open step.
+
+## D-221 · 2026-12-22 · Accepted · Claude (#101, P6-14; the directions, the coordinator; customers' cancellation, the owner)
+
+**Card payments go through Stripe's official Magento module, order first, with the module untouched and a small companion module of ours beside it.** Fills in what spec 06 left "to be verified by P6-14"; its sections 5 to 9 are rewritten for it. The measurements, their runs and what was not verified are in `research/22-stripe-magento-module.md`.
+
+- **It works headless on 2.4.9:** installed from the Marketplace with the project's keys; cards, 3-D Secure, declines, a resumed payment and refunds through GraphQL and the admin's code, in test mode. No case charged twice or made two orders of one cart.
+- **Order first.** Magento places the order, then the shopper finishes 3-D Secure. Such an order is `pending_payment` until Stripe's webhook.
+- **The client secret is sealed in an httpOnly cookie** beside the placement's state: Magento gives it once, and nothing in the module's GraphQL gives it again.
+- **The payment is canceled with its order,** by the companion. Without that a shopper can pay an order Magento has canceled, and the reopened order's stock is not reserved.
+- **The webhook goes through the storefront's domain.** The module registers it at Magento's API host, which refuses it. `cli/setup` moves the endpoint, whose signing secret stays, and turns the module's automatic set-up off. The edge stays closed.
+- **The storefront enforces the terms:** core GraphQL does not.
+- **Customers' cancellation stays off, and Magento is not patched** (the owner, 2026-12-22: "ok leave customer cancellation off for now"). On 2.4.9 it fails for a paid card order (magento/magento2 #40302). The storefront offers none on such an order even where a shop turns it on.
+- **What a shop takes on:** the two modules register 70 plugins, nearly all on Magento's core classes, and add 22 tables. They are Stripe's, and come only where a shop installs them. Installed without keys, the checkout worked as before.
+
+Rejected:
+- **Opening the edge for `/stripe/webhooks`:** the origin secret would no longer hold for all of Magento.
+- **Placing a new order after a failed 3-D Secure:** the same order takes another card.
+- **Repairing a lost webhook with the module's commands:** they left the order unpaid, and the ordinary event then no longer completed it.
+- **Trusting Stripe.js's result as proof of payment:** it comes from the browser. It only chooses the words on the shopper's own confirmation.
+
+Known limits: test mode, a plain page and events posted by the check itself; Stripe's own delivery, our security policy, the Next.js form, wallets and saved cards were not tried. Two refunds pressed at the same moment made one refund at Stripe and two credit memos in Magento (one try).

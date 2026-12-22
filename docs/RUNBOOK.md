@@ -25,6 +25,7 @@ What to do when the live shop needs a hand: flush a cache, read the cache bridge
 | Magento is about to be updated or repaired | 3 |
 | A release broke something | 4 |
 | A secret leaked, or someone with access left | 5 |
+| A shopper paid by card and the order still says "Pending Payment" | 6 |
 
 ## 1. Flush caches
 
@@ -211,6 +212,18 @@ Make a second password or key at the provider, put it in `SMTP_PASSWORD` in the 
 - The database's passwords are reachable only inside the server's Docker network. Rotate them by building a new server.
 - After a break-in, rotating is not enough: check first, as `magento/README.md`, "Security patches on staging", step 1, says.
 
+## 6. A paid card order that stays "Pending Payment"
+
+Who: the merchant, in Stripe's dashboard. It applies once card payments are live on the shop (#64, #69). Written from P6-14's check (`research/22-stripe-magento-module.md`) and Stripe's documentation; the resend itself has not been tried.
+
+Magento marks a 3-D Secure payment paid when Stripe's message (a webhook) arrives. When it is lost, the order waits; Magento does not cancel it.
+
+1. In Stripe, find the payment by the order's number and see that it **succeeded**. If it did not, the shopper has not paid, and the order is right.
+2. Wait if it is fresh: Stripe sends the message again by itself, for up to three days in live mode, three times in a few hours in a sandbox.
+3. Open the payment's `charge.succeeded` event and press **Resend**; it works for 15 days. The order becomes "Processing", with an invoice.
+4. **Do not run** the module's `stripe:webhooks:process-event` or `…:process-events-*` commands: they did not repair the order, and afterwards the ordinary message no longer did either.
+5. If several orders wait, the webhook's address is broken: in Stripe the endpoint must be on the storefront's domain and enabled.
+
 ## Executed on staging
 
 Fill in a row when the procedure has been run by following this file. Fix the file where it was wrong. The steps that need SSH are the owner's, or a session's on his Mac; those marked *rotation* and *repair* need his go-ahead (`docs/WORKFLOW.md`, section 1).
@@ -231,3 +244,4 @@ Fill in a row when the procedure has been run by following this file. Fix the fi
 | 5 The bridge's and editor's secrets (*rotation*) | With the origin secret's, in one `cli/setup` | | |
 | 5 The session secret and ops token (*rotation*) | `--rotate-generated` | | |
 | 5 The admin's sign-in, the encryption key (*rotation*) | | | |
+| 6 A paid card order | Once card payments are on staging: the endpoint disabled, an order paid with 3-D Secure, the endpoint enabled, its `charge.succeeded` resent | | |
