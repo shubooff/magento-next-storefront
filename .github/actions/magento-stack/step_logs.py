@@ -1,4 +1,4 @@
-"""Copies the step logs of a Magento check, with their secrets removed, for a public artifact (#64).
+"""Copies the step logs of a run with local Magento, with their secrets removed, for a public artifact (#64).
 
   python3 step_logs.py <repository> <output folder>
 
@@ -8,6 +8,7 @@ and got, which is not rewritten: one that holds a secret value anywhere is left 
 what looks like a token a run makes itself (a JWT, a Bearer value, Magento's 32-character tokens and cart IDs).
 A log that still holds a secret value ends the step, with nothing to upload.
 """
+import base64
 import io
 import json
 import pathlib
@@ -26,6 +27,18 @@ MADE_BY_THE_RUN = [
 ]
 
 
+def in_base64(value):
+    """The characters a value has in base64, wherever it starts in the encoded text and in both alphabets."""
+    data = value.encode()
+    for before in range(3):
+        # Only whole characters of the value: those shared with a neighbour's byte are cut at both ends.
+        start, end = -(-before * 8 // 6), (before + len(data)) * 8 // 6
+        text = base64.b64encode(bytes(before) + data).decode()[start:end]
+        if len(text) >= 8:
+            yield text
+            yield text.replace("+", "-").replace("/", "_")
+
+
 def secrets(repo):
     found = set()
     for name in ("magento/.env", "storefront/.env.local"):
@@ -36,6 +49,7 @@ def secrets(repo):
             key, separator, value = line.partition("=")
             if separator and value and SECRET_NAME.search(key) and key not in NOT_SECRET:
                 found.update({value, urllib.parse.quote(value, safe=""), json.dumps(value)[1:-1]})
+                found.update(in_base64(value))
     return sorted(found, key=len, reverse=True)
 
 

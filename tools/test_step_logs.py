@@ -1,4 +1,5 @@
 """The step logs a Magento check uploads (.github/actions/magento-stack/step_logs.py) hold no secret."""
+import base64
 import importlib.util
 import io
 import pathlib
@@ -44,6 +45,13 @@ class StepLogs(unittest.TestCase):
         out = self.run_on({"storefront/.local-checks/a.log": "pass/word+1 pass%2Fword%2B1 f00dfeedf00d /back_x1/ opsopsops"})
         self.assertEqual(out, {"local-checks/a.log": "*** *** *** /***/ ***"})
 
+    def test_a_secret_in_base64_is_removed_wherever_it_starts(self):
+        for before in ("", "u:", "ab"):
+            text = base64.b64encode(f"{before}f00dfeedf00d;end".encode()).decode()
+            left = self.run_on({"storefront/.local-checks/a.log": text})["local-checks/a.log"]
+            self.assertIn("***", left)
+            self.assertLess(len(left.replace("***", "")), len(text) - 12)
+
     def test_what_a_run_makes_itself_is_removed_and_the_rest_stays(self):
         out = self.run_on({"storefront/.local-checks/a.log": f"Bearer abc.def eyJhbGci.eyJzdWIi.sig {CART} {SHA} Demo 60 ok"})
         self.assertEqual(out["local-checks/a.log"], f"Bearer *** *** *** {SHA} Demo 60 ok")
@@ -62,6 +70,8 @@ class StepLogs(unittest.TestCase):
         out = self.run_on({
             "storefront/test-results/clean/trace.zip": archive(b"GET /"),
             "storefront/test-results/token/trace.zip": archive(b"Bearer opsopsops"),
+            "storefront/test-results/url/trace.zip": archive(b"?p=pass%2Fword%2B1"),
+            "storefront/test-results/base64/trace.zip": archive(b"Basic " + base64.b64encode(b"admin:f00dfeedf00d")),
             "storefront/test-results/nested/trace.zip": archive(archive(b"f00dfeedf00d")),
         })
         self.assertEqual(sorted(out), ["test-results/clean/trace.zip"])
