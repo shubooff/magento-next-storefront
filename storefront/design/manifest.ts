@@ -6020,6 +6020,16 @@ export const BOARDS: Board[] = [
     "light",
     true,
   ),
+  board(
+    "CheckoutFinish.dc.html",
+    "templates",
+    "Template · finish your payment",
+    P7_8,
+    1440,
+    560,
+    "light",
+    true,
+  ),
   board("Email.dc.html", "templates", "Template · e-mail", P7_8, 648, 1500, "light", false),
   board(
     "Header.dc.html",

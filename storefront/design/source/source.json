@@ -5,11 +5,11 @@
   },
   "canvas": {
     "url": "https://claude.ai/artifact/TbMRV5NTYsLigQaG7kQFdM",
-    "version": "1797957150-28dc",
+    "version": "1797957889-1e53",
     "designSystemVersion": "1795325154-53df"
   },
   "runtime": "the canvas type's artifact-type/dc-runtime.js, served to boards as ./support.js",
-  "pulledAt": "2026-12-22T16:35:06.634Z",
+  "pulledAt": "2026-12-22T16:48:48.366Z",
   "files": {
     "canvas/Account-addresses-empty-mobile.dc.html": "e11000b352cbb0a9db74b0327622fca49ddaeb9c8c225f8464e30b2a7b570a5f",
     "canvas/Account-addresses.dc.html": "9fb87fa2521eb7d1a1bb38f42b523bb06ab0c390d3498b7528ec10e845178f8d",
@@ -139,7 +139,7 @@
     "canvas/Toasts-mobile.dc.html": "a064f6d5e9046b12513fe038e98e870354e1696c830d6ce9de638e8bfb51dc89",
     "canvas/Toasts.dc.html": "5836be045f9a0278b1df0c9970a3ad6689db0c51a4dc3278c904ba26df5a1097",
     "canvas/Unavailable-mobile.dc.html": "4295155c8167c5da2f4e3dc7f07f4e3d4a7862afffc508fa1b8a2428de101237",
-    "canvas/canvas.json": "b4d7769af373978271dd5f4ed9cc95d59d1a81fbcd6ac779a337051813917243",
+    "canvas/canvas.json": "8b15435c02a9291244e944786224b3d12dc13c78598b640356460f2c10a94a42",
     "canvas/ds/northloom/README.md": "42f9b982ba5da9270c9d8afce53ad1356e10e55af4dc446b81723e456a34ecb0",
     "canvas/ds/northloom/components/bundle.css": "bbe8ff303ea1b964fcb9c82ac0be1f7b39a3ea3f29ec36b531461c4471313e57",
     "canvas/ds/northloom/components/bundle.js": "14e507241cd4804a32e840792bcf514f6e5a2c3237efc58adecd181368c231b2",
