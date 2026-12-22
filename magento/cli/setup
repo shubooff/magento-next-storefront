@@ -172,6 +172,7 @@ else
     ADMIN_URL="http://$(env_value ADMIN_HOST):$(env_value ADMIN_PORT)/"
 fi
 STOREFRONT_URL="$(env_value STOREFRONT_URL)"
+check_stripe_env
 if [ "$STACK" = production ]; then
     # The example values that would otherwise reach a real shop, checked before anything starts.
     for key in SMTP_HOST SMTP_PORT STORE_EMAIL STORE_NAME; do
@@ -527,7 +528,8 @@ if [ "$FIXTURES" = 1 ]; then
 fi
 
 # After the stores and their URLs, and before cron starts again: the module's hourly job checks its webhook.
-stripe_setup "$STOREFRONT_URL" "$API_URL"
+STRIPE_FAILED=0
+stripe_setup "$STOREFRONT_URL" "$API_URL" || STRIPE_FAILED=1
 
 info "Enabling caches and reindexing"
 quiet magento cache:enable
@@ -598,6 +600,11 @@ if [ "$TFA_OFF" = 1 ]; then ADMIN_SIGNIN="user and password in .env, as set at i
 else ADMIN_SIGNIN="user, password and TOTP secret in .env, as set at install"; fi
 
 # --- 9. Summary --------------------------------------------------------------------------------
+# The last line of every summary: Magento is up, but a Stripe set-up that failed fails the run.
+finish() {
+    [ "$STRIPE_FAILED" = 0 ] || die "Magento is up, but Stripe's keys or webhook are not set up (above): a card order with 3-D Secure would stay unpaid. Run cli/setup again."
+    exit 0
+}
 if [ "$STACK" = production ]; then
     cat <<EOF
 
@@ -610,7 +617,7 @@ Production Magento is up.
   Security patches:               ${PATCH_LEVEL}
 Now run cli/production/check.
 EOF
-    exit 0
+    finish
 fi
 if [ "$STACK" = staging ]; then
     cat <<EOF
@@ -622,7 +629,7 @@ Staging Magento is up.
   Security patches:               ${PATCH_LEVEL}
   Mailpit:                        http://127.0.0.1:$(env_value MAIL_UI_PORT)/ on the server, through an SSH tunnel
 EOF
-    exit 0
+    finish
 fi
 cat <<EOF
 
@@ -634,3 +641,4 @@ Magento is up.
   Security patches:               ${PATCH_LEVEL}
 The hostnames need /etc/hosts entries; see magento/README.md.
 EOF
+finish

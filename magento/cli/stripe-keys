@@ -21,10 +21,13 @@ publishable="$(ask "Publishable key, pk_test_…")"
 secret="$(ask "Secret key, sk_test_…")"
 check_stripe_keys "$publishable" "$secret"
 
+# Where .env is a symbolic link, the file it points to is replaced and the link stays.
+file="$(readlink -f "$ENV_FILE" 2>/dev/null || true)"
+[ -n "$file" ] && [ -f "$file" ] || die "$ENV_FILE does not lead to a file."
 umask 077
-tmp="$(mktemp "$MAGENTO_DIR/.env.XXXXXX")"
+tmp="$(mktemp "$(dirname "$file")/.env.XXXXXX")"
 trap 'rm -f "$tmp"' EXIT
-grep -vE '^STRIPE_(PUBLISHABLE|SECRET)_KEY=' "$ENV_FILE" >"$tmp"
+grep -vE '^STRIPE_(PUBLISHABLE|SECRET)_KEY=' "$file" >"$tmp"
 printf 'STRIPE_PUBLISHABLE_KEY=%s\nSTRIPE_SECRET_KEY=%s\n' "$publishable" "$secret" >>"$tmp"
-mv "$tmp" "$ENV_FILE"
+mv "$tmp" "$file"
 info "Saved both Stripe keys in .env. Run cli/setup to give them to Magento (on staging: the next deploy does)."
