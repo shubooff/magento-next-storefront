@@ -3180,7 +3180,7 @@ Known limits: test mode, a plain page and events posted by the check itself; Str
 - **In `composer.json`, not optional.** v1 has one shop, and it uses Stripe. The price: every `repo.magento.com` account that installs this repository needs the module from the Marketplace. Without Stripe keys the module offers nothing.
 - **The keys** are saved with `cli/stripe-keys`, which asks for them hidden. Only test keys are taken, except on a production stack, which also takes a live pair.
 - **The webhook** is registered by the module, because only then does it hold the signing secret, and then moved through Stripe's API to `<STOREFRONT_URL>stripe/webhooks/`. The module's automatic set-up stays off, or it would register the API host again.
-- **What is deleted at Stripe:** endpoints at exactly this shop's own webhook addresses that this Magento does not know. An earlier database made them, and their secrets are lost with it. No other endpoint is touched.
+- **What is deleted at Stripe:** endpoints at exactly this shop's own webhook addresses that this Magento does not know. An earlier database made them, and their secrets are lost with it. No other endpoint is touched. Two installs that share a Stripe account and a storefront address (two laptops on `http://shop.test:3000/`) therefore replace each other's endpoint; Stripe reaches neither.
 - **Stripe being down does not take the shop down:** three tries, then everything else is finished and `cli/setup` ends with an error. A wrong kind of key stops it at the start, before maintenance.
 
 Rejected:
