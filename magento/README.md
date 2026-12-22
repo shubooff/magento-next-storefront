@@ -81,12 +81,14 @@ cli/docker/magento varnish:vcl:generate --export-version=7 --backend-host=web --
   --access-list=php --grace-period=300 --output-file=var/default.vcl
 ```
 
-It is no longer the plain generated file. Two changes are ours, and a regenerated file (after a Magento upgrade) needs both again:
+It is no longer the plain generated file. Three changes are ours, and a regenerated file (after a Magento upgrade) needs them again:
 
 - The purge ACL is replaced with the internal network's subnet (`"10.88.10.0"/24`, fixed in `compose.yaml`), because hostnames in an ACL are resolved once when Varnish starts and go stale when containers get new addresses. `edge` sits on its own network (`10.88.11.0/24`), so nothing arriving through the API host can purge.
 - In `vcl_backend_response`, `if (bereq.is_bgfetch && beresp.status >= 500) { return (abandon); }` goes just before the "cache only successfully responses" block (#116). Without it, a background fetch during maintenance stores the error as an uncacheable object that hides the stale copy, so grace covers one request instead of 300 s.
 
-Its health probe (`/health_check.php`) is used unchanged. Varnish reads the file through a single-file bind mount: an editor that replaces the file (a new inode) leaves the container on the old one, so after editing it run `docker compose restart varnish`, which also empties the cache.
+- The health probe asks for Magento's own `/health_check.php`, but with `.timeout = 8s`, `.interval = 2s`, `.window = 5` and `.threshold = 2` in place of 2 s, 5 s, 10 and 5 (#175, D-220), so that rebuilding the configuration after a cache clean does not mark Magento sick.
+
+Varnish reads the file through a single-file bind mount: an editor or a `git merge` that replaces the file (a new inode) leaves the container on the old one. `cli/setup` compares the VCL that runs with the file and restarts Varnish when they differ, so a server's ordinary update takes a changed VCL. After editing it by hand, run `docker compose restart varnish`. A restart empties the cache; on a runner two requests in the first 0.4 s got 502.
 
 ## Custom modules
 

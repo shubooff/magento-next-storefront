@@ -48,7 +48,14 @@ A change made in the admin reaches the storefront by itself, within seconds. Flu
    ```
 
    It answers `{"ok":true,…}`. `{"tags":["cat_p_123"],"expire":true}` instead makes the very next visit wait for the new version (single tags only, at most 20). 404 means the storefront has no `OPS_TOKEN`; 401, another one; 429 or 503, try again in a minute.
-4. **Magento's own caches,** when a setting saved in the admin is not taken: `cli/docker/magento cache:clean config` leaves every page in place. **`cache:clean` with no type or with `full_page`, and `cache:flush`, are full flushes:** they empty Varnish and, through the bridge, the whole storefront, as step 2 does, so the same caution holds. Varnish may answer 503 for some seconds after repeated flushes (#175).
+4. **Magento's own caches,** when a setting saved in the admin is not taken: `cli/docker/magento cache:clean config` leaves every page in place. **`cache:clean` with no type or with `full_page`, and `cache:flush`, are full flushes:** they empty Varnish and, through the bridge, the whole storefront, as step 2 does, so the same caution holds. Since #175 Varnish keeps asking Magento while it rebuilds its configuration, so a flush makes the first answers slow and should not give a 503. **If one shows,** see how long the health check takes and what Varnish thinks of Magento:
+
+   ```bash
+   cli/docker/magento cache:flush; for i in 1 2 3 4 5; do cli/docker/compose exec -T web curl -s -o /dev/null -w '%{http_code} %{time_total} s\n' http://127.0.0.1:8080/health_check.php; sleep 2; done
+   cli/docker/compose exec -T varnish varnishadm backend.list -p
+   ```
+
+   Under 8 s, Varnish waits for it. Four answers in five above that, and Magento is marked sick (D-220).
 5. **Resized images** are kept 31 days by `edge`, under a URL that changes with the file. Only a file overwritten in place stays old: `cli/docker/compose exec -T edge sh -c 'rm -rf /var/cache/nginx/img/*'`, and the visitor's browser may keep its copy.
 
 ## 2. The cache bridge
@@ -213,6 +220,7 @@ Fill in a row when the procedure has been run by following this file. Fix the fi
 | 1.1 One tag | Send one product's tag, see it leave the queue | | |
 | 1.2, 1.3 The whole storefront | Through the bridge, then with the ops token | | |
 | 1.4 Magento's caches | `cache:flush`, then a product page | | |
+| 1.4 The health check after a flush (#175) | The two commands of step 4 while a few pages are loaded; write the slowest time here. On a runner: 1.3 s in production mode | | |
 | 1.5 Resized images | Empty the cache; an image answers `X-Cache-Status: MISS`, then `HIT` | | |
 | 2 The bridge | Read the status; stop `cron`, save a product, see it queue; start `cron` | | |
 | 3 The checkout's switch | On, a refused add to cart, off, an accepted one (once a release with #81 is on staging) | | |

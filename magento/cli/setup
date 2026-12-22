@@ -534,6 +534,7 @@ quiet magento cache:flush
 [ -f docker/varnish/default.vcl ] || die "docker/varnish/default.vcl is missing (see magento/README.md, Varnish)."
 info "Starting web, Varnish, edge and cron"
 compose up -d --wait web varnish img edge cron
+reload_varnish_vcl
 if [ "$PATCHES_CHANGED" = 1 ]; then
     # nginx read nginx.conf.sample at start, and a patch can change it.
     compose exec -T web nginx -s reload >/dev/null 2>&1 || compose restart web >/dev/null

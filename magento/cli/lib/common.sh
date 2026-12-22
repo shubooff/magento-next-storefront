@@ -66,6 +66,17 @@ php_exec() {
     compose exec ${TTY_FLAG[@]+"${TTY_FLAG[@]}"} php "$@"
 }
 
+# Restarts Varnish when it runs another VCL than docker/varnish/default.vcl. It compiles the file at start, and
+# after a git update its single-file bind mount still shows the old one; `compose up` sees no change and leaves
+# it running (#175). A restart mounts the new file, and empties the cache.
+reload_varnish_vcl() {
+    local running
+    running="$(compose exec -T varnish varnishadm vcl.show boot 2>/dev/null)" || true
+    [ "$running" = "$(cat "$MAGENTO_DIR/docker/varnish/default.vcl")" ] && return 0
+    info "Restarting Varnish with the changed docker/varnish/default.vcl"
+    compose restart varnish >/dev/null
+}
+
 # Reads a value from .env without sourcing it.
 env_value() {
     local line
