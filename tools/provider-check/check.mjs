@@ -275,6 +275,20 @@ try {
   config = (await must(`{ getStripeConfiguration { apiKey locale appInfo { name version } options { betas } elementsOptions } }`)).getStripeConfiguration;
   if (!/^pk_test_/.test(config.apiKey ?? "")) throw new Error("no test key from Magento");
 
+  // The types of the four places of the module's GraphQL the storefront uses, for its schema.graphql.
+  await step("0 The types the storefront uses", async () => {
+    const t = await must(`{ i: __type(name: "PaymentMethodInput") { inputFields { name type { ...T } } } p: __type(name: "StripePaymentsInput") { inputFields { name type { ...T } } }
+      o: __type(name: "Order") { fields { name type { ...T } } } q: __type(name: "Query") { fields { name args { name type { ...T } } type { ...T } } } c: __type(name: "ModuleConfiguration") { fields { name type { ...T } } } }
+      fragment T on __Type { kind name ofType { kind name ofType { kind name } } }`);
+    const show = (x) => (x.kind === "NON_NULL" ? `${show(x.ofType)}!` : x.kind === "LIST" ? `[${show(x.ofType)}]` : x.name);
+    const pick = (list, names) => list.filter((f) => names.includes(f.name)).map((f) => `${f.name}${f.args?.length ? `(${f.args.map((a) => `${a.name}: ${show(a.type)}`).join(", ")})` : ""}: ${show(f.type)}`).join(", ");
+    say(`  PaymentMethodInput { ${pick(t.i.inputFields, ["stripe_payments"])} }`);
+    say(`  StripePaymentsInput { ${pick(t.p.inputFields, ["payment_method"])} }`);
+    say(`  Order { ${pick(t.o.fields, ["client_secret"])} }`);
+    say(`  Query { ${pick(t.q.fields, ["getStripeConfiguration"])} }`);
+    say(`  ModuleConfiguration { ${pick(t.c.fields, ["apiKey", "locale"])} }`);
+  });
+
   // Magento's own cron would run the job beside these cases: it is started again for the last one.
   execFileSync("cli/docker/compose", ["stop", "cron"], { cwd: magentoDir, stdio: "ignore" });
 
@@ -389,4 +403,4 @@ try {
 }
 say("\n== Steps");
 for (const [name, r] of results) say(`${r.padEnd(7)} ${name}`);
-process.exitCode = results.some(([, r]) => r === "FAILED") || results.length < 6 ? 1 : 0;
+process.exitCode = results.some(([, r]) => r === "FAILED") || results.length < 7 ? 1 : 0;
