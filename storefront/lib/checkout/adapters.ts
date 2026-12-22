@@ -3,8 +3,8 @@ import type { CheckoutCspDirective, PaymentAdapterManifest } from "./payment/typ
 import type { ShippingAdapterManifest } from "./shipping/types";
 
 // What the registered payment and shipping adapters declare together: the hosts `/checkout`'s
-// Content Security Policy adds (spec 06, section 5.3) and the callback prefixes forwarded to
-// Magento (section 6; `check:rules` rule 28 holds the proxy matcher, the platform rewrites and the
+// Content Security Policy adds (spec 06, section 5.3) and the callback paths forwarded to
+// Magento (section 6; `check:rules` rule 28 holds the proxy matcher, the platform routes and the
 // firewall bypass list to the same set).
 
 type Manifests = {
@@ -28,9 +28,9 @@ export function checkoutCspHosts(
   ]);
 }
 
-export function callbackPrefixes(manifests: Manifests = REGISTERED): readonly string[] {
+export function callbackPaths(manifests: Manifests = REGISTERED): readonly string[] {
   return sortedUnion([
-    ...manifests.payment.map((m) => m.callbackPrefixes),
-    ...manifests.shipping.map((m) => m.webhookPrefixes),
+    ...manifests.payment.map((m) => m.callbackPaths),
+    ...manifests.shipping.map((m) => m.webhookPaths),
   ]);
 }

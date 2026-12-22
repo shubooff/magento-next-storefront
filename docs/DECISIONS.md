@@ -3178,7 +3178,7 @@ Known limits: test mode, a plain page and events posted by the check itself; Str
 **Stripe's module is part of every install, its keys come from `magento/.env`, and `cli/setup` keeps its webhook at the storefront's address.** Carries out D-221.
 
 - **In `composer.json`, not optional.** v1 has one shop, and it uses Stripe. The price: every `repo.magento.com` account that installs this repository needs the module from the Marketplace. Without Stripe keys the module offers nothing.
-- **It hooks into Magento's own code:** `StripeIntegration_Payments` registers 58 plugins, nearly all on core classes (quote, order, invoice, credit memo, e-mails). That is a change of core behaviour (D-185). The owner said yes on 2026-12-22 (recorded on #64), on the condition that the integration test that failed with the module shows no harm to a real shop; the cause was the tax module, below.
+- **It hooks into Magento's own code:** `StripeIntegration_Payments` registers 58 plugins, nearly all on core classes (quote, order, invoice, credit memo, e-mails). That is a change of core behaviour (D-185). The owner said yes on 2026-12-22 (recorded on #64), on the condition that the integration test that failed with the module shows no harm to a real shop; the cause was the tax module, below, and with it off all 236 integration tests pass (run 51133341482).
 - **`StripeIntegration_Tax` is switched off** in `config.php`: nothing uses it, and its 12 plugins go with it. A card payment, a refund and four carts' totals were the same without it (`research/22-stripe-magento-module.md`). The integration tests' own Magento leaves out what `config.php` has off: with Tax on there, its plugin on every invoice's tax total failed one of our e-mail tests.
 - **The keys** are saved with `cli/stripe-keys`, which asks for them hidden. Only test keys are taken, except on a production stack, which also takes a live pair.
 - **The webhook** is registered by the module, because only then does it hold the signing secret, and then moved through Stripe's API to `<STOREFRONT_URL>stripe/webhooks/`. The module's automatic set-up stays off, or it would register the API host again.
@@ -3203,3 +3203,14 @@ Rejected:
 Rejected:
 - **An observer on the order's save that calls Stripe:** Stripe's answer time would be part of every cancellation, and of core's cron run over all expired orders.
 - **An observer that only writes the row:** it would add a write that can fail to Magento's own transaction, for a row the job can work out.
+
+## D-224 · 2026-12-22 · Accepted · Claude (#64, P6-3; the coordinator)
+
+**A provider's callback is forwarded as one exact path to one fixed address, POST only; never as a prefix.** Changes P6-15's rule of prefixes (spec 06, section 6; spec 09, section 4).
+
+- **Why:** the platform route adds the origin secret. With the rest of the path captured, `/stripe/webhooks/%2e%2e/%2e%2e/graphql` might be passed on as written and normalised on our server: anyone would have Magento behind our secret. Whether Vercel normalises first was not checked, and it does not matter now.
+- **How it is held:** the adapters declare paths (`callbackPaths`, `webhookPaths`), and rule 28 of `check:rules` refuses any other form of route, matcher exclusion or destination.
+- **A path with a part that varies** needs a change of that rule first: a strict pattern with no dot, percent sign or double slash.
+- **Cookies pass in neither direction.** The query string and the caller's other headers do pass (spec 09, section 4, says what they can do).
+
+Rejected: relying on Vercel, `edge` or nginx to normalise the path. Three programs would have to agree.

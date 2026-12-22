@@ -1,9 +1,7 @@
-import { routes } from "@vercel/config/v1";
-
 export const config = {
-  rewrites: [
-    routes.rewrite("/psp/notify/:path*", "https://magento.example/psp/notify/:path*"),
-    routes.rewrite("/psp-return/(.*)", "https://magento.example/psp-return/$1"),
-    { source: "/carrier/hook/:path*", destination: "https://magento.example/carrier/hook/:path*" },
+  routes: [
+    { src: "^/psp/notify/?$", methods: ["POST"], dest: "$MAGENTO_ORIGIN/psp/notify/" },
+    { src: "^/psp-return/?$", methods: ["POST"], dest: "$MAGENTO_ORIGIN/psp-return/" },
+    { src: "^/carrier/hook/?$", methods: ["POST"], dest: "$MAGENTO_ORIGIN/carrier/hook/" },
   ],
 };

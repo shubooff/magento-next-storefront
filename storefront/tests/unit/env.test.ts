@@ -192,6 +192,8 @@ describe("validateEnv", () => {
     ["MAGENTO_GRAPHQL_URL", "http://api.shop.test/graphql?x=1", "must not contain a query"],
     ["MAGENTO_GRAPHQL_URL", "http://user:pw@api.shop.test/graphql", "must not contain credentials"],
     ["MAGENTO_ORIGIN", "http://api.shop.test:8180/media", "must be an origin, without a path"],
+    ["MAGENTO_ORIGIN", "http://api.shop.test:8180/", "must be written as an origin"],
+    ["MAGENTO_ORIGIN", "HTTP://api.shop.test:8180", "must be written as an origin"],
     ["STOREFRONT_ORIGIN", "http://shop.test:3000/#top", "must not contain a query or fragment"],
     ["STOREFRONT_ORIGIN", " http://shop.test:3000", "has leading or trailing whitespace"],
     ["ORIGIN_SECRET", "A1".repeat(32), "must be 64 to 128 lowercase hexadecimal"],
@@ -220,8 +222,8 @@ describe("validateEnv", () => {
 
 describe("env", () => {
   it("returns normalised values", () => {
-    setEnv({ ...LOCAL, MAGENTO_ORIGIN: "HTTP://API.SHOP.TEST:8180/" });
-    expect(env.magentoOrigin).toBe("http://api.shop.test:8180");
+    setEnv({ ...LOCAL, MAGENTO_MEDIA_ORIGIN: "HTTP://API.SHOP.TEST:8180/" });
+    expect(env.magentoMediaOrigin).toBe("http://api.shop.test:8180");
     expect(env.magentoGraphqlUrl).toBe("http://api.shop.test:8180/graphql");
     expect(env.storefrontOrigin).toBe("http://shop.test:3000");
     expect(env.redisUrl).toBe("redis://127.0.0.1:6380");
