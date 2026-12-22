@@ -60,8 +60,8 @@ describe("the registries", () => {
     }
   });
 
-  it("declare no callback prefix and no host for the built-in adapters", () => {
-    expect(callbackPrefixes()).toEqual([]);
+  it("declare Stripe's webhook alone as a callback prefix, and no host until its form is built", () => {
+    expect(callbackPrefixes()).toEqual(["/stripe/webhooks/"]);
     for (const d of ["script-src", "frame-src", "connect-src", "img-src"] as const) {
       expect(checkoutCspHosts(d)).toEqual([]);
     }
@@ -83,6 +83,18 @@ describe("the lookups with a second adapter registered", () => {
     expect(paymentAdapterFor("psp_wallet", adapters)?.manifest.id).toBe("psp");
     expect(paymentAdapterFor("cashondelivery", adapters)?.manifest.id).toBe("offline");
     expect(paymentAdapterFor("other", adapters)).toBeNull();
+  });
+
+  it("offer a provider's method only once its adapter has a form", () => {
+    const formless: RegisteredPaymentAdapter = {
+      ...psp,
+      manifest: { ...psp.manifest, kind: "order-first" },
+    };
+    expect(paymentAdapterFor("psp_card", [offline, formless])).toBeNull();
+    const withForm = { ...formless, form: () => null };
+    expect(paymentAdapterFor("psp_card", [offline, withForm])).toBe(withForm);
+    // Stripe today: registered for its webhook, not offered.
+    expect(paymentAdapterFor("stripe_payments")).toBeNull();
   });
 
   it("find a carrier's own adapter, and fall back to the built-in one", () => {
