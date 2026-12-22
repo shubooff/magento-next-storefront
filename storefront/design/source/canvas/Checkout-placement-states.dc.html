@@ -42,8 +42,8 @@ class Component extends DCLogic {
       states: [
         { code: 'placing', icon: 'loader-circle', colour: 'var(--foreground)', title: 'Placing your order…', body: 'Please keep this page open.', button: 'Placing order…', disabled: true },
         { code: 'unknown', icon: 'clock', colour: 'var(--foreground)', title: 'We are confirming your order.', body: 'This can take up to a minute. Do not place it again; we check with the shop.', button: 'Place order', disabled: true },
-        { code: 'failed', icon: 'circle-alert', colour: 'var(--destructive)', title: 'The order could not be placed.', body: 'Linen Wrap Dress, Olive, S is no longer in stock. Your payment is safe; it will be released if the order cannot be completed.', button: 'Place order', disabled: false },
-        { code: 'failed, payment released', icon: 'circle-alert', colour: 'var(--destructive)', title: 'The order was not completed and your payment was released.', body: 'Check your cart and try again.', button: 'Place order', disabled: false },
+        { code: 'failed', icon: 'circle-alert', colour: 'var(--destructive)', title: 'The order could not be placed.', body: 'Linen Wrap Dress, Olive, S is no longer in stock. Check your cart and try again.', button: 'Place order', disabled: false },
+        { code: 'placed, the bank check is open', icon: 'loader-circle', colour: 'var(--foreground)', title: 'Confirm the payment with your bank.', body: 'Your order is placed. Finish the check your bank has opened.', button: 'Waiting for your bank…', disabled: true },
         { code: 'no lock (Redis down)', icon: 'triangle-alert', colour: 'var(--warning)', title: 'Please try again in a moment.', body: 'Your order was not placed. Press Place order again in a moment.', button: 'Place order', disabled: false }
       ]
     };
