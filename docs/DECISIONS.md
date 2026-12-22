@@ -3172,3 +3172,18 @@ Rejected:
 - **Trusting Stripe.js's result as proof of payment:** it comes from the browser. It only chooses the words on the shopper's own confirmation.
 
 Known limits: test mode, a plain page and events posted by the check itself; Stripe's own delivery, our security policy, the Next.js form, wallets and saved cards were not tried. Two refunds pressed at the same moment made one refund at Stripe and two credit memos in Magento (one try).
+
+## D-222 · 2026-12-22 · Accepted · Claude (#64, P6-3; Stripe in the base install and the prefix, the coordinator)
+
+**Stripe's module is part of every install, its keys come from `magento/.env`, and `cli/setup` keeps its webhook at the storefront's address.** Carries out D-221.
+
+- **In `composer.json`, not optional.** v1 has one shop, and it uses Stripe. The price: every `repo.magento.com` account that installs this repository needs the module from the Marketplace. Without Stripe keys the module offers nothing.
+- **The keys** are saved with `cli/stripe-keys`, which asks for them hidden. Only test keys are taken, except on a production stack, which also takes a live pair.
+- **The webhook** is registered by the module, because only then does it hold the signing secret, and then moved through Stripe's API to `<STOREFRONT_URL>stripe/webhooks/`. The module's automatic set-up stays off, or it would register the API host again.
+- **What is deleted at Stripe:** endpoints at exactly this shop's own webhook addresses that this Magento does not know. An earlier database made them, and their secrets are lost with it. No other endpoint is touched.
+- **Stripe being down does not take the shop down:** three tries, then everything else is finished and `cli/setup` ends with an error. A wrong kind of key stops it at the start, before maintenance.
+
+Rejected:
+- **Keys saved in Magento's admin:** the webhook would not be moved with them.
+- **An endpoint made by us at Stripe:** the module would not know its secret, and refuse its events.
+- **An optional install per shop:** later, with a second shop.
