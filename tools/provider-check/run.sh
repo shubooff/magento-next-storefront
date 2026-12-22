@@ -60,6 +60,15 @@ status=0
 CHECK_SK="$sk" SK_PATH="$(path sk)" ORIGIN_SECRET="$(grep '^ORIGIN_SECRET=' ../magento/.env | cut -d= -f2-)" \
   timeout 1500 node "$HERE/check.mjs" || status=$?
 
+# The shop's own checkout, with Stripe's real script. No key is in its environment: the storefront asks
+# Magento for the publishable one. The build and the server write their log to a file, not to the run's.
+echo
+echo "== The shop's checkout with real test cards"
+since=$(($(date +%s) - 5))
+timeout 1200 node scripts/e2e.mjs --trace off --retries 0 --reporter=list real-card.spec.ts > "$RUNNER_TEMP/form.log" 2>&1 || status=1
+grep -E '^ +[✓✘-] |^ +[0-9]+ (passed|failed|did not run)|^REAL |^  (fields|tabs|the policy)|^ +(Error|Expected|Received|Locator|Timeout)|check:bundles' "$RUNNER_TEMP/form.log" | cut -c1-260 || true
+CHECK_SK="$sk" node "$HERE/orders.mjs" "$RUNNER_TEMP/form.log" "$since" || status=1
+
 cd "$ROOT/magento"
 echo "::group::What the module and Magento logged (cut short)"
 for f in var/log/*stripe* var/log/exception.log var/log/system.log; do
