@@ -56,15 +56,15 @@ export function changesAffecting(committed, answered, documents) {
   const live = buildSchema(printSchema(answered));
   const found = new Map();
   let operation = "";
-  // Whether a change that stops the operation from validating is already reported for it.
-  let explained = false;
+  // The places in the operation a reported change breaks: validation's error there repeats it.
+  let explained = new Set();
   const report = (change) => {
     const operations = found.get(change) ?? new Set();
     operations.add(operation);
     found.set(change, operations);
   };
-  const reportBroken = (change) => {
-    explained = true;
+  const reportAt = (nodes, change) => {
+    for (const node of nodes) explained.add(node);
     report(change);
   };
 
@@ -89,49 +89,52 @@ export function changesAffecting(committed, answered, documents) {
     const after = now.getFields();
     for (const [name, field] of Object.entries(before)) {
       const key = `${type.name}.${name}`;
-      if (!after[name]) reportBroken(`${key} is gone`);
+      if (!after[name]) report(`${key} is gone`);
       else if (!fits(field.type, after[name].type)) {
-        reportBroken(`${key}: ${field.type} is now ${after[name].type}`);
+        report(`${key}: ${field.type} is now ${after[name].type}`);
       } else if (defaultOf(field) !== defaultOf(after[name])) {
         report(`${key}: its default was ${defaultOf(field)}, is now ${defaultOf(after[name])}`);
       }
       checkInput(getNamedType(field.type), seen);
     }
     for (const [name, field] of Object.entries(after)) {
-      if (!before[name] && isRequiredInputField(field))
-        reportBroken(`${type.name}.${name} is required`);
+      if (!before[name] && isRequiredInputField(field)) report(`${type.name}.${name} is required`);
     }
   };
 
   const checkField = (parent, field, node) => {
     const key = `${parent.name}.${field.name}`;
     const now = live.getType(parent.name)?.getFields?.()[field.name];
-    if (!now) return reportBroken(`${key} is gone`);
-    if (!fits(now.type, field.type)) reportBroken(`${key}: ${field.type} is now ${now.type}`);
+    if (!now) return reportAt([node], `${key} is gone`);
+    if (!fits(now.type, field.type)) reportAt([node], `${key}: ${field.type} is now ${now.type}`);
     checkOutputEnum(getNamedType(field.type));
-    const given = new Set((node.arguments ?? []).map((argument) => argument.name.value));
+    const given = new Map(
+      (node.arguments ?? []).map((argument) => [argument.name.value, argument]),
+    );
     for (const arg of field.args) {
       const argNow = now.args.find((other) => other.name === arg.name);
       const at = `${key}(${arg.name})`;
-      if (!argNow) {
-        if (given.has(arg.name)) reportBroken(`${at} is gone`);
-      } else if (given.has(arg.name)) {
-        if (!fits(arg.type, argNow.type)) reportBroken(`${at}: ${arg.type} is now ${argNow.type}`);
-      } else if (isRequiredArgument(argNow)) reportBroken(`${at} is required`);
+      const argument = given.get(arg.name);
+      // Whether what the document gives still fits is validation's to say.
+      if (argument && argNow) continue;
+      if (argument) reportAt([argument], `${at} is gone`);
+      else if (!argNow) continue;
+      else if (isRequiredArgument(argNow)) reportAt([node], `${at} is required`);
       else if (defaultOf(arg) !== defaultOf(argNow)) {
         report(`${at}: its default was ${defaultOf(arg)}, is now ${defaultOf(argNow)}`);
       }
     }
     for (const argNow of now.args) {
       const known = field.args.some((arg) => arg.name === argNow.name);
-      if (!known && isRequiredArgument(argNow)) reportBroken(`${key}(${argNow.name}) is required`);
+      if (!known && isRequiredArgument(argNow))
+        reportAt([node], `${key}(${argNow.name}) is required`);
     }
     return undefined;
   };
 
   for (const { name, ast } of documents) {
     operation = name;
-    explained = false;
+    explained = new Set();
     const inputs = new Set();
     const typeInfo = new TypeInfo(committed);
     visit(
@@ -148,8 +151,10 @@ export function changesAffecting(committed, answered, documents) {
         },
       }),
     );
-    // Whatever else stops the document from validating.
-    if (!explained) for (const error of validate(live, ast)) report(error.message);
+    // Whatever else stops the document from validating: an argument's value, a fragment's type.
+    for (const error of validate(live, ast)) {
+      if (!error.nodes?.some((place) => explained.has(place))) report(error.message);
+    }
   }
 
   return [...found]

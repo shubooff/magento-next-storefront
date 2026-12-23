@@ -104,9 +104,11 @@ test.describe("documents sent by GET", () => {
     await expectHit("CategoryListing", request);
     expect((await listed()).price).toBe(11);
     await fixtures.setPrice("E2E-PAGE-01", 12.5);
-    const changed = await listed();
-    expect(changed).toEqual({ cache: "MISS", price: 12.5 });
-    await fixtures.reset();
+    try {
+      expect(await listed()).toEqual({ cache: "MISS", price: 12.5 });
+    } finally {
+      await fixtures.reset();
+    }
   });
 
   test("an unknown URL's route is null, with no error", async () => {
@@ -232,8 +234,11 @@ test.describe("the cache bridge's webhook", () => {
     try {
       await bridgeIdle();
     } finally {
-      await fixtures.cacheBridgePort(0, listener.port);
-      await listener.close();
+      try {
+        await fixtures.cacheBridgePort(0, listener.port);
+      } finally {
+        await listener.close();
+      }
     }
   });
 
