@@ -880,6 +880,23 @@ describe("a cart that is gone because its order was placed", () => {
     expect(JSON.stringify([...jar.values()])).not.toContain("secret");
   });
 
+  it("merges the guest's cart after half an hour with no order in Magento (#74)", async () => {
+    record({ state: "unknown", since: NOW, card: true });
+    answers.OrderByCartId = () => ({
+      data: { orderByCartId: { status: "NOT_PLACED", order: null } },
+    });
+    answers.CustomerCartId = () => ({ data: { customerCart: { id: "customer-cart" } } });
+    answers.MergeCarts = () => ({ data: { mergeCarts: { id: "customer-cart" } } });
+    await writeSession({ token: "t.o.k", expiresAt: NOW / 1000 + 86_400, customerId: 42 });
+    vi.setSystemTime(NOW + 29 * 60 * 1000);
+    await repairCart();
+    expect((await kept()).cart).toBe("mine");
+    vi.setSystemTime(NOW + 30 * 60 * 1000);
+    await repairCart();
+    expect((await kept()).cart).toBe("customer-cart");
+    expect(calls.map((call) => call.operation)).toContain("MergeCarts");
+  });
+
   it("does not call an order unpaid when nobody can say (#74)", async () => {
     for (const [status, href, unpaid] of [
       ["UNKNOWN", "/checkout?payment=000000101#check", false],

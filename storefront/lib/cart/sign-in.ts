@@ -81,13 +81,17 @@ export async function takeCartAtSignIn(
           now: Date.now,
         });
         if (placement.kind !== "none") {
-          console.error("cart: the guest cart was not merged: its order is being placed", {
-            placement: placement.kind,
-          });
-          // Found, the guest's order is kept in its own cookies and the cookie names the customer's
-          // cart from here on. Not known yet, this cookie is the only way to that order: it stays.
-          waits = (await releaseCart(orderedCart(cookie, null, store, browser))).kind === "wait";
-          return;
+          const release = await releaseCart(orderedCart(cookie, null, store, browser));
+          // Not known yet: this cookie is the only way to that order, so it stays. Found: the order is
+          // kept in its own cookies, and the cookie names the customer's cart from here on. Given up
+          // after half an hour without an order (`UNKNOWN_LIMIT_MS`): merged as any guest cart.
+          waits = release.kind === "wait";
+          if (waits || (release.kind === "clear" && release.earlier)) {
+            console.error("cart: the guest cart was not merged: its order is being placed", {
+              placement: placement.kind,
+            });
+            return;
+          }
         }
         await fetchMergeCarts(access, cookie.cartId, cartId);
       });
