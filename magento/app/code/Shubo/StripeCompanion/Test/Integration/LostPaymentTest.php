@@ -178,6 +178,7 @@ class LostPaymentTest extends TestCase
             $this->assertStringContainsString($text, $html);
         }
         $this->assertStringNotContainsString('{{', $html);
+        $this->assertStringNotContainsString('>Tax<', $html);
 
         $mail->toShopper($cart, new LostPayment('pi_hidden', true, 2000, 'USD', $this->now, false));
         [$subject, $html] = $this->sent();

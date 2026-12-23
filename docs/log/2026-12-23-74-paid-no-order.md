@@ -16,6 +16,8 @@ A second run (51363845595, throwaway #688), at `af01cacb`: PHP's process killed 
 
 **Found.** Stripe's module sends an e-mail of its own, "A payment was collected, but the order could not be saved". It does not go to the shopper; its recipient and exact time were not printed. It is left on.
 
+In the Magento check (run 51369764869, at `536fc83f`) a real Magento sent the two e-mails of the board's cart, with working links and pictures; they had a "Tax $0.00" line, which now follows Magento's setting for carts and is not shown by default.
+
 **Not verified yet.** The shopper's e-mails where the order was saved were not counted in that run; a unit test and the store's integration test cover that nobody is told of a cart with an order. The module's integration tests and the e-mails' browser test (the Magento check).
 
 **The second review of #687** found, by reading: a cart left open by a process that died was not looked at, "checking" ended after half an hour as "try again", the e-mails left out shipping, discount and tax, and stock Magento's `sales@example.com` counted as an address. Fixed, with tests.

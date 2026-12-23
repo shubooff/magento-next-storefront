@@ -81,6 +81,10 @@ class CartItems extends Template
             if (!is_numeric($total->getValue())) {
                 continue;
             }
+            // As Magento's cart does: no tax of zero, unless the store asks for it.
+            if ($code === 'tax' && (float) $total->getValue() === 0.0 && !$this->tax->displayCartZeroTax($quote->getStoreId())) {
+                continue;
+            }
             $totals[] = [
                 'label' => $names[$code] ?? (string) $total->getTitle(),
                 'amount' => $this->money((float) $total->getValue()),
