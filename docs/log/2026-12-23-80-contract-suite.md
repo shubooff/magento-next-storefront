@@ -5,6 +5,8 @@
 - `pnpm schema:diff`: the committed schema against a running Magento's, only what affects our documents. No new dependency.
 - `save-to-page.spec.ts` and `cms-live-content.spec.ts` share their helpers with it (`support/cache-bridge.ts`, `support/category-block.ts`); what they test is unchanged.
 
-**Verified.** Unit tests for the schema diff (each kind of change, and the changes that must not be reported) and `check:local --commit`. One read-only `schema:diff` against staging: 85 operations, no change affects one. The new specs need Magento: the Magento check named in the pull request.
+**Found.** Magento 2.4.9 gives each `placeOrder` refusal twice: its code in the answer (`CART_NOT_FOUND`, `GUEST_EMAIL_MISSING`, `UNABLE_TO_PLACE_ORDER`, `CART_NOT_ACTIVE`) and a `graphql-input` error beside it. The checkout reads the code first.
+
+**Verified.** Unit tests for the schema diff (each kind of change, and the changes that must not be reported) and `check:local --commit`. One read-only `schema:diff` against staging: 85 operations, no change affects one. The new specs need Magento: the Magento checks linked in pull request #695.
 
 **Not built, and why.** The nightly run against staging: it needs staging's origin secret in GitHub and a workflow, both the owner's (on #80). A config save's tags: no control route saves a setting. Magento's maintenance mode: it would stop the Magento the other specs use.

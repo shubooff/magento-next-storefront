@@ -163,7 +163,7 @@ async function place(cartId: string) {
   };
 }
 
-/** What Magento answered, in one line: `200 CART_NOT_FOUND`, `200 [graphql-input]`, `200 order`. */
+/** What Magento answered, in one line: `200 CART_NOT_FOUND [graphql-input]`, `200 order`. */
 function shown({ status, categories, order, codes }: Awaited<ReturnType<typeof place>>): string {
   const errors = categories.length > 0 ? [`[${categories.join(" ")}]`] : [];
   return [status, ...codes, ...errors, ...(order ? ["order"] : [])].join(" ");
@@ -225,11 +225,11 @@ test("placeOrder refuses with Magento's codes, places one order, and the cart th
     token: expect.stringMatching(/\S/),
   });
   expect(answers).toEqual({
-    unknown: "200 CART_NOT_FOUND",
-    noEmail: "200 GUEST_EMAIL_MISSING",
-    noAddress: "200 UNABLE_TO_PLACE_ORDER",
+    unknown: "200 CART_NOT_FOUND [graphql-input]",
+    noEmail: "200 GUEST_EMAIL_MISSING [graphql-input]",
+    noAddress: "200 UNABLE_TO_PLACE_ORDER [graphql-input]",
     placed: "200 order",
-    again: "200 CART_NOT_ACTIVE",
+    again: "200 CART_NOT_ACTIVE [graphql-input]",
     // The category lib/cart/errors.ts reads as "the cart is gone".
     added: "200 [graphql-no-such-entity]",
   });
