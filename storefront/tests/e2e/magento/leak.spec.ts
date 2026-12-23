@@ -522,6 +522,16 @@ test("the checkout and the confirmation never show another visitor's address, ca
   );
 
   const visitors = [a, b, c, d];
+  // Each page has shown its own visitor's data before anybody else asks for it: `checks` has seen the
+  // street on the checkout and the lines of the order.
+  for (const [visitor, path] of [
+    [a, "/checkout"],
+    [b, "/checkout"],
+    [a, aConfirmation],
+    [c, cConfirmation],
+  ] as const) {
+    await visitor.load(path);
+  }
   await sweep(visitors, ["/checkout", cConfirmation, "/cart", aConfirmation, "/checkout"]);
   expectNoLeak(
     visitors,
