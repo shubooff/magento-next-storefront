@@ -8,6 +8,10 @@
 
 **Verified.** Unit tests of the storefront; the module's unit tests in the cloud session, against stand-ins for Magento's classes; the checkout's states in a browser against the fixture origin.
 
-**Not verified yet.** The module on a real Magento (its integration tests and the e-mails' browser test run in the Magento check), and with Stripe's module and test cards (the provider check).
+With Stripe's module and test cards on a runner's Magento (run 51354190220, throwaway #686): refused and crashed after the charge, one e-mail each to the shop and the shopper, none before 15 minutes and none on a second run; an order saved, or a refund made first, nobody told; "Authorize only", both say "reserved"; the money never moved; the checkout says it after the answer and after a reload. The cart's age was set in the database, not waited for.
+
+**Found.** Stripe's module sends an e-mail of its own, "A payment was collected, but the order could not be saved". Its recipient and exact time were not read. It is left on.
+
+**Not verified yet.** The module's integration tests and the e-mails' browser test (the Magento check).
 
 **Later.** The two e-mails cannot be chosen or edited per store in the admin's settings, as Magento's own can; a theme can replace them.
