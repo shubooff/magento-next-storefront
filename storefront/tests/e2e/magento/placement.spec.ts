@@ -129,8 +129,11 @@ test("a guest whose e-mail address has an account orders without signing in", as
   const number = await confirmed(page);
   const { status, order } = (await orderOf(cartId)).orderByCartId;
   expect({ status, number: order?.number }).toEqual({ status: "PLACED", number });
-  // The order is a guest's: Magento refuses this query for an order that has a customer.
-  expect(await paymentOf(order!.token!)).toEqual(["banktransfer"]);
+  // Magento gives the order to the account with that address, and so refuses it to a visitor who is not
+  // signed in: the confirmation shows its number and nothing else of it.
+  expect(await orderCount(await customerToken(email))).toBe(1);
+  await expect(paymentOf(order!.token!)).rejects.toThrow("Please login to view the order.");
+  await expect(page.locator("main")).not.toContainText("Harbour Street");
   await context.close();
 });
 
