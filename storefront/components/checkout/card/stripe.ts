@@ -80,15 +80,22 @@ export async function loadStripe(
 }
 
 /**
+ * How Stripe counts a currency's amounts (https://docs.stripe.com/currencies): two decimals unless it
+ * is listed here. Not the browser's own data, which gives HUF, IDR or COP none, nor the currency's own
+ * decimals: Stripe still counts ISK and UGX, which have none, in hundredths.
+ */
+const ZERO_DECIMAL = new Set(
+  "BIF CLP DJF GNF JPY KMF KRW MGA PYG RWF VND VUV XAF XOF XPF".split(" "),
+);
+const THREE_DECIMAL = new Set("BHD JOD KWD OMR TND".split(" "));
+
+/**
  * Magento's amount in the currency's smallest unit, as Stripe's form takes it. It only draws the
  * form: Magento charges the order's own total.
  */
 export function minorUnits({ value, currency }: PaymentFormData["amount"]): number {
-  const { maximumFractionDigits } = new Intl.NumberFormat("en", {
-    style: "currency",
-    currency,
-  }).resolvedOptions();
-  return Math.round(value * 10 ** (maximumFractionDigits ?? 2));
+  const decimals = ZERO_DECIMAL.has(currency) ? 0 : THREE_DECIMAL.has(currency) ? 3 : 2;
+  return Math.round(value * 10 ** decimals);
 }
 
 const REPORTED = new Set(["succeeded", "processing", "requires_capture"]);
