@@ -27,7 +27,10 @@ export async function readCheckout(store: StoreContext): Promise<CheckoutState> 
   const [cookie, session] = await Promise.all([readCartCookie(), readSession()]);
   if (!cookie) return { kind: "empty" };
   if (cookie.store !== store.code) return { kind: "empty" };
-  if ((cookie.owner === "customer") !== (session !== null)) return { kind: "empty" };
+  // A customer's cart is nothing without the session. A guest's beside one is a sign-in that waits for
+  // that cart's order (#74): only its placement is shown.
+  if (cookie.owner === "customer" && session === null) return { kind: "empty" };
+  const waiting = cookie.owner === "guest" && session !== null;
   const placement = await readPlacement({
     store: redisPlacementStore,
     cart: `${store.code}:${cookie.cartId}`,
@@ -37,7 +40,7 @@ export async function readCheckout(store: StoreContext): Promise<CheckoutState> 
     sealCheckoutTab({
       cartId: cookie.cartId,
       store: store.code,
-      customerId: session?.customerId ?? null,
+      customerId: waiting ? null : (session?.customerId ?? null),
       total,
     });
   if (placement.kind === "placed") {
@@ -46,6 +49,7 @@ export async function readCheckout(store: StoreContext): Promise<CheckoutState> 
   if (placement.kind === "pending") {
     return { kind: "placement", state: placement.state, tab: await sealed(null) };
   }
+  if (waiting) return { kind: "empty" };
   // After the placement, which a pause never hides: the hole shows that it is unavailable.
   if (await salesPaused()) {
     throw new MagentoUnavailable("The checkout is paused", { operation: "CheckoutCart" });

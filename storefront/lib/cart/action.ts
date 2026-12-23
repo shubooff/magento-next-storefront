@@ -3,6 +3,7 @@
 import { unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 
+import { endSession } from "@/lib/cart/end-session";
 import { getProduct, getProductPrices, getProductStock } from "@/lib/catalog/server";
 import type {
   CustomOption,
@@ -19,7 +20,6 @@ import { browserContext, requestStore } from "@/lib/session/context";
 import {
   cartCookieDue,
   clearCartCookie,
-  clearSession,
   readCartCookie,
   readSession,
   writeCartCookie,
@@ -196,6 +196,10 @@ async function mutate(
   run: (access: CartAccess, cartId: string) => Promise<CartMutation>,
 ): Promise<CartActionResult> {
   let current: Visitor | null = null;
+  let earlier: EarlierOrder | undefined;
+  // Told with every answer from then on, also when the new cart cannot be made: nothing else would.
+  const told = (result: CartActionResult): CartActionResult =>
+    earlier ? { ...result, earlier } : result;
   try {
     // Refused at once, with nothing sent: maintenance, or Magento has just failed repeatedly.
     if (await salesPaused()) return { ok: false, reason: "unavailable", cart: null, errors: [] };
@@ -223,9 +227,6 @@ async function mutate(
     }
     let outcome: CartMutation;
     let holder = shopper;
-    let earlier: EarlierOrder | undefined;
-    const told = (result: CartActionResult): CartActionResult =>
-      earlier ? { ...result, earlier } : result;
     try {
       outcome = await run(shopper.access, cartId);
     } catch (error) {
@@ -284,11 +285,11 @@ async function mutate(
     if (error instanceof MagentoUnauthenticated && current?.session) {
       // The customer's token expired or was revoked: the session and its cart end together
       // (spec 05, sections 3 and 4.3), and the browser goes to sign-in (spec 05 check 5).
-      await Promise.all([clearSession(), clearCartCookie()]);
+      await endSession();
       return { ok: false, reason: "expired", cart: EMPTY_CART, errors: [] };
     }
     console.error("cart: the action failed", { action, error: String(error) });
-    return { ok: false, reason: "unavailable", cart: null, errors: [] };
+    return told({ ok: false, reason: "unavailable", cart: null, errors: [] });
   }
 }
 
@@ -508,7 +509,7 @@ export async function repairCart(): Promise<void> {
     if (!cookie) return;
     if (unmergedGuestCart(shopper) && session) {
       if (!(await takeCartAtSignIn(session, shopper.store, shopper.access.browser))) {
-        await Promise.all([clearSession(), clearCartCookie()]);
+        await endSession();
       }
       return;
     }
@@ -521,7 +522,7 @@ export async function repairCart(): Promise<void> {
       } catch (error) {
         unstable_rethrow(error);
         if (error instanceof MagentoUnauthenticated && shopper.session) {
-          await Promise.all([clearSession(), clearCartCookie()]);
+          await endSession();
           return;
         }
         if (!isCartGone(error)) throw error;

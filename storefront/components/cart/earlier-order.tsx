@@ -7,7 +7,7 @@ import type { EarlierOrder } from "@/lib/cart/types";
 
 /**
  * An order whose answer was lost, found as an add started a new cart (#74, the board
- * CartDrawer-earlier): in the drawer above the lines, for that add only, with the way to the order.
+ * CartDrawer-earlier): in the drawer above the lines, for that add only, with the way to the order. The caller's live region speaks it.
  */
 export function EarlierOrderLine({
   earlier,
@@ -21,18 +21,16 @@ export function EarlierOrderLine({
     number: "\u0000",
   }).split("\u0000");
   return (
-    <div role="status">
-      <p
-        data-slot="cart-earlier-order"
-        className="m-0 border-b px-4 py-3 text-xs text-muted-foreground"
-      >
-        {before}
-        <span className="figure">{earlier.number}</span>
-        {after}{" "}
-        <Link href={earlier.href} prefetch="hover" onClick={onLeave} className={textLinkVariants()}>
-          {t(earlier.unpaid ? "cart.earlierFinish" : "cart.earlierView")}
-        </Link>
-      </p>
-    </div>
+    <p
+      data-slot="cart-earlier-order"
+      className="m-0 border-b px-4 py-3 text-xs text-muted-foreground"
+    >
+      {before}
+      <span className="figure">{earlier.number}</span>
+      {after}{" "}
+      <Link href={earlier.href} prefetch="hover" onClick={onLeave} className={textLinkVariants()}>
+        {t(earlier.unpaid ? "cart.earlierFinish" : "cart.earlierView")}
+      </Link>
+    </p>
   );
 }

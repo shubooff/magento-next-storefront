@@ -47,5 +47,8 @@ describe("minorUnits", () => {
       expect(minorUnits({ value: 500, currency })).toBe(50_000);
     }
     expect(minorUnits({ value: 500, currency: "MGA" })).toBe(500);
+    // No fraction of a króna can be charged; of a forint it can.
+    expect(minorUnits({ value: 500.4, currency: "ISK" })).toBe(50_000);
+    expect(minorUnits({ value: 1234.56, currency: "HUF" })).toBe(123_456);
   });
 });
