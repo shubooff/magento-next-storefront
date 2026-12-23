@@ -841,6 +841,30 @@ describe("a cart that is gone because its order was placed", () => {
     expect((await kept()).cart).toBeNull();
   });
 
+  it("keeps a guest's way to the order across a sign-in, until its outcome is known (#74)", async () => {
+    record({ state: "unknown", since: NOW, card: true });
+    answers.OrderByCartId = () => ({
+      data: { orderByCartId: { status: "NOT_PLACED", order: null } },
+    });
+    await writeSession({ token: "t.o.k", expiresAt: NOW / 1000 + 86_400, customerId: 42 });
+    answers.CustomerCartId = () => ({ data: { customerCart: { id: "customer-cart" } } });
+    await repairCart();
+    expect((await kept()).cart).toBe("mine");
+    await expect(
+      addToCart({ kind: "simple", sku: "E2E-SIMPLE", quantity: 1 }),
+    ).resolves.toMatchObject({ ok: false, reason: "unavailable" });
+    expect((await kept()).cart).toBe("mine");
+    // Magento has the order after all: it is kept, and the customer's own cart takes over.
+    orderIs("UNPAID");
+    await repairCart();
+    expect(await kept()).toEqual({
+      guest: "000000101",
+      payment: "000000101",
+      cart: "customer-cart",
+    });
+    expect(calls.map((call) => call.operation)).not.toContain("MergeCarts");
+  });
+
   it("keeps the order when an add starts a new cart", async () => {
     record({ state: "placed", order: { number: "000000101", token: "tok", card: true } });
     orderIs("UNPAID");

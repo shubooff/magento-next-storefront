@@ -208,6 +208,10 @@ async function mutate(
         });
       }
       current = await visitor();
+      // Still the guest's: an order may be on its way from that cart, and only this cookie leads to it.
+      if (unmergedGuestCart(current)) {
+        return { ok: false, reason: "unavailable", cart: null, errors: [] };
+      }
     }
     const shopper = current;
     let cartId = await currentCartId(shopper);
