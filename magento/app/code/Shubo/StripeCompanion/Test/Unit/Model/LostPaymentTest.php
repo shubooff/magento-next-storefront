@@ -12,7 +12,7 @@ use Shubo\StripeCompanion\Model\LostPayment;
  */
 class LostPaymentTest extends TestCase
 {
-    private static function intent(string $id, string $status, bool $refunded = false, int $created = 100): object
+    private static function intent(string $id, string $status, bool $refunded = false, int $created = 100, int $charged = 160): object
     {
         return (object) [
             'id' => $id,
@@ -21,25 +21,31 @@ class LostPaymentTest extends TestCase
             'currency' => 'usd',
             'created' => $created,
             'livemode' => false,
-            'latest_charge' => (object) ['refunded' => $refunded, 'created' => 160],
+            'latest_charge' => (object) ['refunded' => $refunded, 'created' => $charged],
         ];
     }
 
-    public function testMoneyTakenComesBeforeMoneyHeld(): void
+    public function testMoneyTakenOrHeldIsFoundBesideAnOpenPayment(): void
     {
-        $found = LostPayment::among([
-            self::intent('pi_open', 'requires_payment_method'),
-            self::intent('pi_held', 'requires_capture'),
-            self::intent('pi_taken', 'succeeded'),
-        ]);
+        $found = LostPayment::among([self::intent('pi_open', 'requires_payment_method'), self::intent('pi_taken', 'succeeded')]);
         $this->assertSame(['pi_taken', false, 'USD', 160], [$found?->id, $found?->held, $found?->currency, $found?->createdAt]);
         $this->assertTrue(LostPayment::among([self::intent('pi_held', 'requires_capture')])?->held);
     }
 
-    public function testTheNewestPaymentIsNamed(): void
+    public function testThePaymentChargedLastIsNamedWhateverItsKindOrItsCreation(): void
     {
-        $found = LostPayment::among([self::intent('pi_old', 'succeeded'), self::intent('pi_new', 'succeeded', created: 900)]);
-        $this->assertSame('pi_new', $found?->id);
+        // Made first, charged last.
+        $found = LostPayment::among([
+            self::intent('pi_made_last', 'succeeded', created: 500, charged: 600),
+            self::intent('pi_charged_last', 'succeeded', created: 100, charged: 900),
+        ]);
+        $this->assertSame(['pi_charged_last', 900], [$found?->id, $found?->createdAt]);
+        // An old one taken does not hide a new one held.
+        $found = LostPayment::among([
+            self::intent('pi_old', 'succeeded', created: 100, charged: 160),
+            self::intent('pi_held', 'requires_capture', created: 900, charged: 960),
+        ]);
+        $this->assertSame(['pi_held', true], [$found?->id, $found?->held]);
     }
 
     public function testMoneyGivenBackOrNeverTakenIsNone(): void

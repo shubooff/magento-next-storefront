@@ -53,7 +53,7 @@ class OrderPayment
             return $this->answer('UNKNOWN', null);
         }
         if ($payment === null || $now - $payment->createdAt > self::BLOCK_SECONDS) {
-            // Stripe's module keeps a payment before it charges, also when the process then dies (run 51363845595): with
+            // Stripe's module has its row of a payment even when the process dies right after the charge (run 51363845595): with
             // none found, no card was charged from an open cart, and another may be tried.
             if ($cart->open) {
                 return $this->answer('NO_PAYMENT', null);

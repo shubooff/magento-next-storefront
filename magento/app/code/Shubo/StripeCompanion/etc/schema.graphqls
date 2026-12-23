@@ -22,6 +22,6 @@ enum OrderPaymentStatusEnum {
     CANCELED @doc(description: "The order, or its payment at Stripe, is canceled, and Stripe took nothing.")
     TAKEN_WITHOUT_ORDER @doc(description: "Magento made no order of the cart, and Stripe has taken the money. Never ask for another payment.")
     HELD_WITHOUT_ORDER @doc(description: "The same, with the amount only reserved on the card.")
-    NOTHING_TAKEN @doc(description: "Magento closed the cart and made no order, and Stripe has no money for it.")
+    NOTHING_TAKEN @doc(description: "Magento closed the cart and made no order, and Stripe has no money for it, or took it more than seven days ago.")
     UNKNOWN @doc(description: "Not known: Stripe did not answer, Magento has the order on hold or in review and Stripe has no money for it, or no order was made of the cart a moment ago and it is not yet known whether it was charged.")
 }

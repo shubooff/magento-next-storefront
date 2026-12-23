@@ -193,7 +193,7 @@ What the module does was measured by P6-14. Stripe's script is loaded only when 
 
 **Known limits**
 
-- **A charged cart that stayed open cannot be ordered from** until the shop has refunded the payment, or 7 days have passed since the charge, whether or not the shop could be told (what could not be sent stays in the log as errors): a shop that keeps the money and makes the order by hand leaves nothing that ties that order to the cart. Our code does not close carts. For a signed-in customer it is the account's cart.
+- **A charged cart that stayed open cannot be ordered from** until the shop has refunded the payment, or 7 days have passed since the charge, whether or not the shop could be told (what could not be sent stays in the log as errors): a shop that keeps the money and makes the order by hand leaves nothing that ties that order to the cart. An order from that cart after the 7 days can then be a second one on the payment already taken: seen once, minutes after the charge. Our code does not close carts. For a signed-in customer it is the account's cart.
 - **After 24 hours the placement's own record is gone.** The checkout of such an open cart can then show its steps again; for the 7 days pressing the button still sends nothing. A guest's can then be merged at sign-in.
 - **A partial refund** does not end the block before the 7 days.
 - **Stripe's search can lag:** a payment the module kept no row of is found by a search that can be a minute behind, or longer when Stripe has a fault. A cart with nothing found is looked at again for an hour, then left.

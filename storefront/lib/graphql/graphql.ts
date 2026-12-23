@@ -1099,7 +1099,7 @@ export type OrderPaymentStatusEnum =
   | 'CANCELED'
   /** The same, with the amount only reserved on the card. */
   | 'HELD_WITHOUT_ORDER'
-  /** Magento closed the cart and made no order, and Stripe has no money for it. */
+  /** Magento closed the cart and made no order, and Stripe has no money for it, or took it more than seven days ago. */
   | 'NOTHING_TAKEN'
   /** No card order was tried from the cart, no money was taken from an open one, or its order is not a Stripe one. */
   | 'NO_PAYMENT'
