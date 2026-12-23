@@ -22,6 +22,9 @@ class LostPaymentMail implements LostPaymentMailInterface
     private const TO_SHOP = 'shubo_stripe_lost_payment_shop';
     private const TO_SHOPPER = 'shubo_stripe_lost_payment_shopper';
 
+    /** Magento's own default, which no shop reads. */
+    private const STOCK_ADDRESS = 'sales@example.com';
+
     public function __construct(
         private readonly TransportBuilder $transportBuilder,
         private readonly CartRepositoryInterface $carts,
@@ -32,12 +35,12 @@ class LostPaymentMail implements LostPaymentMailInterface
     ) {
     }
 
-    public function toShop(ClosedCart $cart, LostPayment $payment): void
+    public function toShop(CartWithoutOrder $cart, LostPayment $payment): void
     {
         $address = trim((string) $this->setting('trans_email/ident_sales/email', $cart->storeId));
         // Magento drops an e-mail in silence while its e-mails are off: the page would say that the shop was told.
         $off = $this->config->isSetFlag('system/smtp/disable', ScopeInterface::SCOPE_STORE, $cart->storeId);
-        if ($off || $address === '') {
+        if ($off || $address === '' || strtolower($address) === self::STOCK_ADDRESS) {
             throw new ShopNotReachable('No e-mail can reach the store\'s sales contact');
         }
         $quote = $this->quote($cart);
@@ -52,7 +55,7 @@ class LostPaymentMail implements LostPaymentMailInterface
         ]);
     }
 
-    public function toShopper(ClosedCart $cart, LostPayment $payment): void
+    public function toShopper(CartWithoutOrder $cart, LostPayment $payment): void
     {
         $quote = $this->quote($cart);
         $address = $this->shopperEmail($quote);
@@ -64,7 +67,7 @@ class LostPaymentMail implements LostPaymentMailInterface
     }
 
     /** @param array<string, bool|string> $more */
-    private function send(string $template, ClosedCart $cart, LostPayment $payment, string $to, array $more): void
+    private function send(string $template, CartWithoutOrder $cart, LostPayment $payment, string $to, array $more): void
     {
         $store = $this->stores->getStore($cart->storeId);
         $paidAt = $this->timezone->formatDateTime(
@@ -96,7 +99,7 @@ class LostPaymentMail implements LostPaymentMailInterface
             ->sendMessage();
     }
 
-    private function quote(ClosedCart $cart): Quote
+    private function quote(CartWithoutOrder $cart): Quote
     {
         $quote = $this->carts->get($cart->id);
         if (!$quote instanceof Quote) {

@@ -21,11 +21,19 @@ class FailedOrder
     /** @throws LocalizedException|\RuntimeException */
     public function afterPlace(Order $subject, mixed $result): mixed
     {
-        $kinds = [FailedPlacement::REFUSED, FailedPlacement::CRASHED];
+        $kinds = [FailedPlacement::REFUSED, FailedPlacement::CRASHED, FailedPlacement::KILLED];
         return match ($this->failed->take((int) $subject->getQuoteId(), $kinds)) {
             FailedPlacement::REFUSED => throw new LocalizedException(__('E2E: the order was refused.')),
             FailedPlacement::CRASHED => throw new \RuntimeException('E2E: the placement crashed.'),
+            FailedPlacement::KILLED => $this->kill(),
             default => $result,
         };
+    }
+
+    /** As when the server runs out of memory: no error handler, no shutdown function and no transaction's end. */
+    private function kill(): never
+    {
+        posix_kill((int) getmypid(), 9);
+        exit(1);
     }
 }

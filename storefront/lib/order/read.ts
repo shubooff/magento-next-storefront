@@ -51,6 +51,7 @@ export function confirmationPayment(
       return reported ? "confirming" : "settled";
     case "PAID":
     case "NO_PAYMENT":
+    case "NOTHING_TAKEN":
       return "settled";
   }
 }

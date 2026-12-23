@@ -9,9 +9,10 @@ use Psr\Log\LoggerInterface;
  * Tells the shop, then the shopper, of a card payment Magento made no order of (spec 06 section 5.4, D-225): when
  * Magento fails after the charge, Stripe's module closes the cart and nothing gives the money back.
  *
- * It starts from Magento: a closed cart with no order row at all. Only then Stripe is asked, and the orders are read
- * once more right before anyone is told, so a paid order is never named. The shop's e-mail goes first and is tried
- * again until it is out. It moves no money: the shop decides.
+ * It starts from Magento: a cart from which a card order was tried, with no order row at all. Only then Stripe is asked,
+ * and the orders are read once more right before anyone is told, so a paid order is never named. The shop's e-mail goes
+ * first and is tried again until it is out. A process that dies between an e-mail and its record sends it once more:
+ * twice is better than never. It moves no money: the shop decides.
  */
 class TellLostPayments
 {
@@ -42,14 +43,20 @@ class TellLostPayments
                 $this->tryAgain($cart, $error, $now + time() - $began);
             }
         }
+        foreach ($this->store->giveUp($now, self::BATCH) as $cartId) {
+            $this->logger->error(
+                'Shubo_StripeCompanion: a cart without an order was never settled and is left; look for its payment in Stripe',
+                ['cart' => $cartId]
+            );
+        }
     }
 
-    private function settle(ClosedCart $cart, int $now): void
+    private function settle(CartWithoutOrder $cart, int $now): void
     {
         $payment = $this->payments->ofCart($cart);
         if ($payment === null) {
-            // Stripe's search can be behind: nothing found is believed only an hour after the cart was closed.
-            if ($cart->paymentId === null && $now - $cart->closedAt < self::SEARCH_SECONDS) {
+            // Stripe's search can be behind: nothing found is believed only an hour after the cart was touched.
+            if ($cart->paymentId === null && $now - $cart->touchedAt < self::SEARCH_SECONDS) {
                 $this->store->retryAt($cart, $cart->attempts, $now + LostPaymentStore::QUIET_SECONDS);
                 return;
             }
@@ -62,8 +69,12 @@ class TellLostPayments
             $this->store->close($cart, 'ordered');
             return;
         }
+        if ($cart->told && $cart->paymentId === $payment->id) {
+            $this->store->close($cart, 'told');
+            return;
+        }
         $this->store->found($cart, $payment);
-        if (!$cart->shopTold) {
+        if (!$cart->shopKnowsOf($payment)) {
             $this->logger->critical('Shubo_StripeCompanion: a card payment has no order; the shop is told by e-mail', [
                 'order_number' => $cart->orderNumber,
                 'cart' => $cart->id,
@@ -75,7 +86,7 @@ class TellLostPayments
         $this->store->close($cart, 'told');
     }
 
-    private function tryAgain(ClosedCart $cart, \Throwable $error, int $now): void
+    private function tryAgain(CartWithoutOrder $cart, \Throwable $error, int $now): void
     {
         $attempts = $cart->attempts + 1;
         // The class alone: Stripe's messages name payment and account IDs, a mail server's an address.

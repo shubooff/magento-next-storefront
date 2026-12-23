@@ -4,30 +4,38 @@ declare(strict_types=1);
 namespace Shubo\StripeCompanion\Model;
 
 /**
- * The closed carts without an order, and what was found and told of each.
+ * The carts without an order, and what was found and told of each.
  */
 interface LostPaymentStoreInterface
 {
     /**
-     * Those to look at now: closed with Stripe's method and an order number, untouched for a while, no order at all.
+     * Those to look at now: Stripe's method, an order number, untouched for a while, no order at all, and not looked at
+     * since they were last touched.
      *
-     * @return list<ClosedCart>
+     * @return list<CartWithoutOrder>
      */
     public function due(int $now, int $limit): array;
 
-    /** One cart, whatever its age: null when it is open, not Stripe's, or has an order. */
-    public function find(int $cartId): ?ClosedCart;
+    /** One cart, whatever its age: null when no card order was tried from it, or it has one. */
+    public function find(int $cartId): ?CartWithoutOrder;
 
     /** Whether Magento has any order of the cart, by the cart or by the number, whatever its state. */
-    public function hasOrder(ClosedCart $cart): bool;
+    public function hasOrder(CartWithoutOrder $cart): bool;
 
     /** A payment was found: kept before anyone is told, so that each is told once. */
-    public function found(ClosedCart $cart, LostPayment $payment): void;
+    public function found(CartWithoutOrder $cart, LostPayment $payment): void;
 
-    public function shopTold(ClosedCart $cart, int $at): void;
+    public function shopTold(CartWithoutOrder $cart, int $at): void;
 
     /** Nothing more to do: `told`, `ordered` (Magento has an order after all), `none` or `returned`. */
-    public function close(ClosedCart $cart, string $outcome): void;
+    public function close(CartWithoutOrder $cart, string $outcome): void;
 
-    public function retryAt(ClosedCart $cart, int $attempts, int $at): void;
+    public function retryAt(CartWithoutOrder $cart, int $attempts, int $at): void;
+
+    /**
+     * Ends the looking at carts that are too old and were never settled, and names them.
+     *
+     * @return list<int> their IDs
+     */
+    public function giveUp(int $now, int $limit): array;
 }

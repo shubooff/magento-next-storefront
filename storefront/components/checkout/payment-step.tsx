@@ -97,14 +97,15 @@ function usePlacementWatch(
   const answered = useEffectEvent(onAnswer);
   // The latest render's: a new seal of the same cart must not start the wait again.
   const status = useEffectEvent(() => checkoutPlacementStatus({ tab }));
-  // A charged cart is final but for one word: whether the shop's e-mail is out.
-  const untold = placement?.kind === "charged" && !placement.told;
+  // A charged cart waits for one word, whether the shop's e-mail is out. After that it is asked about
+  // once, on a later visit: the shop can have given the money back.
+  const charged = placement?.kind === "charged" ? placement : null;
   const waiting =
     placement?.kind === "placing" ||
     placement?.kind === "unknown" ||
     placement?.kind === "charge-check" ||
-    untold;
-  const pause = untold ? CHARGED_POLL_MS : PLACEMENT_POLL_MS;
+    (charged !== null && (!charged.told || immediate));
+  const pause = charged === null ? PLACEMENT_POLL_MS : charged.told ? null : CHARGED_POLL_MS;
   useEffect(() => {
     if (!waiting) return;
     let stopped = false;
@@ -116,9 +117,9 @@ function usePlacementWatch(
       } catch (error) {
         if (unstable_isUnrecognizedActionError(error)) return continueFromQuote();
       }
-      if (!stopped) timer = window.setTimeout(ask, pause);
+      if (!stopped && pause !== null) timer = window.setTimeout(ask, pause);
     };
-    timer = window.setTimeout(ask, immediate ? 0 : pause);
+    timer = window.setTimeout(ask, immediate ? 0 : (pause ?? 0));
     return () => {
       stopped = true;
       window.clearTimeout(timer);
@@ -476,7 +477,7 @@ function PaymentBody({
 export function BackToShop() {
   const t = useTranslator();
   return (
-    <Link href="/" className={buttonVariants({ variant: "outline", size: "lg" })}>
+    <Link href="/" fullLoad className={buttonVariants({ variant: "outline", size: "lg" })}>
       {t("checkout.backToShop")}
     </Link>
   );

@@ -11,7 +11,8 @@ use Magento\Quote\Model\MaskedQuoteIdToQuoteIdInterface;
 /**
  * The test-only failed placement of one cart (P6-12, #74): Magento fails the next order placed from that cart after its
  * payment was taken (spec 06 section 8, case 2). `REFUSED` and `CRASHED` fail it before the order is saved, with an
- * error Magento shows and with one it hides; `SAVED` fails it after. Kept in a flag, by quote ID, for TTL seconds at
+ * error Magento shows and with one it hides; `SAVED` fails it after. `KILLED` ends PHP's
+ * process after the payment, so nothing runs that would clean up. Kept in a flag, by quote ID, for TTL seconds at
  * most, and used once; the plugins `FailedOrder` and `FailedOrderAnswer` read it. Every other cart is untouched.
  */
 class FailedPlacement
@@ -23,8 +24,9 @@ class FailedPlacement
     public const REFUSED = 'refused';
     public const CRASHED = 'crashed';
     public const SAVED = 'saved';
+    public const KILLED = 'killed';
 
-    private const KINDS = [self::REFUSED, self::CRASHED, self::SAVED];
+    private const KINDS = [self::REFUSED, self::CRASHED, self::SAVED, self::KILLED];
 
     public function __construct(
         private readonly FlagManager $flags,

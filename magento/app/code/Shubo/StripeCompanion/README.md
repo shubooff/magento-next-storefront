@@ -15,29 +15,31 @@ An order placed with a card that needs a bank check waits in `pending_payment`. 
 
 ## Payments without an order
 
-When Magento fails between the charge and the order's save, Stripe's module closes the cart and keeps the money (D-225).
+When Magento fails between the charge and the order's save, Stripe's module closes the cart and keeps the money (D-225). A process that dies before that leaves the cart open.
 
-- The cron job `shubo_stripe_tell_lost_payments` (every minute, in the same group) reads the closed carts with Stripe's method and an order number, untouched for 15 minutes and at most 30 days old, that have no order by cart or by number. It asks Stripe for a payment that is taken or held and not refunded whole, reads the orders again, and sends the shop's e-mail (`trans_email/ident_sales/email`), then the shopper's.
+- The cron job `shubo_stripe_tell_lost_payments` (every minute, in the same group) reads the carts with Stripe's method and an order number, closed or left open, untouched for 15 minutes and at most 30 days old, that have no order by cart or by number. A cart that is touched again is looked at again. It asks Stripe for a payment that is taken or held and not refunded whole, reads the orders again, and sends the shop's e-mail (`trans_email/ident_sales/email`), then the shopper's.
 - It moves no money. The shop refunds or cancels the payment in Stripe's dashboard, which its e-mail links to.
-- What fails is tried again after 1, 2, 4 … minutes, at most an hour apart. The log names the error's class alone: `ShopNotReachable` means that the sales contact has no address, or that Magento's e-mails are turned off.
-- `shubo_stripe_lost_payment` keeps one row per cart: the payment found, when the shop was told, and the `outcome` (`told`, `ordered`, `returned`, `none`; null while it is to be looked at again).
+- What fails is tried again after 1, 2, 4 … minutes, at most an hour apart. The log names the error's class alone: `ShopNotReachable` means that the sales contact has no address or stock Magento's `sales@example.com`, or that Magento's e-mails are turned off.
+- `shubo_stripe_lost_payment` keeps one row per cart: the payment found, when the shop was told, and the `outcome` (`told`, `ordered`, `returned`, `none`, `given_up`; null while it is to be looked at again). After 30 days a cart never settled is given up, with one error in the log.
+- Each e-mail is sent at least once: a process that dies between sending and recording sends it once more.
 - The templates are `view/frontend/email/lost_payment_shop.html` and `lost_payment_shopper.html`; a theme can replace them.
 
 ## `orderPaymentByCartId(cart_id)`
 
-Where the card payment of the order placed from a cart stands. Who may ask is `orderByCartId`'s rule (`Shubo_HeadlessGraphQl`): the signed-in customer for their own cart, or the holder of a guest cart's masked ID while the order is younger than a day.
+Where the card payment of the order placed from a cart stands. Who may ask is `orderByCartId`'s rule (`Shubo_HeadlessGraphQl`): the signed-in customer for their own cart, or the holder of a guest cart's masked ID while the order is younger than a day. A cart without an order has no such limit; its answer names no order, total or address.
 
 Beside the status it answers the order's number, its total and the billing address's country, which the page that finishes a payment shows and gives to the card form.
 
 | `status` | When |
 |---|---|
-| `NO_PAYMENT` | The cart is open or has no payment at Stripe, or its order was not paid through Stripe |
-| `TAKEN_WITHOUT_ORDER`, `HELD_WITHOUT_ORDER` | Magento closed the cart and has no order, and Stripe has the money or holds it; `shop_told` says whether the shop's e-mail is out |
+| `NO_PAYMENT` | No card order was tried from the cart, Stripe has no money of an open one, or its order was not paid through Stripe |
+| `NOTHING_TAKEN` | Magento closed the cart and has no order, and 15 minutes later Stripe still has no money for it |
+| `TAKEN_WITHOUT_ORDER`, `HELD_WITHOUT_ORDER` | Magento has no order of the cart, and Stripe has the money or holds it; `shop_told` says whether the shop's e-mail is out |
 | `UNPAID` | The order is `pending_payment` and its payment is open; the only answer with a `client_secret` |
 | `RECEIVED` | The order is `pending_payment` or `canceled`, and Stripe has the payment paid, held or in work: the webhook will bring it. Nobody is asked to pay again |
 | `PAID` | Magento has the order paid |
 | `CANCELED` | The order, or its payment, is canceled, and Stripe took nothing |
-| `UNKNOWN` | Stripe did not answer, or Magento has the order on hold or in review and Stripe has no money for it, or the cart was closed without an order less than 15 minutes ago and no payment is found yet |
+| `UNKNOWN` | Stripe did not answer, or Magento has the order on hold or in review and Stripe has no money for it, or the cart was closed without an order less than 15 minutes ago and no payment is found yet, or an open cart was charged less than two minutes ago |
 
 Stripe is asked about every order Magento does not call paid. The client secret lets its holder finish that one payment: it is never logged, cached or put into a URL.
 

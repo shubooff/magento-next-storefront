@@ -1099,15 +1099,17 @@ export type OrderPaymentStatusEnum =
   | 'CANCELED'
   /** The same, with the amount only reserved on the card. */
   | 'HELD_WITHOUT_ORDER'
-  /** The cart has no order, or its order is not a Stripe one. */
+  /** Magento closed the cart and made no order, and Stripe has no money for it. */
+  | 'NOTHING_TAKEN'
+  /** No card order was tried from the cart, no money was taken from an open one, or its order is not a Stripe one. */
   | 'NO_PAYMENT'
   /** Magento has the order paid. */
   | 'PAID'
   /** Stripe has the payment, or is working on it, and Magento has not confirmed it yet: also for an order that was canceled in the same moment. Never ask for another payment. */
   | 'RECEIVED'
-  /** Magento closed the cart and made no order, and Stripe has taken the money. Never ask for another payment. */
+  /** Magento made no order of the cart, and Stripe has taken the money. Never ask for another payment. */
   | 'TAKEN_WITHOUT_ORDER'
-  /** Not known: Stripe did not answer, Magento has the order on hold or in review and Stripe has no money for it, or the cart was closed without an order a moment ago and no payment is found yet. */
+  /** Not known: Stripe did not answer, Magento has the order on hold or in review and Stripe has no money for it, or no order was made of the cart a moment ago and it is not yet known whether it was charged. */
   | 'UNKNOWN'
   /** The order waits for its payment, which the shopper can finish. */
   | 'UNPAID';

@@ -9,7 +9,7 @@ use Magento\Sales\Api\Data\OrderPaymentInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
-use Shubo\StripeCompanion\Model\ClosedCart;
+use Shubo\StripeCompanion\Model\CartWithoutOrder;
 use Shubo\StripeCompanion\Model\LostPayment;
 use Shubo\StripeCompanion\Model\LostPaymentsInterface;
 use Shubo\StripeCompanion\Model\LostPaymentStoreInterface;
@@ -59,7 +59,7 @@ class OrderPaymentTest extends TestCase
 
     private function reader(
         PaymentsInterface $stripe,
-        ?ClosedCart $cart = null,
+        ?CartWithoutOrder $cart = null,
         LostPayment|\Throwable|null $lost = null,
         bool $ordered = false
     ): OrderPayment {
@@ -84,7 +84,7 @@ class OrderPaymentTest extends TestCase
             'held' => [true, $held, false, true, 1000, 'HELD_WITHOUT_ORDER', true],
             'an order saved meanwhile' => [true, $taken, true, false, 10, 'UNKNOWN', null],
             'nothing found a moment after' => [true, null, false, false, 10, 'UNKNOWN', null],
-            'nothing found later' => [true, null, false, false, 900, 'NO_PAYMENT', null],
+            'nothing found later' => [true, null, false, false, 900, 'NOTHING_TAKEN', null],
             'Stripe does not answer' => [true, new \RuntimeException('down'), false, false, 1000, 'UNKNOWN', null],
             'without Stripe\'s module' => [false, $taken, false, false, 10, 'NO_PAYMENT', null],
         ];
@@ -103,7 +103,7 @@ class OrderPaymentTest extends TestCase
         $now = 1_800_000_000;
         $stripe = $this->createStub(PaymentsInterface::class);
         $stripe->method('available')->willReturn($available);
-        $cart = new ClosedCart(12, '000000042', 1, shopTold: $told, closedAt: $now - $age);
+        $cart = new CartWithoutOrder(12, '000000042', 1, 0, 'pi', $told, touchedAt: $now - $age);
         $answer = $this->reader($stripe, $cart, $lost, $ordered)->readWithoutOrder(12, $now);
         $this->assertSame(
             ['status' => $status, 'order_number' => null, 'grand_total' => null, 'billing_country' => null, 'shop_told' => $shopTold, 'client_secret' => null],
@@ -111,7 +111,31 @@ class OrderPaymentTest extends TestCase
         );
     }
 
-    public function testAnOpenCartHasNoPayment(): void
+    /**
+     * @return array<string, array{LostPayment|null, string}>
+     */
+    public static function openCarts(): array
+    {
+        $now = 1_800_000_000;
+        return [
+            'a declined card: another may be tried' => [null, 'NO_PAYMENT'],
+            'charged a moment ago: the placement may still run' => [new LostPayment('pi', false, 6000, 'USD', $now - 119, false), 'UNKNOWN'],
+            'charged, and no order came' => [new LostPayment('pi', false, 6000, 'USD', $now - 120, false), 'TAKEN_WITHOUT_ORDER'],
+            'held, and no order came' => [new LostPayment('pi', true, 6000, 'USD', $now - 120, false), 'HELD_WITHOUT_ORDER'],
+        ];
+    }
+
+    #[DataProvider('openCarts')]
+    public function testACartLeftOpenIsAskedAboutToo(?LostPayment $lost, string $status): void
+    {
+        $now = 1_800_000_000;
+        $stripe = $this->createStub(PaymentsInterface::class);
+        $stripe->method('available')->willReturn(true);
+        $cart = new CartWithoutOrder(12, '000000042', 1, touchedAt: $now, open: true);
+        $this->assertSame($status, $this->reader($stripe, $cart, $lost)->readWithoutOrder(12, $now)['status']);
+    }
+
+    public function testACartNoCardOrderWasTriedFromHasNoPayment(): void
     {
         $stripe = $this->createStub(PaymentsInterface::class);
         $stripe->method('available')->willReturn(true);

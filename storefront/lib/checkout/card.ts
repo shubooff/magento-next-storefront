@@ -56,7 +56,12 @@ export async function askPayment(
 
 /** Whether nothing is left to do or say on the page that finishes a payment. */
 export function isSettled(status: OrderPaymentStatus): boolean {
-  return status === "PAID" || status === "CANCELED" || status === "NO_PAYMENT";
+  return (
+    status === "PAID" ||
+    status === "CANCELED" ||
+    status === "NO_PAYMENT" ||
+    status === "NOTHING_TAKEN"
+  );
 }
 
 /**

@@ -88,9 +88,13 @@ export async function takeCartAtSignIn(
           // without an order (`UNKNOWN_LIMIT_MS`): merged as any guest cart.
           waits = release.kind === "wait";
           if (release.kind === "wait" || release.earlier || release.charged) {
-            console.error("cart: the guest cart was not merged: its order is being placed", {
-              placement: placement.kind,
-            });
+            const charged = release.kind === "clear" && release.charged === true;
+            console.error(
+              charged
+                ? "cart: the guest cart was not merged: its card was charged without an order"
+                : "cart: the guest cart was not merged: its order is being placed",
+              { placement: placement.kind },
+            );
             return;
           }
         }

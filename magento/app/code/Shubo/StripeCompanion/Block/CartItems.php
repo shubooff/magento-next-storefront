@@ -74,7 +74,10 @@ class CartItems extends Template
             'grand_total' => (string) __('Total'),
         ];
         $totals = [];
-        foreach ($this->quote()->getTotals() as $code => $total) {
+        // Magento stores shipping, discount and tax on the address the order is delivered to, not on the cart.
+        $quote = $this->quote();
+        $address = $quote->isVirtual() ? $quote->getBillingAddress() : $quote->getShippingAddress();
+        foreach ($address->getTotals() as $code => $total) {
             if (!is_numeric($total->getValue())) {
                 continue;
             }
