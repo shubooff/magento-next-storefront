@@ -41,4 +41,14 @@ describe("minorUnits", () => {
     expect(minorUnits({ value: 500, currency: "JPY" })).toBe(500);
     expect(minorUnits({ value: 1.234, currency: "KWD" })).toBe(1234);
   });
+
+  it("counts as Stripe does where a currency has no decimals of its own", () => {
+    for (const currency of ["ISK", "UGX", "HUF", "TWD", "IDR", "COP"]) {
+      expect(minorUnits({ value: 500, currency })).toBe(50_000);
+    }
+    expect(minorUnits({ value: 500, currency: "MGA" })).toBe(500);
+    // No fraction of a króna can be charged; of a forint it can.
+    expect(minorUnits({ value: 500.4, currency: "ISK" })).toBe(50_000);
+    expect(minorUnits({ value: 1234.56, currency: "HUF" })).toBe(123_456);
+  });
 });

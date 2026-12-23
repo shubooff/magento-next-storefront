@@ -1,9 +1,12 @@
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+
 import { expect, test } from "@playwright/test";
 import type { BrowserContext, Page } from "@playwright/test";
 
 import { en } from "@/messages/en";
 
-import { setCartCookie } from "../support/cart";
+import { readCartCookieOf, setCartCookie } from "../support/cart";
 import { failOnCspViolations } from "../support/csp";
 import { replaceAnswer, requestCount } from "../support/fixture-origin";
 import { boardOrder } from "../support/guest-order";
@@ -340,6 +343,16 @@ test("while nobody can say where the payment stands nobody is asked to pay: the 
   expect(await orders(cartId)).toBe(1);
 });
 
+/** The cart Magento answered to the recorded add to this cart. */
+function addedCart(cartId: string): unknown {
+  const folder = path.resolve("tests/fixtures/origin/AddToCart");
+  for (const file of readdirSync(folder)) {
+    const { variables, response } = JSON.parse(readFileSync(path.join(folder, file), "utf8"));
+    if (variables.cartId === cartId) return response.data.addProductsToCart.cart;
+  }
+  throw new Error("no recorded add to this cart");
+}
+
 /** The order is placed, but its answer never reaches the shop; the cart is closed in Magento. */
 async function loseTheAnswer(page: Page, cartId: string, number: string, token: string) {
   await answer("PlaceCheckoutOrder", { cartId }, { placeOrder: null });
@@ -440,6 +453,53 @@ test("a lost answer of a bank transfer, then a shop page: the checkout leads to 
   await page.goto("/checkout");
   await page.waitForURL(new RegExp(`/checkout/confirmation/${number}$`), { timeout: 30_000 });
   expect(await orders(cartId)).toBe(1);
+});
+
+test("a lost answer, then something added: the drawer tells of the order, and leads to pay it once", async ({
+  page,
+  context,
+}) => {
+  const number = "000000819";
+  const cartId = await readyToPay(context, number);
+  await paymentIs(cartId, number, "UNPAID");
+  await standInForStripe(context, async (call) => {
+    if (call.name !== "handleNextAction") return { status: "requires_action" };
+    await paymentIs(cartId, number, "PAID");
+    return { status: "succeeded" };
+  });
+  await chooseCard(page);
+  await loseTheAnswer(page, cartId, number, `card-token-${cartId}`);
+  await replaceAnswer(
+    "AddToCart",
+    { cartId, items: [{ sku: "E2E-SIMPLE", quantity: 1 }] },
+    {
+      errors: [{ message: "No such cart.", extensions: { category: "graphql-no-such-entity" } }],
+    },
+    50,
+  );
+  await page.goto("/e2e-simple");
+  const add = page.locator('[data-slot="add-to-cart"]:visible');
+  await hydrated(add);
+  await expect(add).toBeEnabled();
+  await add.click();
+  const line = page.locator('[data-slot="cart-drawer"] [data-slot="cart-earlier-order"]');
+  await expect(line).toHaveText(
+    `${en.cart.earlierUnpaid.replace("{number}", number)} ${en.cart.earlierFinish}`,
+  );
+  await expect(page.locator('[data-slot="cart-drawer"] [data-slot="cart-line"]')).toHaveCount(1);
+  // The new cart is the recorded one; the pages after read it as the add answered it.
+  const fresh = (await readCartCookieOf(context))!.cartId;
+  await replaceAnswer("Cart", { cartId: fresh }, { data: { cart: addedCart(fresh) } }, 50);
+  await line.getByRole("link", { name: en.cart.earlierFinish }).click();
+  await page.waitForURL(new RegExp(`/checkout/confirmation/${number}$`), { timeout: 30_000 });
+  expect(await orders(cartId)).toBe(1);
+  // Told once: the next add says nothing of it.
+  await page.goto("/e2e-simple");
+  await hydrated(add);
+  await expect(add).toBeEnabled();
+  await add.click();
+  await expect(page.locator('[data-slot="cart-drawer"] [data-slot="cart-line"]')).toHaveCount(1);
+  await expect(line).toHaveCount(0);
 });
 
 test("a declined card makes no order and another card can be tried", async ({ page, context }) => {

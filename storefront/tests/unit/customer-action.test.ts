@@ -437,7 +437,10 @@ describe("the cart at sign-in (P5-3, spec 05 section 4.3)", () => {
       await guestCart();
       await expect(signIn(credentials)).resolves.toMatchObject({ ok: true });
       expect(operations()).not.toContain("MergeCarts");
-      await expect(readCartCookie()).resolves.toMatchObject({ cartId: "customer-cart" });
+      // While the outcome is not known, only the guest's cookie leads to that order (#74).
+      await expect(readCartCookie()).resolves.toMatchObject({
+        cartId: state === "placed" ? "customer-cart" : "guest-cart",
+      });
     }
     // An attempt still running its checks holds the placement's lock: not merged either.
     calls.length = 0;

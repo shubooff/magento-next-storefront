@@ -936,6 +936,14 @@
       "title": "Cart drawer · mobile · add refused, inline",
       "page": "cart"
     },
+    "CartDrawer-earlier-mobile.dc.html": {
+      "x": 3860,
+      "y": 3700,
+      "w": 390,
+      "h": 844,
+      "title": "Cart drawer · mobile · an earlier order found",
+      "page": "cart"
+    },
     "CartDrawer-refused.dc.html": {
       "x": 2350,
       "y": 3700,
@@ -1125,6 +1133,7 @@
     "CartDrawer-edit-unavailable-mobile.dc.html",
     "CartDrawer-edit-error-mobile.dc.html",
     "CartDrawer-refused-mobile.dc.html",
+    "CartDrawer-earlier-mobile.dc.html",
     "CartDrawer-refused.dc.html",
     "CartPage-reorder.dc.html",
     "CartPage-reorder-mobile.dc.html",
