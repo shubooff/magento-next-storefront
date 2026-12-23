@@ -4758,6 +4758,14 @@ const EMAIL_BANK: Partial<Region> = {
     reason: "the shop's bank details, which the board writes as a placeholder and hyphenates",
   },
 };
+/** The board's browser hyphenates "order" at the line's end; an e-mail is not hyphenated. */
+const EMAIL_CHARGED_SHOP: Partial<Region> = {
+  mask: {
+    board: ["> p:nth-of-type(1)"],
+    page: ["> p:nth-of-type(1)"],
+    reason: 'the board breaks the paragraph as "or-der"; the e-mail breaks it between words',
+  },
+};
 /** The board names the link's lifetime, which Magento's templates cannot read (D-214). */
 const EMAIL_RESET: Partial<Region> = {
   mask: {
@@ -6152,7 +6160,7 @@ export const BOARDS: Board[] = [
     1130,
     "light",
     true,
-    emailBoard("charged-shop"),
+    emailBoard("charged-shop", EMAIL_CHARGED_SHOP),
   ),
   board(
     "Email-order-phone.dc.html",
