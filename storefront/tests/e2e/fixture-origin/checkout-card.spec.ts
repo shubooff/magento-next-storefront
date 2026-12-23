@@ -279,6 +279,99 @@ test("after a failed check the same order takes another card; nothing is ordered
   expect(await orders(cartId)).toBe(1);
 });
 
+// Magento gives a guest's order to the account with the same e-mail address and then refuses it to a
+// visitor who is not signed in (tests/e2e/magento/placement.spec.ts). The payment is read by the cart,
+// which stays the guest's.
+test.describe("a guest whose address has an account", () => {
+  const confirmation = (page: Page) => page.locator('main[data-template="confirmation"]');
+  /** Magento refuses the order's token from now on, whatever answered it before. */
+  const refuseTheOrder = (cartId: string) =>
+    replaceAnswer(
+      "GuestOrderByToken",
+      { token: `card-token-${cartId}` },
+      {
+        errors: [
+          {
+            message: "Please login to view the order.",
+            extensions: { category: "graphql-authorization" },
+          },
+        ],
+      },
+      50,
+    );
+
+  test("the bank's check ends on the number, the payment said to be on its way", async ({
+    page,
+    context,
+  }) => {
+    const number = "000000831";
+    const cartId = await readyToPay(context, number);
+    await refuseTheOrder(cartId);
+    await paymentIs(cartId, number, "UNPAID");
+    const calls = await standInForStripe(context, async (call) => {
+      if (call.name === "retrievePaymentIntent") return { status: "requires_action" };
+      if (call.name !== "handleNextAction") return undefined;
+      await paymentIs(cartId, number, "RECEIVED");
+      return { status: "succeeded" };
+    });
+    await chooseCard(page);
+    await placeButton(page).click();
+    await page.waitForURL(new RegExp(`/checkout/confirmation/${number}$`));
+    await expect(confirmation(page)).toContainText(number);
+    await expect(confirmation(page)).toContainText(en.checkout.confirmationPaymentReceived);
+    await expect(confirmation(page)).toContainText(en.checkout.confirmationMailed);
+    await expect(page.locator('[data-slot="confirmation-line"]')).toHaveCount(0);
+    expect(calls.filter((call) => call.name === "handleNextAction")).toHaveLength(1);
+    expect(await orders(cartId)).toBe(1);
+  });
+
+  test("an unpaid order is never said to be done, and another card finishes it", async ({
+    page,
+    context,
+  }) => {
+    const number = "000000832";
+    const cartId = await readyToPay(context, number);
+    await refuseTheOrder(cartId);
+    await paymentIs(cartId, number, "UNPAID");
+    let failed = false;
+    const calls = await standInForStripe(context, async (call) => {
+      if (call.name === "retrievePaymentIntent") {
+        return { status: failed ? "requires_payment_method" : "requires_action" };
+      }
+      if (call.name === "handleNextAction") {
+        failed = true;
+        return { error: "Not confirmed.", status: "requires_payment_method" };
+      }
+      if (call.name !== "confirmCardPayment") return undefined;
+      await paymentIs(cartId, number, "PAID");
+      return { status: "succeeded" };
+    });
+    await chooseCard(page);
+    await placeButton(page).click();
+    await page.waitForURL((url) => url.search === `?payment=${number}`);
+    await expect(note(page)).toHaveAttribute("data-state", "refused");
+    // The confirmation's address while nothing is paid: the way to pay, not a thank you.
+    await page.goto(`/checkout/confirmation/${number}`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      en.checkout.confirmationUnpaidTitle,
+    );
+    await expect(confirmation(page)).not.toContainText(en.checkout.confirmationTitle);
+    await expect(confirmation(page)).not.toContainText(en.checkout.confirmationPlaced);
+    await page.getByRole("link", { name: en.checkout.finishPayment }).click();
+    await page.waitForURL((url) => url.search === `?payment=${number}`);
+    await hydrated(finishButton(page));
+    await finishButton(page).click();
+    await expect(finishCard(page).getByText("Stand-in card fields")).toBeVisible();
+    await expect(finishButton(page)).toBeEnabled();
+    await finishButton(page).click();
+    await page.waitForURL(new RegExp(`/checkout/confirmation/${number}$`));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(en.checkout.confirmationTitle);
+    await expect(confirmation(page)).toContainText(en.checkout.confirmationMailed);
+    expect(calls.filter((call) => call.name === "confirmCardPayment")).toHaveLength(1);
+    expect(await orders(cartId)).toBe(1);
+  });
+});
+
 test("a reload waits for the shopper, a payment that arrived meanwhile is not asked for again", async ({
   page,
   context,

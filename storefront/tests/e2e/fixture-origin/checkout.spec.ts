@@ -632,6 +632,7 @@ test("without the order's cookie the confirmation shows only the number and the 
     main.getByRole("heading", { level: 1, name: en.checkout.confirmationTitle }),
   ).toBeVisible();
   await expect(main).toContainText(en.checkout.confirmationNumber.replace("{number}", "000000123"));
+  await expect(main).toContainText(en.checkout.confirmationMailed);
   await expect(main.getByRole("link", { name: en.account.findGuestOrder })).toHaveAttribute(
     "href",
     "/sales/guest/view",

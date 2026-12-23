@@ -386,6 +386,7 @@ export function ConfirmationNumberOnly({
           </p>
         )}
         {confirming && <p className="m-0">{t("checkout.confirmationPaymentReceived")}</p>}
+        {number && <p className="m-0">{t("checkout.confirmationMailed")}</p>}
         <p data-slot="confirmation-find" className="m-0 wrap-label">
           {t("checkout.confirmationFindBefore")}{" "}
           <Link href={GUEST_ORDER_PAGE} prefetch="hover" className={textLinkVariants()}>
