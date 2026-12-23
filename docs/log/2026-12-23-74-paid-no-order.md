@@ -4,7 +4,7 @@
 - `Shubo_StripeCompanion` finds carts that were charged and have no order, and e-mails the shop, then the shopper. It moves no money.
 - `orderPaymentByCartId` says of such a cart that the money is taken or held, and whether the shop was told.
 - The checkout says it in place of "try again" and of "We are confirming your order", and never offers to pay again for that cart.
-- Boards `Checkout-charged-states`, `Email-charged` and `Email-charged-shop` (canvas `1798034161-47ab`; the coordinator, D-217).
+- Boards `Checkout-charged-states`, `Email-charged` and `Email-charged-shop` (canvas `1798044962-fdef`, on which the e-mail boards are not hyphenated; the coordinator, D-217).
 
 **Verified.** Unit tests of the storefront; the module's unit tests in the cloud session, against stand-ins for Magento's classes; the checkout's states in a browser against the fixture origin.
 

@@ -5,11 +5,11 @@
   },
   "canvas": {
     "url": "https://claude.ai/artifact/TbMRV5NTYsLigQaG7kQFdM",
-    "version": "1798034161-47ab",
+    "version": "1798044962-fdef",
     "designSystemVersion": "1795325154-53df"
   },
   "runtime": "the canvas type's artifact-type/dc-runtime.js, served to boards as ./support.js",
-  "pulledAt": "2026-12-23T14:13:04.349Z",
+  "pulledAt": "2026-12-23T16:57:21.547Z",
   "files": {
     "canvas/Account-addresses-empty-mobile.dc.html": "e11000b352cbb0a9db74b0327622fca49ddaeb9c8c225f8464e30b2a7b570a5f",
     "canvas/Account-addresses.dc.html": "9fb87fa2521eb7d1a1bb38f42b523bb06ab0c390d3498b7528ec10e845178f8d",
@@ -102,7 +102,7 @@
     "canvas/Email-reset-phone.dc.html": "0aaf5594978b5bf57ca2f81b1878fe347bc148e3dec3f83735a1592aa12f45e9",
     "canvas/Email-shipment.dc.html": "615d7739940958ec9ad1de5799f5e0c4479b99eecb33a0218765b1215de0df5c",
     "canvas/Email-welcome.dc.html": "00a546e1b8ec0d72d6550903f104bfd098f23406faa65c622b82caa31acc9f9c",
-    "canvas/Email.dc.html": "80694adfc2ebe545708c998affaf23abc770e5518fa985410a9e93c015a8a17a",
+    "canvas/Email.dc.html": "ac2b5945d0918dbe99192c35607a83a7c1fb55556a8f3bcb0d4b594d438969b4",
     "canvas/ErrorPage.dc.html": "99e80089285164e2514e8db54ffd0b66473f9bab09b33c6f2a0e29b106c43a47",
     "canvas/Footer.dc.html": "c0ecc16b1e8f2255baebef5e541564f9a28da3303103883eb735820947d03047",
     "canvas/Header-drawer-mobile.dc.html": "e9ffea46595ad6f934815c9d9655762aa4b429c205a59493c571d5f69b630916",
