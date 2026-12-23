@@ -9,5 +9,18 @@
         "constraint": {
             "PRIMARY": true
         }
+    },
+    "shubo_stripe_lost_payment": {
+        "column": {
+            "quote_id": true,
+            "payment_id": true,
+            "outcome": true,
+            "shop_told_at": true,
+            "attempts": true,
+            "next_attempt_at": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
     }
 }

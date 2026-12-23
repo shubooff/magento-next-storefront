@@ -1,0 +1,138 @@
+<?php
+declare(strict_types=1);
+
+namespace Shubo\StripeCompanion\Test\Unit\Model;
+
+use PHPUnit\Framework\TestCase;
+use Psr\Log\AbstractLogger;
+use Shubo\StripeCompanion\Model\ClosedCart;
+use Shubo\StripeCompanion\Model\LostPayment;
+use Shubo\StripeCompanion\Model\LostPaymentMailInterface;
+use Shubo\StripeCompanion\Model\LostPaymentsInterface;
+use Shubo\StripeCompanion\Model\LostPaymentStoreInterface;
+use Shubo\StripeCompanion\Model\PaymentsInterface;
+use Shubo\StripeCompanion\Model\TellLostPayments;
+
+/**
+ * A payment without an order (D-225): the shop is told first, then the shopper, each once; a cart with an order, or with
+ * no money at Stripe, tells nobody.
+ */
+class TellLostPaymentsTest extends TestCase
+{
+    private const NOW = 1_800_000_000;
+
+    /** @var list<string> what happened, in order */
+    private array $steps = [];
+    /** @var list<string> */
+    private array $logged = [];
+
+    /** @param array<string, \Throwable> $failures by step */
+    private function runWith(
+        ClosedCart $cart,
+        LostPayment|\Throwable|null $payment,
+        bool $ordered = false,
+        array $failures = [],
+        bool $available = true
+    ): void {
+        $step = function (string $name) use ($failures): void {
+            if (isset($failures[$name])) {
+                throw $failures[$name];
+            }
+            $this->steps[] = $name;
+        };
+        $store = $this->createStub(LostPaymentStoreInterface::class);
+        $store->method('due')->willReturn([$cart]);
+        $store->method('hasOrder')->willReturn($ordered);
+        $store->method('found')->willReturnCallback(static fn () => $step('found'));
+        $store->method('shopTold')->willReturnCallback(static fn () => $step('shop recorded'));
+        $store->method('close')->willReturnCallback(static fn ($cart, string $outcome) => $step("closed: $outcome"));
+        $store->method('retryAt')->willReturnCallback(
+            static fn ($cart, int $attempts, int $at) => $step("again: $attempts, " . ($at - self::NOW) . ' s')
+        );
+        $payments = $this->createStub(LostPaymentsInterface::class);
+        $payments->method('ofCart')->willReturnCallback(
+            static fn () => $payment instanceof \Throwable ? throw $payment : $payment
+        );
+        $stripe = $this->createStub(PaymentsInterface::class);
+        $stripe->method('available')->willReturn($available);
+        $mail = $this->createStub(LostPaymentMailInterface::class);
+        $mail->method('toShop')->willReturnCallback(static fn () => $step('shop'));
+        $mail->method('toShopper')->willReturnCallback(static fn () => $step('shopper'));
+        $logger = new class ($this->logged) extends AbstractLogger {
+            /** @param list<string> $lines */
+            public function __construct(private array &$lines)
+            {
+            }
+
+            public function log($level, string|\Stringable $message, array $context = []): void
+            {
+                $this->lines[] = $level . ' ' . $message . ' ' . json_encode($context, JSON_THROW_ON_ERROR);
+            }
+        };
+        (new TellLostPayments($store, $payments, $stripe, $mail, $logger))->run(self::NOW);
+    }
+
+    private function cart(int $attempts = 0, ?string $paymentId = null, bool $shopTold = false): ClosedCart
+    {
+        return new ClosedCart(12, '000000042', 1, $attempts, $paymentId, $shopTold);
+    }
+
+    private function payment(): LostPayment
+    {
+        return new LostPayment('pi_secretive', false, 21960, 'usd', self::NOW - 1000, false);
+    }
+
+    public function testTheShopIsToldBeforeTheShopper(): void
+    {
+        $this->runWith($this->cart(), $this->payment());
+        $this->assertSame(['found', 'shop', 'shop recorded', 'shopper', 'closed: told'], $this->steps);
+        $this->assertCount(1, $this->logged);
+        $this->assertStringStartsWith('critical ', $this->logged[0]);
+        $this->assertStringNotContainsString('pi_', implode($this->logged));
+    }
+
+    public function testACartWithNoMoneyAtStripeTellsNobody(): void
+    {
+        $this->runWith($this->cart(), null);
+        $this->assertSame(['closed: none'], $this->steps);
+        $this->assertSame([], $this->logged);
+    }
+
+    public function testAnOrderSeenAtTheSecondLookTellsNobody(): void
+    {
+        $this->runWith($this->cart(), $this->payment(), ordered: true);
+        $this->assertSame(['closed: ordered'], $this->steps);
+    }
+
+    public function testTheShopsMailIsTriedAgainAndTheShopperWaitsForIt(): void
+    {
+        $failure = new \RuntimeException('no mail server at secret@host');
+        $this->runWith($this->cart(attempts: 2), $this->payment(), failures: ['shop' => $failure]);
+        $this->assertSame(['found', 'again: 3, 240 s'], $this->steps);
+        $this->assertStringNotContainsString('secret@host', implode($this->logged));
+    }
+
+    public function testOnlyTheShoppersMailIsTriedAgainOnceTheShopWasTold(): void
+    {
+        $this->runWith($this->cart(1, 'pi_secretive', true), $this->payment());
+        $this->assertSame(['found', 'shopper', 'closed: told'], $this->steps);
+    }
+
+    public function testMoneyGivenBackBeforeAnyoneWasToldTellsNobody(): void
+    {
+        $this->runWith($this->cart(1, 'pi_secretive'), null);
+        $this->assertSame(['closed: returned'], $this->steps);
+    }
+
+    public function testStripeNotAnsweringIsTriedAgainAtMostAnHourApart(): void
+    {
+        $this->runWith($this->cart(attempts: 20), new \RuntimeException('down'));
+        $this->assertSame(['again: 21, 3600 s'], $this->steps);
+    }
+
+    public function testWithoutStripesModuleNothingIsRead(): void
+    {
+        $this->runWith($this->cart(), $this->payment(), available: false);
+        $this->assertSame([], $this->steps);
+    }
+}

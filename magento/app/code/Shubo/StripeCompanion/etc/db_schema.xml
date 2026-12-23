@@ -9,4 +9,15 @@
             <column name="order_id"/>
         </constraint>
     </table>
+    <table name="shubo_stripe_lost_payment" resource="default" engine="innodb" comment="Shubo_StripeCompanion: closed carts without an order, and what was found and told">
+        <column xsi:type="int" name="quote_id" unsigned="true" nullable="false" comment="quote.entity_id"/>
+        <column xsi:type="varchar" name="payment_id" length="255" nullable="true" comment="The payment at Stripe, once found"/>
+        <column xsi:type="varchar" name="outcome" length="16" nullable="true" comment="told, ordered, returned or none; null: to be looked at again"/>
+        <column xsi:type="int" name="shop_told_at" unsigned="true" nullable="true" comment="Unix seconds: the shop's e-mail is out"/>
+        <column xsi:type="int" name="attempts" unsigned="true" nullable="false" default="0" comment="Failed attempts"/>
+        <column xsi:type="int" name="next_attempt_at" unsigned="true" nullable="false" default="0" comment="Unix seconds"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="quote_id"/>
+        </constraint>
+    </table>
 </schema>
