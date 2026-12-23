@@ -3259,7 +3259,7 @@ const CART_DRAWER_EARLIER: Partial<Board> = {
     {
       name: "drawer-earlier",
       board: `${BOARD_CART_DRAWER} > div:nth-child(2) > p`,
-      page: '[data-slot="states-earlier-placed"] > p',
+      page: '[data-slot="states-earlier-placed"] [data-slot="cart-earlier-order"]',
       owner: P6_12,
       status: "enforced",
     },

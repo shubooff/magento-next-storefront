@@ -21,22 +21,18 @@ export function EarlierOrderLine({
     number: "\u0000",
   }).split("\u0000");
   return (
-    <p
-      role="status"
-      data-slot="cart-earlier-order"
-      className="m-0 border-b px-4 py-3 text-xs text-muted-foreground"
-    >
-      {before}
-      <span className="figure">{earlier.number}</span>
-      {after}{" "}
-      <Link
-        href={earlier.href}
-        prefetch="hover"
-        onClick={onLeave}
-        className={textLinkVariants({ className: "text-foreground" })}
+    <div role="status">
+      <p
+        data-slot="cart-earlier-order"
+        className="m-0 border-b px-4 py-3 text-xs text-muted-foreground"
       >
-        {t(earlier.unpaid ? "cart.earlierFinish" : "cart.earlierView")}
-      </Link>
-    </p>
+        {before}
+        <span className="figure">{earlier.number}</span>
+        {after}{" "}
+        <Link href={earlier.href} prefetch="hover" onClick={onLeave} className={textLinkVariants()}>
+          {t(earlier.unpaid ? "cart.earlierFinish" : "cart.earlierView")}
+        </Link>
+      </p>
+    </div>
   );
 }
