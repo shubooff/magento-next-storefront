@@ -121,7 +121,9 @@ class OrderPaymentTest extends TestCase
             'a declined card: another may be tried' => [null, 'NO_PAYMENT'],
             'charged a moment ago: the placement may still run' => [new LostPayment('pi', false, 6000, 'USD', $now - 119, false), 'UNKNOWN'],
             'charged, and no order came' => [new LostPayment('pi', false, 6000, 'USD', $now - 120, false), 'TAKEN_WITHOUT_ORDER'],
-            'charged 30 days ago: no longer in the way' => [new LostPayment('pi', false, 6000, 'USD', $now - 30 * 86400 - 1, false), 'NO_PAYMENT'],
+            'charged seven days ago' => [new LostPayment('pi', false, 6000, 'USD', $now - 7 * 86400, false), 'TAKEN_WITHOUT_ORDER'],
+            'charged longer ago: no longer in the way' => [new LostPayment('pi', false, 6000, 'USD', $now - 7 * 86400 - 1, false), 'NO_PAYMENT'],
+            'given back' => [null, 'NO_PAYMENT'],
             'held, and no order came' => [new LostPayment('pi', true, 6000, 'USD', $now - 120, false), 'HELD_WITHOUT_ORDER'],
         ];
     }
@@ -134,6 +136,17 @@ class OrderPaymentTest extends TestCase
         $stripe->method('available')->willReturn(true);
         $cart = new CartWithoutOrder(12, '000000042', 1, touchedAt: $now, open: true);
         $this->assertSame($status, $this->reader($stripe, $cart, $lost)->readWithoutOrder(12, $now)['status']);
+    }
+
+    public function testASecondChargeOfTheSameCartIsInTheWayAgainAndNotYetTold(): void
+    {
+        $now = 1_800_000_000;
+        $stripe = $this->createStub(PaymentsInterface::class);
+        $stripe->method('available')->willReturn(true);
+        $cart = new CartWithoutOrder(12, '000000042', 1, 0, 'pi_first', true, touchedAt: $now, open: true, told: true);
+        $answer = $this->reader($stripe, $cart, new LostPayment('pi_second', false, 6000, 'USD', $now - 200, false))
+            ->readWithoutOrder(12, $now);
+        $this->assertSame(['TAKEN_WITHOUT_ORDER', false], [$answer['status'], $answer['shop_told']]);
     }
 
     public function testACartNoCardOrderWasTriedFromHasNoPayment(): void

@@ -92,6 +92,15 @@ class StripePaymentsOfCartTest extends TestCase
         $this->assertSame([], $this->searched);
     }
 
+    public function testOfTwoChargesTheNewerIsTheOneLookedAt(): void
+    {
+        $found = $this->ofCart(
+            [self::intent('pi_first', 'succeeded', created: 200), self::intent('pi_second', 'succeeded', created: 700_000)],
+            []
+        );
+        $this->assertSame('pi_second', $found?->id);
+    }
+
     public function testStripeIsSearchedByTheNumberWhenTheModuleHasNoMoneyOfIt(): void
     {
         $found = $this->ofCart(

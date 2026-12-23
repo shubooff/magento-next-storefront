@@ -11,6 +11,7 @@ use Shubo\StripeCompanion\Model\LostPaymentMailInterface;
 use Shubo\StripeCompanion\Model\LostPaymentsInterface;
 use Shubo\StripeCompanion\Model\LostPaymentStoreInterface;
 use Shubo\StripeCompanion\Model\PaymentsInterface;
+use Shubo\StripeCompanion\Model\ShopNotReachable;
 use Shubo\StripeCompanion\Model\TellLostPayments;
 
 /**
@@ -113,6 +114,16 @@ class TellLostPaymentsTest extends TestCase
     {
         $this->runWith(new CartWithoutOrder(12, '000000042', 1, 0, 'pi_before', true, open: true, told: true), $this->payment());
         $this->assertSame(['found', 'shop', 'shop recorded', 'shopper', 'closed: told'], $this->steps);
+    }
+
+    public function testAShopThatCannotBeToldLeavesAnErrorAtEveryTry(): void
+    {
+        // Eight days after the charge: the cart can be ordered from again, and the error is still written.
+        $payment = new LostPayment('pi_secretive', false, 21960, 'USD', self::NOW - 8 * 86400, false);
+        $this->runWith($this->cart(attempts: 9), $payment, failures: ['shop' => new ShopNotReachable()]);
+        $this->assertSame(['found', 'again: 10, 3600 s'], $this->steps);
+        $this->assertStringStartsWith('error ', $this->logged[1]);
+        $this->assertStringContainsString('ShopNotReachable', $this->logged[1]);
     }
 
     public function testACartNeverSettledIsLoggedOnceItIsGivenUp(): void
