@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace Shubo\StripeCompanion\Model;
 
 use Psr\Log\LoggerInterface;
+use Psr\Log\LogLevel;
 
 /**
  * Tells the shop, then the shopper, of a card payment Magento made no order of (spec 06 section 5.4, D-225): when
@@ -64,6 +65,12 @@ class TellLostPayments
             $this->store->close($cart, $cart->paymentId === null ? 'none' : 'returned');
             return;
         }
+        // The cart can be old and the payment new: a second attempt need not touch the cart, and its order may be on its way.
+        $quietAt = $payment->createdAt + LostPaymentStore::QUIET_SECONDS;
+        if ($now < $quietAt) {
+            $this->store->retryAt($cart, $cart->attempts, $quietAt);
+            return;
+        }
         // The second look, after Stripe's answer and right before the e-mail.
         if ($this->store->hasOrder($cart)) {
             $this->store->close($cart, 'ordered');
@@ -91,7 +98,12 @@ class TellLostPayments
         $attempts = $cart->attempts + 1;
         // The class alone: Stripe's messages name payment and account IDs, a mail server's an address.
         $context = ['cart' => $cart->id, 'attempts' => $attempts, 'error' => $error::class];
-        $this->logger->error('Shubo_StripeCompanion: a cart without an order is looked at again later', $context);
+        // One error for a cart, and warnings after it: the last word is given with its giving up.
+        $this->logger->log(
+            $attempts === 1 ? LogLevel::ERROR : LogLevel::WARNING,
+            'Shubo_StripeCompanion: a cart without an order is looked at again later',
+            $context
+        );
         try {
             $this->store->retryAt($cart, $attempts, $now + min(self::MAX_DELAY, 60 * 2 ** min($attempts - 1, 10)));
         } catch (\Throwable $failure) {

@@ -45,7 +45,7 @@ class LostPaymentTest extends TestCase
         $connection->insert($this->resource->getTableName('quote'), [
             'store_id' => 1,
             'is_active' => (int) $active,
-            'reserved_order_id' => $number,
+            'reserved_order_id' => $number === '' ? null : $number,
             'created_at' => gmdate('Y-m-d H:i:s', $this->now - $age - 60),
             'updated_at' => gmdate('Y-m-d H:i:s', $this->now - $age),
         ]);
@@ -75,6 +75,10 @@ class LostPaymentTest extends TestCase
         $this->cart('shubo-it-by-number');
         $this->resource->getConnection()->insert($orders, ['increment_id' => 'shubo-it-by-number', 'store_id' => 1]);
 
+        // Without a number, as a process that died leaves it: found by the cart alone.
+        $bare = $this->cart('');
+        $this->assertContains($bare, array_map(static fn (CartWithoutOrder $cart): int => $cart->id, $this->store->due($this->now, 500)));
+        $this->assertFalse($this->store->hasOrder($this->store->find($bare) ?? $this->fail('not found')));
         $this->assertSame(['shubo-it-lost', 'shubo-it-open'], $this->due());
         $cart = $this->store->find($lost);
         $this->assertNotNull($cart);

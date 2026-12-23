@@ -4,7 +4,7 @@ declare(strict_types=1);
 namespace Shubo\StripeCompanion\Model;
 
 /**
- * A cart whose shopper pressed "Place order" with a card and that has no order in Magento: its payment, if there is one,
+ * A cart that was to be paid with a card and has no order in Magento: its payment, if there is one,
  * is looked for at Stripe. Stripe's module closes such a cart when Magento fails after the charge; a process that dies
  * before that leaves it open.
  */
@@ -12,6 +12,7 @@ final class CartWithoutOrder
 {
     public function __construct(
         public readonly int $id,
+        /** Empty when none was kept: Magento reserves the number in memory, and a process that dies does not save it. */
         public readonly string $orderNumber,
         public readonly int $storeId,
         public readonly int $attempts = 0,
@@ -23,7 +24,9 @@ final class CartWithoutOrder
         public readonly int $touchedAt = 0,
         public readonly bool $open = false,
         /** Everyone was told of the payment `$paymentId`. */
-        public readonly bool $told = false
+        public readonly bool $told = false,
+        /** The shopper's address on the cart, never logged; empty when it has none. */
+        public readonly string $email = ''
     ) {
     }
 

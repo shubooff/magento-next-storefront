@@ -110,20 +110,34 @@ class TellLostPaymentsTest extends TestCase
         $this->assertSame(['closed: told'], $this->steps);
     }
 
+    public function testAPaymentYoungerThanTheQuietTimeTellsNobodyYet(): void
+    {
+        // Declined long ago, charged a moment ago: the order of the second attempt can be on its way.
+        $cart = new CartWithoutOrder(12, '000000042', 1, touchedAt: self::NOW - 7200, open: true);
+        $young = new LostPayment('pi_secretive', false, 21960, 'USD', self::NOW - 899, false);
+        $this->runWith($cart, $young);
+        $this->assertSame(['again: 0, 1 s'], $this->steps);
+        $this->assertSame([], $this->logged);
+        $this->runWith($cart, new LostPayment('pi_secretive', false, 21960, 'USD', self::NOW - 900, false));
+        $this->assertContains('closed: told', $this->steps);
+    }
+
     public function testAnotherPaymentOfTheSameCartIsToldAnew(): void
     {
         $this->runWith(new CartWithoutOrder(12, '000000042', 1, 0, 'pi_before', true, open: true, told: true), $this->payment());
         $this->assertSame(['found', 'shop', 'shop recorded', 'shopper', 'closed: told'], $this->steps);
     }
 
-    public function testAShopThatCannotBeToldLeavesAnErrorAtEveryTry(): void
+    public function testAShopThatCannotBeToldLeavesAnErrorAtTheFirstTryAndWarningsAfterIt(): void
     {
         // Eight days after the charge: the cart can be ordered from again, and the error is still written.
         $payment = new LostPayment('pi_secretive', false, 21960, 'USD', self::NOW - 8 * 86400, false);
         $this->runWith($this->cart(attempts: 9), $payment, failures: ['shop' => new ShopNotReachable()]);
         $this->assertSame(['found', 'again: 10, 3600 s'], $this->steps);
-        $this->assertStringStartsWith('error ', $this->logged[1]);
+        $this->assertStringStartsWith('warning ', $this->logged[1]);
         $this->assertStringContainsString('ShopNotReachable', $this->logged[1]);
+        $this->runWith($this->cart(), $payment, failures: ['shop' => new ShopNotReachable()]);
+        $this->assertStringStartsWith('error ', $this->logged[3]);
     }
 
     public function testACartNeverSettledIsLoggedOnceItIsGivenUp(): void

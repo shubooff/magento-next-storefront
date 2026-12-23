@@ -19,8 +19,8 @@ class StripePayments implements PaymentsInterface, LostPaymentsInterface
     private const CONFIG = 'StripeIntegration\Payments\Model\Config';
     private const INTENTS = 'stripe_payment_intents';
     /** What Stripe's module writes on a payment. */
-    private const ORDER_KEY = 'Order #';
     private const CART_KEY = 'Quote ID';
+    private const ORDER_KEY = 'Order #';
 
     public function __construct(
         private readonly ObjectManagerInterface $objectManager,
@@ -62,10 +62,10 @@ class StripePayments implements PaymentsInterface, LostPaymentsInterface
     }
 
     /**
-     * First the payments Stripe's module kept for the order number: money found there is the answer. Else also those
-     * Stripe itself finds by the number, since the module's own row may have been rolled back with the order. Another shop
-     * on the same Stripe account can use the same numbers, so one that Stripe finds counts only when it names this cart,
-     * as the module writes on every payment, and was made after the cart.
+     * First the payments Stripe's module kept for the cart: money found there is the answer. Else also those Stripe itself
+     * finds by the cart's ID, which the module writes on every payment, since the module's own row may have been rolled
+     * back with the order. Another shop on the same Stripe account can have a cart of that ID: a payment that Stripe finds
+     * counts only when it was made after the cart, and not when it names another order number or another shopper's e-mail address.
      */
     public function ofCart(CartWithoutOrder $cart): ?LostPayment
     {
@@ -73,7 +73,7 @@ class StripePayments implements PaymentsInterface, LostPaymentsInterface
         $ids = $connection->fetchCol(
             $connection->select()
                 ->from($this->resource->getTableName(self::INTENTS), ['pi_id'])
-                ->where('order_increment_id = ?', $cart->orderNumber)
+                ->where('quote_id = ?', $cart->id)
         );
         if ($cart->paymentId !== null) {
             $ids[] = $cart->paymentId;
@@ -81,21 +81,30 @@ class StripePayments implements PaymentsInterface, LostPaymentsInterface
         return $this->inStore($cart->storeId, static function (object $intents) use ($cart, $ids): ?LostPayment {
             $found = [];
             foreach (array_unique($ids) as $id) {
-                $found[$id] = $intents->retrieve($id, ['expand' => ['latest_charge']]);
+                try {
+                    $found[$id] = $intents->retrieve($id, ['expand' => ['latest_charge']]);
+                } catch (\Throwable $error) {
+                    // Of other keys (the shop changed its account or mode): there is no such payment now.
+                    if (!method_exists($error, 'getStripeCode') || $error->getStripeCode() !== 'resource_missing') {
+                        throw $error;
+                    }
+                }
             }
             $kept = self::money(array_values($found));
             if ($kept !== null) {
                 return $kept;
             }
-            $number = addcslashes($cart->orderNumber, "\\'");
             $search = $intents->search([
-                'query' => sprintf("metadata['%s']:'%s'", self::ORDER_KEY, $number),
+                'query' => sprintf("metadata['%s']:'%d'", self::CART_KEY, $cart->id),
                 'limit' => 100,
                 'expand' => ['data.latest_charge'],
             ]);
             foreach ($search->data as $intent) {
-                $quote = (string) ($intent->metadata[self::CART_KEY] ?? '');
-                if ((int) $intent->created >= $cart->openedAt && $quote === (string) $cart->id) {
+                $email = $intent->latest_charge->billing_details->email ?? null;
+                $number = (string) ($intent->metadata[self::ORDER_KEY] ?? '');
+                $other = ($email && $cart->email !== '' && strcasecmp($email, $cart->email) !== 0)
+                    || ($number !== '' && $cart->orderNumber !== '' && $number !== $cart->orderNumber);
+                if ((int) $intent->created >= $cart->openedAt && !$other) {
                     $found[$intent->id] ??= $intent;
                 }
             }

@@ -4137,6 +4137,15 @@ function chargedPanel(name: string, index: number, role: "status" | "alert"): Re
     ...placementPanel(name, index, role),
     page: `[data-slot="states-charged-${name}"]`,
     owner: P6_12,
+    ...(role === "alert" && {
+      pairs: [
+        {
+          board: 'button "Back to the shop"',
+          page: 'link "Back to the shop"',
+          reason: "it leads to the home page, so it is a link drawn as the board's button",
+        },
+      ],
+    }),
   };
 }
 
