@@ -10,7 +10,14 @@ import {
 } from "@/lib/cart/known-lines";
 import type { AddToCartInput } from "@/lib/cart/input";
 import { EMPTY_CART_SUMMARY, NO_CHOICE } from "@/lib/cart/types";
-import type { AddedProduct, Cart, CartActionResult, CartLine, CartSummary } from "@/lib/cart/types";
+import type {
+  AddedProduct,
+  Cart,
+  CartActionResult,
+  CartLine,
+  CartSummary,
+  EarlierOrder,
+} from "@/lib/cart/types";
 
 // The cart's client state (spec 05, section 4.2): the confirmed cart from the last action's answer,
 // an optimistic overlay, and a pending set per line. One store per CartProvider, so nothing lives at
@@ -60,10 +67,15 @@ export type CartSnapshot = {
   readonly cart: Cart | null;
   readonly lines: Readonly<Record<string, LineState>>;
   readonly adding: PendingAdd | null;
-  /** The last add: the line it went to and what to announce, or Magento's refusal. */
+  /**
+   * The last add: the line it went to and what to announce, or Magento's refusal; and an order the
+   * shopper has not heard of, whose cart this add replaced (#74).
+   */
   readonly added:
-    | { readonly ok: true; readonly line: string | null; readonly product: AddedProduct }
-    | { readonly ok: false; readonly product: AddedProduct; readonly message: string }
+    | ({ readonly earlier?: EarlierOrder } & (
+        | { readonly ok: true; readonly line: string | null; readonly product: AddedProduct }
+        | { readonly ok: false; readonly product: AddedProduct; readonly message: string }
+      ))
     | null;
   /** The line a change of options made (#547), highlighted until the next change. */
   readonly changed: string | null;
@@ -491,9 +503,12 @@ export function createCartStore(messages: CartMessages, onExpired: () => void = 
         open: snapshot.open || (held && snapshot.reading),
         reading: false,
         adding: null,
-        added: result.ok
-          ? { ok: true, line, product }
-          : { ok: false, product, message: failureOf(result) },
+        added: {
+          ...(result.ok
+            ? { ok: true, line, product }
+            : { ok: false, product, message: failureOf(result) }),
+          ...(result.earlier && { earlier: result.earlier }),
+        },
       });
     },
 

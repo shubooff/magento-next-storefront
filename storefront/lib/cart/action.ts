@@ -56,7 +56,7 @@ import type { CartAccess, CartMutation } from "./operations";
 import { takeCartAtSignIn } from "./sign-in";
 import { cartSummary } from "./summary";
 import { EMPTY_CART } from "./types";
-import type { Cart, CartActionResult, CartSummary } from "./types";
+import type { Cart, CartActionResult, CartSummary, EarlierOrder } from "./types";
 
 // The cart's Server Actions (spec 05, section 4.2). Each parses its input with a strict schema, reads
 // the session and the cart cookie itself, and acts only on the cookie's cart: no action takes a cart
@@ -165,10 +165,10 @@ function ordered({ cookie, session, store, access }: Visitor): Promise<boolean> 
 
 /**
  * Whether a new cart may take the cookie of one Magento no longer has: not while the cart's order may be on its
- * way to being placed; one placed without the shopper hearing of it is kept in its own cookies.
+ * way to being placed; one placed without the shopper hearing of it is kept in its own cookies, and told.
  */
-async function released({ cookie, session, store, access }: Visitor): Promise<boolean> {
-  return (await releaseCart(orderedCart(cookie, session, store, access.browser))) === "clear";
+function released({ cookie, session, store, access }: Visitor) {
+  return releaseCart(orderedCart(cookie, session, store, access.browser));
 }
 
 function refusalMessages(error: MagentoGraphQLError): string[] {
@@ -223,6 +223,9 @@ async function mutate(
     }
     let outcome: CartMutation;
     let holder = shopper;
+    let earlier: EarlierOrder | undefined;
+    const told = (result: CartActionResult): CartActionResult =>
+      earlier ? { ...result, earlier } : result;
     try {
       outcome = await run(shopper.access, cartId);
     } catch (error) {
@@ -238,9 +241,11 @@ async function mutate(
         if (!(await ordered(shopper))) await clearCartCookie();
         return { ok: false, reason: "refused", cart: EMPTY_CART, errors: [] };
       }
-      if (!(await released(shopper))) {
+      const release = await released(shopper);
+      if (release.kind === "wait") {
         return { ok: false, reason: "unavailable", cart: null, errors: [] };
       }
+      earlier = release.earlier;
       await clearCartCookie();
       // Once, on a new cart, whose cookie is written first: a refusal of the second try keeps it.
       cartId = await newCartId({ ...shopper, cookie: null });
@@ -250,17 +255,19 @@ async function mutate(
       } catch (retryError) {
         unstable_rethrow(retryError);
         if (!isCartRefusal(retryError)) throw retryError;
-        return of(cartId, {
-          ok: false,
-          reason: "refused",
-          cart: EMPTY_CART,
-          errors: refusalMessages(retryError),
-        });
+        return told(
+          of(cartId, {
+            ok: false,
+            reason: "refused",
+            cart: EMPTY_CART,
+            errors: refusalMessages(retryError),
+          }),
+        );
       }
     }
     await keepCookie(holder, cartId);
     const answered = cartId;
-    const done = (result: CartActionResult): CartActionResult => of(answered, result);
+    const done = (result: CartActionResult): CartActionResult => told(of(answered, result));
     if (outcome.kept && outcome.cart) {
       return done({ ok: false, reason: "kept", cart: outcome.cart, errors: [] });
     }

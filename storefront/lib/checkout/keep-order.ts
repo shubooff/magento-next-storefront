@@ -9,6 +9,7 @@ import type { StoreContext } from "@/lib/store/request";
 import { askPayment } from "./card";
 import { fetchCheckoutCart, fetchOrderByCartId } from "./operations";
 import type { CartAccess } from "@/lib/cart/operations";
+import type { EarlierOrder } from "@/lib/cart/types";
 import { settlePlacement } from "./placement";
 import type { PlacedOrder, Placement, PlacementDeps } from "./placement";
 import { redisPlacementStore } from "./placement-store";
@@ -66,15 +67,25 @@ export function confirmationPath(order: Pick<PlacedOrder, "number">): string {
  */
 export async function keepOrder(
   order: PlacedOrder,
-  { access, cartId, customerId }: OrderedCart,
+  cart: OrderedCart,
   keep: boolean,
 ): Promise<string> {
+  return (await keptOrder(order, cart, keep)).href;
+}
+
+/** As `keepOrder`, with what the shopper can be told of the order. */
+async function keptOrder(
+  order: PlacedOrder,
+  { access, cartId, customerId }: OrderedCart,
+  keep: boolean,
+): Promise<EarlierOrder> {
+  const known = { number: order.number, href: confirmationPath(order), unpaid: false };
   if (keep && customerId === null && order.token) {
     await writeGuestOrder({ number: order.number, token: order.token });
   }
-  if (order.card === false) return confirmationPath(order);
+  if (order.card === false) return known;
   const { status } = await askPayment(access, cartId, order.number);
-  if (status === "NO_PAYMENT") return confirmationPath(order);
+  if (status === "NO_PAYMENT") return known;
   const waits = status === "UNPAID" || (status === "UNKNOWN" && order.card === true);
   if (keep || (waits && (await readPaymentCookie())?.number !== order.number)) {
     await writePaymentCookie({
@@ -85,7 +96,14 @@ export async function keepOrder(
       reported: status === "RECEIVED" || status === "PAID",
     });
   }
-  return waits ? `${finishPaymentPath(order.number)}#check` : confirmationPath(order);
+  // Not called unpaid without Magento's word for it: with no answer it may be paid.
+  return waits
+    ? {
+        ...known,
+        href: `${finishPaymentPath(order.number)}#check`,
+        unpaid: status === "UNPAID",
+      }
+    : known;
 }
 
 /** The cart a cookie names, for a visitor who may ask for its order; null when they may not. */
@@ -130,21 +148,24 @@ export async function leadsToOrder(cart: OrderedCart | null): Promise<boolean> {
 
 /**
  * Before the cookie of a cart Magento no longer has is replaced by a new cart's. `clear`: it leads to
- * no order, or to one that is now kept in its own cookies. `wait`: an attempt may still place it, or
- * it cannot be asked now, so the cart stays.
+ * no order, or to one that is now kept in its own cookies (`earlier`, for the shopper, who has not
+ * heard of it). `wait`: an attempt may still place it, or it cannot be asked now, so the cart stays.
  */
-export async function releaseCart(cart: OrderedCart | null): Promise<"clear" | "wait"> {
-  if (!cart) return "clear";
+export async function releaseCart(
+  cart: OrderedCart | null,
+): Promise<
+  { readonly kind: "clear"; readonly earlier?: EarlierOrder } | { readonly kind: "wait" }
+> {
+  if (!cart) return { kind: "clear" };
   const placement = await orderOfGoneCart(cart);
   switch (placement.kind) {
     case "none":
     case "failed":
-      return "clear";
+      return { kind: "clear" };
     case "pending":
     case "unavailable":
-      return "wait";
+      return { kind: "wait" };
     case "placed":
-      await keepOrder(placement.order, cart, true);
-      return "clear";
+      return { kind: "clear", earlier: await keptOrder(placement.order, cart, true) };
   }
 }

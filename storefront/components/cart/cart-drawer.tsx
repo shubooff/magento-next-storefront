@@ -4,6 +4,7 @@ import { CircleAlertIcon, ShoppingBagIcon } from "lucide-react";
 import { use, useState } from "react";
 
 import { CartLineItem } from "@/components/cart/cart-line";
+import { EarlierOrderLine } from "@/components/cart/earlier-order";
 import { useCart, useCartSnapshot, useCartSummary } from "@/components/cart/cart-provider";
 import { CartTotals } from "@/components/cart/cart-totals";
 import { CouponChips, CouponForm } from "@/components/cart/coupon";
@@ -53,6 +54,9 @@ export default function CartDrawer() {
           </span>
           <SheetCloseButton label={t("cart.close")} />
         </div>
+        {snapshot.added?.earlier && (
+          <EarlierOrderLine earlier={snapshot.added.earlier} onLeave={() => store.setOpen(false)} />
+        )}
         {lines.length > 0 ? (
           <>
             <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">

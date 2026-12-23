@@ -164,6 +164,7 @@ const P6_6: Owner = { task: "P6-6", issue: 68 };
 const P6_7: Owner = { task: "P6-7", issue: 69 };
 const P6_8: Owner = { task: "P6-8", issue: 70 };
 const P6_9: Owner = { task: "P6-9", issue: 71 };
+const P6_12: Owner = { task: "P6-12", issue: 74 };
 /** Magento's cancellation link as the proxy hands it on; its order is `guest-order.ts`'s. */
 const GUEST_CANCELLATION_ROUTE =
   "/sales/guest/cancel?order_id=NDI%3D&confirmation_key=E2EcancellationKey00000000000000&orderRef=0%3A3%3Ae2e-cancel-order-token&action=cancel";
@@ -3246,6 +3247,25 @@ const CART_DRAWER_REFUSED: Partial<Board> = {
   ],
 };
 
+/**
+ * "Cart drawer · mobile · an earlier order found" (#74): the line above the drawer's lines, in its real
+ * component on a test page of the drawer's width. What is around it is the filled drawer's board.
+ */
+const CART_DRAWER_EARLIER: Partial<Board> = {
+  status: "active",
+  route: "/default/e2e/cart-earlier-order.test",
+  origin: "fixtures",
+  regions: [
+    {
+      name: "drawer-earlier",
+      board: `${BOARD_CART_DRAWER} > div:nth-child(2) > p`,
+      page: '[data-slot="states-earlier-placed"] > p',
+      owner: P6_12,
+      status: "enforced",
+    },
+  ],
+};
+
 /** The toast bench (#546): the shop frame's region, with buttons that raise the boards' toasts. */
 const TOAST_BENCH = "/default/e2e/toasts.test";
 
@@ -5087,6 +5107,17 @@ export const BOARDS: Board[] = [
     "light",
     true,
     CART_DRAWER_REFUSED,
+  ),
+  board(
+    "CartDrawer-earlier-mobile.dc.html",
+    "cart",
+    "Cart drawer · mobile · an earlier order found",
+    P6_12,
+    390,
+    844,
+    "light",
+    true,
+    CART_DRAWER_EARLIER,
   ),
   board(
     "CartDrawer-refused-mobile.dc.html",

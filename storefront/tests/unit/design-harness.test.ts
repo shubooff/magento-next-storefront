@@ -343,8 +343,8 @@ describe("design:source", () => {
 });
 
 describe("the manifest", () => {
-  it("lists the 129 boards; the shell, P3-9's areas included, enforced on every active board", () => {
-    expect(BOARDS).toHaveLength(129);
+  it("lists the 130 boards; the shell, P3-9's areas included, enforced on every active board", () => {
+    expect(BOARDS).toHaveLength(130);
     const notFound = BOARDS.find((entry) => entry.board === "NotFound.dc.html")!;
     expect(notFound.status).toBe("active");
     expect(notFound.regions?.map((region) => [region.name, region.status, region.issue])).toEqual([
@@ -387,6 +387,7 @@ describe("the manifest", () => {
       "Account-wishlist-empty-mobile.dc.html",
       "Account-wishlist.dc.html",
       "Account.dc.html",
+      "CartDrawer-earlier-mobile.dc.html",
       "CartDrawer-edit-error-mobile.dc.html",
       "CartDrawer-edit-mobile.dc.html",
       "CartDrawer-edit-saving-mobile.dc.html",

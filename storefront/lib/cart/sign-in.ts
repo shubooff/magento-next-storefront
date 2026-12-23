@@ -86,7 +86,7 @@ export async function takeCartAtSignIn(
           });
           // Found, the guest's order is kept in its own cookies and the cookie names the customer's
           // cart from here on. Not known yet, this cookie is the only way to that order: it stays.
-          waits = (await releaseCart(orderedCart(cookie, null, store, browser))) === "wait";
+          waits = (await releaseCart(orderedCart(cookie, null, store, browser))).kind === "wait";
           return;
         }
         await fetchMergeCarts(access, cookie.cartId, cartId);

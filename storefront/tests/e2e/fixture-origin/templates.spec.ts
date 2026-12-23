@@ -178,6 +178,11 @@ const CHECKOUT_TEMPLATES: Template[] = [
     panels: true,
   },
   {
+    name: "cart drawer, an earlier order",
+    route: "/default/e2e/cart-earlier-order.test",
+    panels: true,
+  },
+  {
     name: "confirmation",
     route: "/checkout/confirmation/00000000042",
     prepare: guestOrder,

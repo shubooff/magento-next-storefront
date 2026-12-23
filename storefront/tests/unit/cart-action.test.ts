@@ -870,9 +870,26 @@ describe("a cart that is gone because its order was placed", () => {
     orderIs("UNPAID");
     await expect(
       addToCart({ kind: "simple", sku: "E2E-SIMPLE", quantity: 1 }),
-    ).resolves.toMatchObject({ ok: true });
+    ).resolves.toMatchObject({
+      ok: true,
+      // Told to the shopper, who has not heard of it (#74).
+      earlier: { number: "000000101", href: "/checkout?payment=000000101#check", unpaid: true },
+    });
     expect(await kept()).toEqual({ guest: "000000101", payment: "000000101", cart: "new-cart" });
     // Never the client secret.
     expect(JSON.stringify([...jar.values()])).not.toContain("secret");
+  });
+
+  it("does not call an order unpaid when nobody can say (#74)", async () => {
+    for (const [status, href, unpaid] of [
+      ["UNKNOWN", "/checkout?payment=000000101#check", false],
+      ["PAID", "/checkout/confirmation/000000101", false],
+    ] as const) {
+      await writeCartCookie({ cartId: "mine", owner: "guest", store: "default" });
+      record({ state: "placed", order: { number: "000000101", token: "tok", card: true } });
+      orderIs(status);
+      const result = await addToCart({ kind: "simple", sku: "E2E-SIMPLE", quantity: 1 });
+      expect(result.earlier).toEqual({ number: "000000101", href, unpaid });
+    }
   });
 });
