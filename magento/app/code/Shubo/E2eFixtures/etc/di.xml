@@ -29,6 +29,13 @@
     <type name="Magento\Quote\Api\CartManagementInterface">
         <plugin name="shubo_e2efixtures_slow_order_answer" type="Shubo\E2eFixtures\Plugin\SlowOrderAnswer"/>
     </type>
+    <!-- #74: the test-only failure of one cart's order after its payment was taken, before and after it is saved. -->
+    <type name="Magento\Sales\Model\Order">
+        <plugin name="shubo_e2efixtures_failed_order" type="Shubo\E2eFixtures\Plugin\FailedOrder"/>
+    </type>
+    <type name="Magento\Sales\Api\OrderManagementInterface">
+        <plugin name="shubo_e2efixtures_failed_order_answer" type="Shubo\E2eFixtures\Plugin\FailedOrderAnswer" sortOrder="1"/>
+    </type>
 
     <!-- P5-4: the fixture order's own quote, saved from the control route (REST). -->
     <type name="Magento\Quote\Api\ChangeQuoteControlInterface">

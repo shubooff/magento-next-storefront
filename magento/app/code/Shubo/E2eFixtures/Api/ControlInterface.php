@@ -255,6 +255,17 @@ interface ControlInterface
     public function setSlowPlacement(string $cartId, int $seconds): int;
 
     /**
+     * Fails the next order placed from one cart (its masked ID) after its payment was taken (#74, spec 06 section 8,
+     * case 2): `refused` and `crashed` before the order is saved, with an error Magento shows and with one it hides,
+     * `saved` after. Only that cart, once, for ten minutes at most; an empty kind removes it. Answers the kind set.
+     *
+     * @param string $cartId
+     * @param string $kind
+     * @return string
+     */
+    public function setFailedPlacement(string $cartId, string $kind): string;
+
+    /**
      * Subscribes a test address (`e2e-…@example.com`) to the newsletter as a guest who has to confirm, and sends
      * Magento's confirmation request e-mail with its link, as core does when the store asks for a confirmation (P5-5,
      * spec 05 check 10); no configuration is written. Answers the subscriber's ID.

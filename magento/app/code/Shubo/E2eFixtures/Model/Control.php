@@ -58,7 +58,8 @@ class Control implements ControlInterface
         private readonly OrderFixtures $orders,
         private readonly NewsletterFixtures $newsletter,
         private readonly CatalogRulePrices $catalogRulePrices,
-        private readonly SlowPlacement $slowPlacement
+        private readonly SlowPlacement $slowPlacement,
+        private readonly FailedPlacement $failedPlacement
     ) {
     }
 
@@ -171,6 +172,12 @@ class Control implements ControlInterface
     {
         $this->guard->check();
         return $this->slowPlacement->set($cartId, $seconds);
+    }
+
+    public function setFailedPlacement(string $cartId, string $kind): string
+    {
+        $this->guard->check();
+        return $this->failedPlacement->set($cartId, $kind);
     }
 
     public function reset(): array
