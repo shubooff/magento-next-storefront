@@ -87,6 +87,8 @@ export async function loadStripe(
 const ZERO_DECIMAL = new Set(
   "BIF CLP DJF GNF JPY KMF KRW MGA PYG RWF VND VUV XAF XOF XPF".split(" "),
 );
+/** Counted in hundredths, and never a fraction of one. */
+const WHOLE_ONLY = new Set(["ISK", "UGX"]);
 const THREE_DECIMAL = new Set("BHD JOD KWD OMR TND".split(" "));
 
 /**
@@ -94,8 +96,10 @@ const THREE_DECIMAL = new Set("BHD JOD KWD OMR TND".split(" "));
  * form: Magento charges the order's own total.
  */
 export function minorUnits({ value, currency }: PaymentFormData["amount"]): number {
-  const decimals = ZERO_DECIMAL.has(currency) ? 0 : THREE_DECIMAL.has(currency) ? 3 : 2;
-  return Math.round(value * 10 ** decimals);
+  if (ZERO_DECIMAL.has(currency)) return Math.round(value);
+  if (WHOLE_ONLY.has(currency)) return Math.round(value) * 100;
+  if (THREE_DECIMAL.has(currency)) return Math.round(value * 1000);
+  return Math.round(value * 100);
 }
 
 const REPORTED = new Set(["succeeded", "processing", "requires_capture"]);

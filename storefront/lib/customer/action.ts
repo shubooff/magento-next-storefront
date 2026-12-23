@@ -3,6 +3,7 @@
 import { unstable_rethrow } from "next/navigation";
 import type { z } from "zod";
 
+import { endSession } from "@/lib/cart/end-session";
 import { addressProblems } from "@/lib/address/rules";
 import { takeCartAtSignIn } from "@/lib/cart/sign-in";
 import { MagentoGraphQLError, MagentoUnauthenticated } from "@/lib/magento/magento";
@@ -11,14 +12,7 @@ import { isHuman } from "@/lib/platform/bot-check";
 import { salesPaused } from "@/lib/platform/maintenance";
 import { browserContext, requestStore } from "@/lib/session/context";
 import { getAddressForm } from "@/lib/store/server";
-import {
-  clearCartCookie,
-  clearSession,
-  readCartCookie,
-  readSession,
-  writeCartCookie,
-  writeSession,
-} from "@/lib/session/cookies";
+import { readCartCookie, readSession, writeCartCookie, writeSession } from "@/lib/session/cookies";
 import type { CustomerSession } from "@/lib/session/cookies";
 
 import {
@@ -316,7 +310,7 @@ export async function signOut(): Promise<SignOutResult> {
       console.error("customer: the token could not be revoked", { error: String(error) });
     }
   }
-  await Promise.all([clearSession(), clearCartCookie()]);
+  await endSession();
   return { ok: true, next: SIGNED_OUT };
 }
 
@@ -337,7 +331,7 @@ export async function repairSession(): Promise<void> {
         if (!(error instanceof MagentoUnauthenticated)) throw error;
       }
     }
-    await Promise.all([clearSession(), clearCartCookie()]);
+    await endSession();
   } catch (error) {
     unstable_rethrow(error);
     console.error("customer: the session repair failed", { error: String(error) });
@@ -372,7 +366,7 @@ const UNAVAILABLE = { ok: false, reason: "unavailable" } as const;
 
 /** The session ended under an account action: both cookies go, and the browser goes to sign-in. */
 async function expire(): Promise<typeof EXPIRED> {
-  await Promise.all([clearSession(), clearCartCookie()]);
+  await endSession();
   return EXPIRED;
 }
 
@@ -518,7 +512,7 @@ export async function saveProfile(input: unknown): Promise<ProfileSaveResult> {
     }
     if (!changed) return { ok: false, reason: "credentials" } as const;
     if (!(await stillSignedIn(magento, session, email, password))) {
-      await Promise.all([clearSession(), clearCartCookie()]);
+      await endSession();
       return { ok: false, reason: "signInAgain" } as const;
     }
     return { ok: true } as const;

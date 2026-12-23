@@ -67,6 +67,8 @@ vi.mock("@/lib/checkout/placement-store", async () => {
 
 const { checkoutPlacementStatus, finishCardPayment, placeCheckoutOrder } =
   await import("@/lib/checkout/action");
+const { readCheckout } = await import("@/lib/checkout/read");
+const { requestStore } = await import("@/lib/session/context");
 const { sealCheckoutTab } = await import("@/lib/checkout/tab");
 
 type Call = { operation: string; variables: Record<string, unknown> };
@@ -232,6 +234,25 @@ const recorded = () => {
   const value = redis.entries.get("checkout:placement:default:mine");
   return value === undefined ? null : (JSON.parse(value) as { state: string }).state;
 };
+
+describe("a guest who signed in while the outcome is open (#74)", () => {
+  it("finds the checkout waiting on that order, which it leads to once Magento has it", async () => {
+    await guest();
+    answers.PlaceCheckoutOrder = () => {
+      throw new Error("the connection broke");
+    };
+    await place(BANK);
+    await writeSession({ token: "t.o.k", expiresAt: NOW / 1000 + 86_400, customerId: 42 });
+    const state = await readCheckout(await requestStore());
+    expect(state).toMatchObject({ kind: "placement", state: "unknown" });
+    answers.OrderByCartId = () => ({
+      data: { orderByCartId: { status: "PLACED", order: { number: "000000101", token: "tok" } } },
+    });
+    await expect(
+      checkoutPlacementStatus({ tab: state.kind === "placement" ? state.tab : "" }),
+    ).resolves.toEqual({ ok: true, next: "/checkout/confirmation/000000101" });
+  });
+});
 
 describe("while sales are paused (maintenance, or an open circuit; P7-7)", () => {
   const lostAnswer = async () => {

@@ -67,16 +67,16 @@ export type CartSnapshot = {
   readonly cart: Cart | null;
   readonly lines: Readonly<Record<string, LineState>>;
   readonly adding: PendingAdd | null;
-  /**
-   * The last add: the line it went to and what to announce, or Magento's refusal; and an order the
-   * shopper has not heard of, whose cart this add replaced (#74).
-   */
+  /** The last add: the line it went to and what to announce, or Magento's refusal. */
   readonly added:
-    | ({ readonly earlier?: EarlierOrder } & (
-        | { readonly ok: true; readonly line: string | null; readonly product: AddedProduct }
-        | { readonly ok: false; readonly product: AddedProduct; readonly message: string }
-      ))
+    | { readonly ok: true; readonly line: string | null; readonly product: AddedProduct }
+    | { readonly ok: false; readonly product: AddedProduct; readonly message: string }
     | null;
+  /**
+   * An order the shopper has not heard of, whose cart the last add replaced (#74): told until the
+   * drawer is closed or something else is added.
+   */
+  readonly earlier: EarlierOrder | null;
   /** The line a change of options made (#547), highlighted until the next change. */
   readonly changed: string | null;
   /**
@@ -130,6 +130,7 @@ export const INITIAL_SNAPSHOT: CartSnapshot = {
   lines: {},
   adding: null,
   added: null,
+  earlier: null,
   changed: null,
   editing: null,
   linesGone: 0,
@@ -442,6 +443,7 @@ export function createCartStore(messages: CartMessages, onExpired: () => void = 
         open,
         ...(!open && {
           added: null,
+          earlier: null,
           changed: null,
           editing: snapshot.editing?.compact ? null : snapshot.editing,
         }),
@@ -486,6 +488,7 @@ export function createCartStore(messages: CartMessages, onExpired: () => void = 
           held,
         },
         added: null,
+        earlier: null,
         inFlight: snapshot.inFlight + 1,
       });
       const result = await settle(addToCart(input));
@@ -503,12 +506,10 @@ export function createCartStore(messages: CartMessages, onExpired: () => void = 
         open: snapshot.open || (held && snapshot.reading),
         reading: false,
         adding: null,
-        added: {
-          ...(result.ok
-            ? { ok: true, line, product }
-            : { ok: false, product, message: failureOf(result) }),
-          ...(result.earlier && { earlier: result.earlier }),
-        },
+        added: result.ok
+          ? { ok: true, line, product }
+          : { ok: false, product, message: failureOf(result) },
+        earlier: result.earlier ?? null,
       });
     },
 

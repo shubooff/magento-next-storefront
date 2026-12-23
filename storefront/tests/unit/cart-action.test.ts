@@ -880,6 +880,32 @@ describe("a cart that is gone because its order was placed", () => {
     expect(JSON.stringify([...jar.values()])).not.toContain("secret");
   });
 
+  it("keeps the guest's way to the order when the session ends before Magento has said (#74)", async () => {
+    record({ state: "unknown", since: NOW, card: true });
+    answers.CustomerCartId = refusedToken;
+    await writeSession({ token: "t.o.k", expiresAt: NOW / 1000 + 86_400, customerId: 42 });
+    await repairCart();
+    await expect(readSession()).resolves.toBeNull();
+    expect((await kept()).cart).toBe("mine");
+    // Without an order on its way the cookies go together, as before.
+    kv.entries.clear();
+    await writeSession({ token: "t.o.k", expiresAt: NOW / 1000 + 86_400, customerId: 42 });
+    await repairCart();
+    expect((await kept()).cart).toBeNull();
+  });
+
+  it("tells of the order also when the new cart cannot be made (#74)", async () => {
+    record({ state: "placed", order: { number: "000000101", token: "tok", card: false } });
+    answers.CreateGuestCart = () => ({ status: 503 });
+    await expect(
+      addToCart({ kind: "simple", sku: "E2E-SIMPLE", quantity: 1 }),
+    ).resolves.toMatchObject({
+      ok: false,
+      reason: "unavailable",
+      earlier: { number: "000000101", unpaid: false },
+    });
+  });
+
   it("merges the guest's cart after half an hour with no order in Magento (#74)", async () => {
     record({ state: "unknown", since: NOW, card: true });
     answers.OrderByCartId = () => ({

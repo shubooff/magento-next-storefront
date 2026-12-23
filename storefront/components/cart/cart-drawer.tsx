@@ -54,9 +54,12 @@ export default function CartDrawer() {
           </span>
           <SheetCloseButton label={t("cart.close")} />
         </div>
-        {snapshot.added?.earlier && (
-          <EarlierOrderLine earlier={snapshot.added.earlier} onLeave={() => store.setOpen(false)} />
-        )}
+        {/* Always there, so that a screen reader hears what is put into it. */}
+        <div role="status">
+          {snapshot.earlier && (
+            <EarlierOrderLine earlier={snapshot.earlier} onLeave={() => store.setOpen(false)} />
+          )}
+        </div>
         {lines.length > 0 ? (
           <>
             <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
