@@ -193,8 +193,13 @@ test("each e-mail equals the copy the board tests read", () => {
   });
   // The new copies travel in the message, which a job's log keeps: a cloud session cannot read the
   // run's artifact. `node -e` with gunzipSync(Buffer.from(…, "base64")) gives {name: html} back.
-  if (changed.length)
-    throw new Error(
-      `tests/fixtures/emails/ differs for ${changed.map(([name]) => name).join(", ")}. New copies: ${gzipSync(JSON.stringify(Object.fromEntries(changed))).toString("base64")}`,
-    );
+  if (changed.length) {
+    const copies = gzipSync(JSON.stringify(Object.fromEntries(changed))).toString("base64");
+    const names = changed.map(([name]) => name).join(", ");
+    const error = new Error(`tests/fixtures/emails/ differs for ${names}. New copies: ${copies}`);
+    // Without its place in this file: the log keeps the last lines only, and the code around it, which
+    // Playwright prints after the message, would push the copies out.
+    error.stack = error.message;
+    throw error;
+  }
 });
