@@ -11,7 +11,7 @@ State on 2026-12-23, with `main` at `19a735c6` (#692) and `staging` at `41060202
 - **Phases 0, 1, 2 and 5 are complete:** the platform core, the catalogue, the cart and the account.
 - **Phase 3 — CMS and Phase 4 — Design are built.** What is open in their milestones is on `docs/V1.md`'s later list. Phase 4's exit, every board in one run, is the first release check (#379), in v1.
 - **The owner's staging review of 2026-12-13 is built.** Only the audit of our Magento additions (#551) is left, for him to read.
-- **Phase 6 — Checkout is built for v1,** card payments with Stripe included. Only #74 is open, for a test on staging that a person has to do (#490, point 1).
+- **Phase 6 — Checkout is built for v1,** card payments with Stripe included. Of v1's checkout tasks only #74 is open, for a test on staging that a person has to do (#490, point 1).
 - **Phase 7 — Launch** is prepared in the repository as far as it goes without a server, a domain and a Sentry account ("Next", below).
 - **Card payments** (closed: #61, #101, #64, #69), in Stripe's test mode; live mode was never tried:
   - Stripe's own Magento module, unchanged and part of every install, with `Shubo_StripeCompanion` of ours beside it (#672, #674, #679; D-221, D-222); Magento places the order first, then the shopper passes the bank's check;
@@ -41,7 +41,7 @@ State on 2026-12-23, with `main` at `19a735c6` (#692) and `staging` at `41060202
 - **While v1 is open (D-217, the owner's words of 2026-12-21):** the coordinator decides the design and wording questions of v1's tasks, as recommended, and records each on its issue. Magento core behaviour, budgets, money, accounts, secrets, repository settings, DNS, production, what is in v1, and what a v1 task must meet (its "done when") stay the owner's. There is no fixed number of open pull requests or sessions; merges stay one at a time. One session at a time holds `Shubo_E2eFixtures` and `Shubo_HeadlessGraphQl`, and others work under `magento/` only in files their brief names. One open pull request at a time changes the recordings.
 - **Guarded paths** (`docs/GUARDRAILS.md`, section 1) wait for no Approve since 2026-12-12 (D-173, D-174): such a pull request gets a second fresh reviewer and its own line in the digest. No check names them; the coordinator runs `tools/guarded_paths.sh <N> [<sha>]` on the exact head it merges.
 - **Magento without a Mac:** a Magento-lane pull request runs the Magento check (`magento-pr-check.yml`, D-169) before the merge; recordings come from `magento-record.yml` (D-156) and design references from `design-export.yml` (D-170). After a batch merges, the coordinator runs the batch check on `main` (`magento-batch.yml`, D-141, D-156).
-- **Staging follows `main`:** after each batch check passes, the coordinator releases that commit: `staging-deploy.yml` when `magento/` changed, then a push of the commit to `staging` (D-157, D-158). Vercel builds only a push to `staging`; `main` and the task branches build nothing, and a preview of a branch is made on request (D-179, spec 09 section 7), so a pull request without a Vercel status is not a failure.
+- **Staging follows `main`** (**paused since 2026-12-23** until the owner's test of #74 is done, whatever a batch check says: "Staging and hosting", below)**:** after each batch check passes, the coordinator releases that commit: `staging-deploy.yml` when `magento/` changed, then a push of the commit to `staging` (D-157, D-158). Vercel builds only a push to `staging`; `main` and the task branches build nothing, and a preview of a branch is made on request (D-179, spec 09 section 7), so a pull request without a Vercel status is not a failure.
 - **On the Mac:** one session at a time changes local Magento, in the main checkout, because the Docker stack bind-mounts it; at most two heavy local jobs at once, one of them on local Magento.
 
 ### Next
@@ -158,7 +158,7 @@ The project "M2 Storefront" has not been read since the work moved to cloud sess
 
 ## What has been verified, and how
 
-Each task's session log entry says how it was verified, and against what. The runs that cover the whole shop are CI on every push, the nightly run of every board (the last one, 51291767423 on `41060202`, passed), and the batch check on real Magento (the last one, 51404397211 on `1ad3dffc`, passed). No release check has run yet (#379).
+Each task's session log entry says how it was verified, and against what. CI on every push runs the static checks, the unit tests, the browser tests on the recordings, and only the boards closest to the change. Every board runs in the nightly run (the last one, 51291767423 on `41060202`, passed), and the browser tests on real Magento that a batch's changes select in the batch check (the last one, 51404397211 on `1ad3dffc`, passed). No release check has run yet (#379).
 
 ## Session log
 
