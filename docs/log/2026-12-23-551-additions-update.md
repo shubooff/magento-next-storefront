@@ -1,0 +1,5 @@
+### 2026-12-23 — #551 The audit of our Magento additions, brought up to date
+
+**Done.** A document only, `docs/research/18-magento-additions.md`: a table of ten lines at the top for the shop's owner (what each group does, what is lost without it, keep or remove), and what came into `magento/` since `76ca9b03`: Stripe's module and what we set for it (A11), `Shubo_StripeCompanion` (B6), `orderByCartId` and two fields (B7), the e-mail theme (B8), the new settings, the test switches, Varnish's health check (section U). Findings: F1 (test and demo modules) and F2 (mail) are closed in the repository for a real shop (#557, D-215) and still true on staging on purpose; F3 (the sample catalogue was not read) still holds. Nothing in Magento is changed or removed.
+
+**Verified** by reading the whole difference of `magento/` between the two commits, except tests, and counting preferences, routes and plugins in it. Nothing was run. Not read: Stripe's module, stock Magento and the sample catalogue (no `vendor/` in a cloud session), and most of the e-mail theme's files.
