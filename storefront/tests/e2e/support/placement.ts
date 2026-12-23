@@ -4,6 +4,7 @@ import type { Page } from "@playwright/test";
 import { en } from "@/messages/en";
 
 import { BOARD_ADDRESS, contactForm, fillAddress, fillGuestStep } from "./checkout";
+import type { AddressEntry } from "./checkout";
 import { hydrated } from "./hydration";
 
 // Placing an order through the checkout against local Magento (P6-7, #69): a product in the cart,
@@ -27,13 +28,16 @@ export async function checkoutWithAProduct(page: Page) {
 }
 
 /** Steps 1 and 2 done (a guest's e-mail, or a customer's new address), step 3 open. */
-export async function toPayment(page: Page, guestEmail: string | null) {
+export async function toPayment(
+  page: Page,
+  guestEmail: string | null,
+  address: AddressEntry = BOARD_ADDRESS,
+) {
   await checkoutWithAProduct(page);
   const continueButton = page.getByRole("button", { name: en.checkout.continue });
   await hydrated(continueButton);
-  if (guestEmail) await fillGuestStep(page, guestEmail);
-  else
-    await fillAddress(contactForm(page).locator('[data-slot="checkout-address"]'), BOARD_ADDRESS);
+  if (guestEmail) await fillGuestStep(page, guestEmail, address);
+  else await fillAddress(contactForm(page).locator('[data-slot="checkout-address"]'), address);
   await continueButton.click();
   const delivery = page.locator('[data-slot="checkout-step"][data-step="delivery"]');
   await expect(delivery.getByRole("radio", { name: /Flat rate/ })).toBeChecked();

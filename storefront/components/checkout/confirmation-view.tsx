@@ -18,7 +18,8 @@ import { cn } from "cn";
 // for a guest through the `sf_guest_order` cookie, for a customer through the session. Every
 // amount is Magento's (spec 00 rule 17). The boards' "Save your details for next time" is #226's.
 // `order` null draws the hole's placeholder, three lines (D-123). Without the order (the cookie
-// expired, another device), `ConfirmationNumberOnly` shows the number and the way to the lookup.
+// expired, another device), `ConfirmationNumberOnly` shows the number, that the
+// details are in the e-mail, and the way to the lookup.
 
 const SMALL = "text-xs leading-4 text-muted-foreground";
 const SECTION_HEADING = "m-0 text-sm leading-5 font-semibold";
@@ -361,8 +362,9 @@ export function ConfirmationView({
 }
 
 /**
- * Without the order (the cookie expired, another device, a number this visitor cannot read): the
- * number from the address, and the way to "Find a guest order" (spec 06 section 7).
+ * Without the order (the cookie expired, another device, a number this visitor cannot read, a guest
+ * whose e-mail address has an account): the number from the address, that the details are in the
+ * e-mail, and the way to "Find a guest order" (spec 06 section 7).
  */
 export function ConfirmationNumberOnly({
   number,
