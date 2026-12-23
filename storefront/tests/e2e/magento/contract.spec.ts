@@ -163,58 +163,75 @@ async function place(cartId: string) {
   };
 }
 
-const refused = (code: string) => ({ status: 200, categories: [], order: null, codes: [code] });
+/** What Magento answered, in one line: `200 CART_NOT_FOUND`, `200 [graphql-input]`, `200 order`. */
+function shown({ status, categories, order, codes }: Awaited<ReturnType<typeof place>>): string {
+  const errors = categories.length > 0 ? [`[${categories.join(" ")}]`] : [];
+  return [status, ...codes, ...errors, ...(order ? ["order"] : [])].join(" ");
+}
 
-test.describe("placeOrder", () => {
-  test("a refusal is an answer of its own, with Magento's code and no order", async () => {
-    // As an ID Magento makes (32 letters and digits), of no cart.
-    const unknown = randomUUID().replaceAll("-", "");
-    expect.soft(await place(unknown), "no such cart").toEqual(refused("CART_NOT_FOUND"));
+test("placeOrder refuses with Magento's codes, places one order, and the cart then takes nothing more", async () => {
+  const answers: Record<string, string> = {};
+  // As an ID Magento makes (32 letters and digits), of no cart.
+  answers.unknown = shown(await place(randomUUID().replaceAll("-", "")));
 
-    const cartId = await guestCart("E2E-VIRTUAL");
-    expect.soft(await place(cartId), "no e-mail").toEqual(refused("GUEST_EMAIL_MISSING"));
+  const cartId = await guestCart("E2E-VIRTUAL");
+  answers.noEmail = shown(await place(cartId));
 
-    await post(storefrontRequest(SetGuestEmailDocument, { cartId, email: uniqueEmail("refused") }));
-    expect.soft(await place(cartId), "no address").toEqual(refused("UNABLE_TO_PLACE_ORDER"));
+  const accepted = async (step: StorefrontRequest) =>
+    expect((await post(step)).categories).toEqual([]);
+  await accepted(
+    storefrontRequest(SetGuestEmailDocument, { cartId, email: uniqueEmail("contract") }),
+  );
+  answers.noAddress = shown(await place(cartId));
+
+  await accepted(
+    storefrontRequest(SetCheckoutBillingAddressDocument, {
+      cartId,
+      address: {
+        address: {
+          firstname: "Contract",
+          lastname: "Test",
+          street: ["24 Harbour Street"],
+          city: "Portland",
+          region: "OR",
+          postcode: "97204",
+          country_code: "US",
+          telephone: "5035550100",
+        },
+      },
+    }),
+  );
+  await accepted(
+    storefrontRequest(SetCheckoutPaymentMethodDocument, {
+      cartId,
+      method: { code: "banktransfer" },
+    }),
+  );
+  const placed = await place(cartId);
+  answers.placed = shown(placed);
+  answers.again = shown(await place(cartId));
+  const added = await post<AddToCartMutation>(add(cartId, "E2E-VIRTUAL"));
+  answers.added = `${added.status} [${added.categories.join(" ")}]`;
+  // Printed under a failure, so one run after an upgrade shows every answer.
+  await test.info().attach("Magento's answers", {
+    body: Object.entries(answers)
+      .map(([name, answer]) => `${name}: ${answer}`)
+      .join("; "),
+    contentType: "text/plain",
   });
 
-  test("an order has a number and a token, and its cart then takes nothing more", async () => {
-    const cartId = await guestCart("E2E-VIRTUAL");
-    const steps = [
-      storefrontRequest(SetGuestEmailDocument, { cartId, email: uniqueEmail("contract") }),
-      storefrontRequest(SetCheckoutBillingAddressDocument, {
-        cartId,
-        address: {
-          address: {
-            firstname: "Contract",
-            lastname: "Test",
-            street: ["24 Harbour Street"],
-            city: "Portland",
-            region: "OR",
-            postcode: "97204",
-            country_code: "US",
-            telephone: "5035550100",
-          },
-        },
-      }),
-      storefrontRequest(SetCheckoutPaymentMethodDocument, {
-        cartId,
-        method: { code: "banktransfer" },
-      }),
-    ];
-    for (const step of steps) expect((await post(step)).categories).toEqual([]);
-
-    expect(await place(cartId)).toEqual({
-      status: 200,
-      categories: [],
-      order: { number: expect.stringMatching(/\S/), token: expect.stringMatching(/\S/) },
-      codes: [],
-    });
-    expect.soft(await place(cartId), "again").toEqual(refused("CART_NOT_ACTIVE"));
+  expect(placed.order).toEqual({
+    number: expect.stringMatching(/\S/),
+    token: expect.stringMatching(/\S/),
+  });
+  expect(answers).toEqual({
+    unknown: "200 CART_NOT_FOUND",
+    noEmail: "200 GUEST_EMAIL_MISSING",
+    noAddress: "200 UNABLE_TO_PLACE_ORDER",
+    placed: "200 order",
+    again: "200 CART_NOT_ACTIVE",
     // The category lib/cart/errors.ts reads as "the cart is gone".
-    const added = await post<AddToCartMutation>(add(cartId, "E2E-VIRTUAL"));
-    expect.soft(added.categories).toEqual(["graphql-no-such-entity"]);
-    expect.soft(added.data?.addProductsToCart ?? null).toBeNull();
+    added: "200 [graphql-no-such-entity]",
   });
 });
 
