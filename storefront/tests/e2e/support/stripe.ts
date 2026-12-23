@@ -118,3 +118,13 @@ export async function paymentIs(
     await replaceAnswer(operation, { cartId }, { data: { orderPaymentByCartId: payment } }, 50);
   }
 }
+
+/** What Magento answers about the payment of a cart it made no order of (D-225), from now on. */
+export async function lostPaymentIs(
+  cartId: string,
+  status: "NO_PAYMENT" | "UNKNOWN" | "TAKEN_WITHOUT_ORDER" | "HELD_WITHOUT_ORDER",
+  told: boolean | null = null,
+): Promise<void> {
+  const answer = { orderPaymentByCartId: { status, shop_told: told } };
+  await replaceAnswer("LostPayment", { cartId }, { data: answer }, 50);
+}

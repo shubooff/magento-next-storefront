@@ -20,12 +20,21 @@ $om->get(\\Magento\\Framework\\App\\State::class)->setAreaCode('adminhtml');
 
 /** Runs PHP in Magento's root with its object manager in `$om`; answers what it printed. */
 async function magentoPhp(code: string, ...args: string[]): Promise<string> {
-  const { stdout } = await run(
-    path.join(process.cwd(), "../magento/cli/docker/shell"),
-    ["-c", 'exec php -d memory_limit=-1 -r "$0" -- "$@"', BOOTSTRAP + code, ...args],
-    { maxBuffer: 1024 * 1024 },
-  );
-  return stdout.trim();
+  try {
+    const { stdout } = await run(
+      path.join(process.cwd(), "../magento/cli/docker/shell"),
+      ["-c", 'exec php -d memory_limit=-1 -r "$0" -- "$@"', BOOTSTRAP + code, ...args],
+      { maxBuffer: 1024 * 1024 },
+    );
+    return stdout.trim();
+  } catch (error) {
+    // PHP's command line writes its errors to stdout, which the failed command's own message leaves out.
+    const failed = error as Error & { stdout?: string; stderr?: string };
+    const said = `${failed.stdout ?? ""}\n${failed.stderr ?? ""}`.trim().slice(0, 1_500);
+    failed.message = `PHP in Magento failed: ${said || "it said nothing"}`;
+    failed.stack = failed.message;
+    throw failed;
+  }
 }
 
 /** A store view's own settings, by path; "" for none of its own. */
@@ -143,12 +152,8 @@ const ADDRESS = {
   telephone: "+1 503 555 0142",
 };
 
-/** A guest's order by bank transfer with free delivery, as the storefront's requests place one. */
-export async function placeGuestOrder(
-  email: string,
-  lines: OrderLine[],
-  coupon?: string,
-): Promise<string> {
+/** A guest's cart with its lines, address, free delivery and bank transfer; its masked ID. */
+async function readyCart(email: string, lines: OrderLine[], coupon?: string): Promise<string> {
   const { cart } = (
     await graphqlPost<{ createGuestCart: { cart: { id: string } } }>(
       `mutation E2eCart { createGuestCart { cart { id } } }`,
@@ -190,10 +195,8 @@ export async function placeGuestOrder(
     }`,
     { cart: cart.id, email, address: ADDRESS },
   );
-  const placed = await graphqlPost<{
-    placeOrder: { orderV2: { number: string } | null; errors: { message: string }[] };
-  }>(
-    `mutation E2ePlace($cart: String!) {
+  await graphqlPost(
+    `mutation E2eMethods($cart: String!) {
       setShippingMethodsOnCart(input: {
         cart_id: $cart
         shipping_methods: [{ carrier_code: "freeshipping", method_code: "freeshipping" }]
@@ -201,13 +204,57 @@ export async function placeGuestOrder(
       setPaymentMethodOnCart(
         input: { cart_id: $cart, payment_method: { code: "banktransfer" } }
       ) { cart { id } }
-      placeOrder(input: { cart_id: $cart }) { orderV2 { number } errors { message } }
     }`,
     { cart: cart.id },
+  );
+  return cart.id;
+}
+
+/** A guest's order by bank transfer with free delivery, as the storefront's requests place one. */
+export async function placeGuestOrder(
+  email: string,
+  lines: OrderLine[],
+  coupon?: string,
+): Promise<string> {
+  const cart = await readyCart(email, lines, coupon);
+  const placed = await graphqlPost<{
+    placeOrder: { orderV2: { number: string } | null; errors: { message: string }[] };
+  }>(
+    `mutation E2ePlace($cart: String!) {
+      placeOrder(input: { cart_id: $cart }) { orderV2 { number } errors { message } }
+    }`,
+    { cart },
   );
   const number = placed.placeOrder.orderV2?.number;
   if (!number) throw new Error(JSON.stringify(placed.placeOrder.errors));
   return number;
+}
+
+/**
+ * A guest's cart closed without an order, and the two e-mails `Shubo_StripeCompanion` sends about its
+ * card payment (D-225), sent for a payment that Stripe is not asked about.
+ */
+export async function mailLostPayment(
+  email: string,
+  lines: OrderLine[],
+  coupon?: string,
+): Promise<void> {
+  const cart = await readyCart(email, lines, coupon);
+  await magentoPhp(
+    `
+$id = (int) $om->get(\\Magento\\Quote\\Model\\MaskedQuoteIdToQuoteIdInterface::class)->execute($argv[1]);
+$quote = $om->get(\\Magento\\Quote\\Api\\CartRepositoryInterface::class)->get($id);
+$total = (int) round($quote->getGrandTotal() * 100);
+// Closed as it is: a save through Magento would collect the totals again, in another area.
+$resource = $om->get(\\Magento\\Framework\\App\\ResourceConnection::class);
+$resource->getConnection()->update($resource->getTableName('quote'), ['is_active' => 0], ['entity_id = ?' => $id]);
+$closed = new \\Shubo\\StripeCompanion\\Model\\CartWithoutOrder($id, '000000042', (int) $quote->getStoreId());
+$payment = new \\Shubo\\StripeCompanion\\Model\\LostPayment('pi_e2e', false, $total, 'USD', time(), true);
+$mail = $om->get(\\Shubo\\StripeCompanion\\Model\\LostPaymentMailInterface::class);
+$mail->toShop($closed, $payment);
+$mail->toShopper($closed, $payment);`,
+    cart,
+  );
 }
 
 async function optionUids(sku: string, labels: string[]): Promise<string[]> {
@@ -241,6 +288,7 @@ export function steadyHtml(mail: Mail, order?: string): string {
   if (order) html = html.replaceAll(order, "000000042");
   return html
     .replace(/\b[A-Z][a-z]{2} \d{1,2}, 20\d\d\b/g, "Nov 22, 2026")
+    .replace(/(Nov 22, 2026, )\d{1,2}:\d\d\s[AP]M/gu, "$12:05 PM")
     .replace(/e2e-[a-z0-9-]+(@|%40)example\.com/g, "anna.berg$1example.com")
     .replace(/([?&;](?:key|token)=)[^&"<\s]+/g, "$1e2e")
     .replace(/([?&;]id=)\d+/g, "$11")

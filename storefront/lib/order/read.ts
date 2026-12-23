@@ -45,10 +45,13 @@ export function confirmationPayment(
       return "unfinished";
     case "CANCELED":
       return "canceled";
+    case "TAKEN_WITHOUT_ORDER":
+    case "HELD_WITHOUT_ORDER":
     case "UNKNOWN":
       return reported ? "confirming" : "settled";
     case "PAID":
     case "NO_PAYMENT":
+    case "NOTHING_TAKEN":
       return "settled";
   }
 }

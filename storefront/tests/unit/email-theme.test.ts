@@ -33,8 +33,15 @@ function hex(oklch: string): string {
   return `#${channels.join("")}`;
 }
 
-const files = readdirSync(theme, { recursive: true, encoding: "utf8" }).filter((file) =>
-  /\.(html|phtml)$/.test(file),
+const templates = (folder: URL) =>
+  readdirSync(folder, { recursive: true, encoding: "utf8" }).filter((file) =>
+    /\.(html|phtml)$/.test(file),
+  );
+const files = templates(theme);
+// The two e-mails about a payment without an order are a module's (D-225), drawn as the theme's.
+const companion = new URL(
+  "../../../magento/app/code/Shubo/StripeCompanion/view/frontend/",
+  import.meta.url,
 );
 
 describe("the customer e-mails' theme", () => {
@@ -49,8 +56,11 @@ describe("the customer e-mails' theme", () => {
     expect(files.length).toBeGreaterThan(20);
   });
 
-  it.each(files)("%s uses only the design tokens' light colours", (file) => {
-    const used = readFileSync(new URL(file, theme), "utf8").match(/#[0-9a-f]{3,8}\b/gi) ?? [];
+  it.each([
+    ...files.map((file) => [file, theme] as const),
+    ...templates(companion).map((file) => [file, companion] as const),
+  ])("%s uses only the design tokens' light colours", (file, folder) => {
+    const used = readFileSync(new URL(file, folder), "utf8").match(/#[0-9a-f]{3,8}\b/gi) ?? [];
     expect(used.filter((colour) => !colours.has(colour))).toEqual([]);
   });
 });

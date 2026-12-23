@@ -805,6 +805,9 @@ describe("a cart that is gone because its order was placed", () => {
     answers.OrderByCartId = () => ({
       data: { orderByCartId: { status: "NOT_PLACED", order: null } },
     });
+    answers.LostPayment = () => ({
+      data: { orderPaymentByCartId: { status: "NO_PAYMENT", shop_told: null } },
+    });
     await repairCart();
     expect(await kept()).toEqual({ guest: null, payment: null, cart: "mine" });
     await expect(
@@ -911,6 +914,9 @@ describe("a cart that is gone because its order was placed", () => {
     answers.OrderByCartId = () => ({
       data: { orderByCartId: { status: "NOT_PLACED", order: null } },
     });
+    answers.LostPayment = () => ({
+      data: { orderPaymentByCartId: { status: "NO_PAYMENT", shop_told: null } },
+    });
     answers.CustomerCartId = () => ({ data: { customerCart: { id: "customer-cart" } } });
     answers.MergeCarts = () => ({ data: { mergeCarts: { id: "customer-cart" } } });
     await writeSession({ token: "t.o.k", expiresAt: NOW / 1000 + 86_400, customerId: 42 });
@@ -921,6 +927,24 @@ describe("a cart that is gone because its order was placed", () => {
     await repairCart();
     expect((await kept()).cart).toBe("customer-cart");
     expect(calls.map((call) => call.operation)).toContain("MergeCarts");
+  });
+
+  it("lets go of a cart that was charged without an order, and never merges it (D-225)", async () => {
+    record({ state: "unknown", since: NOW, card: true });
+    answers.OrderByCartId = () => ({
+      data: { orderByCartId: { status: "NOT_PLACED", order: null } },
+    });
+    answers.LostPayment = () => ({
+      data: { orderPaymentByCartId: { status: "TAKEN_WITHOUT_ORDER", shop_told: false } },
+    });
+    // The checkout says what happened, so the cookie stays until the visitor shops again.
+    await repairCart();
+    expect((await kept()).cart).toBe("mine");
+    answers.CustomerCartId = () => ({ data: { customerCart: { id: "customer-cart" } } });
+    await writeSession({ token: "t.o.k", expiresAt: NOW / 1000 + 86_400, customerId: 42 });
+    await repairCart();
+    expect((await kept()).cart).toBe("customer-cart");
+    expect(calls.map((call) => call.operation)).not.toContain("MergeCarts");
   });
 
   it("does not call an order unpaid when nobody can say (#74)", async () => {

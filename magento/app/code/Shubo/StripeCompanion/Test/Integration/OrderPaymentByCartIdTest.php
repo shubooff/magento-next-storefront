@@ -55,7 +55,7 @@ class OrderPaymentByCartIdTest extends TestCase
         $request->setPathInfo('/graphql');
         $request->setMethod('POST');
         $request->setContent(json_encode([
-            'query' => 'query Order($cartId: String!) { orderPaymentByCartId(cart_id: $cartId) { status order_number grand_total { value currency } billing_country client_secret } }',
+            'query' => 'query Order($cartId: String!) { orderPaymentByCartId(cart_id: $cartId) { status order_number grand_total { value currency } billing_country shop_told client_secret } }',
             'variables' => ['cartId' => $cartId],
         ], JSON_THROW_ON_ERROR));
         $request->setHeaders($this->om->create(Headers::class)->addHeaders(['Content-Type' => 'application/json']));
@@ -68,7 +68,7 @@ class OrderPaymentByCartIdTest extends TestCase
         foreach ([true, false] as $active) {
             $output = $this->ask($this->guestCart($active));
             $this->assertSame(
-                ['status' => 'NO_PAYMENT', 'order_number' => null, 'grand_total' => null, 'billing_country' => null, 'client_secret' => null],
+                ['status' => 'NO_PAYMENT', 'order_number' => null, 'grand_total' => null, 'billing_country' => null, 'shop_told' => null, 'client_secret' => null],
                 $output['data']['orderPaymentByCartId'] ?? null,
                 json_encode($output)
             );

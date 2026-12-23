@@ -296,6 +296,14 @@
       "title": "Checkout · mobile · 3 payment and review",
       "page": "checkout"
     },
+    "Checkout-charged-states.dc.html": {
+      "x": 5170,
+      "y": 2420,
+      "w": 390,
+      "h": 860,
+      "title": "Checkout · a payment without an order: states",
+      "page": "checkout"
+    },
     "Checkout-placement-states.dc.html": {
       "x": 1410,
       "y": 2420,
@@ -718,6 +726,22 @@
       "w": 390,
       "h": 720,
       "title": "E-mail · password reset · phone",
+      "page": "emails"
+    },
+    "Email-charged.dc.html": {
+      "x": 3124,
+      "y": 0,
+      "w": 648,
+      "h": 920,
+      "title": "E-mail · payment without an order, to the shopper",
+      "page": "emails"
+    },
+    "Email-charged-shop.dc.html": {
+      "x": 3852,
+      "y": 0,
+      "w": 648,
+      "h": 1130,
+      "title": "E-mail · payment without an order, to the shop",
       "page": "emails"
     },
     "Email-refund.dc.html": {
@@ -1159,6 +1183,7 @@
     "Checkout-mobile.dc.html",
     "Checkout-delivery-mobile.dc.html",
     "Checkout-payment-mobile.dc.html",
+    "Checkout-charged-states.dc.html",
     "Checkout-placement-states.dc.html",
     "Confirmation-mobile.dc.html",
     "CheckoutStates-address.dc.html",
@@ -1192,6 +1217,8 @@
     "CmsPage-mobile.dc.html",
     "Email-order.dc.html",
     "Email-shipment.dc.html",
+    "Email-charged.dc.html",
+    "Email-charged-shop.dc.html",
     "Email-refund.dc.html",
     "Email-order-phone.dc.html",
     "Email-reset-phone.dc.html",

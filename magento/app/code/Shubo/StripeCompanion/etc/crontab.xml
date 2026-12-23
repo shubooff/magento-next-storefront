@@ -4,5 +4,8 @@
         <job name="shubo_stripe_cancel_payments" instance="Shubo\StripeCompanion\Cron\CancelPayments" method="execute">
             <schedule>* * * * *</schedule>
         </job>
+        <job name="shubo_stripe_tell_lost_payments" instance="Shubo\StripeCompanion\Cron\TellLostPayments" method="execute">
+            <schedule>* * * * *</schedule>
+        </job>
     </group>
 </config>

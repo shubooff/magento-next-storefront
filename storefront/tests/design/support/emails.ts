@@ -30,6 +30,13 @@ const ORDER: Replacement[] = [
   [">Nov 22, 2026<", ">[22 Nov 2026]<"],
 ];
 
+/** A payment without an order (D-225). */
+const CHARGED: Replacement[] = [
+  [/>Nov 22, 2026, 2:05\sPM</u, ">[22 Nov 2026, 14:05]<"],
+  ["Qty 2<", "One size · Qty 2<"],
+  ["-$24.40", "−$24.40"],
+];
+
 /** Per e-mail: the shop's, the shopper's and the order's data, as the boards write it. */
 export const BOARD_DATA: Record<string, Replacement[]> = {
   order: [
@@ -60,6 +67,14 @@ export const BOARD_DATA: Record<string, Replacement[]> = {
     ["3–5 working days", "[3–5 working days]"],
     [/\$109\.00/g, "[$$89.00]"],
     ["$0.00", "[$$0.00]"],
+  ],
+  charged: [FOOTER, ...CHARGED, ["support@example.com", "[shop email]"]],
+  "charged-shop": [
+    FOOTER,
+    ...CHARGED,
+    link("https://dashboard.stripe.com/payments/…"),
+    [/Portland,\s+Oregon, 97204/, "Portland, OR 97204"],
+    [/United States<br \/>\s*T: <a[^>]*>[^<]*<\/a>/, "United States"],
   ],
   welcome: [FOOTER, link("https://[shop]/sign-in"), ["support@example.com", "[shop email]"]],
   confirm: [FOOTER, link("https://[shop]/customer/account/confirm?…")],

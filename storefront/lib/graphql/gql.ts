@@ -53,6 +53,7 @@ type Documents = {
     "\n  mutation PlaceCheckoutOrder($cartId: String!) {\n    placeOrder(input: { cart_id: $cartId }) {\n      errors {\n        code\n        message\n      }\n      orderV2 {\n        number\n        token\n      }\n    }\n  }\n": typeof types.PlaceCheckoutOrderDocument,
     "\n  query OrderByCartId($cartId: String!) {\n    orderByCartId(cart_id: $cartId) {\n      status\n      order {\n        number\n        token\n      }\n    }\n  }\n": typeof types.OrderByCartIdDocument,
     "\n  query OrderPayment($cartId: String!) {\n    orderPaymentByCartId(cart_id: $cartId) {\n      status\n      order_number\n      grand_total {\n        value\n        currency\n      }\n      billing_country\n      client_secret\n    }\n  }\n": typeof types.OrderPaymentDocument,
+    "\n  query LostPayment($cartId: String!) {\n    orderPaymentByCartId(cart_id: $cartId) {\n      status\n      shop_told\n    }\n  }\n": typeof types.LostPaymentDocument,
     "\n  query CmsPage($identifier: String!) {\n    cmsPage(identifier: $identifier) {\n      page_id\n      identifier\n      title\n      meta_title\n      content_heading\n      meta_description\n      blocks_json\n      blocks_version\n    }\n  }\n": typeof types.CmsPageDocument,
     "\n  query CmsBlock($identifier: String!) {\n    cmsBlocks(identifiers: [$identifier]) {\n      items {\n        block_id\n        identifier\n        blocks_json\n        blocks_version\n      }\n    }\n  }\n": typeof types.CmsBlockDocument,
     "\n  query EditorProductSearch($search: String!, $pageSize: Int!, $currentPage: Int!) {\n    products(search: $search, pageSize: $pageSize, currentPage: $currentPage) {\n      total_count\n      page_info {\n        current_page\n        total_pages\n      }\n      items {\n        uid\n        sku\n        name\n        small_image {\n          url\n        }\n      }\n    }\n  }\n": typeof types.EditorProductSearchDocument,
@@ -151,6 +152,7 @@ const documents: Documents = {
     "\n  mutation PlaceCheckoutOrder($cartId: String!) {\n    placeOrder(input: { cart_id: $cartId }) {\n      errors {\n        code\n        message\n      }\n      orderV2 {\n        number\n        token\n      }\n    }\n  }\n": types.PlaceCheckoutOrderDocument,
     "\n  query OrderByCartId($cartId: String!) {\n    orderByCartId(cart_id: $cartId) {\n      status\n      order {\n        number\n        token\n      }\n    }\n  }\n": types.OrderByCartIdDocument,
     "\n  query OrderPayment($cartId: String!) {\n    orderPaymentByCartId(cart_id: $cartId) {\n      status\n      order_number\n      grand_total {\n        value\n        currency\n      }\n      billing_country\n      client_secret\n    }\n  }\n": types.OrderPaymentDocument,
+    "\n  query LostPayment($cartId: String!) {\n    orderPaymentByCartId(cart_id: $cartId) {\n      status\n      shop_told\n    }\n  }\n": types.LostPaymentDocument,
     "\n  query CmsPage($identifier: String!) {\n    cmsPage(identifier: $identifier) {\n      page_id\n      identifier\n      title\n      meta_title\n      content_heading\n      meta_description\n      blocks_json\n      blocks_version\n    }\n  }\n": types.CmsPageDocument,
     "\n  query CmsBlock($identifier: String!) {\n    cmsBlocks(identifiers: [$identifier]) {\n      items {\n        block_id\n        identifier\n        blocks_json\n        blocks_version\n      }\n    }\n  }\n": types.CmsBlockDocument,
     "\n  query EditorProductSearch($search: String!, $pageSize: Int!, $currentPage: Int!) {\n    products(search: $search, pageSize: $pageSize, currentPage: $currentPage) {\n      total_count\n      page_info {\n        current_page\n        total_pages\n      }\n      items {\n        uid\n        sku\n        name\n        small_image {\n          url\n        }\n      }\n    }\n  }\n": types.EditorProductSearchDocument,
@@ -363,6 +365,10 @@ export function graphql(source: "\n  query OrderByCartId($cartId: String!) {\n  
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query OrderPayment($cartId: String!) {\n    orderPaymentByCartId(cart_id: $cartId) {\n      status\n      order_number\n      grand_total {\n        value\n        currency\n      }\n      billing_country\n      client_secret\n    }\n  }\n"): typeof import('./graphql').OrderPaymentDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query LostPayment($cartId: String!) {\n    orderPaymentByCartId(cart_id: $cartId) {\n      status\n      shop_told\n    }\n  }\n"): typeof import('./graphql').LostPaymentDocument;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

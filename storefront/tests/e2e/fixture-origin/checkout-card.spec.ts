@@ -8,11 +8,17 @@ import { en } from "@/messages/en";
 
 import { readCartCookieOf, setCartCookie } from "../support/cart";
 import { failOnCspViolations } from "../support/csp";
-import { replaceAnswer, requestCount } from "../support/fixture-origin";
+import { injectData, replaceAnswer, requestCount } from "../support/fixture-origin";
 import { boardOrder } from "../support/guest-order";
 import { hydrated } from "../support/hydration";
 import { setPaymentCookie } from "../support/session";
-import { CLIENT_SECRET, paymentIs, standInForStripe, STRIPE_SCRIPT } from "../support/stripe";
+import {
+  CLIENT_SECRET,
+  lostPaymentIs,
+  paymentIs,
+  standInForStripe,
+  STRIPE_SCRIPT,
+} from "../support/stripe";
 
 failOnCspViolations(test);
 
@@ -129,6 +135,7 @@ async function readyToPay(context: BrowserContext, number: string) {
       },
     },
   );
+  await lostPaymentIs(cartId, "NO_PAYMENT");
   await setCartCookie(context, cartId);
   return cartId;
 }
@@ -532,6 +539,39 @@ test("a declined card makes no order and another card can be tried", async ({ pa
   await page.waitForURL(new RegExp(`/checkout/confirmation/${number}$`));
   await expect(page.locator('main[data-template="confirmation"]')).not.toContainText(
     en.checkout.confirmationPaymentReceived,
+  );
+});
+
+test("a card charged without an order: the page says so and never asks to pay again (D-225)", async ({
+  page,
+  context,
+}) => {
+  const cartId = await readyToPay(context, "000000816");
+  await standInForStripe(context, () => undefined);
+  const refused = { errors: [{ code: "UNDEFINED", message: "Unable to place." }], orderV2: null };
+  await answer("PlaceCheckoutOrder", { cartId }, { placeOrder: refused });
+  // Asked before the order is sent, then after Magento refused it.
+  const lost = (status: string) => ({ orderPaymentByCartId: { status, shop_told: null } });
+  await replaceAnswer("LostPayment", { cartId }, { data: lost("NO_PAYMENT") }, 1);
+  await injectData("LostPayment", { cartId }, lost("UNKNOWN"), 50);
+  await chooseCard(page);
+  await placeButton(page).click();
+  await expect(note(page)).toContainText(en.checkout.chargedChecking);
+  await expect(placeButton(page)).toBeDisabled();
+  await lostPaymentIs(cartId, "TAKEN_WITHOUT_ORDER", false);
+  await expect(note(page)).toContainText(en.checkout.charged);
+  await expect(note(page)).toContainText(en.checkout.chargedTelling);
+  await expect(placeButton(page)).toHaveCount(0);
+  await expect(cardRadio(page)).toBeDisabled();
+  // A reload shows neither the steps nor a button to pay, and hears that the shop was told.
+  await lostPaymentIs(cartId, "TAKEN_WITHOUT_ORDER", true);
+  await page.reload();
+  await expect(note(page)).toContainText(en.checkout.chargedTold);
+  await expect(page.locator('[data-slot="checkout-place-order"]')).toHaveCount(0);
+  expect(await orders(cartId)).toBe(1);
+  await expect(page.getByRole("link", { name: en.checkout.backToShop })).toHaveAttribute(
+    "href",
+    "/",
   );
 });
 

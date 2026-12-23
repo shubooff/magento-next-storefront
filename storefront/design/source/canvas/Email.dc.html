@@ -22,9 +22,12 @@
 <p class="wf-muted" style="margin: 0; padding: 8px 24px 0; font-size: 12px; line-height: 16px;">Subject: {{subject}}</p>
 <div style="display: flex; flex-direction: column; gap: 16px; padding: 20px 24px 28px;">
 <h1 class="heading" style="margin: 0; font-size: 28px; line-height: 34px;">{{title}}</h1>
-<p style="margin: 0; font-size: 15px; line-height: 22px;">{{intro}}</p>
+<p style="margin: 0; font-size: 15px; line-height: 22px; hyphens: manual;">{{intro}}</p>
 <sc-if value="{{hasNumber}}" hint-placeholder-val="{{ true }}">
 <p style="margin: 0;">Order <span class="figure" style="font-weight: 500;">[000000042]</span> · <span class="figure">[22 Nov 2026]</span></p>
+</sc-if>
+<sc-if value="{{hasPaid}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0;">{{paidLabel}} <span class="figure" style="font-weight: 500;">$219.60</span> · <span class="figure">[22 Nov 2026, 14:05]</span></p>
 </sc-if>
 <sc-if value="{{hasTracking}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 4px; padding: 14px; border: 1px solid var(--border);">
@@ -64,6 +67,12 @@
 <div><p style="margin: 0 0 4px; font-weight: 600; font-size: 13px;">Delivery and payment</p><p class="wf-muted" style="margin: 0; font-size: 13px; line-height: 18px;">Free shipping<br>{{payment}}</p></div>
 </div>
 </sc-if>
+<sc-if value="{{hasShopper}}" hint-placeholder-val="{{ false }}">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; padding-top: 8px; border-top: 1px solid var(--border);">
+<div><p style="margin: 0 0 4px; font-weight: 600; font-size: 13px;">Shopper</p><p class="wf-muted" style="margin: 0; font-size: 13px; line-height: 18px;">Anna Berg<br>anna.berg@example.com<br>+1 503 555 0142</p></div>
+<div><p style="margin: 0 0 4px; font-weight: 600; font-size: 13px;">Shipping to</p><p class="wf-muted" style="margin: 0; font-size: 13px; line-height: 18px;">Anna Berg<br>24 Harbour Street<br>Portland, OR 97204<br>United States</p></div>
+</div>
+</sc-if>
 <sc-if value="{{hasOutro}}" hint-placeholder-val="{{ true }}"><p class="wf-muted" style="margin: 0; font-size: 13px; line-height: 18px;">{{outro}}</p></sc-if>
 </div>
 <div style="display: flex; flex-direction: column; gap: 8px; padding: 20px 24px; border-top: 1px solid var(--border); background: var(--background); font-size: 12px; line-height: 16px;">
@@ -76,7 +85,7 @@
 <span class="wf-tag" style="display: flex; margin: 12px auto 0; max-width: 600px;">{{tag}}</span>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"kind":{"editor":"enum","options":["order","shipment","welcome","confirm","reset","refund","newsletter"],"default":"order"},"pad":{"editor":"int","default":24,"min":0,"max":48,"unit":"px"},"notes":{"editor":"boolean","default":true},"$preview":{"width":648,"height":1500}}'>
+<script type="text/x-dc" data-dc-script data-props='{"kind":{"editor":"enum","options":["order","shipment","welcome","confirm","reset","refund","newsletter","charged","charged-shop"],"default":"order"},"pad":{"editor":"int","default":24,"min":0,"max":48,"unit":"px"},"notes":{"editor":"boolean","default":true},"$preview":{"width":648,"height":1500}}'>
 class Component extends DCLogic {
   renderVals() {
     const notes = this.props.notes ?? true;
@@ -96,7 +105,11 @@ class Component extends DCLogic {
       reset: { subject: 'Reset your North Loom password', title: 'Reset your password.', intro: 'We received a request to reset the password for this account.', cta: 'Set a new password', link: 'https://[shop]/customer/account/createPassword?…', outro: 'Didn\'t ask for this? Ignore this email; your password stays the same. The link expires in [1 day].', why: 'You get this email because a password reset was requested for this address.', tag: 'Magento\'s "Forgot password" email; the link opens the storefront\'s new-password page' },
       refund: { subject: 'Refund for order [000000027]', title: 'We have refunded your payment.', intro: 'A refund was issued for the items below. It reaches your account in [3–5 working days], depending on your bank.', cta: 'View your order', link: 'https://[shop]/account/orders/…', payment: 'Card', items: true, totals: true, number: true, outro: '', why: 'You get this email because you placed an order at North Loom.', tag: 'Magento\'s "Credit memo" email. Order updates and cancellations use the same simple layout',
         totalRows: [['Refunded subtotal', '[$89.00]'], ['Refunded shipping', '[$0.00]'], ['Total refunded', '[$89.00]', true]] },
-      newsletter: { subject: 'Confirm your newsletter subscription', title: 'Confirm your subscription.', intro: 'Tap the button to start getting news about new arrivals and offers.', cta: 'Confirm subscription', link: 'https://[shop]/newsletter/subscriber/confirm?…', outro: '', why: 'You get this email because this address was entered in our newsletter form.', unsub: true, tag: 'Magento\'s newsletter confirmation; confirm and unsubscribe links use the mutations P4-5 adds (spec 05 §3)' }
+      newsletter: { subject: 'Confirm your newsletter subscription', title: 'Confirm your subscription.', intro: 'Tap the button to start getting news about new arrivals and offers.', cta: 'Confirm subscription', link: 'https://[shop]/newsletter/subscriber/confirm?…', outro: '', why: 'You get this email because this address was entered in our newsletter form.', unsub: true, tag: 'Magento\'s newsletter confirmation; confirm and unsubscribe links use the mutations P4-5 adds (spec 05 §3)' },
+      charged: { subject: 'Your payment at North Loom: no order was placed', title: 'We took your payment, but no order was placed.', intro: 'Something went wrong in our shop after your card was charged. Please do not pay again. The shop knows about it and will contact you by email about these items or your money.', paid: 'Payment', items: true, totals: true, outro: 'Questions? Reply to this email or write to [shop email].', why: 'You get this email because you paid at North Loom.', tag: 'Sent by Shubo_StripeCompanion (#74, D-225), after the shop\'s own email is out, once per payment. "Authorize only": "We reserved your payment, but no order was placed." and "after the amount was reserved on your card"',
+        totalRows: [['Subtotal', '$244.00'], ['Discount (WELCOME10)', '−$24.40'], ['Shipping', '$0.00'], ['Total', '$219.60', true]] },
+      'charged-shop': { subject: 'A payment without an order: $219.60', title: 'A payment has no order.', intro: 'A card was charged, but Magento failed before it saved the order. There is no order for this payment, and nothing is refunded by itself.', cta: 'View the payment in Stripe', link: 'https://dashboard.stripe.com/payments/…', paid: 'Payment', items: true, totals: true, shopper: true, outro: 'What to do: refund the payment in Stripe, or agree with the shopper on another way and write to them. The shopper gets an email too: no order was placed, do not pay again, the shop will be in touch.', why: 'You get this email because this address is the sales contact of North Loom.', tag: 'Sent by Shubo_StripeCompanion (#74, D-225) to the store\'s sales contact, once per payment, at least 15 minutes after it. "Authorize only": "An amount was reserved on a card, …" and "cancel the payment in Stripe"',
+        totalRows: [['Subtotal', '$244.00'], ['Discount (WELCOME10)', '−$24.40'], ['Shipping', '$0.00'], ['Total', '$219.60', true]] }
     }[k];
     const isOrderLines = k === 'refund' ? [{ name: 'Fine-knit Polo', options: 'Rust · M', qty: '1', total: '[$89.00]' }] : (k === 'shipment' ? lines.slice(0, 2) : lines);
     return {
@@ -105,7 +118,7 @@ class Component extends DCLogic {
       subject: T.subject, title: T.title, intro: T.intro, cta: T.cta, link: T.link, payment: T.payment || '', why: T.why, tag: T.tag,
       outro: T.outro, hasOutro: Boolean(T.outro),
       hasCta: Boolean(T.cta), hasBank: Boolean(T.bank), hasItems: Boolean(T.items), hasTotals: Boolean(T.totals), hasAddresses: Boolean(T.addresses),
-      hasNumber: Boolean(T.number), hasTracking: Boolean(T.tracking), hasUnsub: Boolean(T.unsub),
+      hasNumber: Boolean(T.number), hasTracking: Boolean(T.tracking), hasUnsub: Boolean(T.unsub), hasPaid: Boolean(T.paid), paidLabel: T.paid || '', hasShopper: Boolean(T.shopper),
       lines: isOrderLines,
       totals: (T.totalRows || []).map((r) => ({ l: r[0], v: r[1], style: r[2] ? strong : '' }))
     };

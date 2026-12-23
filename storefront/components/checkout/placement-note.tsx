@@ -5,6 +5,7 @@ import { CircleAlertIcon, ClockIcon, TriangleAlertIcon } from "lucide-react";
 
 import { useTranslator } from "@/components/shell/locale-provider";
 import { Spinner } from "@/components/ui/spinner";
+import type { ChargedCart } from "@/lib/checkout/types";
 import { cn } from "cn";
 
 // The note above "Place order", by the placement's state (the board `Checkout-placement-states`;
@@ -16,6 +17,10 @@ export type PlacementNoteState =
   | { readonly kind: "placing" }
   | { readonly kind: "unknown" }
   | { readonly kind: "failed"; readonly message: string | null }
+  /** Magento refused a card order and closed the cart: whether the card was charged is asked. */
+  | { readonly kind: "charge-check" }
+  /** The card was charged, or the amount held, and Magento saved no order (D-225). */
+  | ({ readonly kind: "charged" } & ChargedCart)
   | { readonly kind: "busy" }
   | { readonly kind: "error"; readonly message: string }
   /** A placed card order: the bank's check is open. */
@@ -42,6 +47,15 @@ function noteParts(state: PlacementNoteState, t: ReturnType<typeof useTranslator
       return [Spinner, t("checkout.placing"), t("checkout.placingHelp"), "ink"];
     case "unknown":
       return [ClockIcon, t("checkout.confirming"), t("checkout.confirmingHelp"), "ink"];
+    case "charge-check":
+      return [Spinner, t("checkout.chargedChecking"), t("checkout.chargedCheckingHelp"), "ink"];
+    case "charged":
+      return [
+        CircleAlertIcon,
+        t(state.held ? "checkout.chargedHeld" : "checkout.charged"),
+        t(state.told ? "checkout.chargedTold" : "checkout.chargedTelling"),
+        "destructive",
+      ];
     case "busy":
       return [TriangleAlertIcon, t("checkout.placeBusy"), t("checkout.placeBusyHelp"), "warning"];
     case "failed": {

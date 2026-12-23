@@ -1,0 +1,43 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * @var \Shubo\StripeCompanion\Block\CartItems $block
+ * @var \Magento\Framework\Escaper $escaper
+ *
+ * The cart's lines and totals, drawn as the order e-mail's (the theme Shubo/north-loom, D-214).
+ */
+?>
+<table class="nl-items" role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="margin: 0 0 16px;">
+<?php foreach ($block->getLines() as $line): ?>
+<tr>
+    <td width="56" valign="top" style="width: 56px; padding: 12px 12px 12px 0; border-bottom: 1px solid #dcdee1; font-size: 0; line-height: 0;">
+        <?php if ($line['picture']): ?>
+        <img src="<?= $escaper->escapeUrl($line['picture']) ?>" alt="" width="56" height="70" style="display: block; width: 56px; height: 70px; object-fit: cover; border: 0; background-color: #eef0f3;" />
+        <?php else: ?>
+        <div style="width: 56px; height: 70px; background-color: #eef0f3;">&nbsp;</div>
+        <?php endif; ?>
+    </td>
+    <td valign="top" style="padding: 12px 12px 12px 0; border-bottom: 1px solid #dcdee1; font-family: Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #12161b;">
+        <div style="margin: 0; font-family: Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 20px; color: #12161b; font-weight: 500;"><?= $escaper->escapeHtml($line['name']) ?></div>
+        <div style="margin: 2px 0 0; font-family: Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 12px; line-height: 16px; color: #565b63;"><?= $escaper->escapeHtml($line['details']) ?></div>
+        <?php foreach ($line['parts'] as $part): ?>
+        <div style="margin: 2px 0 0; font-family: Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 12px; line-height: 16px; color: #565b63;"><?= $escaper->escapeHtml($part) ?></div>
+        <?php endforeach; ?>
+    </td>
+    <td align="right" valign="top" style="padding: 12px 0; border-bottom: 1px solid #dcdee1; font-family: 'JetBrains Mono', Menlo, Consolas, 'Courier New', monospace; font-size: 14px; line-height: 20px; color: #12161b; white-space: nowrap;"><?= $escaper->escapeHtml($line['amount']) ?></td>
+</tr>
+<?php endforeach; ?>
+</table>
+<table role="presentation" width="280" align="right" border="0" cellspacing="0" cellpadding="0" style="width: 280px; margin: 0 0 16px;">
+<?php foreach ($block->getTotals() as $total): ?>
+<?php $strong = $total['strong'] ? ' padding: 6px 0 0; border-top: 1px solid #dcdee1; font-weight: 600;' : ''; ?>
+<tr>
+    <td style="padding: 0 0 4px;<?= /* @noEscape */ $strong ?> font-family: Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 20px; color: #12161b;"><?= $escaper->escapeHtml($total['label']) ?></td>
+    <td width="16" style="width: 16px; font-size: 0;">&nbsp;</td>
+    <td align="right" style="padding: 0 0 4px;<?= /* @noEscape */ $strong ?> font-family: 'JetBrains Mono', Menlo, Consolas, 'Courier New', monospace; font-size: 14px; line-height: 20px; color: #12161b; white-space: nowrap;"><?= $escaper->escapeHtml($total['amount']) ?></td>
+</tr>
+<?php endforeach; ?>
+</table>
+<div style="clear: both; height: 0; font-size: 0; line-height: 0;">&nbsp;</div>

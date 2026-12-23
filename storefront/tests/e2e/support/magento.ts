@@ -141,9 +141,9 @@ export const fixtures = {
     control<number>("PUT", "slow-placement", { cartId, seconds }),
   /**
    * #74: Magento fails the next order placed from that cart (its masked ID) after its payment was
-   * taken: `refused` or `crashed` before the order is saved, `saved` after. Only that cart, once.
+   * taken: `refused`, `crashed` or `killed` before the order is saved, `saved` after. Only that cart, once.
    */
-  failedPlacement: (cartId: string, kind: "" | "refused" | "crashed" | "saved") =>
+  failedPlacement: (cartId: string, kind: "" | "refused" | "crashed" | "killed" | "saved") =>
     control<string>("PUT", "failed-placement", { cartId, kind }),
   /** P5-5: a test address's subscriber gets one newsletter with Magento's unsubscribe link. */
   newsletterIssue: (email: string) => control<boolean>("POST", "newsletter/issue", { email }),

@@ -343,8 +343,8 @@ describe("design:source", () => {
 });
 
 describe("the manifest", () => {
-  it("lists the 130 boards; the shell, P3-9's areas included, enforced on every active board", () => {
-    expect(BOARDS).toHaveLength(130);
+  it("lists the 133 boards; the shell, P3-9's areas included, enforced on every active board", () => {
+    expect(BOARDS).toHaveLength(133);
     const notFound = BOARDS.find((entry) => entry.board === "NotFound.dc.html")!;
     expect(notFound.status).toBe("active");
     expect(notFound.regions?.map((region) => [region.name, region.status, region.issue])).toEqual([
@@ -414,6 +414,7 @@ describe("the manifest", () => {
       "Category-filters-mobile.dc.html",
       "Category-mobile.dc.html",
       "Category.dc.html",
+      "Checkout-charged-states.dc.html",
       "Checkout-delivery-mobile.dc.html",
       "Checkout-delivery.dc.html",
       "Checkout-finish-checking-mobile.dc.html",
@@ -433,6 +434,8 @@ describe("the manifest", () => {
       "Confirmation-payment-states.dc.html",
       "Confirmation.dc.html",
       "Contact.dc.html",
+      "Email-charged-shop.dc.html",
+      "Email-charged.dc.html",
       "Email-confirm.dc.html",
       "Email-newsletter.dc.html",
       "Email-order-phone.dc.html",

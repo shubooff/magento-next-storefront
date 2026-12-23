@@ -192,6 +192,9 @@ beforeEach(() => {
     PlaceCheckoutOrder: () => PLACED,
     OrderByCartId: () => ({ data: { orderByCartId: { status: "NOT_PLACED", order: null } } }),
     OrderPayment: () => ({ data: { orderPaymentByCartId: NOT_A_CARD } }),
+    LostPayment: () => ({
+      data: { orderPaymentByCartId: { status: "NO_PAYMENT", shop_told: null } },
+    }),
   };
   vi.stubGlobal("fetch", async (_url: URL, init: RequestInit) => {
     const body = JSON.parse(String(init.body)) as {
@@ -848,6 +851,166 @@ describe("placing an order with a card", () => {
     paymentIs("UNPAID");
     await expect(status()).resolves.toEqual({ ok: true, next: FINISH });
     expect(sent("PlaceCheckoutOrder")).toHaveLength(1);
+  });
+
+  /** The companion's answer for the cart Magento made no order of. */
+  const lostPaymentIs = (lost: string, told: boolean | null = null) => {
+    answers.LostPayment = () => ({
+      data: { orderPaymentByCartId: { status: lost, shop_told: told } },
+    });
+  };
+
+  /** Magento refuses the order, and from then on the companion answers so. */
+  const refusedAnd = (lost: string, told: boolean | null = null) => {
+    answers.PlaceCheckoutOrder = () => {
+      lostPaymentIs(lost, told);
+      return refusal("Unable to place order.");
+    };
+  };
+
+  it("keeps waiting while nobody can say whether the card was charged, however long", async () => {
+    await cardCart();
+    refusedAnd("UNKNOWN");
+    const checking = { ok: false, reason: "pending", state: "checking" };
+    await expect(place(CARD)).resolves.toEqual(checking);
+    vi.setSystemTime(NOW + 2 * 60 * 60 * 1000);
+    await expect(status()).resolves.toEqual(checking);
+    answers.LostPayment = () => {
+      throw new TypeError("socket hang up");
+    };
+    await expect(status()).resolves.toEqual(checking);
+    await expect(place(CARD)).resolves.toEqual(checking);
+    expect(sent("PlaceCheckoutOrder")).toHaveLength(1);
+    // Nothing was taken after all: said at once, and another card may be tried.
+    lostPaymentIs("NOTHING_TAKEN");
+    await expect(status()).resolves.toMatchObject({ reason: "failed" });
+  });
+
+  it("ends a lost answer's wait as soon as nothing can have been taken", async () => {
+    await cardCart();
+    answers.PlaceCheckoutOrder = () => {
+      throw new TypeError("socket hang up");
+    };
+    await place(CARD);
+    await expect(status()).resolves.toMatchObject({ reason: "pending", state: "unknown" });
+    lostPaymentIs("NOTHING_TAKEN");
+    await expect(status()).resolves.toMatchObject({ reason: "failed" });
+  });
+
+  it.each([
+    ["another card", CARD],
+    ["another method", BANK],
+  ])(
+    "sends no order with %s from a cart that is charged, once its record is gone",
+    async (_n, by) => {
+      await cardCart();
+      const charged = answers.CheckoutCart!;
+      answers.CheckoutCart = (v) => {
+        const { data } = charged(v) as { data: { cart: object } };
+        return {
+          data: { cart: { ...data.cart, selected_payment_method: { code: CARD.payment.code } } },
+        };
+      };
+      lostPaymentIs("UNKNOWN");
+      await expect(place(by)).resolves.toMatchObject({ reason: "pending", state: "checking" });
+      lostPaymentIs("TAKEN_WITHOUT_ORDER", true);
+      await expect(status()).resolves.toMatchObject({ reason: "charged", told: true });
+      redis.entries.clear();
+      await expect(place(by)).resolves.toMatchObject({ reason: "charged", told: true });
+      expect(sent("PlaceCheckoutOrder")).toEqual([]);
+      expect(sent("SetCheckoutPaymentMethod")).toEqual([]);
+    },
+  );
+
+  it("asks again a moment later when a refusal cannot be checked", async () => {
+    await cardCart();
+    const none = answers.LostPayment!;
+    answers.PlaceCheckoutOrder = () => {
+      answers.LostPayment = () => {
+        throw new TypeError("socket hang up");
+      };
+      return refusal("Your card was declined.");
+    };
+    await expect(place(CARD)).resolves.toMatchObject({ reason: "pending", state: "checking" });
+    answers.LostPayment = none;
+    await expect(status()).resolves.toMatchObject({ reason: "failed" });
+  });
+
+  it("sends nothing when it cannot be asked whether the cart was charged before", async () => {
+    await cardCart();
+    answers.LostPayment = () => {
+      throw new TypeError("socket hang up");
+    };
+    await expect(place(CARD)).resolves.toMatchObject({ reason: "unavailable" });
+    expect(sent("PlaceCheckoutOrder")).toEqual([]);
+    expect(recorded()).toBeNull();
+  });
+
+  it("never offers another try once the card was charged and no order was made (D-225)", async () => {
+    await cardCart();
+    refusedAnd("TAKEN_WITHOUT_ORDER", false);
+    const charged = { ok: false, reason: "charged", held: false, told: false };
+    await expect(place(CARD)).resolves.toEqual(charged);
+    // A second press and a reload say the same, and send nothing.
+    await expect(place(CARD)).resolves.toEqual(charged);
+    expect(sent("PlaceCheckoutOrder")).toHaveLength(1);
+    const read = await readCheckout(await requestStore());
+    expect(read).toMatchObject({ kind: "placement", state: { held: false, told: false } });
+    expect(await readCartCookie()).toMatchObject({ cartId: "mine" });
+    // The shop's e-mail goes out.
+    lostPaymentIs("TAKEN_WITHOUT_ORDER", true);
+    await expect(status()).resolves.toEqual({ ...charged, told: true });
+    lostPaymentIs("UNKNOWN");
+    await expect(status()).resolves.toEqual({ ...charged, told: true });
+    // The shop gives the money back: the cart can be paid for again, by the shopper's own press.
+    lostPaymentIs("NO_PAYMENT");
+    await expect(status()).resolves.toMatchObject({ reason: "failed" });
+    expect(sent("PlaceCheckoutOrder")).toHaveLength(1);
+    answers.PlaceCheckoutOrder = () => PLACED;
+    paymentIs("PAID");
+    await expect(place(CARD)).resolves.toEqual({ ok: true, next: CONFIRMED });
+  });
+
+  it("asks where the money is while Stripe has not said, and tells a held amount", async () => {
+    await cardCart();
+    refusedAnd("UNKNOWN");
+    const checking = { ok: false, reason: "pending", state: "checking" };
+    await expect(place(CARD)).resolves.toEqual(checking);
+    await expect(status()).resolves.toEqual(checking);
+    lostPaymentIs("HELD_WITHOUT_ORDER", true);
+    await expect(status()).resolves.toEqual({
+      ok: false,
+      reason: "charged",
+      held: true,
+      told: true,
+    });
+    expect(sent("PlaceCheckoutOrder")).toHaveLength(1);
+  });
+
+  it("finds a charge without an order after a lost answer, and an order made late", async () => {
+    await cardCart();
+    answers.PlaceCheckoutOrder = () => {
+      throw new TypeError("socket hang up");
+    };
+    await expect(place(CARD)).resolves.toMatchObject({ reason: "pending", state: "unknown" });
+    lostPaymentIs("TAKEN_WITHOUT_ORDER", false);
+    await expect(status()).resolves.toMatchObject({ reason: "charged", told: false });
+    // Not known just now: still never to be paid again.
+    lostPaymentIs("UNKNOWN");
+    await expect(status()).resolves.toMatchObject({ reason: "charged", told: false });
+    answers.OrderByCartId = () => ({
+      data: { orderByCartId: { status: "PLACED", order: { number: NUMBER, token: "tok" } } },
+    });
+    paymentIs("PAID");
+    await expect(status()).resolves.toEqual({ ok: true, next: CONFIRMED });
+    expect(sent("PlaceCheckoutOrder")).toHaveLength(1);
+  });
+
+  it("asks about no payment for another method's refusal", async () => {
+    await cardCart();
+    answers.PlaceCheckoutOrder = () => refusal("Out of stock.");
+    await place(BANK);
+    expect(sent("LostPayment")).toEqual([]);
   });
 
   it("charges no card a total the page did not show", async () => {

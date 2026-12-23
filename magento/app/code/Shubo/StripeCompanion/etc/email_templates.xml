@@ -1,0 +1,5 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Email:etc/email_templates.xsd">
+    <template id="shubo_stripe_lost_payment_shop" label="Payment without an order (to the shop)" file="lost_payment_shop.html" type="html" module="Shubo_StripeCompanion" area="frontend"/>
+    <template id="shubo_stripe_lost_payment_shopper" label="Payment without an order (to the shopper)" file="lost_payment_shopper.html" type="html" module="Shubo_StripeCompanion" area="frontend"/>
+</config>

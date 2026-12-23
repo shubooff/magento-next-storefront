@@ -10,14 +10,18 @@ type OrderPaymentByCartIdOutput @doc(description: "The state of an order's card 
     order_number: String @doc(description: "The order's number; null when the cart has no order.")
     grand_total: Money @doc(description: "The order's total, which the payment is for; null when the cart has no order.")
     billing_country: String @doc(description: "The billing address's two-letter country code, for the card form.")
+    shop_told: Boolean @doc(description: "Whether the shop's e-mail about a payment without an order is out; null with every other status.")
     client_secret: String @doc(description: "What Stripe.js needs to finish this one payment. Only with status UNPAID. Never to be logged, cached or put into a URL.")
 }
 
 enum OrderPaymentStatusEnum {
-    NO_PAYMENT @doc(description: "The cart has no order, or its order is not a Stripe one.")
+    NO_PAYMENT @doc(description: "No card order was tried from the cart, no money was taken from an open one, or its order is not a Stripe one.")
     UNPAID @doc(description: "The order waits for its payment, which the shopper can finish.")
     RECEIVED @doc(description: "Stripe has the payment, or is working on it, and Magento has not confirmed it yet: also for an order that was canceled in the same moment. Never ask for another payment.")
     PAID @doc(description: "Magento has the order paid.")
     CANCELED @doc(description: "The order, or its payment at Stripe, is canceled, and Stripe took nothing.")
-    UNKNOWN @doc(description: "Not known: Stripe did not answer, or Magento has the order on hold or in review and Stripe has no money for it.")
+    TAKEN_WITHOUT_ORDER @doc(description: "Magento made no order of the cart, and Stripe has taken the money. Never ask for another payment.")
+    HELD_WITHOUT_ORDER @doc(description: "The same, with the amount only reserved on the card.")
+    NOTHING_TAKEN @doc(description: "Magento closed the cart and made no order, and Stripe has no money for it, or took it more than seven days ago.")
+    UNKNOWN @doc(description: "Not known: Stripe did not answer, Magento has the order on hold or in review and Stripe has no money for it, or no order was made of the cart a moment ago and it is not yet known whether it was charged.")
 }
