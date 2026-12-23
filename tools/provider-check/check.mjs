@@ -48,10 +48,12 @@ const db = (sql) =>
   execFileSync("cli/docker/db", ["-N", "-e", sql], { cwd: magentoDir, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] })
     .trim().split("\n").filter(Boolean).map((l) => l.split("\t"));
 
+// Only this run's payments, by its order numbers (run.sh): the account is staging's too.
+const ours = (p) => /^0009\d{5}$/.test(String(p.metadata?.["Order #"] ?? ""));
 async function intents() {
   const page = await api(`payment_intents?limit=100&created[gte]=${started}&expand[]=data.latest_charge`);
   if (page.has_more) throw new Error("more than 100 payment intents in the run: the count would be wrong");
-  return page.data;
+  return page.data.filter(ours);
 }
 let n = 0;
 async function cart({ coupon } = {}) {
@@ -140,7 +142,8 @@ async function deliver(label) {
   await new Promise((ok) => setTimeout(ok, 4000)); // Stripe writes its events a moment after the payment
   const page = await api(`events?limit=100&created[gte]=${started}`);
   if (page.has_more) throw new Error("more than 100 events in the run");
-  const fresh = page.data.filter((e) => !delivered.has(e.id) && /^(charge|payment_intent|refund)\./.test(e.type)).reverse();
+  const known = new Set((await intents()).map((p) => p.id));
+  const fresh = page.data.filter((e) => known.has(e.data.object.payment_intent ?? e.data.object.id) && !delivered.has(e.id) && /^(charge|payment_intent|refund)\./.test(e.type)).reverse();
   const answers = [];
   for (const e of fresh) { delivered.add(e.id); answers.push(`${e.type} ${await post(e, secret)}`); }
   say(`  webhooks ${label}: ${answers.join(", ") || "none"}`);
@@ -153,7 +156,6 @@ function paidOnce({ orders, mine }) {
   say(`  verdict: ${orders.length} order(s), ${paid} paid intent(s), ${open} still open`);
   if (orders.length !== 1 || paid !== 1) throw new Error("not exactly one order and one payment");
 }
-say("Every payment the Stripe account gets during a case counts as that case's: one made by hand meanwhile spoils its count.");
 const results = [];
 async function step(name, run) {
   say(`\n== ${name}`);

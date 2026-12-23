@@ -55,6 +55,11 @@ if [ -n "$(path active)" ]; then set_config "$(path active)" 1; else echo "no \"
 cli/docker/magento cache:flush >/dev/null
 echo "::endgroup::"
 
+# Staging's webhook is on the same Stripe test account and hears of this run's payments. Its orders are
+# numbered from 1: this run's start at 900001, so none of them names an order of staging.
+cli/docker/db -e "alter table sequence_order_1 auto_increment = 900001"
+echo "order numbers of this run start at $(cli/docker/db -N -e "select auto_increment from information_schema.tables where table_schema = database() and table_name = 'sequence_order_1'")"
+
 cd "$ROOT/storefront"
 status=0
 CHECK_SK="$sk" SK_PATH="$(path sk)" ORIGIN_SECRET="$(grep '^ORIGIN_SECRET=' ../magento/.env | cut -d= -f2-)" \

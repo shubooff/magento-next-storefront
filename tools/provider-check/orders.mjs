@@ -12,7 +12,8 @@ const get = async (path) => {
   if (page.has_more) throw new Error("more than 100 in the run");
   return page.data;
 };
-const intents = await get("payment_intents");
+// Only this run's payments, by its order numbers (run.sh): the account is staging's too.
+const intents = (await get("payment_intents")).filter((p) => /^0009\d{5}$/.test(String(p.metadata?.["Order #"] ?? "")));
 const charges = await get("charges");
 const env = { ...process.env };
 delete env.CHECK_SK;
