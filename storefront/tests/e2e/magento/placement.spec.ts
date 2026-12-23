@@ -244,3 +244,61 @@ test("a guest's second tab, pressed after the order, shows its confirmation and 
   expect(await cartIdOf(context)).toBe(next);
   expect((await orderOf(next)).orderByCartId.status).toBe("NOT_PLACED");
 });
+
+// THROWAWAY (#74), never merged: what a guest whose address has an account sees, and who gives them the order.
+test("ZZ facts about a guest order with an account's address", async ({ browser }) => {
+  test.setTimeout(240_000);
+  const { execFileSync } = await import("node:child_process");
+  const { waitForMail, links } = await import("../support/mailpit");
+  const facts: string[] = [];
+  const shell = (command: string) =>
+    execFileSync("../magento/cli/docker/shell", ["-c", command], { encoding: "utf8" }).trim();
+  const db = (sql: string) =>
+    execFileSync("../magento/cli/docker/db", ["-N", "-e", sql], { encoding: "utf8" }).trim();
+  const email = uniqueEmail("place-facts");
+  const owner = await browser.newContext();
+  await register(await owner.newPage(), email);
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await toPayment(page, email);
+  const cartId = await cartIdOf(context);
+  await choose(page, "Bank transfer");
+  await placeButton(page).click();
+  const number = await confirmed(page);
+  const seen = async () =>
+    (await page.locator("main").innerText()).replace(/\s+/g, " ").slice(0, 420);
+  facts.push(`PAGE: ${await seen()}`);
+  await page.reload();
+  await expect(page.locator("main")).toContainText(number);
+  facts.push(`RELOADED: ${await seen()}`);
+  facts.push(
+    `ROW customer_id set, is_guest, group: ${db(`select customer_id is not null, customer_is_guest, customer_group_id from sales_order where increment_id='${number.replace(/\D/g, "")}'`)}`,
+  );
+  facts.push(
+    `QUOTE customer_id set, is_guest: ${db(`select q.customer_id is not null, q.customer_is_guest from quote q join quote_id_mask m on m.quote_id=q.entity_id where m.masked_id='${cartId.replace(/\W/g, "")}'`)}`,
+  );
+  const mail = await waitForMail(`to:${email} subject:"order ${number}"`);
+  const text = mail.HTML.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  facts.push(
+    `MAIL: links ${links(mail)
+      .filter((href) => /order|guest/.test(href))
+      .map((href) => new URL(href).pathname)
+      .join(" ")}; bank details ${/IBAN|transfer/i.test(text)}`,
+  );
+  const answer = await graphqlPost(
+    `query P($c: String!) { orderPaymentByCartId(cart_id: $c) { status order_number } }`,
+    { c: cartId },
+  ).then(JSON.stringify, (error: Error) => error.message.slice(0, 200));
+  facts.push(`PAYMENT BY CART: ${answer}`);
+  await page.goto(`/sales/guest/view?order=${number}`);
+  facts.push(`GUEST ORDER PAGE: ${await seen()}`);
+  facts.push(
+    `CORE: ${shell(`cd vendor/magento && grep -rlE "setCustomerId\\(|setCustomerIsGuest\\(" module-sales module-sales-graph-ql module-quote module-quote-graph-ql module-checkout module-customer --include=*.php | grep -v /Test/ | tr '\\n' ' '`)}`,
+  );
+  facts.push(
+    `CORE BY EMAIL: ${shell(`cd vendor/magento && grep -nE "customerRepository->get\\(|getCustomerEmail\\(\\)" module-sales/Observer/*.php module-sales-graph-ql/Model/Resolver/*.php module-quote-graph-ql/Model/Cart/PlaceOrder*.php module-quote/Model/QuoteManagement.php module-quote/Model/GuestCart/*.php module-sales/Model/Order/*Customer*.php 2>/dev/null | cut -c1-170 | head -14`)}`,
+  );
+  const report = new Error(facts.join("\n"));
+  report.stack = report.message;
+  throw report;
+});
