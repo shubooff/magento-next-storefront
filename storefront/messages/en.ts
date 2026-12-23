@@ -344,6 +344,7 @@ export const en = {
     confirmationPlaced: "Order placed",
     confirmationTitle: "Thank you.",
     confirmationNumber: "Your order number is {number}.",
+    confirmationMailed: "The details are in the email we send you.",
     confirmationThanks: "Thank you, {name}.",
     confirmationSent: "Your order number is {number}. We sent a confirmation to {email}.",
     confirmationFindBefore: "See your order with its number, email and billing last name:",

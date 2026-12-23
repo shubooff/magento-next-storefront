@@ -5,11 +5,11 @@
   },
   "canvas": {
     "url": "https://claude.ai/artifact/TbMRV5NTYsLigQaG7kQFdM",
-    "version": "1798044962-fdef",
+    "version": "1798047735-7531",
     "designSystemVersion": "1795325154-53df"
   },
   "runtime": "the canvas type's artifact-type/dc-runtime.js, served to boards as ./support.js",
-  "pulledAt": "2026-12-23T16:57:21.547Z",
+  "pulledAt": "2026-12-23T17:44:37.172Z",
   "files": {
     "canvas/Account-addresses-empty-mobile.dc.html": "e11000b352cbb0a9db74b0327622fca49ddaeb9c8c225f8464e30b2a7b570a5f",
     "canvas/Account-addresses.dc.html": "9fb87fa2521eb7d1a1bb38f42b523bb06ab0c390d3498b7528ec10e845178f8d",
@@ -89,7 +89,7 @@
     "canvas/CmsPage.dc.html": "ce194ff6d3dd06260f1a7978afbc8c85feb6f77e494d31a593f23133d3d88366",
     "canvas/Confirmation-mobile.dc.html": "3f6a0a94e21ed67e3bc5afe449c094351ec1e0d2e045efc0d015bb84b4ef9d0d",
     "canvas/Confirmation-payment-states.dc.html": "71c1b651ecc3aba7974c328d9af77d5e958853ff8354ff92cc6da682a797fe56",
-    "canvas/Confirmation.dc.html": "563b5cedfe511b7edd01bd9f45f52137368226ba0dbcbb1878238a43fc723916",
+    "canvas/Confirmation.dc.html": "41e25eb6136d33cf955d7b561441882f534616e13b7aae4fc361b412dcaf5f47",
     "canvas/Contact.dc.html": "6f70ba8ecf0ac38c49feaeed688ade9bd385805de922f0e8fe5ff80946acc9eb",
     "canvas/ContentPage.dc.html": "22768a43e0c4c41a64102599b4cc0817e3e4d5a5d537dc6fa4db23a8bfd92d1f",
     "canvas/Email-charged-shop.dc.html": "f60bf52de49c16dd351facaf65f1261b77f246c180e6c78638540ef3983f06d6",
