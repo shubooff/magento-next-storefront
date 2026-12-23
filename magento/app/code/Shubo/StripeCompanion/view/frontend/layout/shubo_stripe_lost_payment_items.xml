@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <block class="Shubo\StripeCompanion\Block\CartItems" name="shubo.stripe.lost.payment.items" template="Shubo_StripeCompanion::email/cart_items.phtml" cacheable="false"/>
+    </body>
+</page>

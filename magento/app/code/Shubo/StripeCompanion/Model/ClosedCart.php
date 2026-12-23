@@ -16,7 +16,10 @@ final class ClosedCart
         public readonly int $attempts = 0,
         /** The payment found by an earlier run, whose e-mails are not all out. */
         public readonly ?string $paymentId = null,
-        public readonly bool $shopTold = false
+        public readonly bool $shopTold = false,
+        /** Unix seconds: when the cart was made, and when it was last touched, which its closing did. */
+        public readonly int $openedAt = 0,
+        public readonly int $closedAt = 0
     ) {
     }
 }

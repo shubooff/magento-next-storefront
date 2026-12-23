@@ -1,0 +1,19 @@
+<!--@subject {{trans "Your payment at %store_name: no order was placed" store_name=$store.frontend_name}} @-->
+<!--@vars {
+"var store.frontend_name":"Store Name",
+"var amount":"Amount",
+"var paid_at":"Payment Date",
+"var held":"Amount Only Reserved",
+"var quote_id":"Cart DB Id",
+"var store_email":"Store Email",
+"layout handle=\"shubo_stripe_lost_payment_items\" quote_id=$quote_id area=\"frontend\"":"Cart Items and Totals"
+} @-->
+{{template config_path="design/email/header_template"}}
+
+<h1 style="margin: 0 0 16px; font-family: Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 28px; line-height: 34px; color: #12161b; font-weight: 700; font-stretch: 82%;">{{if held}}{{trans "We reserved your payment, but no order was placed."}}{{else}}{{trans "We took your payment, but no order was placed."}}{{/if}}</h1>
+<p style="margin: 0 0 16px; font-family: Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 15px; line-height: 22px; color: #12161b;">{{if held}}{{trans "Something went wrong in our shop after the amount was reserved on your card. Please do not pay again. The shop knows about it and will contact you by email about these items or your money."}}{{else}}{{trans "Something went wrong in our shop after your card was charged. Please do not pay again. The shop knows about it and will contact you by email about these items or your money."}}{{/if}}</p>
+<p style="margin: 0 0 16px; font-family: Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 20px; color: #12161b;">{{trans "Payment"}} <span style="font-family: 'JetBrains Mono', Menlo, Consolas, 'Courier New', monospace; font-weight: 500;">{{var amount}}</span> · <span style="font-family: 'JetBrains Mono', Menlo, Consolas, 'Courier New', monospace;">{{var paid_at}}</span></p>
+{{layout handle="shubo_stripe_lost_payment_items" quote_id=$quote_id area="frontend"}}
+<p style="margin: 0; font-family: Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 13px; line-height: 18px; color: #565b63;">{{trans "Questions? Reply to this email or write to %store_email." store_email=$store_email}}</p>
+
+{{template config_path="design/email/footer_template" for_payment="1"}}

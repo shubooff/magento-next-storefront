@@ -13,11 +13,14 @@ use Magento\Store\Model\App\Emulation;
  * Stripe through its own Magento module's client, so the keys, the mode and the API version are the module's. The
  * module's classes are named by strings and made by the object manager: this module compiles and runs without it.
  */
-class StripePayments implements PaymentsInterface
+class StripePayments implements PaymentsInterface, LostPaymentsInterface
 {
     public const MODULE = 'StripeIntegration_Payments';
     private const CONFIG = 'StripeIntegration\Payments\Model\Config';
     private const INTENTS = 'stripe_payment_intents';
+    /** What Stripe's module writes on a payment. */
+    private const ORDER_KEY = 'Order #';
+    private const CART_KEY = 'Quote ID';
 
     public function __construct(
         private readonly ObjectManagerInterface $objectManager,
@@ -56,6 +59,43 @@ class StripePayments implements PaymentsInterface
     public function cancel(Payment $payment, int $storeId): void
     {
         $this->inStore($storeId, static fn (object $intents) => $intents->cancel($payment->id));
+    }
+
+    /**
+     * The payments Stripe's module kept for the order number, and those Stripe itself finds by it: when Magento failed,
+     * the module's own row may have been rolled back with the order. Another shop on the same Stripe account can use the
+     * same numbers, so one that Stripe finds counts only when it was made after the cart, and names no other cart.
+     */
+    public function ofCart(ClosedCart $cart): ?LostPayment
+    {
+        $connection = $this->resource->getConnection();
+        $ids = $connection->fetchCol(
+            $connection->select()
+                ->from($this->resource->getTableName(self::INTENTS), ['pi_id'])
+                ->where('order_increment_id = ?', $cart->orderNumber)
+        );
+        if ($cart->paymentId !== null) {
+            $ids[] = $cart->paymentId;
+        }
+        return $this->inStore($cart->storeId, static function (object $intents) use ($cart, $ids): ?LostPayment {
+            $found = [];
+            foreach (array_unique($ids) as $id) {
+                $found[$id] = $intents->retrieve($id, ['expand' => ['latest_charge']]);
+            }
+            $number = addcslashes($cart->orderNumber, "\\'");
+            $search = $intents->search([
+                'query' => sprintf("metadata['%s']:'%s'", self::ORDER_KEY, $number),
+                'limit' => 100,
+                'expand' => ['data.latest_charge'],
+            ]);
+            foreach ($search->data as $intent) {
+                $quote = (string) ($intent->metadata[self::CART_KEY] ?? '');
+                if ((int) $intent->created >= $cart->openedAt && in_array($quote, ['', (string) $cart->id], true)) {
+                    $found[$intent->id] ??= $intent;
+                }
+            }
+            return LostPayment::among(array_values($found));
+        });
     }
 
     /**

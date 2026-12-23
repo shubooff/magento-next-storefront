@@ -98,6 +98,12 @@ class TellLostPaymentsTest extends TestCase
         $this->assertSame([], $this->logged);
     }
 
+    public function testNothingFoundIsLookedForAgainWhileStripesSearchCanBeBehind(): void
+    {
+        $this->runWith(new ClosedCart(12, '000000042', 1, closedAt: self::NOW - 1000), null);
+        $this->assertSame(['again: 0, 900 s'], $this->steps);
+    }
+
     public function testAnOrderSeenAtTheSecondLookTellsNobody(): void
     {
         $this->runWith($this->cart(), $this->payment(), ordered: true);

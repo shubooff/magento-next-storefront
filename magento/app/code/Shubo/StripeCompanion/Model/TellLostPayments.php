@@ -17,6 +17,7 @@ class TellLostPayments
 {
     private const BATCH = 50;
     private const MAX_DELAY = 3600;
+    private const SEARCH_SECONDS = 3600;
 
     public function __construct(
         private readonly LostPaymentStoreInterface $store,
@@ -47,6 +48,11 @@ class TellLostPayments
     {
         $payment = $this->payments->ofCart($cart);
         if ($payment === null) {
+            // Stripe's search can be behind: nothing found is believed only an hour after the cart was closed.
+            if ($cart->paymentId === null && $now - $cart->closedAt < self::SEARCH_SECONDS) {
+                $this->store->retryAt($cart, $cart->attempts, $now + LostPaymentStore::QUIET_SECONDS);
+                return;
+            }
             // One found before was given back meanwhile: the shop was quicker than the e-mail.
             $this->store->close($cart, $cart->paymentId === null ? 'none' : 'returned');
             return;

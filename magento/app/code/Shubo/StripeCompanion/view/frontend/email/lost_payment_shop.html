@@ -1,0 +1,44 @@
+<!--@subject {{trans "A payment without an order: %amount" amount=$amount}} @-->
+<!--@vars {
+"var store.frontend_name":"Store Name",
+"var amount":"Amount",
+"var paid_at":"Payment Date",
+"var held":"Amount Only Reserved",
+"var quote_id":"Cart DB Id",
+"var dashboard_url":"Payment in Stripe",
+"var shopper_name":"Shopper Name",
+"var shopper_email":"Shopper Email",
+"var shopper_phone":"Shopper Phone",
+"var shopper_address|raw":"Shopper Address",
+"var is_not_virtual":"Cart Type",
+"layout handle=\"shubo_stripe_lost_payment_items\" quote_id=$quote_id area=\"frontend\"":"Cart Items and Totals"
+} @-->
+{{template config_path="design/email/header_template"}}
+
+<h1 style="margin: 0 0 16px; font-family: Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 28px; line-height: 34px; color: #12161b; font-weight: 700; font-stretch: 82%;">{{trans "A payment has no order."}}</h1>
+<p style="margin: 0 0 16px; font-family: Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 15px; line-height: 22px; color: #12161b;">{{if held}}{{trans "An amount was reserved on a card, but Magento failed before it saved the order. There is no order for this payment, and nothing is refunded by itself."}}{{else}}{{trans "A card was charged, but Magento failed before it saved the order. There is no order for this payment, and nothing is refunded by itself."}}{{/if}}</p>
+<p style="margin: 0 0 16px; font-family: Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 20px; color: #12161b;">{{trans "Payment"}} <span style="font-family: 'JetBrains Mono', Menlo, Consolas, 'Courier New', monospace; font-weight: 500;">{{var amount}}</span> · <span style="font-family: 'JetBrains Mono', Menlo, Consolas, 'Courier New', monospace;">{{var paid_at}}</span></p>
+<table role="presentation" border="0" cellspacing="0" cellpadding="0" style="margin: 0 0 16px;">
+    <tr>
+        <td bgcolor="#cf3b1d" style="border-radius: 3px; background-color: #cf3b1d;">
+            <a href="{{var dashboard_url}}" target="_blank" style="display: inline-block; gap: 8px; padding: 10px 20px; border: 1px solid transparent; border-radius: 3px; background-color: #cf3b1d; font-family: Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 500; line-height: 22px; color: #fefbfa; text-decoration: none;">{{trans "View the payment in Stripe"}}</a>
+        </td>
+    </tr>
+</table>
+<p style="margin: 0 0 16px; font-family: Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 12px; line-height: 16px; color: #565b63;">{{trans "Button not working? Copy this link:"}} <span style="font-family: 'JetBrains Mono', Menlo, Consolas, 'Courier New', monospace; overflow-wrap: anywhere; word-break: break-word;">{{var dashboard_url}}</span></p>
+{{layout handle="shubo_stripe_lost_payment_items" quote_id=$quote_id area="frontend"}}
+<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="margin: 0 0 16px; border-top: 1px solid #dcdee1;">
+    <tr>
+        <td class="nl-column" width="50%" valign="top" style="padding: 8px 8px 0 0;">
+            <p style="margin: 0 0 4px; font-family: Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 13px; line-height: 20px; color: #12161b; font-weight: 600;">{{trans "Shopper"}}</p>
+            <p style="margin: 0; font-family: Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 13px; line-height: 18px; color: #565b63;">{{var shopper_name}}<br />{{var shopper_email}}{{depend shopper_phone}}<br />{{var shopper_phone}}{{/depend}}</p>
+        </td>
+        <td class="nl-column nl-column-next" width="50%" valign="top" style="padding: 8px 0 0 8px;">
+            <p style="margin: 0 0 4px; font-family: Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 13px; line-height: 20px; color: #12161b; font-weight: 600;">{{if is_not_virtual}}{{trans "Shipping to"}}{{else}}{{trans "Billed to"}}{{/if}}</p>
+            <p style="margin: 0; font-family: Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 13px; line-height: 18px; color: #565b63;">{{var shopper_address|raw}}</p>
+        </td>
+    </tr>
+</table>
+<p style="margin: 0; font-family: Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 13px; line-height: 18px; color: #565b63;">{{if held}}{{trans "What to do: cancel the payment in Stripe, or agree with the shopper on another way and write to them. The shopper gets an email too: no order was placed, do not pay again, the shop will be in touch."}}{{else}}{{trans "What to do: refund the payment in Stripe, or agree with the shopper on another way and write to them. The shopper gets an email too: no order was placed, do not pay again, the shop will be in touch."}}{{/if}}</p>
+
+{{template config_path="design/email/footer_template" for_sales_contact="1"}}

@@ -7,6 +7,7 @@ use Magento\Framework\GraphQl\Config\Element\Field;
 use Magento\Framework\GraphQl\Exception\GraphQlInputException;
 use Magento\Framework\GraphQl\Query\ResolverInterface;
 use Magento\Framework\GraphQl\Schema\Type\ResolveInfo;
+use Magento\Quote\Model\MaskedQuoteIdToQuoteIdInterface;
 use Shubo\HeadlessGraphQl\Model\OrderByCart;
 use Shubo\StripeCompanion\Model\OrderPayment;
 
@@ -18,7 +19,8 @@ class OrderPaymentByCartId implements ResolverInterface
 {
     public function __construct(
         private readonly OrderByCart $orders,
-        private readonly OrderPayment $payment
+        private readonly OrderPayment $payment,
+        private readonly MaskedQuoteIdToQuoteIdInterface $quoteIds
     ) {
     }
 
@@ -35,6 +37,10 @@ class OrderPaymentByCartId implements ResolverInterface
         }
         $storeId = (int) $context->getExtensionAttributes()->getStore()->getId();
         $customer = $context->getExtensionAttributes()->getIsCustomer() ? (int) $context->getUserId() : null;
-        return $this->payment->read($this->orders->find($cartId, $storeId, $customer ?: null));
+        $order = $this->orders->find($cartId, $storeId, $customer ?: null);
+        return $order === null
+            // Whoever may ask for the order may ask for its payment.
+            ? $this->payment->readWithoutOrder($this->quoteIds->execute($cartId))
+            : $this->payment->read($order);
     }
 }

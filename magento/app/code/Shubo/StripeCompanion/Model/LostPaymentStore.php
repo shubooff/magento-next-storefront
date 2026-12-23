@@ -77,7 +77,7 @@ class LostPaymentStore implements LostPaymentStoreInterface
     {
         $table = fn (string $name): string => $this->resource->getTableName($name);
         return $this->resource->getConnection()->select()
-            ->from(['q' => $table('quote')], ['entity_id', 'reserved_order_id', 'store_id'])
+            ->from(['q' => $table('quote')], ['entity_id', 'reserved_order_id', 'store_id', 'created_at', 'updated_at'])
             ->join(['p' => $table('quote_payment')], 'p.quote_id = q.entity_id', [])
             ->joinLeft(['o' => $table('sales_order')], 'o.quote_id = q.entity_id', [])
             ->joinLeft(['n' => $table('sales_order')], 'n.increment_id = q.reserved_order_id', [])
@@ -102,7 +102,10 @@ class LostPaymentStore implements LostPaymentStoreInterface
             (int) $row['store_id'],
             (int) ($row['attempts'] ?? 0),
             $row['payment_id'] ?? null,
-            ($row['shop_told_at'] ?? null) !== null
+            ($row['shop_told_at'] ?? null) !== null,
+            // Magento's connection runs in UTC.
+            (int) strtotime((string) $row['created_at'] . ' UTC'),
+            (int) strtotime((string) $row['updated_at'] . ' UTC')
         );
     }
 

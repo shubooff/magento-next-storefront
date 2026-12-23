@@ -17,12 +17,50 @@ class OrderPayment
 {
     public function __construct(
         private readonly PaymentsInterface $payments,
-        private readonly LoggerInterface $logger
+        private readonly LoggerInterface $logger,
+        private readonly LostPaymentStoreInterface $carts,
+        private readonly LostPaymentsInterface $lost
     ) {
     }
 
     /**
-     * @return array{status: string, order_number: string|null, grand_total: array{value: float, currency: string}|null, billing_country: string|null, client_secret: string|null}
+     * The payment of a cart that has no order: none while the cart is open. Once Magento closed it, Stripe is asked
+     * whether it has the money (D-225), and a cart closed a moment ago with none found is not yet called unpaid.
+     *
+     * @return array{status: string, order_number: string|null, grand_total: array{value: float, currency: string}|null, billing_country: string|null, shop_told: bool|null, client_secret: string|null}
+     */
+    public function readWithoutOrder(int $cartId, ?int $now = null): array
+    {
+        $cart = $this->payments->available() ? $this->carts->find($cartId) : null;
+        if ($cart === null) {
+            return $this->answer('NO_PAYMENT', null);
+        }
+        try {
+            $payment = $this->lost->ofCart($cart);
+        } catch (\Throwable $error) {
+            $this->logger->warning('Shubo_StripeCompanion: Stripe did not answer about a cart without an order', [
+                'cart' => $cart->id,
+                'error' => $error::class,
+            ]);
+            return $this->answer('UNKNOWN', null);
+        }
+        if ($payment === null) {
+            $young = ($now ?? time()) - $cart->closedAt < LostPaymentStore::QUIET_SECONDS;
+            return $this->answer($young ? 'UNKNOWN' : 'NO_PAYMENT', null);
+        }
+        // The order may have been saved while Stripe answered: the next look finds it.
+        if ($this->carts->hasOrder($cart)) {
+            return $this->answer('UNKNOWN', null);
+        }
+        return $this->answer(
+            $payment->held ? 'HELD_WITHOUT_ORDER' : 'TAKEN_WITHOUT_ORDER',
+            null,
+            shopTold: $cart->shopTold
+        );
+    }
+
+    /**
+     * @return array{status: string, order_number: string|null, grand_total: array{value: float, currency: string}|null, billing_country: string|null, shop_told: bool|null, client_secret: string|null}
      */
     public function read(?OrderInterface $order): array
     {
@@ -36,7 +74,7 @@ class OrderPayment
     }
 
     /**
-     * @return array{status: string, order_number: string|null, grand_total: array{value: float, currency: string}|null, billing_country: string|null, client_secret: string|null}
+     * @return array{status: string, order_number: string|null, grand_total: array{value: float, currency: string}|null, billing_country: string|null, shop_told: bool|null, client_secret: string|null}
      */
     private function ask(OrderInterface $order): array
     {
@@ -78,12 +116,13 @@ class OrderPayment
     }
 
     /**
-     * @return array{status: string, order_number: string|null, grand_total: array{value: float, currency: string}|null, billing_country: string|null, client_secret: string|null}
+     * @return array{status: string, order_number: string|null, grand_total: array{value: float, currency: string}|null, billing_country: string|null, shop_told: bool|null, client_secret: string|null}
      */
     private function answer(
         string $status,
         ?OrderInterface $order,
-        #[\SensitiveParameter] ?string $clientSecret = null
+        #[\SensitiveParameter] ?string $clientSecret = null,
+        ?bool $shopTold = null
     ): array {
         return [
             'status' => $status,
@@ -92,6 +131,7 @@ class OrderPayment
                 ? null
                 : ['value' => (float) $order->getGrandTotal(), 'currency' => (string) $order->getOrderCurrencyCode()],
             'billing_country' => $order?->getBillingAddress()?->getCountryId() ?: null,
+            'shop_told' => $shopTold,
             'client_secret' => $clientSecret,
         ];
     }
