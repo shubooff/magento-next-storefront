@@ -167,17 +167,18 @@ async function tell(page: Page, when: string) {
   );
 }
 
-for (const kind of ["refused", "crashed"] as const) {
+for (const kind of ["refused", "crashed", "killed"] as const) {
   test(`charged, then ${kind} with no order: the page says so and offers no way to pay again`, async ({
     page,
   }) => {
+    test.setTimeout(300_000);
     await ready(page, `real-${kind}`, "4242424242424242");
     await fixtures.failedPlacement(await cartOf(page), kind);
     await place(page);
     await expect(note(page).or(cardNote(page)).first()).toBeVisible({ timeout: 60_000 });
     await placementEnded(page);
     await tell(page, "after the answer");
-    await expect(note(page)).toContainText(en.checkout.charged, { timeout: 100_000 });
+    await expect(note(page)).toContainText(en.checkout.charged, { timeout: 170_000 });
     await tell(page, "once known");
     await expect(placeButton(page)).toHaveCount(0);
     await page.reload();

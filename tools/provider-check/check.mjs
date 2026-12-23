@@ -357,6 +357,43 @@ try {
     execFileSync("cli/docker/magento", ["cache:flush"], { cwd: magentoDir, stdio: "ignore" });
   };
 
+  // Stock Magento's sales@example.com counts as no address.
+  execFileSync("cli/docker/magento", ["config:set", "trans_email/ident_sales/email", "sales@shop.test"], { cwd: magentoDir, stdio: "ignore" });
+  execFileSync("cli/docker/magento", ["cache:flush"], { cwd: magentoDir, stdio: "ignore" });
+
+  // PHP's process dies right after the charge: nothing of the module's runs, so its cart may stay open.
+  await step("0 killed: charged, and the process dies: is the cart left open, and what does a second placeOrder do", async () => {
+    const c = await cart();
+    await fail(c, "killed");
+    const page = await openForm(c);
+    const pm = await fill(page, "4242424242424242");
+    await page.close();
+    const set = await setMethod(c, pm);
+    if (set.errors.length) throw new Error("the method was refused");
+    const answer = await tryPlace(c, "placeOrder, killed").catch((e) => `no answer (${e.name})`);
+    say(`  the first placeOrder: ${answer}`);
+    await fail(c, ""); // its removal can have been rolled back with the process
+    const first = await ledger(c, "after the process died");
+    const open = db(`select is_active from quote where entity_id = ${quoteOf(c)}`)[0][0] === "1";
+    say(`  FACT the cart is left ${open ? "OPEN" : "closed"}; payments: ${first.mine.length}, kept ${first.taken}, orders ${first.orders.length}`);
+    kept(c);
+    one(first.taken === c.total && !first.orders.length, "charged once, and no order");
+    if (open) await lost(c, "at once", "UNKNOWN", null);
+    await wait(130);
+    await lost(c, "two minutes later", "TAKEN_WITHOUT_ORDER", false);
+    age(c);
+    await tell("after the 15 minutes");
+    await told(c, 1, 1, "after them");
+    await lost(c, "after the e-mails", "TAKEN_WITHOUT_ORDER", true);
+    await tell("again");
+    await told(c, 1, 1, "after a second run");
+    // What the storefront never sends: a second placeOrder on the same cart, to see what it would do.
+    const second = await tryPlace(c, "a second placeOrder").catch((e) => `no answer (${e.name})`);
+    await wait(10);
+    const end = await ledger(c, "after the second placeOrder");
+    say(`  FACT the second placeOrder: ${second ?? "refused"}; payments now ${end.mine.length} (were ${first.mine.length}), kept ${end.taken} (was ${first.taken}), orders ${end.orders.length}: ${end.taken > first.taken ? "CHARGED AGAIN" : "not charged again"}`);
+  });
+
   for (const kind of ["refused", "crashed"]) {
     await step(`1 ${kind}: charged with no order: the shop and the shopper are told once`, async () => {
       const before = new Set((await allMail()).map((m) => m.ID));
@@ -437,4 +474,4 @@ try {
 }
 say("\n== Steps");
 for (const [name, r] of results) say(`${r.padEnd(7)} ${name}`);
-process.exitCode = results.some(([, r]) => r === "FAILED") || results.length < 5 ? 1 : 0;
+process.exitCode = results.some(([, r]) => r === "FAILED") || results.length < 6 ? 1 : 0;

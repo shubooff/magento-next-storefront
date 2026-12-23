@@ -33,5 +33,5 @@ for (const name of names) {
   if (!ok) wrong += 1;
 }
 const stray = intents.filter((p) => !found.some(([, n]) => n === String(p.metadata?.["Order #"] ?? "")));
-console.log(`payments of no order named above (the browser's two): ${stray.length}: ${tellAll(stray)}`);
+console.log(`payments of no order named above (the browser's three): ${stray.length}: ${tellAll(stray)}`);
 process.exitCode = wrong ? 1 : 0;
