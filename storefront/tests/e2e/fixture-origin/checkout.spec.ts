@@ -1327,9 +1327,13 @@ test("a total that changed in another tab: an offline order is placed at Magento
       },
     },
   );
+  // The placement reads the changed cart, and an offline order is not held up by it; the total the
+  // confirmation shows is the order's own answer, not the one the page showed before.
+  const reads = await requestCount("CheckoutCart", { cartId });
   await place.click();
   await page.waitForURL(/\/checkout\/confirmation\/000000780$/);
   await expect(page.locator('main[data-template="confirmation"]')).toContainText("$87.65");
+  expect(await requestCount("CheckoutCart", { cartId })).toBeGreaterThan(reads);
   expect(await requestCount("PlaceCheckoutOrder", { cartId })).toBe(1);
 });
 

@@ -127,10 +127,10 @@ test("a guest whose e-mail address has an account orders without signing in", as
   await choose(page, "Bank transfer");
   await placeButton(page).click();
   const number = await confirmed(page);
-  // A guest's order: only a guest's is answered with a token, and without a customer's.
   const { status, order } = (await orderOf(cartId)).orderByCartId;
   expect({ status, number: order?.number }).toEqual({ status: "PLACED", number });
-  expect(order?.token).toBeTruthy();
+  // The order is a guest's: Magento refuses this query for an order that has a customer.
+  expect(await paymentOf(order!.token!)).toEqual(["banktransfer"]);
   await context.close();
 });
 
