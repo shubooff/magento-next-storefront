@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf-8"><title>Provider check</title>
+<div id="payment" style="width:480px"></div>
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+  // THROWAWAY (#101). The browser never calls Magento: check.mjs does, from Node; this page talks only to Stripe.
+  window.mountForm = async (config, amount, currency) => {
+    const o = config.options || {};
+    const init = { locale: config.locale };
+    if (o.betas && o.betas.length) init.betas = o.betas;
+    if (o.apiVersion) init.apiVersion = o.apiVersion;
+    window.stripe = Stripe(config.apiKey, init);
+    window.elements = window.stripe.elements({ mode: "payment", paymentMethodCreation: "manual", amount, currency });
+    const el = window.elements.create("payment");
+    await new Promise((ok, no) => { el.on("ready", ok); el.on("loaderror", (e) => no(new Error(e.error.message))); el.mount("#payment"); });
+  };
+  window.token = async () => {
+    const s = await window.elements.submit();
+    if (s.error) return { error: s.error.code || s.error.type };
+    const r = await window.stripe.createPaymentMethod({ elements: window.elements, params: { billing_details: { name: "Test Shopper" } } });
+    return r.error ? { error: r.error.code || r.error.type } : { id: r.paymentMethod.id };
+  };
+  window.next = (clientSecret) => {
+    window.outcome = null;
+    window.stripe.handleNextAction({ clientSecret }).then((r) => {
+      window.outcome = r.error ? "error " + (r.error.code || r.error.type) : "payment " + (r.paymentIntent || r.setupIntent || {}).status;
+    }, (e) => { window.outcome = "threw " + e.message; });
+  };
+  window.confirmAgain = async (clientSecret) => {
+    window.outcome = null;
+    try {
+      const s = await window.elements.submit();
+      if (s.error) { window.outcome = "error " + (s.error.code || s.error.type); return; }
+      const r = await window.stripe.confirmPayment({ elements: window.elements, clientSecret, confirmParams: { return_url: location.href }, redirect: "if_required" });
+      window.outcome = r.error ? "error " + (r.error.code || r.error.type) : "payment " + r.paymentIntent.status;
+    } catch (e) { window.outcome = "threw " + e.message; }
+  };
+  window.payAgain = (clientSecret, pm) => {
+    window.outcome = null;
+    window.stripe.confirmCardPayment(clientSecret, { payment_method: pm }).then((r) => {
+      window.outcome = r.error ? "error " + (r.error.code || r.error.type) : "payment " + r.paymentIntent.status;
+    }, (e) => { window.outcome = "threw " + e.message; });
+  };
+</script>
