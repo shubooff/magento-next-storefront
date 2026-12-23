@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 
 import { en } from "@/messages/en";
 
+import { ARRIVES_WITHIN_MS, bridgeIdle, takeBridge } from "../support/cache-bridge";
 import { fixtures } from "../support/magento";
 
 // Spec 01 check 3 (Phase 1's exit, #258) against local Magento: a save in Magento changes the cached
@@ -15,12 +16,9 @@ import { fixtures } from "../support/magento";
 // One Magento has one bridge: a run in another worktree that holds it makes this one wait (the
 // route is compare-and-set). The project runs one worker (playwright.config.ts), so no other spec
 // of this run changes the fixtures meanwhile.
-// The worker runs about 50 s of every minute (cron) with a 2 s batching window, so a save usually
-// arrives in 2–14 s; the timeout leaves room for a cron start that comes late.
 
 const SKU = "E2E-SIMPLE";
 const PATH = "/e2e-simple";
-const ARRIVES_WITHIN_MS = 45_000;
 
 test.describe.configure({ mode: "serial" });
 
@@ -52,33 +50,13 @@ async function until(page: Page, text: string, since: number): Promise<number> {
   return Date.now() - since;
 }
 
-/**
- * Waits until the bridge has nothing pending fan-out (the batching window's rows included) and
- * nothing queued for any target; returns the primary target's last success then.
- */
-async function bridgeIdle(): Promise<string | undefined> {
-  let lastSuccess: string | undefined;
-  await expect(async () => {
-    const status = await fixtures.cacheBridge();
-    expect(status.pending).toBe(0);
-    for (const target of status.targets) expect(target.queued).toBe(0);
-    lastSuccess = status.targets.find((t) => t.code === "primary")?.last_success;
-  }).toPass({ timeout: ARRIVES_WITHIN_MS, intervals: [250] });
-  return lastSuccess;
-}
-
 let port = 0;
 
 test.beforeAll(async ({ baseURL }) => {
   // Another worktree's run of this spec holds the bridge for at most about two minutes.
   test.setTimeout(240_000);
   port = Number(new URL(baseURL!).port);
-  await expect(async () => {
-    expect(await fixtures.cacheBridgePort(port, 0)).toBe(port);
-  }).toPass({ timeout: 200_000, intervals: [5_000] });
-  const bridge = await fixtures.cacheBridge();
-  expect(bridge.enabled).toBe(true);
-  expect(bridge.targets.map((t) => t.code)).toContain("primary");
+  await takeBridge(port);
 });
 
 test.afterAll(async () => {

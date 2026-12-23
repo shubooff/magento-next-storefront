@@ -24,8 +24,6 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  buildClientSchema,
-  getIntrospectionQuery,
   isInterfaceType,
   Kind,
   lexicographicSortSchema,
@@ -36,11 +34,11 @@ import {
 } from "graphql";
 
 import { isUncacheable } from "./graphql-cache-mark.mjs";
+import { introspectSchema, magentoFromEnv } from "./introspect-schema.mjs";
 import { dropThirdParty, THIRD_PARTY } from "./schema-third-party.mjs";
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = path.join(APP, "schema.graphql");
-const DEFAULT_URL = "http://api.shop.test:8180/graphql";
 
 function fail(message) {
   console.error(`schema:pull: ${message}`);
@@ -145,27 +143,13 @@ function uncacheableFields(root) {
 }
 
 async function introspect() {
-  if (existsSync(path.join(APP, ".env.local"))) process.loadEnvFile(path.join(APP, ".env.local"));
-  const url = process.env.MAGENTO_GRAPHQL_URL || DEFAULT_URL;
-  const secret = process.env.ORIGIN_SECRET;
+  const { url, secret } = magentoFromEnv();
   if (!secret) fail("ORIGIN_SECRET is not set (environment or .env.local)");
-  let response;
   try {
-    response = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Store: "default", "X-Origin-Secret": secret },
-      body: JSON.stringify({ query: getIntrospectionQuery({ descriptions: true }) }),
-      signal: AbortSignal.timeout(60_000),
-    });
+    return { url, schema: await introspectSchema({ url, secret }) };
   } catch (error) {
-    fail(`cannot reach ${url}: ${error.cause?.code ?? error.message}`);
+    fail(error.message);
   }
-  if (!response.ok) fail(`${url} answered HTTP ${response.status}`);
-  const body = await response.json();
-  if (body.errors?.length) {
-    fail(`${url} answered with errors: ${body.errors.map((e) => e.message).join("; ")}`);
-  }
-  return { url, schema: buildClientSchema(body.data) };
 }
 
 const CACHE_DIRECTIVE = parse(

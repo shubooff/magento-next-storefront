@@ -44,18 +44,20 @@ Rules:
 
 ## 3. Contract suite (what we assume about Magento)
 
-Asserted against a running Magento:
+Asserted against a running Magento, each point in one place (P7-6; `tests/e2e/magento/`, PHPUnit under `magento/app/code/Shubo/`). `contract.spec.ts` holds what no other spec does, with the storefront's own documents, and its tests do not stop at the first failure, so one run after an upgrade shows every broken assumption.
 
-1. `route` for a product, category, CMS page, unknown URL, 301 and 302 rewrite: types, `redirect_code`, `relative_url`.
-2. The storefront's own GET documents (listing including `price_range`, product content, categories, `cmsPage`, `cmsBlocks`, `storeConfig`) are each a Varnish hit on the second request, and the listing is purged by a price change. The real documents are the test subjects, so a field added later that makes one uncacheable is caught.
-3. A product save, a CMS publish and a config save each produce the expected tags at the storefront webhook.
-4. Cart error codes and messages the UI branches on (insufficient stock, missing cart, inactive cart).
-5. `placeOrder` response shapes, including error codes.
-6. HTTP status and body for: bad token (401), maintenance mode (503 HTML). The maintenance-mode part runs against local Magento only.
-7. Customer token lifetime follows `webapi/jwtauth/customer_expiration`.
-8. Every custom GraphQL field and REST route added by our modules.
+1. `route` for a product, category, CMS page, unknown URL, 301 and 302 rewrite: types, `redirect_code`, `relative_url`. *Through the proxy: `stub-templates`, `redirects` and `routing`; `RouteTest` in PHPUnit. `contract`: an unknown URL's answer is `null` with no error, because the proxy shows a 404 for a fault too.*
+2. The storefront's own GET documents (listing including `price_range`, product content, categories, `cmsPage`, `cmsBlocks`, `storeConfig`) are each a Varnish hit on the second request, and the listing is purged by a price change. The real documents are the test subjects, so a field added later that makes one uncacheable is caught. *`contract`; the unit test `get-documents` fails when a GET document is missing from its list.*
+3. A product save, a CMS publish and a config save each produce the expected tags at the storefront webhook. *`contract`, with a listener of its own as the bridge's target, for the product save and the publish; `save-to-page` for the page that follows. **The config save is not tested:** no control route saves a setting, so it needs a fixture in `Shubo_E2eFixtures`.*
+4. Cart error codes and messages the UI branches on (insufficient stock, missing cart, inactive cart). *`cart` and `cart-lifecycle`; `contract` for a cart whose order is placed.*
+5. `placeOrder` response shapes, including error codes. *`contract`; `placement` for an answer that never comes.*
+6. HTTP status and body for: bad token (401), maintenance mode (503 HTML). The maintenance-mode part runs against local Magento only. *`cart-lifecycle` and `account` for the 401, `origin-secret` for edge's 403. **Maintenance mode is not tested against Magento:** it would stop the one Magento every other spec and worktree uses. What the storefront does with it is `fixture-origin/resilience`'s.*
+7. Customer token lifetime follows `webapi/jwtauth/customer_expiration`. *`account`: the session cookie, which takes the token's own expiry, lasts the 30 days the shop is set to.*
+8. Every custom GraphQL field and REST route added by our modules. *PHPUnit in each module.*
 
-On every commit, CI validates the storefront's documents against the committed `schema.graphql` (`pnpm check:graphql`). A schema diff (GraphQL Inspector or equivalent) between the committed schema and **staging Magento's live schema** runs nightly and before each release, reporting only changes that affect documents we use; CI has no Magento to diff against.
+They run in the Magento check and the batch check, like every local-Magento spec. The nightly run against staging is not built (#80).
+
+On every commit, CI validates the storefront's documents against the committed `schema.graphql` (`pnpm check:graphql`). **`pnpm schema:diff`** compares that file with a running Magento's schema and reports only the changes that affect a document we send, with the operations: a field, argument or input field that is gone, has a type our code does not expect or must now be given, another default of an argument we leave out, and an enum's values (all of them in an answer; those gone in what we send). It exits 1 on such a change and 2 when Magento does not answer. An input type sent as a variable counts whole, since the document does not say which of its fields the code fills in. It is a small script on `graphql`'s own validation, not GraphQL Inspector, whose report covers the whole schema. Introspection does not show `@cache`; point 2 covers that. It is run by hand after a Magento upgrade and before each release; nightly against staging once that run exists. CI has no Magento to diff against.
 
 ## 4. Things that must have a test before the area is called done
 

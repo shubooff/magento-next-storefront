@@ -212,7 +212,7 @@ export async function graphqlPost<T>(
   variables: Record<string, unknown> = {},
   headers: Record<string, string> = {},
 ): Promise<T> {
-  const response = await postGraphql(query, variables, headers);
+  const response = await graphqlPostResponse(query, variables, headers);
   const body = (await response.json()) as { data?: T; errors?: { message: string }[] };
   if (!response.ok || body.errors?.length || !body.data) {
     throw new Error(`GraphQL ${response.status}: ${JSON.stringify(body.errors ?? body)}`);
@@ -225,7 +225,7 @@ export async function graphqlPostErrors(
   query: string,
   variables: Record<string, unknown>,
 ): Promise<{ message: string; category: string | null }[]> {
-  const response = await postGraphql(query, variables);
+  const response = await graphqlPostResponse(query, variables);
   const body = (await response.json()) as {
     errors?: { message: string; extensions?: { category?: string } }[];
   };
@@ -235,7 +235,8 @@ export async function graphqlPostErrors(
   }));
 }
 
-function postGraphql(
+/** A GraphQL POST to Magento, answered as it is. */
+export function graphqlPostResponse(
   query: string,
   variables: Record<string, unknown>,
   headers: Record<string, string> = {},
@@ -257,10 +258,12 @@ function postGraphql(
 export async function graphqlGetResponse(
   query: string,
   variables: Record<string, unknown> = {},
+  operationName?: string,
 ): Promise<Response> {
   const url = new URL(requiredTestEnv("MAGENTO_GRAPHQL_URL"));
   url.searchParams.set("query", query);
   url.searchParams.set("variables", JSON.stringify(variables));
+  if (operationName) url.searchParams.set("operationName", operationName);
   return fetch(url, {
     headers: {
       Store: "default",

@@ -20,7 +20,8 @@
 //            tests/fixtures/graphql/<fixture>/ are checked by passing their directory here; they
 //            are always checked against the storefront's schema.graphql.
 // --partial  the root is not a whole app (a fixture): skip the codegen check.
-// --json     print the violations as JSON (used by scripts/check-graphql-fixtures.mjs).
+// --json     print the violations, and the operations sent by GET, as JSON (used by
+//            scripts/check-graphql-fixtures.mjs and tests/unit/get-documents.test.ts).
 
 import { execFileSync } from "node:child_process";
 import { existsSync, globSync, readFileSync } from "node:fs";
@@ -464,7 +465,11 @@ checkDocuments(schema, documents, calls);
 if (!PARTIAL && violations.length === 0) codegenCheck();
 
 if (JSON_OUT) {
-  console.log(JSON.stringify({ documents: documents.length, violations }, null, 2));
+  const sentByGet = calls
+    .filter((call) => call.method === "GET")
+    .flatMap((call) => call.doc.ast?.definitions ?? [])
+    .flatMap((d) => (d.kind === Kind.OPERATION_DEFINITION ? [d.name?.value] : []));
+  console.log(JSON.stringify({ documents: documents.length, sentByGet, violations }, null, 2));
 } else if (violations.length > 0) {
   for (const v of violations) console.error(`${v.file}:${v.line}  [${v.rule}] ${v.message}`);
   console.error(
