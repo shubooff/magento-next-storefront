@@ -76,8 +76,8 @@ class OrderPaymentTest extends TestCase
      */
     public static function closedCarts(): array
     {
-        $taken = new LostPayment('pi', false, 6000, 'USD', 0, false);
-        $held = new LostPayment('pi', true, 6000, 'USD', 0, false);
+        $taken = new LostPayment('pi', false, 6000, 'USD', 1_799_999_000, false);
+        $held = new LostPayment('pi', true, 6000, 'USD', 1_799_999_000, false);
         return [
             'taken, the shop not told yet' => [true, $taken, false, false, 10, 'TAKEN_WITHOUT_ORDER', false],
             'taken, the shop told' => [true, $taken, false, true, 1000, 'TAKEN_WITHOUT_ORDER', true],
@@ -121,6 +121,7 @@ class OrderPaymentTest extends TestCase
             'a declined card: another may be tried' => [null, 'NO_PAYMENT'],
             'charged a moment ago: the placement may still run' => [new LostPayment('pi', false, 6000, 'USD', $now - 119, false), 'UNKNOWN'],
             'charged, and no order came' => [new LostPayment('pi', false, 6000, 'USD', $now - 120, false), 'TAKEN_WITHOUT_ORDER'],
+            'charged 30 days ago: no longer in the way' => [new LostPayment('pi', false, 6000, 'USD', $now - 30 * 86400 - 1, false), 'NO_PAYMENT'],
             'held, and no order came' => [new LostPayment('pi', true, 6000, 'USD', $now - 120, false), 'HELD_WITHOUT_ORDER'],
         ];
     }

@@ -41,6 +41,8 @@ Beside the status it answers the order's number, its total and the billing addre
 | `CANCELED` | The order, or its payment, is canceled, and Stripe took nothing |
 | `UNKNOWN` | Stripe did not answer, or Magento has the order on hold or in review and Stripe has no money for it, or the cart was closed without an order less than 15 minutes ago and no payment is found yet, or an open cart was charged less than two minutes ago |
 
+Money taken more than 30 days ago no longer counts for a cart without an order, so a cart left open can be ordered from again.
+
 Stripe is asked about every order Magento does not call paid. The client secret lets its holder finish that one payment: it is never logged, cached or put into a URL.
 
 ## Tests

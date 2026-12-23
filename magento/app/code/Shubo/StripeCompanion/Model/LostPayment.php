@@ -25,13 +25,15 @@ final class LostPayment
     }
 
     /**
-     * The one of a cart's payments that Stripe has the money of: taken before held, and not given back whole.
+     * The one of a cart's payments that Stripe has the money of: taken before held, the newest first, and not given back
+     * whole.
      *
      * @param list<object> $intents Stripe's payment intents, `latest_charge` expanded
      * @throws \RuntimeException when there is none yet, but Stripe is still working on one
      */
     public static function among(array $intents): ?self
     {
+        usort($intents, static fn (object $one, object $other): int => $other->created <=> $one->created);
         foreach (['succeeded' => false, 'requires_capture' => true] as $status => $held) {
             foreach ($intents as $intent) {
                 $charge = is_object($intent->latest_charge ?? null) ? $intent->latest_charge : null;

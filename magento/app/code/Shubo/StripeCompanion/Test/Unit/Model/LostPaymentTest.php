@@ -12,14 +12,14 @@ use Shubo\StripeCompanion\Model\LostPayment;
  */
 class LostPaymentTest extends TestCase
 {
-    private static function intent(string $id, string $status, bool $refunded = false): object
+    private static function intent(string $id, string $status, bool $refunded = false, int $created = 100): object
     {
         return (object) [
             'id' => $id,
             'status' => $status,
             'amount' => 21960,
             'currency' => 'usd',
-            'created' => 100,
+            'created' => $created,
             'livemode' => false,
             'latest_charge' => (object) ['refunded' => $refunded, 'created' => 160],
         ];
@@ -34,6 +34,12 @@ class LostPaymentTest extends TestCase
         ]);
         $this->assertSame(['pi_taken', false, 'USD', 160], [$found?->id, $found?->held, $found?->currency, $found?->createdAt]);
         $this->assertTrue(LostPayment::among([self::intent('pi_held', 'requires_capture')])?->held);
+    }
+
+    public function testTheNewestPaymentIsNamed(): void
+    {
+        $found = LostPayment::among([self::intent('pi_old', 'succeeded'), self::intent('pi_new', 'succeeded', created: 900)]);
+        $this->assertSame('pi_new', $found?->id);
     }
 
     public function testMoneyGivenBackOrNeverTakenIsNone(): void

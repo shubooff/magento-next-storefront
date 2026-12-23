@@ -14,7 +14,7 @@ class LostPaymentStore implements LostPaymentStoreInterface
     /** A placement ends within a minute or so: after this long, no order is on its way. */
     public const QUIET_SECONDS = 900;
     /** Older ones are left: a shop that installs this is not told of its past. */
-    private const MAX_AGE_SECONDS = 30 * 86400;
+    public const MAX_AGE_SECONDS = 30 * 86400;
     private const TABLE = 'shubo_stripe_lost_payment';
 
     public function __construct(private readonly ResourceConnection $resource)

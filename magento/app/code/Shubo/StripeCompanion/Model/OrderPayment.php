@@ -29,7 +29,8 @@ class OrderPayment
     /**
      * The payment of a cart that has no order (D-225). Stripe is asked once a card order was tried from it. A cart closed
      * a moment ago with none found is not yet called unpaid, and money of a cart still open is not yet called lost: its
-     * placement can still be running.
+     * placement can still be running. Money older than LostPaymentStore::MAX_AGE_SECONDS no longer counts: the shop can have
+     * settled it without a refund, by an order made by hand, which nothing ties to this cart.
      *
      * @return array{status: string, order_number: string|null, grand_total: array{value: float, currency: string}|null, billing_country: string|null, shop_told: bool|null, client_secret: string|null}
      */
@@ -49,7 +50,7 @@ class OrderPayment
             ]);
             return $this->answer('UNKNOWN', null);
         }
-        if ($payment === null) {
+        if ($payment === null || $now - $payment->createdAt > LostPaymentStore::MAX_AGE_SECONDS) {
             if ($cart->open) {
                 return $this->answer('NO_PAYMENT', null);
             }
