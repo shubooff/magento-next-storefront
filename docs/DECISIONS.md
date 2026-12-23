@@ -3226,3 +3226,15 @@ Rejected:
 - **Cookies pass in neither direction.** The query string and the caller's other headers do pass (spec 09, section 4, says what they can do).
 
 Rejected: relying on Vercel, `edge` or nginx to normalise the path. Three programs would have to agree.
+
+## D-225 · 2026-12-23 · Accepted · the owner (#74, P6-12: "Email shop and shopper"; the design and the words, the coordinator, D-217)
+
+**When a card was charged and Magento saved no order, the shop and the shopper are told by e-mail, and nothing of ours moves the money.** Found by a check with Stripe's test cards (run 51342191498): Magento failing after the charge leaves the money taken, no order, a closed cart and one line in a log file. Stripe's module refunds nothing.
+
+- **No automatic refund.** A program that decides wrongly gives back the money of a real order, or gives it back twice. The shop refunds in Stripe, or agrees with the shopper.
+- **It is found from Magento's side:** a closed cart with Stripe's method, an order number and no order row at all, 15 minutes untouched; then Stripe is asked; then the orders are read again. Starting from Stripe's payments instead would name every payment whose order only came late, and those of another shop on the same account.
+- **The shop's e-mail goes first,** to the store's sales contact, and is tried again until it is sent. The shopper is told that the shop knows only when it does.
+- **The checkout says it at once,** and never offers to pay again for that cart (spec 06, sections 5.2 and 5.4).
+- **It lives in `Shubo_StripeCompanion`:** its own cron job, table and two templates. Magento's core and Stripe's module are untouched, and without Stripe's module nothing runs. The templates are the module's, in the e-mail theme's look, since stock Magento has none for this; a theme can replace them. The theme's footer gains their two last lines.
+
+Rejected: **an automatic refund** (above); **a note in the admin alone,** which nobody reads until a shopper complains; **reading Stripe's crash log,** a file of the module's that can change with any version.

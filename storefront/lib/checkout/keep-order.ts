@@ -7,7 +7,7 @@ import type { CartCookie, CustomerSession } from "@/lib/session/cookies";
 import type { StoreContext } from "@/lib/store/request";
 
 import { askPayment } from "./card";
-import { fetchCheckoutCart, fetchOrderByCartId } from "./operations";
+import { fetchCheckoutCart, fetchLostPayment, fetchOrderByCartId } from "./operations";
 import type { CartAccess } from "@/lib/cart/operations";
 import type { EarlierOrder } from "@/lib/cart/types";
 import { settlePlacement } from "./placement";
@@ -42,10 +42,12 @@ export function settle(
 ): Promise<Placement> {
   return settlePlacement(
     placementDeps(access.store, cartId),
-    async () => {
+    async (card) => {
       const found = await fetchOrderByCartId(access, cartId);
       if (found.kind === "placed") onFound?.(found.order);
-      return found;
+      if (found.kind !== "none" || !card) return found;
+      // Not answered is not known, which the half hour ends as it ends an order nobody found.
+      return fetchLostPayment(access, cartId).catch(() => ({ kind: "checking" as const }));
     },
     cartActive,
   );
@@ -149,12 +151,14 @@ export async function leadsToOrder(cart: OrderedCart | null): Promise<boolean> {
 /**
  * Before the cookie of a cart Magento no longer has is replaced by a new cart's. `clear`: it leads to
  * no order, or to one that is now kept in its own cookies (`earlier`, for the shopper, who has not
- * heard of it). `wait`: an attempt may still place it, or it cannot be asked now, so the cart stays.
+ * heard of it). `charged`: its card was charged and no order was made (D-225), so its lines go nowhere
+ * and the shop's e-mail tells the shopper. `wait`: an attempt may still place it, or it cannot be asked now, so the cart stays.
  */
 export async function releaseCart(
   cart: OrderedCart | null,
 ): Promise<
-  { readonly kind: "clear"; readonly earlier?: EarlierOrder } | { readonly kind: "wait" }
+  | { readonly kind: "clear"; readonly earlier?: EarlierOrder; readonly charged?: boolean }
+  | { readonly kind: "wait" }
 > {
   if (!cart) return { kind: "clear" };
   const placement = await orderOfGoneCart(cart);
@@ -165,6 +169,8 @@ export async function releaseCart(
     case "pending":
     case "unavailable":
       return { kind: "wait" };
+    case "charged":
+      return { kind: "clear", charged: true };
     case "placed":
       return { kind: "clear", earlier: await keptOrder(placement.order, cart, true) };
   }

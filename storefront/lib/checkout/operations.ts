@@ -21,7 +21,7 @@ import { toCheckoutAddress } from "./address";
 import { rateTimeoutMs } from "./shipping/registry";
 import { toShippingMethods } from "./shipping-methods";
 import type { QuoteShippingMethods } from "./shipping-methods";
-import type { PlaceAnswer, OrderLookup } from "./placement";
+import type { LostPayment, PlaceAnswer, OrderLookup } from "./placement";
 import type { PaymentAmount, PaymentMethodInput } from "./payment/types";
 import type { CheckoutCart } from "./types";
 
@@ -472,6 +472,38 @@ const ORDER_PAYMENT_DOCUMENT = graphql(`
     }
   }
 `);
+
+const LOST_PAYMENT_DOCUMENT = graphql(`
+  query LostPayment($cartId: String!) {
+    orderPaymentByCartId(cart_id: $cartId) {
+      status
+      shop_told
+    }
+  }
+`);
+
+/**
+ * Whether Stripe has the money of a cart Magento made no order of (`Shubo_StripeCompanion`, D-225):
+ * `charged` when it does, `checking` while nobody can say, `none` when there is no such payment.
+ */
+export async function fetchLostPayment(access: CartAccess, cartId: string): Promise<LostPayment> {
+  const { data } = await magento(
+    LOST_PAYMENT_DOCUMENT,
+    { cartId },
+    { store: access.store, method: "POST", token: access.token },
+  );
+  const { status, shop_told: told } = data.orderPaymentByCartId;
+  switch (status) {
+    case "TAKEN_WITHOUT_ORDER":
+    case "HELD_WITHOUT_ORDER":
+      return { kind: "charged", held: status === "HELD_WITHOUT_ORDER", told: told === true };
+    case "NO_PAYMENT":
+      return { kind: "none" };
+    // Any other status is an order's, which `orderByCartId` finds at the next look.
+    default:
+      return { kind: "checking" };
+  }
+}
 
 /** Where the payment of a cart's card order stands, with what finishing it needs. */
 export type OrderPayment = {

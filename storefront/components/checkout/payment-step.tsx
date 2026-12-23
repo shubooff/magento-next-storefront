@@ -18,10 +18,11 @@ import { buttonVariants } from "@/components/ui/button-variants";
 import { Checkbox } from "@/components/ui/checkbox";
 import { FieldError } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
+import { Link } from "@/components/ui/link";
 import { RadioGroupItem } from "@/components/ui/radio-group";
 import { checkoutPlacementStatus, placeCheckoutOrder } from "@/lib/checkout/action";
 import type { PaymentFormData, PaymentFormHandle } from "@/lib/checkout/payment/types";
-import type { PlacementResult } from "@/lib/checkout/types";
+import type { CheckoutState, PlacementResult } from "@/lib/checkout/types";
 import { useKeepFocus } from "@/lib/hooks/use-keep-focus";
 
 // Step 3 of the checkout, "Payment and review" (the boards `Checkout-payment` and
@@ -44,6 +45,8 @@ export type PaymentAgreement = { readonly id: number; readonly label: ReactNode 
 
 /** How often the page asks where a placement stands while it is in progress or unknown. */
 export const PLACEMENT_POLL_MS = 3_000;
+/** And while a charged cart's shop is not told yet: its e-mail waits 15 minutes for a late order. */
+const CHARGED_POLL_MS = 60_000;
 
 /** The step's placement: a note's state, or `leaving` for the confirmation once it is placed. */
 type Placement = PlacementNoteState | { readonly kind: "leaving" } | null;
@@ -52,12 +55,18 @@ type Placement = PlacementNoteState | { readonly kind: "leaving" } | null;
 const noteOf = (placement: Placement): PlacementNoteState | null =>
   placement?.kind === "leaving" ? { kind: "placing" } : placement;
 
+const pendingNote = (state: "placing" | "unknown" | "checking"): PlacementNoteState => ({
+  kind: state === "checking" ? "charge-check" : state,
+});
+
 /** The placement's answer as the step shows it; `next` once the order is placed. */
 function shown(result: PlacementResult, t: ReturnType<typeof useTranslator>): Placement {
   if (result.ok) return { kind: "leaving" };
   switch (result.reason) {
     case "pending":
-      return { kind: result.state };
+      return pendingNote(result.state);
+    case "charged":
+      return { kind: "charged", held: result.held, told: result.told };
     case "failed":
       return { kind: "failed", message: result.message };
     case "refused":
@@ -88,7 +97,14 @@ function usePlacementWatch(
   const answered = useEffectEvent(onAnswer);
   // The latest render's: a new seal of the same cart must not start the wait again.
   const status = useEffectEvent(() => checkoutPlacementStatus({ tab }));
-  const waiting = placement?.kind === "placing" || placement?.kind === "unknown";
+  // A charged cart is final but for one word: whether the shop's e-mail is out.
+  const untold = placement?.kind === "charged" && !placement.told;
+  const waiting =
+    placement?.kind === "placing" ||
+    placement?.kind === "unknown" ||
+    placement?.kind === "charge-check" ||
+    untold;
+  const pause = untold ? CHARGED_POLL_MS : PLACEMENT_POLL_MS;
   useEffect(() => {
     if (!waiting) return;
     let stopped = false;
@@ -100,14 +116,14 @@ function usePlacementWatch(
       } catch (error) {
         if (unstable_isUnrecognizedActionError(error)) return continueFromQuote();
       }
-      if (!stopped) timer = window.setTimeout(ask, PLACEMENT_POLL_MS);
+      if (!stopped) timer = window.setTimeout(ask, pause);
     };
-    timer = window.setTimeout(ask, immediate ? 0 : PLACEMENT_POLL_MS);
+    timer = window.setTimeout(ask, immediate ? 0 : pause);
     return () => {
       stopped = true;
       window.clearTimeout(timer);
     };
-  }, [waiting, immediate]);
+  }, [waiting, immediate, pause]);
 }
 
 /**
@@ -181,7 +197,9 @@ export function CardNote({ note, total }: { note: CardNoteState; total: string }
 /** The button's state for a placement (and an attempt being sent). */
 function buttonState(placement: Placement, sending: boolean): "idle" | "placing" | "confirming" {
   if (sending || placement?.kind === "placing" || placement?.kind === "leaving") return "placing";
-  return placement?.kind === "unknown" ? "confirming" : "idle";
+  return placement?.kind === "unknown" || placement?.kind === "charge-check"
+    ? "confirming"
+    : "idle";
 }
 
 export function PaymentStep({
@@ -330,6 +348,8 @@ function PaymentBody({
     pending ||
     placement?.kind === "placing" ||
     placement?.kind === "unknown" ||
+    placement?.kind === "charge-check" ||
+    placement?.kind === "charged" ||
     placement?.kind === "leaving";
   useKeepFocus(locked);
 
@@ -433,18 +453,32 @@ function PaymentBody({
       )}
       {note && <PlacementNote state={note} />}
       {cardNote && !note && <CardNote note={cardNote} total={total ?? ""} />}
-      <PlaceOrderButton
-        state={buttonState(placement, pending)}
-        disabled={card !== undefined && form === null}
-        onClick={place}
-      />
-      {total && (
+      {placement?.kind === "charged" ? (
+        <BackToShop />
+      ) : (
+        <PlaceOrderButton
+          state={buttonState(placement, pending)}
+          disabled={card !== undefined && form === null}
+          onClick={place}
+        />
+      )}
+      {total && placement?.kind !== "charged" && (
         <p data-slot="checkout-you-pay" className="m-0 text-xs leading-4 text-muted-foreground">
           <WithTotal text={t("checkout.youPay", { total: "\u0000" })} total={total} />
           {card && ` ${t("checkout.youPayCard")}`}
         </p>
       )}
     </div>
+  );
+}
+
+/** The way on from a cart that was paid and has no order: nothing more is placed from it. */
+export function BackToShop() {
+  const t = useTranslator();
+  return (
+    <Link href="/" className={buttonVariants({ variant: "outline", size: "lg" })}>
+      {t("checkout.backToShop")}
+    </Link>
   );
 }
 
@@ -457,27 +491,33 @@ export function PlacementResume({
   state,
   tab,
 }: {
-  state: "placing" | "unknown" | "placed";
+  state: Extract<CheckoutState, { kind: "placement" }>["state"];
   /** The cart whose placement it is, sealed (D-207). */
   tab: string;
 }) {
-  const [placement, setPlacement] = useState<Placement>({
-    kind: state === "unknown" ? "unknown" : "placing",
-  });
+  const t = useTranslator();
+  const [placement, setPlacement] = useState<Placement>(
+    typeof state === "object"
+      ? { kind: "charged", ...state }
+      : pendingNote(state === "placed" ? "placing" : state),
+  );
   const answer = async (result: PlacementResult) => {
     if (result.ok) {
       setPlacement({ kind: "leaving" });
       return leave(result.next);
     }
-    if (result.reason === "pending") return setPlacement({ kind: result.state });
+    if (result.reason === "pending" || result.reason === "charged") {
+      return setPlacement(shown(result, t));
+    }
     // No placement now (a failed one, or none): the steps again, from the quote.
     if (result.reason === "none" || result.reason === "failed" || result.reason === "gone") {
       return continueFromQuote();
     }
     // Redis or Magento cannot be asked just now: the placement is still open, so it is asked again.
   };
-  // A placed order leaves at once; the others are asked after the usual pause.
-  usePlacementWatch(placement, tab, answer, state === "placed");
+  // A placed order leaves at once, and whether the shop was told is asked at once; the others are asked
+  // after the usual pause.
+  usePlacementWatch(placement, tab, answer, state === "placed" || typeof state === "object");
   const note = noteOf(placement);
   const shownState = buttonState(placement, false);
   const resumeButton = shownState === "idle" ? "confirming" : shownState;
@@ -485,7 +525,7 @@ export function PlacementResume({
     <div data-slot="checkout-placement" className="flex flex-col gap-4 border bg-card p-5">
       {note && <PlacementNote state={note} />}
       {/* Never enabled here: nothing is placed from this view. */}
-      <PlaceOrderButton state={resumeButton} />
+      {placement?.kind === "charged" ? <BackToShop /> : <PlaceOrderButton state={resumeButton} />}
     </div>
   );
 }

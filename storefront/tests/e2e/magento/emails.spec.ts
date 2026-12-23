@@ -6,7 +6,13 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
 import { PASSWORD, uniqueEmail } from "../support/account";
-import { placeGuestOrder, setStoreSettings, shipAndRefund, steadyHtml } from "../support/emails";
+import {
+  mailLostPayment,
+  placeGuestOrder,
+  setStoreSettings,
+  shipAndRefund,
+  steadyHtml,
+} from "../support/emails";
 import type { StoreSettings } from "../support/emails";
 import { testEnv } from "../support/env";
 import {
@@ -18,10 +24,19 @@ import {
 import { links, waitForMail } from "../support/mailpit";
 import type { Mail } from "../support/mailpit";
 
-// P6-16 (#223, D-214): the seven customer e-mails of the theme Shubo/north-loom, sent by Magento and
-// read in Mailpit. Every link opens a working storefront page, and each e-mail's HTML equals its
+// P6-16 (#223, D-214): the seven customer e-mails of the theme Shubo/north-loom, sent by Magento, and
+// Shubo_StripeCompanion's two about a payment without an order (D-225), read in Mailpit. Every link opens a working storefront page, and each e-mail's HTML equals its
 // copy in tests/fixtures/emails/, which the design tests compare with the e-mail boards. The theme
 // is selected and the shop's details are set for these tests; the store's own are put back after.
+
+/** The board's cart. */
+const LINES = [
+  { sku: "W-DRS-01", options: ["Olive", "S"], quantity: 1 },
+  { sku: "W-SKT-04", options: ["Charcoal", "M"], quantity: 1 },
+  { sku: "ACC-SCK-01", quantity: 2 },
+];
+/** The payment's page in Stripe's dashboard, which no test opens. */
+const DASHBOARD = "https://dashboard.stripe.com/payments/pi_e2e";
 
 /** The theme, and the shop's details the e-mails show, for these tests only. */
 const SETTINGS: StoreSettings = {
@@ -58,7 +73,9 @@ async function check(page: Page, name: string, mail: Mail, order?: string): Prom
   if (page.url() === "about:blank") await page.goto("/");
   const here = new URL(page.url()).origin;
   const storefront = new URL(testEnv("STOREFRONT_ORIGIN", "http://shop.test:3000")).host;
-  const pages = [...new Set(links(mail).filter((href) => /^https?:/.test(href)))];
+  const pages = [...new Set(links(mail).filter((href) => /^https?:/.test(href)))].filter(
+    (href) => href !== DASHBOARD,
+  );
   expect(pages.length, `${name} has links`).toBeGreaterThan(3);
   for (const href of pages) {
     const url = new URL(href);
@@ -78,15 +95,7 @@ async function check(page: Page, name: string, mail: Mail, order?: string): Prom
 test("the order and shipment e-mails", async ({ page }) => {
   test.setTimeout(240_000);
   const email = uniqueEmail("mail-order");
-  const number = await placeGuestOrder(
-    email,
-    [
-      { sku: "W-DRS-01", options: ["Olive", "S"], quantity: 1 },
-      { sku: "W-SKT-04", options: ["Charcoal", "M"], quantity: 1 },
-      { sku: "ACC-SCK-01", quantity: 2 },
-    ],
-    "WELCOME10",
-  );
+  const number = await placeGuestOrder(email, LINES, "WELCOME10");
   const order = await waitForMail(`to:${email} subject:"order ${number}"`);
   expect(order.Subject).toMatch(new RegExp(`^Your .+ order ${number}$`));
   expect(order.HTML).toContain("Thanks for your order, Anna.");
@@ -98,6 +107,20 @@ test("the order and shipment e-mails", async ({ page }) => {
   expect(shipment.HTML).toContain("1Z999AA10123456784");
   expect(shipment.HTML).not.toContain("Merino Hiking Socks");
   await check(page, "shipment", shipment, number);
+});
+
+test("the e-mails about a payment without an order (D-225)", async ({ page }) => {
+  test.setTimeout(180_000);
+  const email = uniqueEmail("mail-charged");
+  await mailLostPayment(email, LINES, "WELCOME10");
+  const shop = await waitForMail(`subject:"A payment without an order" "${email}"`);
+  expect(shop.Subject).toBe("A payment without an order: $219.60");
+  expect(shop.HTML).toContain(DASHBOARD);
+  await check(page, "charged-shop", shop);
+  const shopper = await waitForMail(`to:${email} subject:"no order was placed"`);
+  expect(shopper.HTML).toContain("We took your payment, but no order was placed.");
+  expect(shopper.HTML).not.toContain("stripe.com");
+  await check(page, "charged", shopper);
 });
 
 test("the refund e-mail", async ({ page }) => {
@@ -151,9 +174,17 @@ test("the newsletter confirmation", async ({ page }) => {
 });
 
 test("each e-mail equals the copy the board tests read", () => {
-  expect([...sent.keys()].toSorted()).toEqual(
-    ["confirm", "newsletter", "order", "refund", "reset", "shipment", "welcome"].toSorted(),
-  );
+  expect([...sent.keys()].toSorted()).toEqual([
+    "charged",
+    "charged-shop",
+    "confirm",
+    "newsletter",
+    "order",
+    "refund",
+    "reset",
+    "shipment",
+    "welcome",
+  ]);
   const changed = [...sent].filter(([name, html]) => {
     const file = path.join(COPIES, `${name}.html`);
     return !existsSync(file) || readFileSync(file, "utf8") !== html;

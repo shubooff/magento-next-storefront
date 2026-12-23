@@ -21,8 +21,6 @@ class LostPaymentMail implements LostPaymentMailInterface
 {
     private const TO_SHOP = 'shubo_stripe_lost_payment_shop';
     private const TO_SHOPPER = 'shubo_stripe_lost_payment_shopper';
-    /** Magento's sender addresses until a shop sets its own: nobody reads them. */
-    private const UNSET = '@example.com';
 
     public function __construct(
         private readonly TransportBuilder $transportBuilder,
@@ -39,7 +37,7 @@ class LostPaymentMail implements LostPaymentMailInterface
         $address = trim((string) $this->setting('trans_email/ident_sales/email', $cart->storeId));
         // Magento drops an e-mail in silence while its e-mails are off: the page would say that the shop was told.
         $off = $this->config->isSetFlag('system/smtp/disable', ScopeInterface::SCOPE_STORE, $cart->storeId);
-        if ($off || $address === '' || str_ends_with(strtolower($address), self::UNSET)) {
+        if ($off || $address === '') {
             throw new ShopNotReachable('No e-mail can reach the store\'s sales contact');
         }
         $quote = $this->quote($cart);
@@ -81,7 +79,6 @@ class LostPaymentMail implements LostPaymentMailInterface
             ->setTemplateOptions(['area' => Area::AREA_FRONTEND, 'store' => $cart->storeId])
             ->setTemplateVars([
                 'store' => $store,
-                'store_email' => (string) $this->setting('trans_email/ident_sales/email', $cart->storeId),
                 'quote_id' => $cart->id,
                 'held' => $payment->held,
                 'amount' => $this->prices->format(

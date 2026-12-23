@@ -28,6 +28,7 @@ import { readCardPayment } from "./card";
 import { confirmationPath, keepOrder, placementDeps, settle } from "./keep-order";
 import {
   fetchCheckoutCart,
+  fetchLostPayment,
   fetchOrderByCartId,
   fetchPlaceOrder,
   fetchSetBillingAddress,
@@ -360,6 +361,8 @@ async function settledElsewhere(visitor: CheckoutAccess): Promise<PlacementResul
       return { ok: true, next: await keepOrder(placement.order, visitor, found !== null) };
     case "pending":
       return { ok: false, reason: "pending", state: placement.state };
+    case "charged":
+      return { ok: false, reason: "charged", held: placement.held, told: placement.told };
     case "unavailable":
       return { ok: false, reason: "busy" };
     case "failed":
@@ -383,6 +386,8 @@ async function answer(placement: Placement, visitor: CheckoutAccess): Promise<Pl
       return { ok: false, reason: "failed", message: placement.message };
     case "pending":
       return { ok: false, reason: "pending", state: placement.state };
+    case "charged":
+      return { ok: false, reason: "charged", held: placement.held, told: placement.told };
     case "unavailable":
       // Without the lock and the state the single placement cannot be kept: an alert (spec 06
       // section 5.2), and nothing was sent.
@@ -501,11 +506,15 @@ export async function placeCheckoutOrder(input: unknown): Promise<PlacementResul
       try {
         const found = await fetchOrderByCartId(access, cartId);
         if (found.kind === "placed") return known(found);
+        // A card can be charged all the same when Magento failed after the charge (D-225).
+        const lost = card ? await fetchLostPayment(access, cartId) : null;
+        if (lost?.kind === "charged") return lost;
+        if (lost?.kind === "checking") return { kind: "unknown", checking: true };
         declined = card && isDecline(answer);
         return answer;
       } catch (error) {
         unstable_rethrow(error);
-        return { kind: "unknown" } as const;
+        return { kind: "unknown" };
       }
     };
     const placement = await placeUnderLock(deps, prepare, place, card);
@@ -570,6 +579,8 @@ export async function finishCardPayment(input: unknown): Promise<CardPaymentResu
         return payment.clientSecret === null
           ? { ok: false, reason: "unknown" }
           : { ok: false, reason: "unpaid", clientSecret: payment.clientSecret };
+      case "TAKEN_WITHOUT_ORDER":
+      case "HELD_WITHOUT_ORDER":
       case "UNKNOWN":
         return { ok: false, reason: reported || placed.reported ? "received" : "unknown" };
       case "RECEIVED": {

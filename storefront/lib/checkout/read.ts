@@ -49,6 +49,11 @@ export async function readCheckout(store: StoreContext): Promise<CheckoutState> 
   if (placement.kind === "pending") {
     return { kind: "placement", state: placement.state, tab: await sealed(null) };
   }
+  // Its card was charged and Magento made no order (D-225): the page says so, and never the steps.
+  if (placement.kind === "charged") {
+    const { held, told } = placement;
+    return { kind: "placement", state: { held, told }, tab: await sealed(null) };
+  }
   if (waiting) return { kind: "empty" };
   // After the placement, which a pause never hides: the hole shows that it is unavailable.
   if (await salesPaused()) {

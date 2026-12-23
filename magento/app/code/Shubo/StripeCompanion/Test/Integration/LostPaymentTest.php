@@ -154,9 +154,9 @@ class LostPaymentTest extends TestCase
     }
 
     /**
-     * @magentoConfigFixture current_store trans_email/ident_sales/email sales@example.com
+     * @magentoConfigFixture current_store system/smtp/disable 1
      */
-    public function testAShopWithoutAnAddressOfItsOwnIsNotTold(): void
+    public function testAShopWhoseEmailsAreOffIsNotCalledTold(): void
     {
         $this->expectException(ShopNotReachable::class);
         $this->om->create(LostPaymentMail::class)

@@ -20,5 +20,5 @@ async function mayHaveOrder(storeCode: string, cartId: string): Promise<boolean>
   const store = await requestStore();
   if (store.code !== storeCode) return false;
   const placement = await readPlacement(placementDeps(store, cartId));
-  return placement.kind === "pending" || placement.kind === "placed";
+  return ["pending", "placed", "charged"].includes(placement.kind);
 }

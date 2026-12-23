@@ -63,7 +63,7 @@ export type CheckoutState =
   /** The cart's order is being placed, or its outcome is not known to the page yet. */
   | {
       readonly kind: "placement";
-      readonly state: "placing" | "unknown" | "placed";
+      readonly state: "placing" | "unknown" | "checking" | "placed" | ChargedCart;
       readonly tab: string;
     }
   | {
@@ -123,6 +123,12 @@ export type CardOrder = {
 };
 
 /**
+ * A cart whose card payment Stripe has and Magento made no order of (D-225): `held` when the amount is
+ * only reserved, `told` once the shop's e-mail about it is out.
+ */
+export type ChargedCart = { readonly held: boolean; readonly told: boolean };
+
+/**
  * The placement's answer (`placeCheckoutOrder`, `checkoutPlacementStatus`; spec 06 section 5.2).
  * `placed` leaves for the confirmation page (`next`); `pending` waits on another attempt or an
  * outcome not known yet, and the page asks again; `failed` is Magento's refusal, with its words when
@@ -131,7 +137,13 @@ export type CardOrder = {
  */
 export type PlacementResult =
   | { readonly ok: true; readonly next: string }
-  | { readonly ok: false; readonly reason: "pending"; readonly state: "placing" | "unknown" }
+  | {
+      readonly ok: false;
+      readonly reason: "pending";
+      readonly state: "placing" | "unknown" | "checking";
+    }
+  /** The card was charged and Magento saved no order: nothing more is placed or paid here. */
+  | ({ readonly ok: false; readonly reason: "charged" } & ChargedCart)
   | { readonly ok: false; readonly reason: "failed"; readonly message: string | null }
   | {
       readonly ok: false;

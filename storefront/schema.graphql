@@ -6769,6 +6769,10 @@ type OrderPaymentByCartIdOutput {
   grand_total: Money
   """The order's number; null when the cart has no order."""
   order_number: String
+  """
+  Whether the shop's e-mail about a payment without an order is out; null with every other status.
+  """
+  shop_told: Boolean
   status: OrderPaymentStatusEnum!
 }
 
@@ -6787,6 +6791,8 @@ enum OrderPaymentStatusEnum {
   The order, or its payment at Stripe, is canceled, and Stripe took nothing.
   """
   CANCELED
+  """The same, with the amount only reserved on the card."""
+  HELD_WITHOUT_ORDER
   """The cart has no order, or its order is not a Stripe one."""
   NO_PAYMENT
   """Magento has the order paid."""
@@ -6796,7 +6802,11 @@ enum OrderPaymentStatusEnum {
   """
   RECEIVED
   """
-  Not known: Stripe did not answer, or Magento has the order on hold or in review, which can take days.
+  Magento closed the cart and made no order, and Stripe has taken the money. Never ask for another payment.
+  """
+  TAKEN_WITHOUT_ORDER
+  """
+  Not known: Stripe did not answer, Magento has the order on hold or in review and Stripe has no money for it, or the cart was closed without an order a moment ago and no payment is found yet.
   """
   UNKNOWN
   """The order waits for its payment, which the shopper can finish."""

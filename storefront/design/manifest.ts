@@ -4131,6 +4131,42 @@ const CHECKOUT_PLACEMENT_STATES: Partial<Board> = {
   ],
 };
 
+/** "Checkout · a payment without an order: states" (#74, D-225). */
+function chargedPanel(name: string, index: number, role: "status" | "alert"): Region {
+  return {
+    ...placementPanel(name, index, role),
+    page: `[data-slot="states-charged-${name}"]`,
+    owner: P6_12,
+  };
+}
+
+const CHECKOUT_CHARGED_STATES: Partial<Board> = {
+  status: "active",
+  route: "/default/e2e/checkout-charged-states.test",
+  origin: "fixtures",
+  regions: [
+    {
+      name: "heading",
+      board: "h1",
+      page: 'main[data-template="checkout-charged-states"] > h1',
+      owner: P6_12,
+      status: "enforced",
+    },
+    {
+      ...chargedPanel("checking", 1, "status"),
+      mask: {
+        board: ["div > .sc-host-x > svg"],
+        page: ['[data-slot="spinner"]'],
+        reason:
+          "the waiting icon turns, as the placing one does (the owner, #69 point 7), where the board draws it still",
+      },
+    },
+    chargedPanel("telling", 2, "alert"),
+    chargedPanel("told", 3, "alert"),
+    chargedPanel("held", 4, "alert"),
+  ],
+};
+
 // ---- Order confirmation (P6-9, #71) ---------------------------------------------------------------
 
 // The board's main, in order: the header, the payment panel, the three columns, "Your order", "Save
@@ -5530,6 +5566,17 @@ export const BOARDS: Board[] = [
     CHECKOUT_PLACEMENT_STATES,
   ),
   board(
+    "Checkout-charged-states.dc.html",
+    "checkout",
+    "Checkout · a payment without an order: states",
+    P6_12,
+    390,
+    860,
+    "light",
+    true,
+    CHECKOUT_CHARGED_STATES,
+  ),
+  board(
     "Confirmation-mobile.dc.html",
     "checkout",
     "Order confirmation · mobile",
@@ -6075,6 +6122,28 @@ export const BOARDS: Board[] = [
     "light",
     true,
     emailBoard("refund"),
+  ),
+  board(
+    "Email-charged.dc.html",
+    "emails",
+    "E-mail · payment without an order, to the shopper",
+    P6_12,
+    648,
+    920,
+    "light",
+    true,
+    emailBoard("charged"),
+  ),
+  board(
+    "Email-charged-shop.dc.html",
+    "emails",
+    "E-mail · payment without an order, to the shop",
+    P6_12,
+    648,
+    1130,
+    "light",
+    true,
+    emailBoard("charged-shop"),
   ),
   board(
     "Email-order-phone.dc.html",

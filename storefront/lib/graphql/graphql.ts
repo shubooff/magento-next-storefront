@@ -1097,13 +1097,17 @@ export type OrderByCartIdStatusEnum =
 export type OrderPaymentStatusEnum =
   /** The order, or its payment at Stripe, is canceled, and Stripe took nothing. */
   | 'CANCELED'
+  /** The same, with the amount only reserved on the card. */
+  | 'HELD_WITHOUT_ORDER'
   /** The cart has no order, or its order is not a Stripe one. */
   | 'NO_PAYMENT'
   /** Magento has the order paid. */
   | 'PAID'
   /** Stripe has the payment, or is working on it, and Magento has not confirmed it yet: also for an order that was canceled in the same moment. Never ask for another payment. */
   | 'RECEIVED'
-  /** Not known: Stripe did not answer, or Magento has the order on hold or in review, which can take days. */
+  /** Magento closed the cart and made no order, and Stripe has taken the money. Never ask for another payment. */
+  | 'TAKEN_WITHOUT_ORDER'
+  /** Not known: Stripe did not answer, Magento has the order on hold or in review and Stripe has no money for it, or the cart was closed without an order a moment ago and no payment is found yet. */
   | 'UNKNOWN'
   /** The order waits for its payment, which the shopper can finish. */
   | 'UNPAID';
@@ -2487,6 +2491,13 @@ export type OrderPaymentQueryVariables = Exact<{
 
 
 export type OrderPaymentQuery = { orderPaymentByCartId: { status: OrderPaymentStatusEnum, order_number: string | null, billing_country: string | null, client_secret: string | null, grand_total: { value: number | null, currency: CurrencyEnum | null } | null } };
+
+export type LostPaymentQueryVariables = Exact<{
+  cartId: string;
+}>;
+
+
+export type LostPaymentQuery = { orderPaymentByCartId: { status: OrderPaymentStatusEnum, shop_told: boolean | null } };
 
 export type CmsPageQueryVariables = Exact<{
   identifier: string;
@@ -6969,6 +6980,14 @@ export const OrderPaymentDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<OrderPaymentQuery, OrderPaymentQueryVariables>;
+export const LostPaymentDocument = new TypedDocumentString(`
+    query LostPayment($cartId: String!) {
+  orderPaymentByCartId(cart_id: $cartId) {
+    status
+    shop_told
+  }
+}
+    `) as unknown as TypedDocumentString<LostPaymentQuery, LostPaymentQueryVariables>;
 export const CmsPageDocument = new TypedDocumentString(`
     query CmsPage($identifier: String!) {
   cmsPage(identifier: $identifier) {

@@ -83,10 +83,11 @@ export async function takeCartAtSignIn(
         if (placement.kind !== "none") {
           const release = await releaseCart(orderedCart(cookie, null, store, browser));
           // Not known yet: this cookie is the only way to that order, so it stays. Found: the order is
-          // kept in its own cookies, and the cookie names the customer's cart from here on. Given up
-          // after half an hour without an order (`UNKNOWN_LIMIT_MS`): merged as any guest cart.
+          // kept in its own cookies, and the cookie names the customer's cart from here on.
+          // Charged without an order (D-225): Magento has closed the cart. Given up after half an hour
+          // without an order (`UNKNOWN_LIMIT_MS`): merged as any guest cart.
           waits = release.kind === "wait";
-          if (waits || (release.kind === "clear" && release.earlier)) {
+          if (release.kind === "wait" || release.earlier || release.charged) {
             console.error("cart: the guest cart was not merged: its order is being placed", {
               placement: placement.kind,
             });
