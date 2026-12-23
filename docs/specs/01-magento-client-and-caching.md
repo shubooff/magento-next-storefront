@@ -102,6 +102,8 @@ The storefront's own copy: the bridge's `cat_c_p_<categoryId>` (section 5; tag t
 
 For content to be part of the static shell, both `stale` and `expire` must be at least 300 seconds. The time-based values are a backstop: when a webhook is lost, the entry is refetched after at most one `revalidate` period, and Magento has purged Varnish for that change on its own. A change that produces **no** Magento purge at all stays in Varnish for `system/full_page_cache/ttl` (default 24 hours); lower that setting if such changes matter.
 
+**When upgrading Next.js** (#317): 16.4.6 logs "Unexpected cache miss after cache warming phase" when a page is prerendered while its `stock` entry is still warm, a harmless bug of its own (vercel/next.js#100364; fixes proposed in vercel/next.js#100593 and vercel/next.js#100511); after an upgrade that includes either fix, check that the error is gone from CI's `browser` log, and treat one that stays, or that names a read other than stock, as a new problem.
+
 ### 3.2 What is cached where
 
 | Data | Treatment |
