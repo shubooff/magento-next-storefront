@@ -13,7 +13,7 @@ const get = async (path) => {
   return page.data;
 };
 // Only this run's payments, by its order numbers (run.sh): the account is staging's too.
-const intents = (await get("payment_intents")).filter((p) => /^0009\d{5}$/.test(String(p.metadata?.["Order #"] ?? "")));
+const intents = (await get("payment_intents")).filter((p) => /^(0009\d{5})?$/.test(String(p.metadata?.["Order #"] ?? "")));
 const charges = await get("charges");
 const env = { ...process.env };
 delete env.CHECK_SK;

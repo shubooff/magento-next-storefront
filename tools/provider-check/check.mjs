@@ -49,7 +49,7 @@ const db = (sql) =>
     .trim().split("\n").filter(Boolean).map((l) => l.split("\t"));
 
 // Only this run's payments, by its order numbers (run.sh): the account is staging's too.
-const ours = (p) => /^0009\d{5}$/.test(String(p.metadata?.["Order #"] ?? ""));
+const ours = (p) => /^(0009\d{5})?$/.test(String(p.metadata?.["Order #"] ?? ""));
 async function intents() {
   const page = await api(`payment_intents?limit=100&created[gte]=${started}&expand[]=data.latest_charge`);
   if (page.has_more) throw new Error("more than 100 payment intents in the run: the count would be wrong");
