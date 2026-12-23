@@ -13,6 +13,7 @@ import {
   fillGuestStep,
 } from "../support/checkout";
 import { failOnCspViolations } from "../support/csp";
+import { requiredTestEnv } from "../support/env";
 import { injectData, injectErrors, removeInjection, requestCount } from "../support/fixture-origin";
 import { boardOrder } from "../support/guest-order";
 import { hydrated } from "../support/hydration";
@@ -1269,9 +1270,7 @@ test("when Redis cannot keep the placement nothing is sent, and Place order work
     { token },
     { guestOrderByToken: { ...boardOrder(), number: "000000779" } },
   );
-  const redis = await createClient({
-    url: process.env.REDIS_URL ?? "redis://127.0.0.1:6380",
-  }).connect();
+  const redis = await createClient({ url: requiredTestEnv("REDIS_URL") }).connect();
   const key = `checkout:placement:default:${cartId}`;
   try {
     await redis.rPush(key, "not a placement");
@@ -1283,8 +1282,8 @@ test("when Redis cannot keep the placement nothing is sent, and Place order work
     expect(
       await requestCount("SetCheckoutPaymentMethod", { cartId, method: { code: "banktransfer" } }),
     ).toBe(0);
-    await redis.del(key);
   } finally {
+    await redis.del(key);
     await redis.close();
   }
   await expect(place).toBeEnabled();
