@@ -23,11 +23,11 @@ class StripePaymentsOfCartTest extends TestCase
     private array $searched = [];
 
     /** @param array<string, string> $metadata */
-    private static function intent(string $id, string $status, array $metadata = [], int $created = 200, ?string $email = null): object
+    private static function intent(string $id, string $status, array $metadata = [], int $created = 200): object
     {
         return (object) [
             'id' => $id, 'status' => $status, 'amount' => 100, 'currency' => 'usd', 'created' => $created,
-            'livemode' => false, 'latest_charge' => (object) ['refunded' => false, 'billing_details' => (object) ['email' => $email]], 'metadata' => $metadata,
+            'livemode' => false, 'latest_charge' => null, 'metadata' => $metadata,
         ];
     }
 
@@ -35,7 +35,7 @@ class StripePaymentsOfCartTest extends TestCase
      * @param list<object> $kept what the module has a row of
      * @param list<object>|\Throwable $found what Stripe's search answers
      */
-    private function ofCart(array $kept, array|\Throwable $found, string $number = "0000'42"): ?LostPayment
+    private function ofCart(array $kept, array|\Throwable $found): ?LostPayment
     {
         $intents = new class ($kept, $found, $this->searched) {
             /**
@@ -88,7 +88,7 @@ class StripePaymentsOfCartTest extends TestCase
         $om = $this->createStub(ObjectManagerInterface::class);
         $om->method('create')->willReturn($config);
         $payments = new StripePayments($om, $this->createStub(Manager::class), $resource, $this->createStub(Emulation::class));
-        return $payments->ofCart(new CartWithoutOrder(12, $number, 1, openedAt: 100, email: 'anna@example.com'));
+        return $payments->ofCart(new CartWithoutOrder(12, "0000'42", 1, openedAt: 100));
     }
 
     public function testMoneyTheModuleKnowsOfNeedsNoSearch(): void
@@ -107,35 +107,29 @@ class StripePaymentsOfCartTest extends TestCase
         $this->assertSame('pi_second', $found?->id);
     }
 
-    public function testStripeIsSearchedByTheCartWhenTheModuleHasNoMoneyOfIt(): void
+    public function testStripeIsSearchedByTheNumberWhenTheModuleHasNoMoneyOfIt(): void
     {
         $found = $this->ofCart(
             [self::intent('pi_kept', 'requires_payment_method')],
             [self::intent('pi_found', 'succeeded', ['Quote ID' => '12'])]
         );
         $this->assertSame('pi_found', $found?->id);
-        $this->assertSame(["metadata['Quote ID']:'12'"], $this->searched);
+        $this->assertSame(["metadata['Order #']:'0000\\'42'"], $this->searched);
     }
 
     public function testAPaymentOfAnotherCartOrFromBeforeTheCartIsNotThisOnes(): void
     {
         $this->assertNull($this->ofCart([], [
-            self::intent('pi_number', 'succeeded', ['Order #' => '000000043']),
-            self::intent('pi_email', 'succeeded', [], 200, 'someone@example.com'),
-            self::intent('pi_early', 'succeeded', [], 99),
+            self::intent('pi_other', 'succeeded', ['Quote ID' => '13']),
+            self::intent('pi_unnamed', 'succeeded'),
+            self::intent('pi_early', 'succeeded', ['Quote ID' => '12'], 99),
         ]));
-    }
-
-    public function testACartThatKeptNoNumberIsFoundByItsId(): void
-    {
-        $found = $this->ofCart([], [self::intent('pi', 'succeeded', ['Order #' => '000000043'], 200, 'Anna@example.com')], '');
-        $this->assertSame('pi', $found?->id);
     }
 
     public function testAPaymentOfOtherKeysIsPassedOver(): void
     {
         $gone = self::intent('pi_gone', 'missing');
-        $this->assertSame('pi_found', $this->ofCart([$gone], [self::intent('pi_found', 'succeeded')])?->id);
+        $this->assertSame('pi_found', $this->ofCart([$gone], [self::intent('pi_found', 'succeeded', ['Quote ID' => '12'])])?->id);
         $this->assertNull($this->ofCart([$gone], []));
     }
 

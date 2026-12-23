@@ -9,14 +9,14 @@ namespace Shubo\StripeCompanion\Model;
 interface LostPaymentStoreInterface
 {
     /**
-     * Those to look at now: Stripe's method, untouched for a while, no order at all, and not looked at
+     * Those to look at now: Stripe's method, an order number, untouched for a while, no order at all, and not looked at
      * since they were last touched.
      *
      * @return list<CartWithoutOrder>
      */
     public function due(int $now, int $limit): array;
 
-    /** One cart, whatever its age: null when it was not to be paid with a card, or it has one. */
+    /** One cart, whatever its age: null when no card order was tried from it, or it has one. */
     public function find(int $cartId): ?CartWithoutOrder;
 
     /** Whether Magento has any order of the cart, by the cart or by the number, whatever its state. */

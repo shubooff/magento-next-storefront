@@ -10,10 +10,14 @@
 
 With Stripe's module and test cards on a runner's Magento (run 51354190220, throwaway #686): refused and crashed after the charge, one e-mail each to the shop and the shopper, none before 15 minutes and none on a second run; an order saved, or a refund made first, nobody told; "Authorize only", both say "reserved"; the money never moved; the checkout says it after the answer and after a reload. The cart's age was set in the database, not waited for.
 
+A second run (51363845595, throwaway #688), at `af01cacb`: PHP's process killed right after the charge. The cart stays open, with its order number, and the module keeps its row of the payment. One e-mail each; the checkout says it after about two minutes and after a reload. What changed after that commit (nobody told of a payment younger than 15 minutes, the 7 days, a payment of other keys passed over, the newest payment) has unit tests alone.
+
+**Found.** On a cart left open, a second `placeOrder` made the order with the payment already taken: no second charge. It was tried once, with the same card and total; the storefront never sends it.
+
 **Found.** Stripe's module sends an e-mail of its own, "A payment was collected, but the order could not be saved". It does not go to the shopper; its recipient and exact time were not printed. It is left on.
 
 **Not verified yet.** The shopper's e-mails where the order was saved were not counted in that run; a unit test and the store's integration test cover that nobody is told of a cart with an order. The module's integration tests and the e-mails' browser test (the Magento check).
 
 **The second review of #687** found, by reading: a cart left open by a process that died was not looked at, "checking" ended after half an hour as "try again", the e-mails left out shipping, discount and tax, and stock Magento's `sales@example.com` counted as an address. Fixed, with tests.
 
-**Later.** The two e-mails cannot be chosen or edited per store in the admin's settings, as Magento's own can; a theme can replace them.
+**Later.** A charged cart left open could be offered "place the order with the payment you made", since the module reuses the payment; another card, method or total has to be tried first. Or our job could close such a cart: a change of a stock Magento cart, so the owner's approval first. The two e-mails cannot be chosen or edited per store in the admin's settings, as Magento's own can; a theme can replace them.

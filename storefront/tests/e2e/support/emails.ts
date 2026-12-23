@@ -20,12 +20,21 @@ $om->get(\\Magento\\Framework\\App\\State::class)->setAreaCode('adminhtml');
 
 /** Runs PHP in Magento's root with its object manager in `$om`; answers what it printed. */
 async function magentoPhp(code: string, ...args: string[]): Promise<string> {
-  const { stdout } = await run(
-    path.join(process.cwd(), "../magento/cli/docker/shell"),
-    ["-c", 'exec php -d memory_limit=-1 -r "$0" -- "$@"', BOOTSTRAP + code, ...args],
-    { maxBuffer: 1024 * 1024 },
-  );
-  return stdout.trim();
+  try {
+    const { stdout } = await run(
+      path.join(process.cwd(), "../magento/cli/docker/shell"),
+      ["-c", 'exec php -d memory_limit=-1 -r "$0" -- "$@"', BOOTSTRAP + code, ...args],
+      { maxBuffer: 1024 * 1024 },
+    );
+    return stdout.trim();
+  } catch (error) {
+    // PHP's command line writes its errors to stdout, which the failed command's own message leaves out.
+    const failed = error as Error & { stdout?: string; stderr?: string };
+    const said = `${failed.stdout ?? ""}\n${failed.stderr ?? ""}`.trim().slice(0, 1_500);
+    failed.message = `PHP in Magento failed: ${said || "it said nothing"}`;
+    failed.stack = failed.message;
+    throw failed;
+  }
 }
 
 /** A store view's own settings, by path; "" for none of its own. */
@@ -234,10 +243,11 @@ export async function mailLostPayment(
   await magentoPhp(
     `
 $id = (int) $om->get(\\Magento\\Quote\\Model\\MaskedQuoteIdToQuoteIdInterface::class)->execute($argv[1]);
-$carts = $om->get(\\Magento\\Quote\\Api\\CartRepositoryInterface::class);
-$quote = $carts->get($id);
+$quote = $om->get(\\Magento\\Quote\\Api\\CartRepositoryInterface::class)->get($id);
 $total = (int) round($quote->getGrandTotal() * 100);
-$carts->save($quote->setIsActive(false));
+// Closed as it is: a save through Magento would collect the totals again, in another area.
+$resource = $om->get(\\Magento\\Framework\\App\\ResourceConnection::class);
+$resource->getConnection()->update($resource->getTableName('quote'), ['is_active' => 0], ['entity_id = ?' => $id]);
 $closed = new \\Shubo\\StripeCompanion\\Model\\CartWithoutOrder($id, '000000042', (int) $quote->getStoreId());
 $payment = new \\Shubo\\StripeCompanion\\Model\\LostPayment('pi_e2e', false, $total, 'USD', time(), true);
 $mail = $om->get(\\Shubo\\StripeCompanion\\Model\\LostPaymentMailInterface::class);

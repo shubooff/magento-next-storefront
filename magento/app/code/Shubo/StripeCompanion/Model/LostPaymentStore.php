@@ -53,7 +53,7 @@ class LostPaymentStore implements LostPaymentStoreInterface
             ->from($this->resource->getTableName('sales_order'), ['entity_id'])
             ->where(
                 $connection->quoteInto('quote_id = ?', $cart->id)
-                . ($cart->orderNumber === '' ? '' : ' OR ' . $connection->quoteInto('increment_id = ?', $cart->orderNumber))
+                . ' OR ' . $connection->quoteInto('increment_id = ?', $cart->orderNumber)
             )
             ->limit(1);
         return $connection->fetchOne($select) !== false;
@@ -104,12 +104,12 @@ class LostPaymentStore implements LostPaymentStoreInterface
         return $ids;
     }
 
-    /** The carts with Stripe's method and no order row, by the cart or by its number, if it kept one. */
+    /** The carts with Stripe's method, an order number and no order row, by the cart or by the number. */
     private function carts(): Select
     {
         $table = fn (string $name): string => $this->resource->getTableName($name);
         return $this->resource->getConnection()->select()
-            ->from(['q' => $table('quote')], ['entity_id', 'reserved_order_id', 'store_id', 'created_at', 'updated_at', 'is_active', 'customer_email'])
+            ->from(['q' => $table('quote')], ['entity_id', 'reserved_order_id', 'store_id', 'created_at', 'updated_at', 'is_active'])
             ->join(['p' => $table('quote_payment')], 'p.quote_id = q.entity_id', [])
             ->joinLeft(['o' => $table('sales_order')], 'o.quote_id = q.entity_id', [])
             ->joinLeft(['n' => $table('sales_order')], 'n.increment_id = q.reserved_order_id', [])
@@ -119,6 +119,8 @@ class LostPaymentStore implements LostPaymentStoreInterface
                 ['attempts', 'payment_id', 'shop_told_at', 'outcome']
             )
             ->where('p.method = ?', CancellationStore::METHOD)
+            // Kept on the cart before the charge, also when the process dies after it (run 51363845595).
+            ->where("q.reserved_order_id IS NOT NULL AND q.reserved_order_id <> ''")
             ->where('o.entity_id IS NULL')
             ->where('n.entity_id IS NULL');
     }
@@ -137,8 +139,7 @@ class LostPaymentStore implements LostPaymentStoreInterface
             (int) strtotime((string) $row['created_at'] . ' UTC'),
             (int) strtotime((string) $row['updated_at'] . ' UTC'),
             (bool) $row['is_active'],
-            ($row['outcome'] ?? null) === 'told',
-            (string) $row['customer_email']
+            ($row['outcome'] ?? null) === 'told'
         );
     }
 
