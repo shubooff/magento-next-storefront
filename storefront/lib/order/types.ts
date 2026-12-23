@@ -25,6 +25,7 @@ export type OrderPaymentStatus =
   | "PAID"
   | "CANCELED"
   /** Only of a cart without an order (D-225). */
+  | "NOTHING_TAKEN"
   | "TAKEN_WITHOUT_ORDER"
   | "HELD_WITHOUT_ORDER"
   | "UNKNOWN";

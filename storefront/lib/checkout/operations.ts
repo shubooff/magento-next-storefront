@@ -484,7 +484,8 @@ const LOST_PAYMENT_DOCUMENT = graphql(`
 
 /**
  * Whether Stripe has the money of a cart Magento made no order of (`Shubo_StripeCompanion`, D-225):
- * `charged` when it does, `checking` while nobody can say, `none` when there is no such payment.
+ * `charged` when it does, `checking` while nobody can say, `none` when there is no such payment, and
+ * `final` when Magento has closed the cart, so none will come.
  */
 export async function fetchLostPayment(access: CartAccess, cartId: string): Promise<LostPayment> {
   const { data } = await magento(
@@ -499,6 +500,8 @@ export async function fetchLostPayment(access: CartAccess, cartId: string): Prom
       return { kind: "charged", held: status === "HELD_WITHOUT_ORDER", told: told === true };
     case "NO_PAYMENT":
       return { kind: "none" };
+    case "NOTHING_TAKEN":
+      return { kind: "none", final: true };
     // Any other status is an order's, which `orderByCartId` finds at the next look.
     default:
       return { kind: "checking" };

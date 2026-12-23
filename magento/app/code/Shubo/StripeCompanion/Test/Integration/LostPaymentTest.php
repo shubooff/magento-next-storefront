@@ -12,7 +12,7 @@ use Magento\Quote\Model\QuoteFactory;
 use Magento\TestFramework\Helper\Bootstrap;
 use Magento\TestFramework\Mail\Template\TransportBuilderMock;
 use PHPUnit\Framework\TestCase;
-use Shubo\StripeCompanion\Model\ClosedCart;
+use Shubo\StripeCompanion\Model\CartWithoutOrder;
 use Shubo\StripeCompanion\Model\LostPayment;
 use Shubo\StripeCompanion\Model\LostPaymentMail;
 use Shubo\StripeCompanion\Model\LostPaymentStore;
@@ -58,12 +58,12 @@ class LostPaymentTest extends TestCase
     private function due(int $later = 0): array
     {
         return array_values(array_filter(
-            array_map(static fn (ClosedCart $cart): string => $cart->orderNumber, $this->store->due($this->now + $later, 500)),
+            array_map(static fn (CartWithoutOrder $cart): string => $cart->orderNumber, $this->store->due($this->now + $later, 500)),
             static fn (string $number): bool => str_starts_with($number, 'shubo-it-')
         ));
     }
 
-    public function testOnlyClosedCardCartsWithoutAnyOrderAreDue(): void
+    public function testOnlyCardCartsWithoutAnyOrderAreDue(): void
     {
         $lost = $this->cart('shubo-it-lost');
         $this->cart('shubo-it-open', active: true);
@@ -75,11 +75,19 @@ class LostPaymentTest extends TestCase
         $this->cart('shubo-it-by-number');
         $this->resource->getConnection()->insert($orders, ['increment_id' => 'shubo-it-by-number', 'store_id' => 1]);
 
-        $this->assertSame(['shubo-it-lost'], $this->due());
+        $this->assertSame(['shubo-it-lost', 'shubo-it-open'], $this->due());
         $cart = $this->store->find($lost);
         $this->assertNotNull($cart);
-        $this->assertSame([$this->now - 1060, $this->now - 1000], [$cart->openedAt, $cart->closedAt]);
+        $this->assertSame([$this->now - 1060, $this->now - 1000], [$cart->openedAt, $cart->touchedAt]);
+        $this->assertFalse($cart->open);
         $this->assertFalse($this->store->hasOrder($cart));
+        // An order saved after the cart was read, by either.
+        $connection = $this->resource->getConnection();
+        $connection->insert($orders, ['quote_id' => $lost, 'increment_id' => 'shubo-it-late', 'store_id' => 1]);
+        $this->assertTrue($this->store->hasOrder($cart));
+        $connection->update($orders, ['quote_id' => null, 'increment_id' => 'shubo-it-lost'], ['increment_id = ?' => 'shubo-it-late']);
+        $this->assertTrue($this->store->hasOrder($cart));
+        $this->assertNull($this->store->find($lost));
     }
 
     public function testWhatWasFoundAndToldIsKeptAndEndsTheLooking(): void
@@ -98,8 +106,33 @@ class LostPaymentTest extends TestCase
         $this->assertSame([], $this->due(60));
     }
 
+    public function testACartTouchedAgainIsLookedAtAgain(): void
+    {
+        $id = $this->cart('shubo-it-again', active: true);
+        $cart = $this->store->find($id);
+        $this->assertNotNull($cart);
+        $this->store->close($cart, 'none');
+        $this->assertSame([], $this->due());
+        $this->resource->getConnection()->update(
+            $this->resource->getTableName('quote'),
+            ['updated_at' => gmdate('Y-m-d H:i:s', $this->now - 950)],
+            ['entity_id = ?' => $id]
+        );
+        $this->assertSame(['shubo-it-again'], $this->due());
+    }
+
+    public function testAnOldCartNeverSettledIsGivenUpOnce(): void
+    {
+        $id = $this->cart('shubo-it-old', age: 40 * 86400);
+        $cart = $this->store->find($id);
+        $this->assertNotNull($cart);
+        $this->store->retryAt($cart, 9, $this->now);
+        $this->assertContains($id, $this->store->giveUp($this->now, 500));
+        $this->assertNotContains($id, $this->store->giveUp($this->now, 500));
+    }
+
     /** A closed cart with one line, as a failed placement leaves it. */
-    private function paidCart(): ClosedCart
+    private function paidCart(): CartWithoutOrder
     {
         $address = [
             'firstname' => 'Anna', 'lastname' => 'Berg', 'street' => '24 Harbour Street', 'city' => 'Portland',
@@ -111,11 +144,15 @@ class LostPaymentTest extends TestCase
         $quote->addProduct($this->om->get(ProductRepositoryInterface::class)->get('simple'), 2);
         $quote->getBillingAddress()->addData($address);
         $quote->getShippingAddress()->addData($address);
+        $quote->getShippingAddress()->setCollectShippingRates(true)->setShippingMethod('flatrate_flatrate');
         $quote->getPayment()->setMethod('checkmo');
         $quote->collectTotals();
+        // As a cart rule leaves it, without a rule of the test's own.
+        $quote->getShippingAddress()->setDiscountAmount(-3)->setDiscountDescription('WELCOME10')->setGrandTotal(27);
+        $quote->setGrandTotal(27);
         $quote->setReservedOrderId('shubo-it-paid')->setIsActive(false);
         $this->om->get(CartRepositoryInterface::class)->save($quote);
-        return new ClosedCart((int) $quote->getId(), 'shubo-it-paid', 1);
+        return new CartWithoutOrder((int) $quote->getId(), 'shubo-it-paid', 1);
     }
 
     /** @return array{string, string} the subject and the HTML */
@@ -134,10 +171,10 @@ class LostPaymentTest extends TestCase
     {
         $cart = $this->paidCart();
         $mail = $this->om->create(LostPaymentMail::class);
-        $mail->toShop($cart, new LostPayment('pi_shown', false, 2000, 'USD', $this->now, false));
+        $mail->toShop($cart, new LostPayment('pi_shown', false, 2700, 'USD', $this->now, false));
         [$subject, $html] = $this->sent();
-        $this->assertStringContainsString('A payment without an order: $20.00', $subject);
-        foreach (['A payment has no order.', 'A card was charged,', 'test/payments/pi_shown', 'Simple Product', 'Qty 2', 'anna.berg@example.com', '24 Harbour Street', 'refund the payment in Stripe'] as $text) {
+        $this->assertStringContainsString('A payment without an order: $27.00', $subject);
+        foreach (['A payment has no order.', 'A card was charged,', 'test/payments/pi_shown', 'Simple Product', 'Qty 2', 'Subtotal', '$20.00', 'Discount', 'WELCOME10', '-$3.00', 'Shipping', '$10.00', '$27.00', 'anna.berg@example.com', '24 Harbour Street', 'refund the payment in Stripe'] as $text) {
             $this->assertStringContainsString($text, $html);
         }
         $this->assertStringNotContainsString('{{', $html);
@@ -154,12 +191,23 @@ class LostPaymentTest extends TestCase
     }
 
     /**
+     * @magentoConfigFixture current_store trans_email/ident_sales/email sales@example.com
+     */
+    public function testStockMagentosAddressIsNoShops(): void
+    {
+        $this->expectException(ShopNotReachable::class);
+        $this->om->create(LostPaymentMail::class)
+            ->toShop(new CartWithoutOrder(1, 'shubo-it-none', 1), new LostPayment('pi', false, 1, 'USD', $this->now, false));
+    }
+
+    /**
+     * @magentoConfigFixture current_store trans_email/ident_sales/email sales@shop.test
      * @magentoConfigFixture current_store system/smtp/disable 1
      */
     public function testAShopWhoseEmailsAreOffIsNotCalledTold(): void
     {
         $this->expectException(ShopNotReachable::class);
         $this->om->create(LostPaymentMail::class)
-            ->toShop(new ClosedCart(1, 'shubo-it-none', 1), new LostPayment('pi', false, 1, 'USD', $this->now, false));
+            ->toShop(new CartWithoutOrder(1, 'shubo-it-none', 1), new LostPayment('pi', false, 1, 'USD', $this->now, false));
     }
 }

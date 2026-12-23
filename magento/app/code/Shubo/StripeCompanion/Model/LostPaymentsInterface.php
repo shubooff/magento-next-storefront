@@ -13,5 +13,5 @@ interface LostPaymentsInterface
      *
      * @throws \Throwable when Stripe does not answer, or is still working on a payment of the cart
      */
-    public function ofCart(ClosedCart $cart): ?LostPayment;
+    public function ofCart(CartWithoutOrder $cart): ?LostPayment;
 }

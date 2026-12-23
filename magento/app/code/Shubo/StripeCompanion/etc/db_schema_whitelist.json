@@ -17,7 +17,8 @@
             "outcome": true,
             "shop_told_at": true,
             "attempts": true,
-            "next_attempt_at": true
+            "next_attempt_at": true,
+            "seen_at": true
         },
         "constraint": {
             "PRIMARY": true

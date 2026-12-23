@@ -46,7 +46,7 @@ export function settle(
       const found = await fetchOrderByCartId(access, cartId);
       if (found.kind === "placed") onFound?.(found.order);
       if (found.kind !== "none" || !card) return found;
-      // Not answered is not known, which the half hour ends as it ends an order nobody found.
+      // Not answered is not known.
       return fetchLostPayment(access, cartId).catch(() => ({ kind: "checking" as const }));
     },
     cartActive,
@@ -131,7 +131,7 @@ export function orderedCart(
 /**
  * Where the order of a cart Magento no longer has stands. The cart may be gone because its order was
  * placed and the answer was lost, and its cookie is then the only way to that order (spec 06 section
- * 5.2). After `UNKNOWN_LIMIT_MS` with no order in Magento it is given up.
+ * 5.2). After `UNKNOWN_LIMIT_MS` with no order in Magento, and no charge at Stripe, it is given up.
  */
 function orderOfGoneCart(cart: OrderedCart): Promise<Placement> {
   return settle(cart, undefined, async () => true);

@@ -9,8 +9,8 @@ namespace Shubo\StripeCompanion\Model;
 interface LostPaymentMailInterface
 {
     /** @throws \Throwable when it could not be sent */
-    public function toShop(ClosedCart $cart, LostPayment $payment): void;
+    public function toShop(CartWithoutOrder $cart, LostPayment $payment): void;
 
     /** @throws \Throwable when it could not be sent */
-    public function toShopper(ClosedCart $cart, LostPayment $payment): void;
+    public function toShopper(CartWithoutOrder $cart, LostPayment $payment): void;
 }

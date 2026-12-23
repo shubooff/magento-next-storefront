@@ -42,7 +42,7 @@ import { OFFLINE_RESULT } from "./payment/offline/adapter";
 import { paymentAdapterFor } from "./payment/registry";
 import { STRIPE_RESULT } from "./payment/stripe/adapter";
 import { PLACE_TIMEOUT_MS, placeUnderLock } from "./placement";
-import type { PlaceAnswer, PlacedOrder, Placement } from "./placement";
+import type { LostPayment, PlaceAnswer, PlacedOrder, Placement } from "./placement";
 import type { QuoteShippingMethods } from "./shipping-methods";
 import { openCheckoutTab } from "./tab";
 import type {
@@ -440,12 +440,22 @@ export async function placeCheckoutOrder(input: unknown): Promise<PlacementResul
   const card = payment.code === "stripe_payments";
   try {
     if (!visitor.current) return await settledElsewhere(visitor);
+    let earlier: Exclude<LostPayment, { kind: "none" }> | null = null;
     const prepare = async (): Promise<Refusal | null> => {
       // Here, under the lock and from no earlier attempt: an attempt that is placing, unknown or
       // placed is answered as it stands, never as "your order was not placed".
       if (await salesPaused()) return { ok: false, reason: "unavailable" };
       const quote = await fetchCheckoutCart(access, cartId);
       if (!quote || quote.cart.lines.length === 0) return { ok: false, reason: "gone" };
+      // A cart that has tried a card before can be charged and have no order (D-225), also once this
+      // placement's record is gone. Before the method is set, by which Magento knows such a cart.
+      if (card || quote.paymentMethod === "stripe_payments") {
+        const lost = await fetchLostPayment(access, cartId);
+        if (lost.kind !== "none") {
+          earlier = lost;
+          return null;
+        }
+      }
       const adapter = paymentAdapterFor(payment.code);
       if (!adapter || !quote.paymentMethods.some((method) => method.code === payment.code)) {
         return { ok: false, reason: "invalid", field: "payment" };
@@ -497,6 +507,9 @@ export async function placeCheckoutOrder(input: unknown): Promise<PlacementResul
       found: Found,
     ): Found => ({ ...found, order: { ...found.order, card } });
     const place = async (): Promise<PlaceAnswer> => {
+      // Recorded as an outcome, and nothing is sent.
+      if (earlier)
+        return earlier.kind === "charged" ? earlier : { kind: "unknown", checking: true };
       const answer = await fetchPlaceOrder(access, cartId, PLACE_TIMEOUT_MS);
       if (answer.kind === "placed") return known(answer);
       if (answer.kind !== "refused") return answer;
@@ -507,7 +520,13 @@ export async function placeCheckoutOrder(input: unknown): Promise<PlacementResul
         const found = await fetchOrderByCartId(access, cartId);
         if (found.kind === "placed") return known(found);
         // A card can be charged all the same when Magento failed after the charge (D-225).
-        const lost = card ? await fetchLostPayment(access, cartId) : null;
+        // Asked again a moment later when no answer comes.
+        const lost = card
+          ? await fetchLostPayment(access, cartId).catch((error: unknown) => {
+              unstable_rethrow(error);
+              return { kind: "checking" as const };
+            })
+          : null;
         if (lost?.kind === "charged") return lost;
         if (lost?.kind === "checking") return { kind: "unknown", checking: true };
         declined = card && isDecline(answer);
@@ -593,6 +612,7 @@ export async function finishCardPayment(input: unknown): Promise<CardPaymentResu
       case "PAID":
       case "CANCELED":
       case "NO_PAYMENT":
+      case "NOTHING_TAKEN":
         return { ok: true, next: confirmationPath({ number }) };
     }
   } catch (error) {

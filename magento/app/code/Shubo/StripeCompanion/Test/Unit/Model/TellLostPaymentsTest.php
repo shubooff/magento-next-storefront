@@ -5,7 +5,7 @@ namespace Shubo\StripeCompanion\Test\Unit\Model;
 
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
-use Shubo\StripeCompanion\Model\ClosedCart;
+use Shubo\StripeCompanion\Model\CartWithoutOrder;
 use Shubo\StripeCompanion\Model\LostPayment;
 use Shubo\StripeCompanion\Model\LostPaymentMailInterface;
 use Shubo\StripeCompanion\Model\LostPaymentsInterface;
@@ -26,13 +26,17 @@ class TellLostPaymentsTest extends TestCase
     /** @var list<string> */
     private array $logged = [];
 
-    /** @param array<string, \Throwable> $failures by step */
+    /**
+     * @param array<string, \Throwable> $failures by step
+     * @param list<int> $givenUp
+     */
     private function runWith(
-        ClosedCart $cart,
+        CartWithoutOrder $cart,
         LostPayment|\Throwable|null $payment,
         bool $ordered = false,
         array $failures = [],
-        bool $available = true
+        bool $available = true,
+        array $givenUp = []
     ): void {
         $step = function (string $name) use ($failures): void {
             if (isset($failures[$name])) {
@@ -49,6 +53,7 @@ class TellLostPaymentsTest extends TestCase
         $store->method('retryAt')->willReturnCallback(
             static fn ($cart, int $attempts, int $at) => $step("again: $attempts, " . ($at - self::NOW) . ' s')
         );
+        $store->method('giveUp')->willReturn($givenUp);
         $payments = $this->createStub(LostPaymentsInterface::class);
         $payments->method('ofCart')->willReturnCallback(
             static fn () => $payment instanceof \Throwable ? throw $payment : $payment
@@ -72,9 +77,9 @@ class TellLostPaymentsTest extends TestCase
         (new TellLostPayments($store, $payments, $stripe, $mail, $logger))->run(self::NOW);
     }
 
-    private function cart(int $attempts = 0, ?string $paymentId = null, bool $shopTold = false): ClosedCart
+    private function cart(int $attempts = 0, ?string $paymentId = null, bool $shopTold = false): CartWithoutOrder
     {
-        return new ClosedCart(12, '000000042', 1, $attempts, $paymentId, $shopTold);
+        return new CartWithoutOrder(12, '000000042', 1, $attempts, $paymentId, $shopTold);
     }
 
     private function payment(): LostPayment
@@ -98,9 +103,29 @@ class TellLostPaymentsTest extends TestCase
         $this->assertSame([], $this->logged);
     }
 
+    public function testACartTouchedAgainIsNotToldTwiceOfOnePayment(): void
+    {
+        $this->runWith(new CartWithoutOrder(12, '000000042', 1, 0, 'pi_secretive', true, open: true, told: true), $this->payment());
+        $this->assertSame(['closed: told'], $this->steps);
+    }
+
+    public function testAnotherPaymentOfTheSameCartIsToldAnew(): void
+    {
+        $this->runWith(new CartWithoutOrder(12, '000000042', 1, 0, 'pi_before', true, open: true, told: true), $this->payment());
+        $this->assertSame(['found', 'shop', 'shop recorded', 'shopper', 'closed: told'], $this->steps);
+    }
+
+    public function testACartNeverSettledIsLoggedOnceItIsGivenUp(): void
+    {
+        $this->runWith($this->cart(), null, givenUp: [77]);
+        $this->assertCount(1, $this->logged);
+        $this->assertStringStartsWith('error ', $this->logged[0]);
+        $this->assertStringContainsString('77', $this->logged[0]);
+    }
+
     public function testNothingFoundIsLookedForAgainWhileStripesSearchCanBeBehind(): void
     {
-        $this->runWith(new ClosedCart(12, '000000042', 1, closedAt: self::NOW - 1000), null);
+        $this->runWith(new CartWithoutOrder(12, '000000042', 1, touchedAt: self::NOW - 1000), null);
         $this->assertSame(['again: 0, 900 s'], $this->steps);
     }
 

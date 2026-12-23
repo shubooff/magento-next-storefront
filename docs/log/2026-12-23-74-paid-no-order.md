@@ -14,4 +14,6 @@ With Stripe's module and test cards on a runner's Magento (run 51354190220, thro
 
 **Not verified yet.** The shopper's e-mails where the order was saved were not counted in that run; a unit test and the store's integration test cover that nobody is told of a cart with an order. The module's integration tests and the e-mails' browser test (the Magento check).
 
+**The second review of #687** found, by reading: a cart left open by a process that died was not looked at, "checking" ended after half an hour as "try again", the e-mails left out shipping, discount and tax, and stock Magento's `sales@example.com` counted as an address. Fixed, with tests.
+
 **Later.** The two e-mails cannot be chosen or edited per store in the admin's settings, as Magento's own can; a theme can replace them.

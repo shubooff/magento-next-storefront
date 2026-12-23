@@ -60,9 +60,10 @@ export type PlaceAnswer =
 /** What Magento says of a cart without an order: whether Stripe has its money (D-225). */
 export type LostPayment =
   | ({ readonly kind: "charged" } & ChargedCart)
-  /** The cart is closed and nobody can say yet. */
+  /** Nobody can say yet. */
   | { readonly kind: "checking" }
-  | { readonly kind: "none" };
+  /** `final`: the cart is closed, and its card was not charged. */
+  | { readonly kind: "none"; readonly final?: boolean };
 
 /** What `orderByCartId` answered, and for a cart paid by card without an order, its payment. */
 export type OrderLookup = { readonly kind: "placed"; readonly order: PlacedOrder } | LostPayment;
@@ -226,7 +227,8 @@ export async function placeUnderLock<Refusal>(
  * `failed` one is told with Magento's words; a `placing` whose lock has expired is unknown; an unknown one asks Magento for the cart's order
  * (`lookup`, `orderByCartId`, and for a card its payment): found, it is placed; a card charged without
  * an order is `charged`, asked again until the shop was told; not found for `UNKNOWN_LIMIT_MS` while the cart
- * is still active (`cartActive`), it is failed. Never sends `placeOrder`.
+ * is still active (`cartActive`), it is failed; at once when nothing was taken and no order can come any more. While nobody
+ * can say whether a card was charged it stays pending, however long. Never sends `placeOrder`.
  */
 export async function settlePlacement(
   deps: PlacementDeps,
@@ -261,13 +263,10 @@ export async function settlePlacement(
     // A refusal is told to the page that waits on it, with Magento's words; a new attempt may follow.
     if (record?.state === "failed") return { kind: "failed", message: record.message };
     if (record?.state !== "unknown" && record?.state !== "charged") return outcomeOf(record);
-    // Charged without an order: only whether the shop was told is still asked.
-    if (record.state === "charged" && record.told) return outcomeOf(record);
-    const untold = record.state === "charged";
     const card = record.state === "charged" ? true : record.card;
     let found: OrderLookup;
     try {
-      found = await lookup(card === true);
+      found = await lookup(card === true || (record.state === "unknown" && !!record.checking));
     } catch {
       return outcomeOf(record);
     }
@@ -278,8 +277,8 @@ export async function settlePlacement(
       return { kind: "placed", order };
     }
     if (found.kind === "charged") {
-      if (!untold) logState(deps, "error", "charged");
-      if (!untold || found.told) {
+      if (record.state !== "charged") logState(deps, "error", "charged");
+      if (record.state !== "charged" || found.told !== record.told) {
         await writeRecord(deps, {
           state: "charged",
           at: deps.now(),
@@ -289,14 +288,22 @@ export async function settlePlacement(
       }
       return found;
     }
-    // Charged before and not found now (given back, or Stripe did not answer): never to be paid again.
-    if (record.state === "charged") return outcomeOf(record);
-    if (deps.now() - record.since >= UNKNOWN_LIMIT_MS && (await cartActive().catch(() => false))) {
+    // Whether the card was charged is not known: another try could charge it twice (D-225).
+    if (found.kind === "checking") {
+      return record.state === "charged"
+        ? outcomeOf(record)
+        : { kind: "pending", state: "checking" };
+    }
+    // Charged before and not now, the shop has given the money back; `checking` follows Magento's
+    // refusal, so no attempt is still running; and `final` says that none can succeed.
+    const over = record.state === "charged" || record.checking || found.final;
+    const late = record.state === "unknown" && deps.now() - record.since >= UNKNOWN_LIMIT_MS;
+    if (over || (late && (await cartActive().catch(() => false)))) {
       logState(deps, "error", "failed");
       await writeRecord(deps, { state: "failed", at: deps.now(), message: null });
       return { kind: "failed", message: null };
     }
-    return found.kind === "checking" ? { kind: "pending", state: "checking" } : outcomeOf(record);
+    return outcomeOf(record);
   } catch (error) {
     if (error instanceof PlacementStoreUnavailable) return { kind: "unavailable" };
     throw error;

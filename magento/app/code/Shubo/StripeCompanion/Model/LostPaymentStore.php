@@ -7,7 +7,7 @@ use Magento\Framework\App\ResourceConnection;
 use Magento\Framework\DB\Select;
 
 /**
- * Reads the closed carts from Magento's own tables; nothing is hooked into a placement.
+ * Reads the carts from Magento's own tables; nothing is hooked into a placement.
  */
 class LostPaymentStore implements LostPaymentStoreInterface
 {
@@ -23,23 +23,30 @@ class LostPaymentStore implements LostPaymentStoreInterface
 
     public function due(int $now, int $limit): array
     {
+        $connection = $this->resource->getConnection();
+        $stores = $connection->fetchCol(
+            $connection->select()->from($this->resource->getTableName('store'), ['store_id'])
+        );
         $select = $this->carts()
+            // With the store, Magento's own index on (store_id, updated_at) serves the two limits below.
+            ->where('q.store_id IN (?)', $stores)
             ->where('q.updated_at <= ?', gmdate('Y-m-d H:i:s', $now - self::QUIET_SECONDS))
             ->where('q.updated_at > ?', gmdate('Y-m-d H:i:s', $now - self::MAX_AGE_SECONDS))
-            ->where('l.outcome IS NULL')
+            // A cart left open can be paid from again: it is looked at anew once it was touched.
+            ->where('l.outcome IS NULL OR UNIX_TIMESTAMP(q.updated_at) > l.seen_at')
             ->where('l.next_attempt_at IS NULL OR l.next_attempt_at <= ?', $now)
             ->order('q.entity_id ASC')
             ->limit($limit);
         return array_map($this->cart(...), array_values($this->resource->getConnection()->fetchAll($select)));
     }
 
-    public function find(int $cartId): ?ClosedCart
+    public function find(int $cartId): ?CartWithoutOrder
     {
         $row = $this->resource->getConnection()->fetchRow($this->carts()->where('q.entity_id = ?', $cartId));
         return $row ? $this->cart($row) : null;
     }
 
-    public function hasOrder(ClosedCart $cart): bool
+    public function hasOrder(CartWithoutOrder $cart): bool
     {
         $connection = $this->resource->getConnection();
         $select = $connection->select()
@@ -52,41 +59,65 @@ class LostPaymentStore implements LostPaymentStoreInterface
         return $connection->fetchOne($select) !== false;
     }
 
-    public function found(ClosedCart $cart, LostPayment $payment): void
+    public function found(CartWithoutOrder $cart, LostPayment $payment): void
     {
-        $this->write($cart, ['payment_id' => $payment->id]);
+        // Another payment than the one the shop was told of is told anew.
+        $this->write($cart, [
+            'payment_id' => $payment->id,
+            'outcome' => null,
+        ] + ($cart->paymentId === $payment->id ? [] : ['shop_told_at' => null]));
     }
 
-    public function shopTold(ClosedCart $cart, int $at): void
+    public function shopTold(CartWithoutOrder $cart, int $at): void
     {
         $this->write($cart, ['shop_told_at' => $at]);
     }
 
-    public function close(ClosedCart $cart, string $outcome): void
+    public function close(CartWithoutOrder $cart, string $outcome): void
     {
-        $this->write($cart, ['outcome' => $outcome]);
+        $this->write($cart, ['outcome' => $outcome, 'seen_at' => $cart->touchedAt]);
     }
 
-    public function retryAt(ClosedCart $cart, int $attempts, int $at): void
+    public function retryAt(CartWithoutOrder $cart, int $attempts, int $at): void
     {
         $this->write($cart, ['attempts' => $attempts, 'next_attempt_at' => $at]);
     }
 
-    /** The closed carts with Stripe's method, an order number and no order row, by the cart or by the number. */
+    public function giveUp(int $now, int $limit): array
+    {
+        $connection = $this->resource->getConnection();
+        $table = $this->resource->getTableName(self::TABLE);
+        $ids = array_map('intval', $connection->fetchCol(
+            $connection->select()
+                ->from(['l' => $table], ['quote_id'])
+                ->joinLeft(['q' => $this->resource->getTableName('quote')], 'q.entity_id = l.quote_id', [])
+                ->where('l.outcome IS NULL')
+                ->where(
+                    'q.entity_id IS NULL OR q.updated_at <= ?',
+                    gmdate('Y-m-d H:i:s', $now - self::MAX_AGE_SECONDS)
+                )
+                ->limit($limit)
+        ));
+        if ($ids !== []) {
+            $connection->update($table, ['outcome' => 'given_up', 'seen_at' => $now], ['quote_id IN (?)' => $ids]);
+        }
+        return $ids;
+    }
+
+    /** The carts with Stripe's method, an order number and no order row, by the cart or by the number. */
     private function carts(): Select
     {
         $table = fn (string $name): string => $this->resource->getTableName($name);
         return $this->resource->getConnection()->select()
-            ->from(['q' => $table('quote')], ['entity_id', 'reserved_order_id', 'store_id', 'created_at', 'updated_at'])
+            ->from(['q' => $table('quote')], ['entity_id', 'reserved_order_id', 'store_id', 'created_at', 'updated_at', 'is_active'])
             ->join(['p' => $table('quote_payment')], 'p.quote_id = q.entity_id', [])
             ->joinLeft(['o' => $table('sales_order')], 'o.quote_id = q.entity_id', [])
             ->joinLeft(['n' => $table('sales_order')], 'n.increment_id = q.reserved_order_id', [])
             ->joinLeft(
                 ['l' => $table(self::TABLE)],
                 'l.quote_id = q.entity_id',
-                ['attempts', 'payment_id', 'shop_told_at']
+                ['attempts', 'payment_id', 'shop_told_at', 'outcome']
             )
-            ->where('q.is_active = 0')
             ->where('p.method = ?', CancellationStore::METHOD)
             ->where("q.reserved_order_id IS NOT NULL AND q.reserved_order_id <> ''")
             ->where('o.entity_id IS NULL')
@@ -94,9 +125,9 @@ class LostPaymentStore implements LostPaymentStoreInterface
     }
 
     /** @param array<string, mixed> $row */
-    private function cart(array $row): ClosedCart
+    private function cart(array $row): CartWithoutOrder
     {
-        return new ClosedCart(
+        return new CartWithoutOrder(
             (int) $row['entity_id'],
             (string) $row['reserved_order_id'],
             (int) $row['store_id'],
@@ -105,12 +136,14 @@ class LostPaymentStore implements LostPaymentStoreInterface
             ($row['shop_told_at'] ?? null) !== null,
             // Magento's connection runs in UTC.
             (int) strtotime((string) $row['created_at'] . ' UTC'),
-            (int) strtotime((string) $row['updated_at'] . ' UTC')
+            (int) strtotime((string) $row['updated_at'] . ' UTC'),
+            (bool) $row['is_active'],
+            ($row['outcome'] ?? null) === 'told'
         );
     }
 
-    /** @param array<string, int|string> $values */
-    private function write(ClosedCart $cart, array $values): void
+    /** @param array<string, int|string|null> $values */
+    private function write(CartWithoutOrder $cart, array $values): void
     {
         $this->resource->getConnection()->insertOnDuplicate(
             $this->resource->getTableName(self::TABLE),

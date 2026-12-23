@@ -45,6 +45,8 @@ const SETTINGS: StoreSettings = {
   "general/store_information/street_line1": "1 Loom Street",
   "general/store_information/postcode": "97204",
   "general/store_information/city": "Portland",
+  // Stock Magento's sales@example.com counts as no address (D-225).
+  "trans_email/ident_sales/email": "sales@shop.test",
   "payment/banktransfer/instructions":
     "Account holder: North Loom, IBAN: DE00 0000 0000 0000 0000 00, reference: your order number",
 };

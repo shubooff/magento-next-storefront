@@ -62,11 +62,12 @@ class StripePayments implements PaymentsInterface, LostPaymentsInterface
     }
 
     /**
-     * The payments Stripe's module kept for the order number, and those Stripe itself finds by it: when Magento failed,
-     * the module's own row may have been rolled back with the order. Another shop on the same Stripe account can use the
-     * same numbers, so one that Stripe finds counts only when it was made after the cart, and names no other cart.
+     * First the payments Stripe's module kept for the order number: money found there is the answer. Else also those
+     * Stripe itself finds by the number, since the module's own row may have been rolled back with the order. Another shop
+     * on the same Stripe account can use the same numbers, so one that Stripe finds counts only when it names this cart,
+     * as the module writes on every payment, and was made after the cart.
      */
-    public function ofCart(ClosedCart $cart): ?LostPayment
+    public function ofCart(CartWithoutOrder $cart): ?LostPayment
     {
         $connection = $this->resource->getConnection();
         $ids = $connection->fetchCol(
@@ -82,6 +83,10 @@ class StripePayments implements PaymentsInterface, LostPaymentsInterface
             foreach (array_unique($ids) as $id) {
                 $found[$id] = $intents->retrieve($id, ['expand' => ['latest_charge']]);
             }
+            $kept = self::money(array_values($found));
+            if ($kept !== null) {
+                return $kept;
+            }
             $number = addcslashes($cart->orderNumber, "\\'");
             $search = $intents->search([
                 'query' => sprintf("metadata['%s']:'%s'", self::ORDER_KEY, $number),
@@ -90,12 +95,25 @@ class StripePayments implements PaymentsInterface, LostPaymentsInterface
             ]);
             foreach ($search->data as $intent) {
                 $quote = (string) ($intent->metadata[self::CART_KEY] ?? '');
-                if ((int) $intent->created >= $cart->openedAt && in_array($quote, ['', (string) $cart->id], true)) {
+                if ((int) $intent->created >= $cart->openedAt && $quote === (string) $cart->id) {
                     $found[$intent->id] ??= $intent;
                 }
             }
             return LostPayment::among(array_values($found));
         });
+    }
+
+    /**
+     * The money among them; null also while Stripe works on one, which the last look, over all of them, tells apart.
+     *
+     * @param list<object> $intents
+     */
+    private static function money(array $intents): ?LostPayment
+    {
+        return LostPayment::among(array_values(array_filter(
+            $intents,
+            static fn (object $intent): bool => $intent->status !== 'processing'
+        )));
     }
 
     /**

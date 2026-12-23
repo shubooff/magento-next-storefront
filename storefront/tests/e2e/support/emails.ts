@@ -238,7 +238,7 @@ $carts = $om->get(\\Magento\\Quote\\Api\\CartRepositoryInterface::class);
 $quote = $carts->get($id);
 $total = (int) round($quote->getGrandTotal() * 100);
 $carts->save($quote->setIsActive(false));
-$closed = new \\Shubo\\StripeCompanion\\Model\\ClosedCart($id, '000000042', (int) $quote->getStoreId());
+$closed = new \\Shubo\\StripeCompanion\\Model\\CartWithoutOrder($id, '000000042', (int) $quote->getStoreId());
 $payment = new \\Shubo\\StripeCompanion\\Model\\LostPayment('pi_e2e', false, $total, 'USD', time(), true);
 $mail = $om->get(\\Shubo\\StripeCompanion\\Model\\LostPaymentMailInterface::class);
 $mail->toShop($closed, $payment);

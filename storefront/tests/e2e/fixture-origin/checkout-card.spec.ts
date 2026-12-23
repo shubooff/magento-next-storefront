@@ -8,7 +8,7 @@ import { en } from "@/messages/en";
 
 import { readCartCookieOf, setCartCookie } from "../support/cart";
 import { failOnCspViolations } from "../support/csp";
-import { replaceAnswer, requestCount } from "../support/fixture-origin";
+import { injectData, replaceAnswer, requestCount } from "../support/fixture-origin";
 import { boardOrder } from "../support/guest-order";
 import { hydrated } from "../support/hydration";
 import { setPaymentCookie } from "../support/session";
@@ -550,7 +550,10 @@ test("a card charged without an order: the page says so and never asks to pay ag
   await standInForStripe(context, () => undefined);
   const refused = { errors: [{ code: "UNDEFINED", message: "Unable to place." }], orderV2: null };
   await answer("PlaceCheckoutOrder", { cartId }, { placeOrder: refused });
-  await lostPaymentIs(cartId, "UNKNOWN");
+  // Asked before the order is sent, then after Magento refused it.
+  const lost = (status: string) => ({ orderPaymentByCartId: { status, shop_told: null } });
+  await replaceAnswer("LostPayment", { cartId }, { data: lost("NO_PAYMENT") }, 1);
+  await injectData("LostPayment", { cartId }, lost("UNKNOWN"), 50);
   await chooseCard(page);
   await placeButton(page).click();
   await expect(note(page)).toContainText(en.checkout.chargedChecking);

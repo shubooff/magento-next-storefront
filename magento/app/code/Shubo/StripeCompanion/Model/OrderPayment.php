@@ -15,6 +15,9 @@ use Psr\Log\LoggerInterface;
  */
 class OrderPayment
 {
+    /** Magento has saved the order by then, or never will: only the save is left after the charge. */
+    private const PLACEMENT_SECONDS = 120;
+
     public function __construct(
         private readonly PaymentsInterface $payments,
         private readonly LoggerInterface $logger,
@@ -24,13 +27,15 @@ class OrderPayment
     }
 
     /**
-     * The payment of a cart that has no order: none while the cart is open. Once Magento closed it, Stripe is asked
-     * whether it has the money (D-225), and a cart closed a moment ago with none found is not yet called unpaid.
+     * The payment of a cart that has no order (D-225). Stripe is asked once a card order was tried from it. A cart closed
+     * a moment ago with none found is not yet called unpaid, and money of a cart still open is not yet called lost: its
+     * placement can still be running.
      *
      * @return array{status: string, order_number: string|null, grand_total: array{value: float, currency: string}|null, billing_country: string|null, shop_told: bool|null, client_secret: string|null}
      */
     public function readWithoutOrder(int $cartId, ?int $now = null): array
     {
+        $now ??= time();
         $cart = $this->payments->available() ? $this->carts->find($cartId) : null;
         if ($cart === null) {
             return $this->answer('NO_PAYMENT', null);
@@ -45,8 +50,14 @@ class OrderPayment
             return $this->answer('UNKNOWN', null);
         }
         if ($payment === null) {
-            $young = ($now ?? time()) - $cart->closedAt < LostPaymentStore::QUIET_SECONDS;
-            return $this->answer($young ? 'UNKNOWN' : 'NO_PAYMENT', null);
+            if ($cart->open) {
+                return $this->answer('NO_PAYMENT', null);
+            }
+            $young = $now - $cart->touchedAt < LostPaymentStore::QUIET_SECONDS;
+            return $this->answer($young ? 'UNKNOWN' : 'NOTHING_TAKEN', null);
+        }
+        if ($cart->open && $now - $payment->createdAt < self::PLACEMENT_SECONDS) {
+            return $this->answer('UNKNOWN', null);
         }
         // The order may have been saved while Stripe answered: the next look finds it.
         if ($this->carts->hasOrder($cart)) {
@@ -55,7 +66,7 @@ class OrderPayment
         return $this->answer(
             $payment->held ? 'HELD_WITHOUT_ORDER' : 'TAKEN_WITHOUT_ORDER',
             null,
-            shopTold: $cart->shopTold
+            shopTold: $cart->shopKnowsOf($payment)
         );
     }
 

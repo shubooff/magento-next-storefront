@@ -805,6 +805,9 @@ describe("a cart that is gone because its order was placed", () => {
     answers.OrderByCartId = () => ({
       data: { orderByCartId: { status: "NOT_PLACED", order: null } },
     });
+    answers.LostPayment = () => ({
+      data: { orderPaymentByCartId: { status: "NO_PAYMENT", shop_told: null } },
+    });
     await repairCart();
     expect(await kept()).toEqual({ guest: null, payment: null, cart: "mine" });
     await expect(
@@ -910,6 +913,9 @@ describe("a cart that is gone because its order was placed", () => {
     record({ state: "unknown", since: NOW, card: true });
     answers.OrderByCartId = () => ({
       data: { orderByCartId: { status: "NOT_PLACED", order: null } },
+    });
+    answers.LostPayment = () => ({
+      data: { orderPaymentByCartId: { status: "NO_PAYMENT", shop_told: null } },
     });
     answers.CustomerCartId = () => ({ data: { customerCart: { id: "customer-cart" } } });
     answers.MergeCarts = () => ({ data: { mergeCarts: { id: "customer-cart" } } });

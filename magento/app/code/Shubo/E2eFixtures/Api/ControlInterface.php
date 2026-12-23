@@ -257,7 +257,7 @@ interface ControlInterface
     /**
      * Fails the next order placed from one cart (its masked ID) after its payment was taken (#74, spec 06 section 8,
      * case 2): `refused` and `crashed` before the order is saved, with an error Magento shows and with one it hides,
-     * `saved` after. Only that cart, once, for ten minutes at most; an empty kind removes it. Answers the kind set.
+     * `killed` as `crashed` but by ending PHP's process, `saved` after. Only that cart, once, for ten minutes at most; an empty kind removes it. Answers the kind set.
      *
      * @param string $cartId
      * @param string $kind
