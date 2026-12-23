@@ -347,7 +347,7 @@ All of this sits behind `X-E2E-Token` (`E2eFixtures/Model/Guard.php:32-53`: 404 
 **Three more switches since** (`E2eFixtures/README.md`), behind the same token:
 - `PUT no-delivery`: Magento finds no delivery method for **every shopper**, for ten minutes at most, renewable. Its README says never to use it against staging.
 - `PUT slow-placement`: the next order of **one cart**, named by its masked ID, answers up to 60 s late.
-- `PUT failed-placement`: the next order of **one cart** fails after its payment was taken, or ends PHP's process there. With a real card that is a charge without an order; it is limited to that cart, once, within ten minutes.
+- `PUT failed-placement`: the next order of **one cart** goes wrong after its payment was taken, in one of four ways: Magento refuses it, crashes, or PHP's process ends (with a real card, a charge without an order), or Magento saves the order and still answers an error. It is limited to that cart, once, within ten minutes.
 
 This is why F1 matters. Filed with it in #557.
 
@@ -355,7 +355,7 @@ This is why F1 matters. Filed with it in #557.
 
 - Fixtures installed by `shubo:e2e-fixtures:install`: `E2E-` products, `e2e` categories, seven custom rewrites (two of them a deliberate loop), CMS pages and blocks, two customers, the coupon `E2E10`, board carts and fixture orders (`E2eFixtures/README.md`).
 - 30 REST routes under `/V1/shubo-e2e/`, all `anonymous` to the ACL (`etc/webapi.xml`, 30 `anonymous` resources counted on 2026-12-23; 27 on 2026-12-13). Each checks `X-E2E-Token` against `shubo_e2efixtures/control/token`, and answers 404 when no token of at least 32 characters is configured (README). What they can do, including the routes that reach beyond fixtures, is in C0. Admin section "Browser-Test Fixtures" (Advanced tab) with ACL resource `Shubo_E2eFixtures::config` (`etc/adminhtml/system.xml:7-8`, `etc/acl.xml:9`).
-- **Plugins** (four on core classes, one on our own bridge's config):
+- **Plugins** (on 2026-12-13 four on core classes and one on our own bridge's config; four more since, below):
   - **after** `Magento\Customer\Model\AccountConfirmation::isConfirmationRequired`, every area (`etc/di.xml:15`)
   - **after** `Magento\OrderCancellation\Model\Config\Config::isOrderCancellationEnabledForStore`, every area (`:20`)
   - **after** `Magento\Quote\Api\ChangeQuoteControlInterface::isAllowed`, every area (`:42`)
