@@ -111,6 +111,32 @@ test("a guest places an order with bank transfer: one order in Magento, with tha
   await expect(page).toHaveURL(/\/cart$/);
 });
 
+// Spec 06 section 8, case 9.
+test("a guest whose e-mail address has an account orders without signing in", async ({
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const email = uniqueEmail("place-known");
+  const owner = await browser.newContext();
+  await register(await owner.newPage(), email);
+  await owner.close();
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await toPayment(page, email);
+  const cartId = await cartIdOf(context);
+  await choose(page, "Bank transfer");
+  await placeButton(page).click();
+  const number = await confirmed(page);
+  const { status, order } = (await orderOf(cartId)).orderByCartId;
+  expect({ status, number: order?.number }).toEqual({ status: "PLACED", number });
+  // Magento gives the order to the account with that address, and so refuses it to a visitor who is not
+  // signed in: the confirmation shows its number and nothing else of it.
+  expect(await orderCount(await customerToken(email))).toBe(1);
+  await expect(paymentOf(order!.token!)).rejects.toThrow("Please login to view the order.");
+  await expect(page.locator("main")).not.toContainText("Harbour Street");
+  await context.close();
+});
+
 test("a signed-in customer double-clicks Place order with cash on delivery: one order", async ({
   browser,
 }) => {
