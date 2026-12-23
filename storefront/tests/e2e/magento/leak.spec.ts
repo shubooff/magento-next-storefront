@@ -463,6 +463,11 @@ test("the checkout and the confirmation never show another visitor's address, ca
   await choose(cPage, "Bank transfer");
   await placeButton(cPage).click();
   const cOrder = await confirmed(cPage);
+  const guestOrder = (await cPage.context().cookies()).find((c) => c.name === "sf_guest_order");
+  const { token: cToken } = (await unseal("sf_guest_order", guestOrder!.value, {
+    secrets: [requiredTestEnv("SESSION_SEAL_SECRET")],
+  })) as { token: string };
+  expect(cToken, "the guest order's token").toBeTruthy();
 
   const aConfirmation = `/checkout/confirmation/${aOrder}`;
   const cConfirmation = `/checkout/confirmation/${cOrder}`;
@@ -506,6 +511,7 @@ test("the checkout and the confirmation never show another visitor's address, ca
     {
       ...personal(placed),
       "order number": cOrder,
+      "guest order token": cToken,
       ...(await guestMarkers(cPage, ["sf_guest_order"], cCart)),
     },
     "0",
@@ -551,6 +557,15 @@ test("the checkout and the confirmation never show another visitor's address, ca
       ),
       `${visitor.name} saw their own name on their confirmation`,
     ).toBe(true);
+  }
+  // The customer's order is the fixture's, to an address and with a tracking number nobody else has.
+  for (const visitor of [b, c, d]) {
+    for (const text of ["Harbour Street", "1Z999AA10123456784"]) {
+      expect(
+        visitor.received.some((entry) => entry.text.includes(text)),
+        `the customer's order in ${visitor.name}'s responses`,
+      ).toBe(false);
+    }
   }
   // The only thing of another's in any response: the order number the request's own address named.
   const unexpected: string[] = [];
