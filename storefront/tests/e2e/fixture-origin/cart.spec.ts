@@ -9,6 +9,7 @@ import { en } from "@/messages/en";
 import { setCartCookie } from "../support/cart";
 import { failOnCspViolations } from "../support/csp";
 import { injectCouponRefusal, injectData, injectErrors } from "../support/fixture-origin";
+import { hydrated } from "../support/hydration";
 import { fixtures, recording } from "../support/magento";
 
 const watchContext = failOnCspViolations(test);
@@ -98,13 +99,14 @@ test("an applied coupon shows its code and Magento's lower total", async ({ page
   const cartId = "e2e-board-cart-nocoupon";
   await setCartCookie(context, cartId);
   await page.goto("/cart");
+  const form = page.locator('[data-slot="coupon-form"]:visible');
+  await hydrated(form.getByRole("textbox"));
   await expect(page.locator('[data-slot="cart-total"]')).toHaveText("$244.00");
   await injectData(
     "ApplyCoupon",
     { cartId, code: "WELCOME10" },
     { applyCouponToCart: { cart: recordedCart("8f4ccb9bf2047be2.json") } },
   );
-  const form = page.locator('[data-slot="coupon-form"]');
   await form.getByRole("textbox").fill("WELCOME10");
   await form.getByRole("button", { name: en.cart.apply }).click();
   await expect(page.locator('[data-slot="cart-total"]')).toHaveText("$219.60");
