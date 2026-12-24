@@ -29,6 +29,8 @@ import zipfile
 
 SECRET_NAME = re.compile(r"SECRET|PASSWORD|TOKEN|KEY|^ADMIN_FRONTNAME$")
 NOT_SECRET = {"CUSTOMER_TOKEN_MINUTES"}
+# The default admin path (D-226): no secret, and a word of ordinary logs.
+DEFAULT_ADMIN_PATH = ("ADMIN_FRONTNAME", "admin")
 KEYS = re.compile(
     r"\bgh[a-z]_[A-Za-z0-9_.-]{16,}|\bgithub_pat_[A-Za-z0-9_]{16,}|\bwhsec_[A-Za-z0-9+/=]{8,}"
     r"|\b[a-z]k_(?:test|live)_[A-Za-z0-9]{8,}"
@@ -60,7 +62,7 @@ def secrets(repo, home):
             continue
         for line in path.read_text().splitlines():
             key, separator, value = line.partition("=")
-            if separator and value and SECRET_NAME.search(key) and key not in NOT_SECRET:
+            if separator and value and SECRET_NAME.search(key) and key not in NOT_SECRET and (key, value) != DEFAULT_ADMIN_PATH:
                 found.add(value)
     for value in list(found | composer_keys(home)):
         found.update({value, urllib.parse.quote(value, safe=""), json.dumps(value)[1:-1], *in_base64(value)})

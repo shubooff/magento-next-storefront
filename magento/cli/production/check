@@ -136,6 +136,6 @@ info "The admin host"
 for path in graphql rest/V1/store/storeViews soap; do
     expect "/$path is refused" "403|404" "$(request "$secret" "https://$admin/$path")"
 done
-expect "the admin's sign-in page" 200 "$(request "" -L "https://$admin/$(value admin_path)")" # the installed path; .env's counts only at install
+expect "the admin's sign-in page" 200 "$(request "" -L "https://$admin/$(value admin_path)")" # the installed path
 
 if [ "$failed" = 0 ]; then info "Every check passed"; else die "some checks failed (above)."; fi

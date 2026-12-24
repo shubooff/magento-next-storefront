@@ -2,8 +2,8 @@
 # Adobe's security patches (magento/patches, D-125), on their own. cli/setup applies them on every run;
 # this is for checking, for applying without the rest of setup (local only), and for the rollback.
 #   cli/patches status   the patch level, and whether vendor/ has the whole series
-#   cli/patches apply    apply what vendor/ lacks (then: cli/setup, or at least setup:upgrade,
-#                        cache:flush and `docker compose exec web nginx -s reload`)
+#   cli/patches apply    apply what vendor/ lacks (then: cli/setup; a setup:upgrade by hand can write this
+#                        stack's switched-off modules into the committed config.php)
 #   cli/patches remove   put back Composer's code in every patched package and drop the record
 #                        (the rollback in magento/README.md; the next cli/setup applies the series again)
 # On a server use cli/setup, or `remove` as the rollback says. `remove` and `apply` stop cron before they
@@ -41,7 +41,7 @@ case "${1:-status}" in
         security_patches_current || before_code_changes
         security_patches_apply
         if [ "$PATCHES_CHANGED" = 1 ]; then
-            echo "vendor/ changed. Run cli/setup, or setup:upgrade, cache:flush and reload web's nginx."
+            echo "vendor/ changed. Run cli/setup."
         else
             echo "Nothing to apply."
         fi

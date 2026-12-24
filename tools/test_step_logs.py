@@ -49,6 +49,11 @@ class StepLogs(unittest.TestCase):
         out = self.run_on({"storefront/.local-checks/a.log": "pass/word+1 pass%2Fword%2B1 pass%2fword%2b1 F00DFEEDF00D /back_x1/ opsopsops"})
         self.assertEqual(out, {"local-checks/a.log": "*** *** *** *** /***/ ***"})
 
+    def test_the_default_admin_path_is_no_secret(self):
+        env = {"magento/.env": "ORIGIN_SECRET=f00dfeedf00d\nADMIN_FRONTNAME=admin\n"}
+        out = self.run_on({**env, "storefront/.local-checks/a.log": "/admin/ f00dfeedf00d"})
+        self.assertEqual(out, {"local-checks/a.log": "/admin/ ***"})
+
     def test_a_secret_in_base64_is_removed_wherever_it_starts(self):
         for before in ("", "u:", "ab"):
             text = base64.b64encode(f"{before}f00dfeedf00d;end".encode()).decode()
