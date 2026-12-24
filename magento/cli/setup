@@ -72,9 +72,12 @@ restore_config_php() {
     sed -i.bak -E "s/'(${DISABLED//,/|})' => 0/'\\1' => 1/" app/etc/config.php
     rm -f app/etc/config.php.bak
 }
-# setup:upgrade, with config.php put back also when it fails (its module list is written first).
+# setup:upgrade, with config.php put back also when it fails (its module list is written first). It writes the
+# merged module list (config.php and env.php) into config.php, so the two-factor override is removed right
+# before it, on a server with maintenance on, and set again right after it.
 upgrade_magento() {
-    local status=0
+    local status=0 out
+    if ! out="$(tfa_override clear)"; then die "could not update app/etc/env.php: $out"; fi
     (quiet magento setup:upgrade "$@") || status=$?
     restore_config_php
     [ "$status" = 0 ] || exit "$status"
@@ -226,10 +229,8 @@ if [ -f app/etc/env.php ] &&
     die "A previous install did not finish. Reset and run again (keeps .env):
     cd \"$MAGENTO_DIR\" && cli/docker/compose down -v && git clean -xfd -e .env . && cli/setup"
 fi
-# setup:upgrade writes the merged module list (config.php and env.php) into config.php, so the
-# two-factor override is removed first (set again right after it), and a config.php that a manual upgrade left
-# with the modules off is put back as committed: it must never reach staging that way.
-if ! out="$(tfa_override clear)"; then die "could not update app/etc/env.php: $out"; fi
+# A config.php that a manual setup:upgrade left with the two-factor modules off is put back as committed: it
+# must never reach a server that way.
 if grep -qE "'Magento_(AdminAdobeIms)?TwoFactorAuth' => 0" app/etc/config.php; then
     warn "app/etc/config.php had the two-factor modules off (a setup:upgrade while ADMIN_TWO_FACTOR=off); put back on, as committed."
     sed -i.bak -E "s/'(Magento_(AdminAdobeIms)?TwoFactorAuth)' => 0/'\\1' => 1/" app/etc/config.php

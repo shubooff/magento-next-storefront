@@ -51,7 +51,7 @@ Admin sign-in: user, password and the Google Authenticator secret (`ADMIN_TOTP_S
 
 - **The path** is `/admin` on every stack (D-226): `ADMIN_FRONTNAME` in `.env`, letters, digits and underscores, which every `cli/setup` applies. A Magento whose `.env` names another path keeps it until that line is changed.
 - **Without the second step:** with `ADMIN_TWO_FACTOR=off` in `.env` (`off`, `false`, `no` or `0`), locally or on staging, the admin signs in with user and password alone. **On staging, whose admin answers from the internet, that password is then the only protection,** so keep it long and used nowhere else. `cli/setup` refuses the setting in production. Back to two-factor: remove the setting and run `cli/setup`.
-- **How:** `cli/setup` switches the two-factor modules off in the git-ignored `app/etc/env.php`. `setup:upgrade` would copy that into the committed `config.php`, so `cli/setup` removes it before its upgrade and sets it again right after, before the compile. It also puts back a `config.php` that a manual `setup:upgrade` left with the modules off. Run `setup:upgrade` through `cli/setup` while it is off, and never commit a `config.php` with `Magento_TwoFactorAuth` at 0.
+- **How:** `cli/setup` switches the two-factor modules off in the git-ignored `app/etc/env.php`. `setup:upgrade` would copy that into the committed `config.php`, so `cli/setup` removes it right before its upgrade (on a server, in maintenance) and sets it again right after, before the compile. It also puts back a `config.php` that a manual `setup:upgrade` left with the modules off. Run `setup:upgrade` through `cli/setup` while it is off, and never commit a `config.php` with `Magento_TwoFactorAuth` at 0.
 
 ## Commands
 
