@@ -18,6 +18,7 @@
     "check:bundles": "node scripts/check-bundles.mjs",
     "codegen": "graphql-codegen --config codegen.mts",
     "schema:pull": "node scripts/pull-schema.mjs",
+    "schema:diff": "node scripts/schema-diff.mjs",
     "check:graphql": "node scripts/check-graphql.mjs",
     "test:graphql": "node scripts/check-graphql-fixtures.mjs",
     "test": "vitest run",

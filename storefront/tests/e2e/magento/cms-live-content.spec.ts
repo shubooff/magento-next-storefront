@@ -3,7 +3,13 @@ import type { APIRequestContext, Page } from "@playwright/test";
 
 import { en } from "@/messages/en";
 
-import { editorControls } from "../support/editor";
+import {
+  CATEGORY_BLOCK as BLOCK,
+  CATEGORY_BLOCK_HEADING as HEADING,
+  categoryBlockId,
+  openCategoryBlock,
+  setCategoryBlockHeading,
+} from "../support/category-block";
 import { requiredTestEnv } from "../support/env";
 import { controlRequest, fixtures, graphqlGet } from "../support/magento";
 
@@ -17,8 +23,6 @@ import { controlRequest, fixtures, graphqlGet } from "../support/magento";
 // this server's manual revalidation endpoint, as the bridge would.
 
 const CATEGORY = "/e2e";
-const BLOCK = "e2e-category-block";
-const HEADING = "E2E category block";
 
 test.describe.configure({ mode: "serial" });
 
@@ -40,40 +44,6 @@ async function expectCategory(page: Page, check: () => Promise<void>) {
     await page.goto(CATEGORY);
     await check();
   }).toPass({ timeout: 20_000 });
-}
-
-async function blockId(): Promise<number> {
-  const { cmsBlocks } = await graphqlGet<{ cmsBlocks: { items: { block_id: number }[] } }>(
-    "query ($id: String!) { cmsBlocks(identifiers: [$id]) { items { block_id } } }",
-    { id: BLOCK },
-  );
-  const id = cmsBlocks.items[0]?.block_id;
-  if (!id) throw new Error(`No block ${BLOCK}; run shubo:e2e-fixtures:install`);
-  return id;
-}
-
-async function openBlock(page: Page, id: number) {
-  const response = await controlRequest("POST", "editor-entry-code", { type: "cms-block", id });
-  expect(response.ok).toBe(true);
-  await page.goto(`/editor/enter?code=${(await response.json()) as string}`);
-  await expect(page.locator('[data-slot="editor-workspace"]')).toHaveAttribute(
-    "data-state",
-    "ready",
-    { timeout: 15_000 },
-  );
-  return editorControls(page);
-}
-
-async function setHeading(page: Page, heading: string) {
-  const editor = editorControls(page);
-  await editor.canvas.locator('[data-block="product-carousel"] h2').first().click();
-  await page
-    .getByRole("textbox", { name: en.blocks.fields.heading, exact: true })
-    .filter({ visible: true })
-    .fill(heading);
-  await expect(editor.canvas.locator('[data-block="product-carousel"] h2').first()).toHaveText(
-    heading,
-  );
 }
 
 test.afterEach(async () => {
@@ -105,14 +75,14 @@ test("check 9: publishing the category's block refreshes the category page", asy
   request,
 }) => {
   test.setTimeout(90_000);
-  const id = await blockId();
+  const id = await categoryBlockId();
   const shop = await page.context().newPage();
   await shop.goto(CATEGORY);
   await expect(carousel(shop).getByRole("heading", { name: HEADING, exact: true })).toBeVisible();
 
-  const editor = await openBlock(page, id);
+  const editor = await openCategoryBlock(page, id);
   try {
-    await setHeading(page, `${HEADING}, republished`);
+    await setCategoryBlockHeading(page, `${HEADING}, republished`);
     await editor.publish.click();
     await expect(editor.notice).toContainText(en.editor.publishedAs);
     await deliverTags(request, [`cms_b_${id}`, `cms_b_${BLOCK}`]);
@@ -124,7 +94,7 @@ test("check 9: publishing the category's block refreshes the category page", asy
     });
   } finally {
     // Publish the fixture's heading again, so the block is as Shubo_E2eFixtures defines it.
-    await setHeading(page, HEADING);
+    await setCategoryBlockHeading(page, HEADING);
     await editor.publish.click();
     await expect(editor.notice).toContainText(en.editor.publishedAs);
     await deliverTags(request, [`cms_b_${id}`, `cms_b_${BLOCK}`]);
@@ -184,8 +154,8 @@ async function disabledCheck(page: Page, request: APIRequestContext, id: number)
   });
 
   // The next publish names it and waits for the editor's answer; cancelled, the draft is discarded.
-  const editor = await openBlock(page, await blockId());
-  await setHeading(page, `${HEADING}, edited`);
+  const editor = await openCategoryBlock(page, await categoryBlockId());
+  await setCategoryBlockHeading(page, `${HEADING}, edited`);
   await editor.publish.click();
   const dialog = page.locator('[data-slot="publish-check-dialog"]');
   await expect(dialog).toHaveAttribute("data-kind", "warnings");
