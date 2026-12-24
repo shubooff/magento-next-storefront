@@ -3256,7 +3256,7 @@ Rejected: the second step off by default (production would depend on someone tur
 
 **The Content Security Policy of D-212 is enforced on every route. A build with `CSP_REPORT_ONLY=1` puts it back to report-only.**
 
-- **What it rests on:** the console check on staging (2026-12-23 and the owner's, 2026-12-24: public pages, cart, checkout with Stripe's card fields, editor with an upload; every reported line named `vercel.live`), the browser tests, and a run with Stripe's test cards under the enforced policy (its result is in the session log, 2026-12-24).
+- **What it rests on:** the console check on staging (2026-12-23 and the owner's, 2026-12-24: public pages, cart, checkout with Stripe's card fields, editor with an upload; every reported line named `vercel.live`), the browser tests, and Stripe's real script with test cards under the enforced policy (run 51587177330: an ordinary card, a bank's check passed, one failed and then another card; nothing refused).
 - **Stripe's hosts** are on `/checkout` alone, "Finish your payment" included, since that is the same address (D-223).
 - **Vercel's toolbar** no longer loads on preview deployments, staging included. It is not let in: the policy tested there would not be the shop's.
 - **The way back** is a build variable, not a pull request: a shop that cannot be paid at waits for a redeploy instead of a review and CI. It is off unless someone sets it, and works on every deployment.
