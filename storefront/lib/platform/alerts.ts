@@ -20,7 +20,7 @@ import type { EventLine, EventListener } from "./log";
 const SAME_ALERT_MS = 60 * 60_000;
 /** After an alert that did not arrive, the same one may try again this soon. */
 const AFTER_FAILURE_MS = 60_000;
-/** Of one event, per instance and hour: a flood of one never keeps back another, a charge without an order. */
+/** Of one group, per instance and hour: a flood of one never keeps back another. */
 const MOST_PER_HOUR = 10;
 const SEND_TIMEOUT_MS = 3_000;
 const DEFAULT_PAUSE_S = 60;
@@ -102,6 +102,12 @@ const ALERTS: Readonly<Record<string, Alert>> = {
     kind: ["state"],
     title: ({ state = "" }) => PLACEMENT_TITLES[state] ?? "An order could not be placed",
   },
+  "server.not_started": {
+    from: "error",
+    fields: { reason: oneOf("environment") },
+    kind: ["reason"],
+    title: () => "The shop cannot start: a setting is missing or wrong",
+  },
   "request.failed": {
     from: "error",
     fields: {
@@ -169,15 +175,19 @@ export function alertListener(destination: Destination, environment: string): Ev
     const group = ALERTS[alert.name]!.kind.map((field) => alert.tags[field] ?? "");
     // The environment too: Sentry limits its e-mails by group, and staging must not mute production.
     const fingerprint = [environment, alert.name, ...group];
-    const key = JSON.stringify([fingerprint, alert.title]);
+    const cause = JSON.stringify(fingerprint);
+    const key = `${cause} ${alert.title}`;
     const last = recent.get(key);
     if (last && now < last.until) {
       last.more += 1;
       return;
     }
-    const lately = (sent.get(alert.name) ?? []).filter((at) => now - at < SAME_ALERT_MS);
-    if (now < pausedUntil || lately.length >= MOST_PER_HOUR) return;
-    sent.set(alert.name, [...lately, now]);
+    const lately = (sent.get(cause) ?? []).filter((at) => now - at < SAME_ALERT_MS);
+    if (now < pausedUntil || lately.length >= MOST_PER_HOUR) {
+      recent.set(key, { until: 0, more: (last?.more ?? 0) + 1 });
+      return;
+    }
+    sent.set(cause, [...lately, now]);
     recent.set(key, { until: now + SAME_ALERT_MS, more: 0 });
 
     const id = crypto.randomUUID().replaceAll("-", "");
@@ -213,7 +223,11 @@ export function alertListener(destination: Destination, environment: string): Ev
     } catch (error) {
       failure = error instanceof Error ? error.name : "unknown";
     }
-    recent.set(key, { until: now + AFTER_FAILURE_MS, more: last?.more ?? 0 });
+    // It did not arrive, so it counts for nothing but the wait before the next try.
+    sent.set(cause, sent.get(cause)?.filter((at) => at !== now) ?? []);
+    // Counted for the next one: this alert, those before it, and those while it was on its way.
+    const more = 1 + (last?.more ?? 0) + (recent.get(key)?.more ?? 0);
+    recent.set(key, { until: now + AFTER_FAILURE_MS, more });
     // Not in ALERTS, so it cannot call itself.
     logEvent("warn", "alert.failed", { alert: alert.name, failure });
   }
@@ -229,11 +243,20 @@ export function alertListener(destination: Destination, environment: string): Ev
   };
 }
 
+/** Never throws: the start-up check says it when the environment cannot be told. */
+function deploymentName(): string {
+  try {
+    return env.deployment;
+  } catch {
+    return "unknown";
+  }
+}
+
 /** At the server's start: from now on the alerts are sent, when `SENTRY_DSN` is set. */
 export function startAlerts(): void {
   const dsn = env.sentryDsn;
   const destination = dsn === undefined ? null : parseDsn(dsn);
-  onEvent(destination ? alertListener(destination, env.deployment) : undefined);
+  onEvent(destination ? alertListener(destination, deploymentName()) : undefined);
   if (destination) logEvent("info", "alerts", { state: "on" });
   else if (dsn === undefined) logEvent("info", "alerts", { state: "off" });
   else logEvent("warn", "alerts", { state: "off", reason: "SENTRY_DSN is not a DSN" });

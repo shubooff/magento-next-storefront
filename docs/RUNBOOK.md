@@ -239,6 +239,7 @@ Who: the owner, in Sentry. The shop tells Sentry when something needs a person (
 | Magento does not answer | "The first look" at the top of this file. Expected while Magento is updated |
 | Magento failed (…) | A fault inside Magento. Give the title to a session; `var/log/` on the server has the rest |
 | A cache update from Magento was refused · … could not be carried out | Section 2. "signature invalid" on every save means that the two secrets differ (section 5) |
+| **The shop cannot start** | Every page is down. Undo the last change of a setting in Vercel, or the last release (section 4). Vercel's log names the setting |
 | The shop failed: … | A fault in the storefront. Give the title and the `digest` to a session within the hour: Vercel deletes its log after that |
 
 "Environment" in the e-mail says which shop: `production`, `staging`, or `preview` (a test copy).
@@ -292,5 +293,5 @@ Fill in a row when the procedure has been run by following this file. Fix the fi
 | 5 The bridge's and editor's secrets (*rotation*) | With the origin secret's, in one `cli/setup` | | |
 | 5 The session secret and ops token (*rotation*) | `--rotate-generated` | | |
 | 5 The admin's sign-in, the encryption key (*rotation*) | | | |
-| 7 The alerts | "Trying it": both e-mails arrive | | |
 | 6 A paid card order | Once card payments are on staging: the endpoint disabled, an order paid with 3-D Secure, the endpoint enabled, its `charge.succeeded` resent | | |
+| 7 The alerts | "Trying it": both e-mails arrive | | |

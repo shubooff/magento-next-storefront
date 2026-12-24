@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { onRequestError } from "@/instrumentation";
+import { onRequestError, register } from "@/instrumentation";
 import { TypedDocumentString } from "@/lib/graphql/graphql";
 import { magento } from "@/lib/magento/magento";
 import { parseDsn, startAlerts } from "@/lib/platform/alerts";
@@ -240,13 +240,18 @@ describe("how many are sent", () => {
     await delivered();
     expect(sent).toHaveLength(10);
     expect(new Set(sent.map((each) => JSON.stringify(event(each).fingerprint))).size).toBe(1);
+    // Neither another event nor an outage after the faults is kept back by them.
     logEvent("error", "order.placement", { state: "charged" });
+    down("Cart");
     await delivered();
-    expect(titles()[10]).toBe("A card was charged and Magento saved no order");
+    expect(titles().slice(10)).toEqual([
+      "A card was charged and Magento saved no order",
+      "Magento does not answer",
+    ]);
     vi.advanceTimersByTime(60 * 60_000);
     fault("Cart");
     await delivered();
-    expect(sent).toHaveLength(12);
+    expect(sent).toHaveLength(13);
   });
 
   it.each([
@@ -266,6 +271,7 @@ describe("how many are sent", () => {
     fault("Second");
     await delivered();
     expect(sent).toHaveLength(2);
+    expect(event(sent[1]!).extra).toEqual({ more_since_the_last_alert: 1 });
   });
 
   it("does not stop for a limit on something else", async () => {
@@ -279,7 +285,35 @@ describe("how many are sent", () => {
   });
 });
 
+describe("a server that cannot start", () => {
+  it.each([
+    [{ REDIS_URL: undefined }, "local"],
+    [{ VERCEL_TARGET_ENV: "qa" }, "unknown"],
+  ])("is an alert, and still fails (%j)", async (wrong, environment) => {
+    for (const [name, value] of Object.entries(wrong)) vi.stubEnv(name, value);
+    expect(() => register()).toThrow();
+    await delivered();
+    expect(sent.map(event)).toMatchObject([
+      { message: "The shop cannot start: a setting is missing or wrong", environment },
+    ]);
+  });
+});
+
 describe("without Sentry", () => {
+  it("an outage of Sentry does not use up the hour's alerts", async () => {
+    answer = () => new Response(null, { status: 500 });
+    for (let i = 0; i < 15; i++) {
+      logEvent("warn", "webhook.refused", SIGNATURE);
+      await delivered();
+      vi.advanceTimersByTime(60_000);
+    }
+    answer = () => new Response("{}");
+    logEvent("warn", "webhook.refused", SIGNATURE);
+    await delivered();
+    expect(sent).toHaveLength(16);
+    expect(event(sent[15]!).extra).toEqual({ more_since_the_last_alert: 15 });
+  });
+
   it.each([
     ["fails", () => Promise.reject(new TypeError("fetch failed")), "TypeError"],
     ["refuses", () => new Response(null, { status: 403 }), 403],
