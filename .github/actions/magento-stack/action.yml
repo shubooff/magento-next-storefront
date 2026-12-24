@@ -311,7 +311,7 @@ runs:
                      "ORIGIN_SECRET", "REVALIDATE_HMAC_SECRET", "EDITOR_HMAC_SECRET", "SAMPLE_CUSTOMER_PASSWORD",
                      "E2E_CONTROL_TOKEN")
         for secret in [env.get(name, "") for name in generated] + [values["SESSION_SEAL_SECRET"], values["OPS_TOKEN"]]:
-            if secret:
+            if secret and secret != "admin":  # the default admin path (D-226), a word of ordinary logs
                 print(f"::add-mask::{secret}")
         fd = os.open("storefront/.env.local", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(fd, "w") as f:

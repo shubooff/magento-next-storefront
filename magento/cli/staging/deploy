@@ -13,8 +13,8 @@
 # checkout; `git merge --ff-only <sha>`; `cli/setup`; `cli/patches status`. One run at a time.
 #
 # The repository is public, so the workflow's log is too: everything printed here goes through a
-# filter that replaces the server's hosts, the storefront's host and the admin path with
-# placeholders. The full output is kept on the server in ~/staging-deploy/<time>-<sha>.log (mode 600).
+# filter that replaces the server's hosts, the storefront's host and an admin path other than
+# `admin` with placeholders. The full output is kept on the server in ~/staging-deploy/<time>-<sha>.log (mode 600).
 # cli/setup prints no secret; nothing here reads one.
 set -euo pipefail
 # The same behaviour whatever locale the client sends (sshd accepts LANG and LC_*).
@@ -47,13 +47,14 @@ cd "$repo"
 env_file="$repo/magento/.env"
 
 # The values the filter hides, read here and never printed: the API and admin hosts, the
-# storefront's host and the admin path (the installed one and .env's, should they differ).
+# storefront's host and the admin path (the installed one and .env's, should they differ). The path
+# `admin` is the documented default (D-226) and hides nothing; masked, the word would go from every line.
 env_value() {
     grep -E "^$1=" "$env_file" | tail -n 1 | cut -d= -f2- | tr -d '\r' |
         sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//'
 }
 hide=()
-for key in API_HOST ADMIN_HOST ADMIN_FRONTNAME; do
+for key in API_HOST ADMIN_HOST; do
     value="$(env_value "$key" || true)"
     [ -n "$value" ] && hide+=("$key=$value")
 done
@@ -67,11 +68,15 @@ if [[ "$(env_value API_HOST || true)" =~ ([0-9]+)-([0-9]+)-([0-9]+)-([0-9]+)\.ss
     hide+=("SERVER_DASHED=${BASH_REMATCH[1]}-${BASH_REMATCH[2]}-${BASH_REMATCH[3]}-${BASH_REMATCH[4]}")
 fi
 admin_path="$(sed -n "s/^[[:space:]]*'frontName' => '\([^']*\)'.*/\1/p" magento/app/etc/env.php 2>/dev/null | head -n 1 || true)"
-[ -n "$admin_path" ] && hide+=("ADMIN_PATH=$admin_path")
+[ -n "$admin_path" ] ||
+    die "could not read the admin path (app/etc/env.php), so the log could not hide it; nothing was changed"
+for value in "$admin_path" "$(env_value ADMIN_FRONTNAME || true)"; do
+    [ -z "$value" ] || [ "$value" = admin ] || hide+=("ADMIN_PATH=$value")
+done
 # Nothing is printed unless every value the log must not show was found.
-for key in API_HOST ADMIN_HOST STOREFRONT_HOST ADMIN_PATH; do
+for key in API_HOST ADMIN_HOST STOREFRONT_HOST; do
     printf '%s\n' "${hide[@]+"${hide[@]}"}" | grep -q "^$key=." ||
-        die "could not read $key (magento/.env or app/etc/env.php), so the log could not hide it; nothing was changed"
+        die "could not read $key (magento/.env), so the log could not hide it; nothing was changed"
 done
 # The server's own addresses, whatever the hosts are named.
 for address in $(hostname -I 2>/dev/null || true); do

@@ -3238,3 +3238,16 @@ Rejected: relying on Vercel, `edge` or nginx to normalise the path. Three progra
 - **It lives in `Shubo_StripeCompanion`:** its own cron job, table and two templates. Magento's core and Stripe's module are untouched, and without Stripe's module nothing runs. The templates are the module's, in the e-mail theme's look, since stock Magento has none for this; a theme can replace them. The theme's footer gains their two last lines.
 
 Rejected: **an automatic refund** (above); **a note in the admin alone,** which nobody reads until a shopper complains; **reading Stripe's crash log,** a file of the module's that can change with any version.
+
+## D-226 · 2026-12-24 · Accepted · the owner (his words of that day, relayed by the coordinator: "can we make /admin path of admin of magento 2 always?" and "also turn off 2FA"), Claude (how it is built)
+
+**The admin's path is `/admin` on every stack, and staging may sign in without two-factor authentication. Production keeps it.** Supersedes the known limit of D-060 ("behind its secret path, password and two-factor authentication") and the random path `cli/setup` made.
+
+- **The path:** `ADMIN_FRONTNAME` in `magento/.env`, `admin` by default, applied by every `cli/setup` and no longer only at install. A Magento whose `.env` names another path keeps it until its owner changes the line. A secret path kept scanners away; it was never a protection to rely on.
+- **The second step** is off only where `.env` says `ADMIN_TWO_FACTOR=off`; nothing switches it off by default. It was a local setting and is now taken on staging too.
+- **What that means on staging, plainly:** its admin answers from the internet at a path everybody knows, and **the password alone protects it**. Whoever has it can change the shop, read its test customers and orders, and refund in Stripe's test mode. Magento's own limits on wrong passwords stay as they are. Admin tokens over REST can then be made with user and password, but only behind the origin secret, since the admin host refuses `/rest`.
+- **Production refuses the setting,** in `cli/setup`, and `cli/production/check` fails without the second step: there the admin holds real customers' addresses and orders and can send real money back, and one leaked or guessed password must not be enough.
+- **Compiled code:** the modules are switched off after `setup:upgrade` and before `setup:di:compile`, because compiled code keeps the plugins and preferences of the modules that were on. Until now they were switched off after it, which only local, uncompiled Magento ever used.
+- **The public deploy log** no longer hides the path when it is `admin`: masking that word would take it from every line. Another path is hidden as before, and the hosts always.
+
+Rejected: the second step off by default (production would depend on someone turning it on); the modules off in the committed `config.php` (every stack would lose them); an address list or a second password in front of staging's admin (not asked for, and the owner's address changes; it stays possible).
