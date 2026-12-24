@@ -122,6 +122,10 @@ fill_env ADMIN_PASSWORD "A1-$(random_hex 12)"
 fill_env ADMIN_FRONTNAME admin
 [[ "$(env_value ADMIN_FRONTNAME)" =~ ^[A-Za-z0-9_]+$ ]] ||
     die "ADMIN_FRONTNAME in .env must be letters, digits and underscores only."
+# The admin host refuses the first three (docker/web/default.conf.template) and serves files at the others.
+case "$(env_value ADMIN_FRONTNAME | tr '[:upper:]' '[:lower:]')" in
+    graphql | rest | soap | static | media) die "ADMIN_FRONTNAME in .env cannot be $(env_value ADMIN_FRONTNAME): the admin host does not serve the admin there." ;;
+esac
 fill_env ADMIN_TOTP_SECRET "$(random_base32)"
 fill_env ORIGIN_SECRET "$(random_hex 32)"
 fill_env REVALIDATE_HMAC_SECRET "$(random_hex 32)"
