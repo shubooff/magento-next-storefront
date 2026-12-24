@@ -3263,3 +3263,22 @@ Rejected: the second step off by default (production would depend on someone tur
 - **Two headers beside it:** `X-Content-Type-Options: nosniff`, and `Permissions-Policy` without camera, microphone and location, on everything but `/_next/static/` (on the build's own scripts they do nothing, and cost the cart 2.3 KB). No `X-Frame-Options` (`frame-ancestors` says it), no `Strict-Transport-Security` (Vercel sends it), no general `Referrer-Policy`: the browser's default already keeps paths from other sites, and the pages whose address holds a token send `no-referrer`.
 
 Rejected: **switching at run time** (the headers are written into the build), and **going back by Instant Rollback alone** (it takes every other change with it, and on Hobby reaches one deployment back).
+
+## D-228 · 2026-12-24 · Accepted · the owner (Sentry, free plan, as recommended on #79), Claude (how it is built; #79, P7-5 part 2)
+
+**The shop sends its alerts to Sentry with one HTTPS request of our own, from the events it already logs, and only fields on a list leave.** Completes D-211.
+
+- **No SDK.** `@sentry/nextjs` is set up through a wrapper of `next.config.ts` and instruments the server; what it collects by itself (addresses with their query, headers, requests as breadcrumbs) would have to be filtered out, and each version can add more. Sentry documents the endpoint its SDKs use (the envelope), and an alert is one small JSON document. So what leaves is what we write, the browser gets nothing, and no dependency was added.
+- **It listens to `logEvent`.** One place decides what an alert is, and an event cannot be logged and forgotten there. The listener is kept on `globalThis`, because Next.js bundles `instrumentation.ts` apart from the routes.
+- **It runs outside the request that failed** (`AsyncLocalStorage.snapshot()`, taken at the start): inside a prerender or a cached function Next.js holds requests back and forbids the clock.
+- **`SENTRY_DSN` is not checked at the start.** Every other variable stops a server that has it wrong; a tool that only watches must not.
+- **The limits are per instance,** in memory. A shared count in Redis would be exact, and would fail with Redis, which is one of the things to be told of.
+- **A refused webhook is an alert though its log line is a warning:** with a wrong secret every delivery is refused and the shop goes on showing old prices.
+
+Known limits:
+- Anyone can post a wrong signature to `/api/revalidate` and so cause an alert: at most one an hour per instance and reason, and one e-mail per Sentry's limit.
+- Two faults of the same type in different operations share a group, so the second sends no e-mail of its own within that limit. Sentry's page of the group shows both.
+- With no stack trace, an uncaught error is found by its digest in Vercel's log, which is kept for one hour.
+- The bridge's lag, and Stripe's messages not arriving, raise no alert here: both are known only on the Magento server and at Stripe.
+
+Rejected: **`@vercel/otel` with an OpenTelemetry backend** (traces, from which every alert is a query to write; Next.js's own spans hold addresses with their query, D-211).

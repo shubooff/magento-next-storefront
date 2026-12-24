@@ -43,6 +43,7 @@ const ALL_NAMES = [
   "REVALIDATE_HMAC_SECRET_PREVIOUS",
   "EDITOR_HMAC_SECRET",
   "OPS_TOKEN",
+  "SENTRY_DSN",
   "DESIGN_PREVIEW",
   "HTML_IMAGE_SIZES_OFF",
   "CSP_REPORT_ONLY",
@@ -282,5 +283,15 @@ describe("DESIGN_PREVIEW", () => {
   it("rejects any other value", () => {
     setEnv({ DESIGN_PREVIEW: "true", VERCEL_TARGET_ENV: undefined, CI: undefined });
     expect(() => env.designPreview).toThrow('DESIGN_PREVIEW must be "1" or unset');
+  });
+});
+
+describe("SENTRY_DSN", () => {
+  it("is never a reason not to start: the alerts stay off instead", () => {
+    setEnv({ ...LOCAL, SENTRY_DSN: "not a DSN" });
+    expect(() => validateEnv("runtime")).not.toThrow();
+    expect(env.sentryDsn).toBe("not a DSN");
+    setEnv({ SENTRY_DSN: " " });
+    expect(env.sentryDsn).toBeUndefined();
   });
 });
