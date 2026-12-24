@@ -126,7 +126,7 @@ Backlog: the Analytics pack, task P6-10 (D-037).
 2. Accessibility: axe clean on every template; keyboard walkthrough of the purchase path.
 3. Performance budgets (spec 07) hold in a lab run; field monitoring is on.
 4. Load test: a cold deploy under expected peak does not push Magento past its concurrency; a 5,000-product import does not exceed the invalidation budget.
-5. Security: secrets rotated from development values; `/graphql` closed without the secret; introspection off in production; firewall rules enforced; headers checked.
+5. Security: secrets rotated from development values; `/graphql` closed without the secret; introspection off in production; firewall rules enforced; headers checked: production's home page and `/checkout` answer `content-security-policy`, not `…-report-only` (`CSP_REPORT_ONLY` left on, `docs/RUNBOOK.md` section 4).
 6. Search engines: sitemap valid, robots correct in production and closed elsewhere, structured data valid.
 7. E-mails: every transactional e-mail link works; sender domain authenticated.
 8. Payments and delivery, for the demo on Hobby (D-042): the providers' test-mode accounts; callback and webhook addresses registered for the production domain; a test-mode order placed and refunded there. Live accounts and a real order are the launch of a paying shop, backlog task P7-12.
