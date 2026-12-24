@@ -26,6 +26,7 @@ What to do when the live shop needs a hand: flush a cache, read the cache bridge
 | A release broke something | 4 |
 | A secret leaked, or someone with access left | 5 |
 | A shopper paid by card and the order still says "Pending Payment" | 6 |
+| An e-mail from Sentry | 7 |
 
 ## 1. Flush caches
 
@@ -224,6 +225,53 @@ Magento marks a 3-D Secure payment paid when Stripe's message (a webhook) arrive
 4. **Do not run** the module's `stripe:webhooks:process-event` or `…:process-events-*` commands: they did not repair the order, and afterwards the ordinary message no longer did either.
 5. If several orders wait, the webhook's address is broken: in Stripe the endpoint must be on the storefront's domain and enabled.
 
+## 7. Alerts from Sentry
+
+Who: the owner, in Sentry. The shop tells Sentry when something needs a person (spec 10, section 5), and Sentry writes the e-mail.
+
+### What an e-mail means
+
+| Title | What to do |
+|---|---|
+| **A card was charged and Magento saved no order** | Look for the e-mail that Magento sent to the shop's sales contact: it names the shopper and the cart. Refund in Stripe, or agree with the shopper (D-225) |
+| Magento did not say whether an order was placed · An order whose outcome was unknown was not placed | In the admin, look at the newest orders around that time. The shopper's page asks again by itself; act only when a shopper writes |
+| Orders are refused: Redis does not answer · An order's outcome could not be recorded | Look at the Redis service. Nothing can be ordered until it answers |
+| Magento does not answer | "The first look" at the top of this file. Expected while Magento is updated |
+| Magento failed (…) | A fault inside Magento. Give the title to a session; `var/log/` on the server has the rest |
+| A cache update from Magento was refused · … could not be carried out | Section 2. "signature invalid" on every save means that the two secrets differ (section 5) |
+| The shop failed: … | A fault in the storefront. Give the title and the `digest` to a session within the hour: Vercel deletes its log after that |
+
+"Environment" in the e-mail says which shop: `production`, `staging`, or `preview` (a test copy).
+
+### Setting it up, once
+
+Names as in Sentry's documentation of 2026-12; the page may word one differently.
+
+1. **The e-mail rule.** Sentry, **Monitors & Alerts**, **Alerts**, **Create Alert**.
+   - *Source:* "Alert on all issues in selected projects", project `storefront`.
+   - *When:* "An event or issue activity is captured". Remove any other trigger.
+   - *If:* nothing.
+   - *Then:* send an e-mail to yourself.
+   - *Throttling:* 12 hours. A problem that lasts then writes twice a day, not for every visitor.
+   - Name it "Shop alerts" and save. If Sentry made a rule of its own with the project ("high priority issues"), delete that one, or some e-mails come twice.
+2. **The uptime check.** **Monitors**, **Create Monitor**, **Uptime**.
+   - *URL:* the shop's home page. *Method:* `GET`. *Interval:* 5 minutes. *Timeout:* 10 seconds.
+   - The free plan has one. Until production exists it may watch staging; then change its URL to the shop's.
+   - The rule of step 1 covers it, as long as the check belongs to the project `storefront`.
+3. **The address in Vercel.** `SENTRY_DSN` in the project's environment variables, for Preview, and for Production once there is one. It counts from the next deployment. The server's first log line then says `{"event":"alerts","state":"on"}`.
+
+### Trying it
+
+On staging, without a test page or a change in the shop:
+
+- **A failed webhook:** send an unsigned one. The answer is 401, and the alert "A cache update from Magento was refused: signature stale".
+
+  ```bash
+  curl -i -X POST https://<staging storefront>/api/revalidate -H 'x-shubo-timestamp: 1' -d x
+  ```
+
+- **A Magento error:** while Magento is in maintenance mode, which every release to staging Magento turns on for some minutes (section 3 turns it on by hand), search on the storefront for a word nobody has searched for. The alert is "Magento does not answer".
+
 ## Executed on staging
 
 Fill in a row when the procedure has been run by following this file. Fix the file where it was wrong. The steps that need SSH are the owner's, or a session's on his Mac; those marked *rotation* and *repair* need his go-ahead (`docs/WORKFLOW.md`, section 1).
@@ -244,4 +292,5 @@ Fill in a row when the procedure has been run by following this file. Fix the fi
 | 5 The bridge's and editor's secrets (*rotation*) | With the origin secret's, in one `cli/setup` | | |
 | 5 The session secret and ops token (*rotation*) | `--rotate-generated` | | |
 | 5 The admin's sign-in, the encryption key (*rotation*) | | | |
+| 7 The alerts | "Trying it": both e-mails arrive | | |
 | 6 A paid card order | Once card payments are on staging: the endpoint disabled, an order paid with 3-D Secure, the endpoint enabled, its `charge.succeeded` resent | | |
