@@ -4,7 +4,7 @@ import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD } from "next/constants
 
 import type { CacheProfile, CacheProfileTimes } from "./lib/cache/profiles";
 import { currentDeployment, env, validateEnv } from "./lib/config/env";
-import { contentSecurityPolicyHeaders } from "./lib/config/security-headers";
+import { contentSecurityPolicyHeaders, SECURITY_HEADERS } from "./lib/config/security-headers";
 import { IMAGE_CONFIG_SIZES, IMAGE_QUALITY } from "./lib/image/url";
 
 const MINUTE = 60;
@@ -67,11 +67,13 @@ const nextConfig: NextConfig = {
 function responseHeaders(phase: string): NonNullable<NextConfig["headers"]> {
   return async () => {
     const always = [
-      // Spec 10, section 4, item 5: the Content Security Policy, reported and not yet enforced.
+      // Spec 10, section 4, item 5: the security headers.
       ...contentSecurityPolicyHeaders({
         mediaOrigin: env.magentoMediaOrigin,
         development: phase === PHASE_DEVELOPMENT_SERVER,
+        reportOnly: env.cspReportOnly,
       }),
+      SECURITY_HEADERS,
       // Sign-out lands here (spec 05, section 3): a Server Action cannot set response headers, so
       // the page that follows it clears the browser's cache, and Back shows no signed-in page.
       { source: "/signed-out", headers: [{ key: "Clear-Site-Data", value: '"cache"' }] },

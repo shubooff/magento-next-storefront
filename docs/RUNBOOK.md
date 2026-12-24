@@ -124,6 +124,11 @@ Which half broke? Page layout, scripts or the storefront's errors: the storefron
 - **Production** (the owner; seconds, no build): Vercel dashboard, the project, **Deployments**, the previous production deployment, **Instant Rollback**. On the Hobby plan only the deployment just before the current one can be restored. New releases then no longer go live by themselves: once the fix is deployed, promote it there (**Promote to Production**).
 - **Staging** (any session, by a normal release): revert the merge on `main` in a pull request, then release that commit to staging as `docs/WORKFLOW.md` section 3, step 7 says. Vercel's Instant Rollback is for production only.
 - A deployment keeps the variables it was built with. One made before a secret was rotated has the old secret, so after a rotation roll forward instead.
+- **Only the Content Security Policy breaks something** (a picture, a video, the card fields or the bank's check does not load, and the browser's console says "violates the following Content Security Policy directive"; `vercel.live` on staging is Vercel's own toolbar and is meant to be refused). No roll back is needed; the owner switches the policy to report-only, for as long as a build takes:
+  1. Vercel dashboard, the project, **Settings**, **Environment Variables**: add `CSP_REPORT_ONLY` with the value `1`, for Production (or Preview, for staging). Any other value (`true`, `on`, `0`) fails the build, and the live site stays as it is; to turn the switch off, delete the variable.
+  2. **Deployments**, the current one, **Redeploy**. The build reads the variable, so nothing changes before it.
+  3. Check: the page works, and `curl -sI <storefront>/ | grep -i content-security` names `content-security-policy-report-only`.
+  4. File the console's line as a bug. Once its host is allowed and released, delete the variable and redeploy: until then the shop has no such protection.
 - Then flush nothing: each deployment has its own pages. Check the home page, a category, a product and the cart.
 
 ### Magento
@@ -288,6 +293,7 @@ Fill in a row when the procedure has been run by following this file. Fix the fi
 | 3 The checkout's switch | On, a refused add to cart, off, an accepted one (once a release with #81 is on staging) | | |
 | 3 Magento's maintenance (*repair*) | On and off, with the storefront's home page open meanwhile | | |
 | 4 The storefront | A revert released to staging. Instant Rollback cannot be tried on staging: try it on production before launch | | |
+| 4 The policy report-only | The variable set for Preview, a redeploy, the header; then back | | |
 | 4 Magento | A revert released with the *Staging deploy* workflow; the database dump taken and deleted | | |
 | 5 The origin secret (*rotation*) | All five steps | | |
 | 5 The bridge's and editor's secrets (*rotation*) | With the origin secret's, in one `cli/setup` | | |

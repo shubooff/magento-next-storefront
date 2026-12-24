@@ -6,7 +6,7 @@ import type { CheckoutCspDirective } from "../checkout/payment/types";
 // by next.config.ts, so this file and what it imports use relative imports only. No nonce and no
 // hash: every route has a prerendered shell (D-025), and its inline flight scripts differ per
 // request (docs/research/21-csp-script-policy.md). Every other directive lists only hosts the app
-// itself uses. Reported and not enforced until staging has shown no violation (#78).
+// itself uses.
 
 type PolicyOptions = {
   /** `MAGENTO_MEDIA_ORIGIN`: the images, the resizer's included, and the Hero's video. */
@@ -50,25 +50,50 @@ export function contentSecurityPolicy({
     .join("; ");
 }
 
-const HEADER = "Content-Security-Policy-Report-Only";
+/**
+ * Everything but the build's own files. On a script, style or font these headers do nothing (Next.js
+ * sends each with its right type), and a page loads some 25 of them: 2.3 KB more on the cart.
+ */
+const NOT_BUILD_FILES = "/:path((?!_next/static/).*)";
 
 /** next.config.ts's `headers()` entries: the later one replaces the first's header on `/checkout`. */
-export function contentSecurityPolicyHeaders(options: Omit<PolicyOptions, "adapterHosts">) {
+export function contentSecurityPolicyHeaders({
+  reportOnly = false,
+  ...options
+}: Omit<PolicyOptions, "adapterHosts"> & {
+  /** `CSP_REPORT_ONLY`: reported in the browser's console, nothing blocked. */
+  readonly reportOnly?: boolean;
+}) {
+  const key = reportOnly ? "Content-Security-Policy-Report-Only" : "Content-Security-Policy";
   return [
     {
-      // Everything but the build's own files: a policy on a script, style or font does nothing.
-      source: "/:path((?!_next/static/).*)",
-      headers: [{ key: HEADER, value: contentSecurityPolicy(options) }],
+      source: NOT_BUILD_FILES,
+      headers: [{ key, value: contentSecurityPolicy(options) }],
     },
     {
       // With or without a trailing slash: the proxy serves the page at both.
       source: "/checkout{/}?",
       headers: [
         {
-          key: HEADER,
+          key,
           value: contentSecurityPolicy({ ...options, adapterHosts: checkoutCspHosts }),
         },
       ],
     },
   ];
 }
+
+/**
+ * The other security headers. No `X-Frame-Options` (`frame-ancestors` says it), no
+ * `Strict-Transport-Security` (Vercel sends it), and no general `Referrer-Policy`: the browser's
+ * default already keeps the path from other sites, and the pages whose address holds a token send
+ * `no-referrer` themselves.
+ */
+export const SECURITY_HEADERS = {
+  source: NOT_BUILD_FILES,
+  headers: [
+    { key: "X-Content-Type-Options", value: "nosniff" },
+    // The shop asks for none of these, and a framed player gets none.
+    { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  ],
+};

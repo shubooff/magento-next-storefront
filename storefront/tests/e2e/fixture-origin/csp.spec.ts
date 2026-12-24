@@ -11,7 +11,7 @@ import { ROUTES } from "../support/leak";
 // pages, the wishlist, the downloads, the editor and its preview, the CMS blocks with the Hero's
 // video and the Video block's player.
 
-const HEADER = "content-security-policy-report-only";
+const HEADER = "content-security-policy";
 
 const probes = ROUTES.flatMap((route) => route.probes ?? []);
 /** The pages a visitor with no cookie can open, the not-found page among them. */
@@ -24,7 +24,9 @@ async function settled(page: Page) {
   await page.waitForLoadState("networkidle");
 }
 
-test("every route answers with the policy; the build's own files do not", async ({ request }) => {
+test("every route answers with the policy and the other security headers; the build's own files carry no policy", async ({
+  request,
+}) => {
   for (const { url, method = "GET" } of probes) {
     const response = await request.fetch(url, { method, maxRedirects: 0 });
     const policy = response.headers()[HEADER];
@@ -33,11 +35,15 @@ test("every route answers with the policy; the build's own files do not", async 
       new URL(url, "http://shop").pathname === "/checkout" ? " https://js.stripe.com" : "";
     expect(policy, url).toContain(`script-src 'self' 'unsafe-inline'${provider};`);
     expect(policy, url).toContain("object-src 'none'");
+    expect(response.headers()["x-content-type-options"], url).toBe("nosniff");
+    expect(response.headers()["permissions-policy"], url).toContain("camera=()");
   }
   const home = await (await request.get("/")).text();
   const chunk = /\/_next\/static\/[^"\\]+\.js/.exec(home)?.[0];
   expect(chunk).toBeTruthy();
-  expect((await request.get(chunk as string)).headers()[HEADER]).toBeUndefined();
+  const file = (await request.get(chunk as string)).headers();
+  expect(file[HEADER]).toBeUndefined();
+  expect(file["permissions-policy"]).toBeUndefined();
 });
 
 test("the watch reports what the policy refuses", async ({ page, context }) => {

@@ -3252,6 +3252,18 @@ Rejected: **an automatic refund** (above); **a note in the admin alone,** which 
 
 Rejected: the second step off by default (production would depend on someone turning it on); the modules off in the committed `config.php` (every stack would lose them); an address list or a second password in front of staging's admin (not asked for, and the owner's address changes; it stays possible).
 
+## D-227 · 2026-12-24 · Accepted · Claude (#78, P7-4; the number the coordinator assigned)
+
+**The Content Security Policy of D-212 is enforced on every route. A build with `CSP_REPORT_ONLY=1` puts it back to report-only.**
+
+- **What it rests on:** the console check on staging (2026-12-23 and the owner's, 2026-12-24: public pages, cart, checkout with Stripe's card fields, editor with an upload; every reported line named `vercel.live`), the browser tests, and Stripe's real script with test cards under the enforced policy (run 51587177330: an ordinary card, a bank's check passed, one failed and then another card; nothing refused).
+- **Stripe's hosts** are on `/checkout` alone, "Finish your payment" included, since that is the same address (D-223).
+- **Vercel's toolbar** no longer loads on preview deployments, staging included. It is not let in: the policy tested there would not be the shop's.
+- **The way back** is a build variable, not a pull request: a shop that cannot be paid at waits for a redeploy instead of a review and CI. It is off unless someone sets it, and works on every deployment.
+- **Two headers beside it:** `X-Content-Type-Options: nosniff`, and `Permissions-Policy` without camera, microphone and location, on everything but `/_next/static/` (on the build's own scripts they do nothing, and cost the cart 2.3 KB). No `X-Frame-Options` (`frame-ancestors` says it), no `Strict-Transport-Security` (Vercel sends it), no general `Referrer-Policy`: the browser's default already keeps paths from other sites, and the pages whose address holds a token send `no-referrer`.
+
+Rejected: **switching at run time** (the headers are written into the build), and **going back by Instant Rollback alone** (it takes every other change with it, and on Hobby reaches one deployment back).
+
 ## D-228 · 2026-12-24 · Accepted · the owner (Sentry, free plan, as recommended on #79), Claude (how it is built; #79, P7-5 part 2)
 
 **The shop sends its alerts to Sentry with one HTTPS request of our own, from the events it already logs, and only fields on a list leave.** Completes D-211.

@@ -48,6 +48,7 @@ const VARIABLES = {
   OPS_TOKEN: { kind: "secret", requiredIn: STAGING_AND_PRODUCTION },
   DESIGN_PREVIEW: { kind: "flag", requiredIn: OPTIONAL },
   HTML_IMAGE_SIZES_OFF: { kind: "flag", requiredIn: OPTIONAL, atBuild: true },
+  CSP_REPORT_ONLY: { kind: "flag", requiredIn: OPTIONAL, atBuild: true },
   ROUTE_CACHE_FRESH_SECONDS: { kind: "seconds", requiredIn: OPTIONAL },
 } as const satisfies Record<string, Variable>;
 
@@ -70,6 +71,7 @@ const READERS: Record<Name, () => string | undefined> = {
   OPS_TOKEN: () => process.env.OPS_TOKEN,
   DESIGN_PREVIEW: () => process.env.DESIGN_PREVIEW,
   HTML_IMAGE_SIZES_OFF: () => process.env.HTML_IMAGE_SIZES_OFF,
+  CSP_REPORT_ONLY: () => process.env.CSP_REPORT_ONLY,
   ROUTE_CACHE_FRESH_SECONDS: () => process.env.ROUTE_CACHE_FRESH_SECONDS,
 };
 
@@ -286,6 +288,13 @@ export const env = {
     const deployment = currentDeployment();
     const off = value("HTML_IMAGE_SIZES_OFF") === "1";
     return !(off && (deployment === "local" || deployment === "ci"));
+  },
+  /**
+   * CSP_REPORT_ONLY=1 at build time: the browser reports what the Content Security Policy refuses and
+   * blocks nothing. The way back when the policy breaks a shop (docs/RUNBOOK.md, section 4).
+   */
+  get cspReportOnly(): boolean {
+    return value("CSP_REPORT_ONLY") === "1";
   },
   /**
    * Test only (local and CI): replaces the route cache's freshness times and the in-process route map's

@@ -8,7 +8,12 @@ import { en } from "@/messages/en";
 
 import { readCartCookieOf, setCartCookie } from "../support/cart";
 import { failOnCspViolations } from "../support/csp";
-import { injectData, replaceAnswer, requestCount } from "../support/fixture-origin";
+import {
+  injectData,
+  removeOwnedInjections,
+  replaceAnswer,
+  requestCount,
+} from "../support/fixture-origin";
 import { boardOrder } from "../support/guest-order";
 import { hydrated } from "../support/hydration";
 import { setPaymentCookie } from "../support/session";
@@ -175,7 +180,7 @@ test("Stripe's script loads only once a card is chosen, on a document whose poli
     if (request.url().includes("stripe.com")) asked.push(request.url());
   });
   const response = await page.goto("/checkout");
-  const policy = response?.headers()["content-security-policy-report-only"] ?? "";
+  const policy = response?.headers()["content-security-policy"] ?? "";
   expect(policy).toContain("script-src 'self' 'unsafe-inline' https://js.stripe.com;");
   await hydrated(placeButton(page));
   await expect(step(page).getByRole("radio", { name: /Bank transfer/ })).toBeChecked();
@@ -590,7 +595,13 @@ test("a lost answer, then something added: the drawer tells of the order, and le
   // The new cart is the recorded one; the pages after read it as the add answered it.
   const fresh = (await readCartCookieOf(context))!.cartId;
   await replaceAnswer("Cart", { cartId: fresh }, { data: { cart: addedCart(fresh) } }, 50);
+  const document = page.waitForResponse(
+    (response) =>
+      response.request().resourceType() === "document" &&
+      new URL(response.url()).search === `?payment=${number}`,
+  );
   await line.getByRole("link", { name: en.cart.earlierFinish }).click();
+  await document;
   await page.waitForURL(new RegExp(`/checkout/confirmation/${number}$`), { timeout: 30_000 });
   expect(await orders(cartId)).toBe(1);
   // Told once: the next add says nothing of it.
@@ -845,4 +856,129 @@ test("only the order this browser placed last can be finished; any other number 
   }
   await page.goto(`/checkout?payment=${second}`);
   await expect(finishCard(page)).toContainText(second);
+});
+
+// The policy belongs to the document (#78, D-212): a client navigation into the checkout would keep the
+// page before's, which refuses Stripe. So each way in is a document loaded at the checkout's address,
+// whose policy lets Stripe's script run, and Back and Forward find one too.
+async function expectCheckoutDocument(page: Page, address: string) {
+  await expect(page).toHaveURL((url) => url.pathname + url.search === address);
+  const loaded = await page.evaluate(
+    () => performance.getEntriesByType("navigation")[0]?.name ?? "",
+  );
+  const { pathname, search } = new URL(loaded);
+  expect(pathname + search, "the address the document was loaded at").toBe(address);
+  const runs = await page.evaluate(
+    (src) =>
+      new Promise<boolean>((resolve) => {
+        const script = document.createElement("script");
+        script.addEventListener("load", () => resolve(true));
+        script.addEventListener("error", () => resolve(false));
+        script.src = src;
+        document.head.append(script);
+      }),
+    STRIPE_SCRIPT,
+  );
+  expect(runs, "Stripe's script runs under the document's policy").toBe(true);
+}
+
+const toCheckout = (page: Page, within = "main") =>
+  page.locator(`${within} a[href="/checkout"]:visible`);
+
+test.describe("each way into the checkout is a document of its own", () => {
+  // One per worker: repeats beside each other take back their own answers alone.
+  const OWNER = `checkout-document-${crypto.randomUUID()}`;
+  test.afterEach(() => removeOwnedInjections(OWNER));
+  test.beforeEach(({ context }) => standInForStripe(context, () => undefined).then(() => {}));
+
+  test("the cart's button, after a client navigation to the cart; Back and Forward", async ({
+    page,
+    context,
+  }) => {
+    const cartId = "e2e-board-drawer";
+    await injectData("CheckoutCart", { cartId }, quote(TOTAL), 20, OWNER);
+    await setCartCookie(context, cartId);
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+    // Next.js's own router, as a link's click drives it.
+    await page.evaluate(() =>
+      (window as unknown as { next: { router: { push(href: string): void } } }).next.router.push(
+        "/cart",
+      ),
+    );
+    await expect(page).toHaveURL(/\/cart$/);
+    await hydrated(toCheckout(page));
+    await toCheckout(page).click();
+    await expectCheckoutDocument(page, "/checkout");
+    await page.goBack();
+    await expect(page).toHaveURL(/\/cart$/);
+    await expect(toCheckout(page)).toBeVisible();
+    await page.goForward();
+    await expectCheckoutDocument(page, "/checkout");
+  });
+
+  test("the drawer's button", async ({ page, context }) => {
+    const cartId = "e2e-board-drawer";
+    await injectData("CheckoutCart", { cartId }, quote(TOTAL), 20, OWNER);
+    await setCartCookie(context, cartId);
+    await page.goto("/linen-wrap-dress?color=10&size=31");
+    const add = page.locator('[data-slot="add-to-cart"]:visible');
+    await hydrated(add);
+    await expect(add).toBeEnabled();
+    await add.click();
+    const button = toCheckout(page, '[data-slot="cart-drawer"]');
+    await expect(button).toBeVisible();
+    await button.click();
+    await expectCheckoutDocument(page, "/checkout");
+  });
+
+  test("signing in on the way to it", async ({ page, context }) => {
+    const cartId = await readyToPay(context, "000000830");
+    const [email, password] = [`e2e-${crypto.randomUUID()}@example.com`, "E2e-Pass-1234"];
+    const claims = { uid: 1, exp: Math.floor(Date.now() / 1000) + 3600 };
+    const token = `e2e.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.e2e`;
+    const names = { firstname: "Anna", lastname: "Berg", email: "anna.berg@example.com" };
+    for (const [operation, variables, data] of [
+      ["GenerateCustomerToken", { email, password }, { generateCustomerToken: { token } }],
+      ["CustomerCartId", {}, { customerCart: { id: cartId } }],
+      ["Cart", { cartId }, { cart: addedCart("e2e-board-drawer") }],
+      ["CustomerProfile", {}, { customer: names }],
+      ["AccountCustomer", {}, { customer: { ...names, is_subscribed: false, addresses: [] } }],
+    ] as const) {
+      await injectData(operation, variables, data, 20, OWNER);
+    }
+    await page.goto("/sign-in?next=%2Fcheckout");
+    const card = page.locator('[data-slot="sign-in"]');
+    const submit = card.getByRole("button", { name: en.account.signIn });
+    await hydrated(submit);
+    await card.getByLabel(en.account.email, { exact: true }).fill(email);
+    await card.getByLabel(en.account.password, { exact: true }).fill(password);
+    await submit.click();
+    await page.waitForURL(/\/checkout$/);
+    await expectCheckoutDocument(page, "/checkout");
+  });
+
+  test("Finish your payment on the confirmation; Back and Forward", async ({ page, context }) => {
+    const number = "000000831";
+    const cartId = await readyToPay(context, number);
+    await paymentIs(cartId, number, "UNPAID");
+    await standInForStripe(context, (call) =>
+      call.name === "handleNextAction"
+        ? { error: "closed", status: "requires_payment_method" }
+        : { status: "requires_action" },
+    );
+    await chooseCard(page);
+    await placeButton(page).click();
+    await page.waitForURL((url) => url.search === `?payment=${number}`);
+    await expect(note(page)).toHaveAttribute("data-state", "refused");
+    await page.goto(`/checkout/confirmation/${number}`);
+    const finish = page.getByRole("link", { name: en.checkout.finishPayment });
+    await expect(finish).toBeVisible();
+    await finish.click();
+    await expectCheckoutDocument(page, `/checkout?payment=${number}`);
+    await page.goBack();
+    await expect(finish).toBeVisible();
+    await page.goForward();
+    await expectCheckoutDocument(page, `/checkout?payment=${number}`);
+  });
 });

@@ -46,6 +46,7 @@ const ALL_NAMES = [
   "SENTRY_DSN",
   "DESIGN_PREVIEW",
   "HTML_IMAGE_SIZES_OFF",
+  "CSP_REPORT_ONLY",
 ];
 
 function setEnv(values: Record<string, string | undefined>) {

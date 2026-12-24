@@ -58,8 +58,10 @@ describe("the Content Security Policy", () => {
   const policies = async (phase: string) =>
     ((await config(phase).headers?.()) ?? [])
       .flatMap((rule) => rule.headers)
-      .filter((header) => header.key === "Content-Security-Policy-Report-Only")
-      .map((header) => header.value);
+      .filter((header) => header.key === "Content-Security-Policy")
+      .map((header) => header.value)
+      // Not BotID's own, for its files under the shop's origin (botid/next/config).
+      .filter((value) => value !== "frame-ancestors 'self'");
 
   it.each(["production", ""])("is sent on %j with the configured media host", async (target) => {
     vi.stubEnv("VERCEL_TARGET_ENV", target);
@@ -77,5 +79,30 @@ describe("the Content Security Policy", () => {
     for (const policy of sent) {
       expect(policy).toContain("'unsafe-eval'");
     }
+  });
+
+  // Next.js sends the later of two rules that set one header: Vercel BotID's files, under a path of
+  // the shop's origin, keep the policy botid gives them and never get the shop's.
+  it("leaves BotID's files their own policy", async () => {
+    const rules = (await config("phase-production-server").headers?.()) ?? [];
+    const last = rules.findLastIndex((rule) =>
+      rule.headers.some((header) => header.key === "Content-Security-Policy"),
+    );
+    expect(rules[last]?.source).toMatch(/^\/[0-9a-f-]{36}\/[0-9a-f-]{36}\/:path\*$/);
+    expect(rules[last]?.headers).toContainEqual({
+      key: "Content-Security-Policy",
+      value: "frame-ancestors 'self'",
+    });
+  });
+
+  // docs/RUNBOOK.md, section 4: the way back when the policy breaks a shop.
+  it("is only reported with CSP_REPORT_ONLY=1, in production too", async () => {
+    vi.stubEnv("VERCEL_TARGET_ENV", "production");
+    vi.stubEnv("CSP_REPORT_ONLY", "1");
+    expect(await policies("phase-production-server")).toEqual([]);
+    const reported = ((await config("phase-production-server").headers?.()) ?? [])
+      .flatMap((rule) => rule.headers)
+      .filter((header) => header.key === "Content-Security-Policy-Report-Only");
+    expect(reported).toHaveLength(2);
   });
 });
