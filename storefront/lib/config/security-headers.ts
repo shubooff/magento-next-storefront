@@ -50,6 +50,12 @@ export function contentSecurityPolicy({
     .join("; ");
 }
 
+/**
+ * Everything but the build's own files. On a script, style or font these headers do nothing (Next.js
+ * sends each with its right type), and a page loads some 25 of them: 2.3 KB more on the cart.
+ */
+const NOT_BUILD_FILES = "/:path((?!_next/static/).*)";
+
 /** next.config.ts's `headers()` entries: the later one replaces the first's header on `/checkout`. */
 export function contentSecurityPolicyHeaders({
   reportOnly = false,
@@ -61,8 +67,7 @@ export function contentSecurityPolicyHeaders({
   const key = reportOnly ? "Content-Security-Policy-Report-Only" : "Content-Security-Policy";
   return [
     {
-      // Everything but the build's own files: a policy on a script, style or font does nothing.
-      source: "/:path((?!_next/static/).*)",
+      source: NOT_BUILD_FILES,
       headers: [{ key, value: contentSecurityPolicy(options) }],
     },
     {
@@ -79,13 +84,13 @@ export function contentSecurityPolicyHeaders({
 }
 
 /**
- * The other security headers, on every response. No `X-Frame-Options` (`frame-ancestors` says it), no
+ * The other security headers. No `X-Frame-Options` (`frame-ancestors` says it), no
  * `Strict-Transport-Security` (Vercel sends it), and no general `Referrer-Policy`: the browser's
  * default already keeps the path from other sites, and the pages whose address holds a token send
  * `no-referrer` themselves.
  */
 export const SECURITY_HEADERS = {
-  source: "/:path*",
+  source: NOT_BUILD_FILES,
   headers: [
     { key: "X-Content-Type-Options", value: "nosniff" },
     // The shop asks for none of these, and a framed player gets none.

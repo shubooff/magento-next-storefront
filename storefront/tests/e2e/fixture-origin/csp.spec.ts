@@ -41,7 +41,9 @@ test("every route answers with the policy and the other security headers; the bu
   const home = await (await request.get("/")).text();
   const chunk = /\/_next\/static\/[^"\\]+\.js/.exec(home)?.[0];
   expect(chunk).toBeTruthy();
-  expect((await request.get(chunk as string)).headers()[HEADER]).toBeUndefined();
+  const file = (await request.get(chunk as string)).headers();
+  expect(file[HEADER]).toBeUndefined();
+  expect(file["permissions-policy"]).toBeUndefined();
 });
 
 test("the watch reports what the policy refuses", async ({ page, context }) => {

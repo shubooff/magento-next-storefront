@@ -90,7 +90,7 @@ Cross-cutting tests that belong to no single area:
    - The fallback reported no script violation on any template, on first load or after an in-app navigation.
    - The same check found that inline `style` attributes are on every template, so `style-src` needs `'unsafe-inline'`.
    - The staging check (Report-Only first: Vercel's own scripts, BotID, the real image hosts, form posts) is listed in the research's section 5.
-   - It is built in `lib/config/security-headers.ts` and sent by `next.config.ts` as `Content-Security-Policy`, enforced (D-212, D-227); a build with `CSP_REPORT_ONLY=1` only reports it (`docs/RUNBOOK.md`, section 4). Beside it every response has `X-Content-Type-Options: nosniff` and a `Permissions-Policy` without camera, microphone and location. `tests/e2e/fixture-origin/csp.spec.ts` checks it on every route; a spec that builds other states calls `failOnCspViolations` (`tests/e2e/support/csp.ts`).
+   - It is built in `lib/config/security-headers.ts` and sent by `next.config.ts` as `Content-Security-Policy`, enforced (D-212, D-227); a build with `CSP_REPORT_ONLY=1` only reports it (`docs/RUNBOOK.md`, section 4). Beside it every response but the build's own files has `X-Content-Type-Options: nosniff` and a `Permissions-Policy` without camera, microphone and location. `tests/e2e/fixture-origin/csp.spec.ts` checks it on every route; a spec that builds other states calls `failOnCspViolations` (`tests/e2e/support/csp.ts`).
 
 ## 5. Observability
 
