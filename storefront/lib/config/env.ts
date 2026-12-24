@@ -323,6 +323,14 @@ export const env = {
   get editorHmacSecret(): string | undefined {
     return value("EDITOR_HMAC_SECRET");
   },
+  /**
+   * Where the alerts go (Sentry's project address; spec 10, section 5), as it is set. Not in
+   * VARIABLES, so not checked at the start: a mistake in it must not stop the shop. Who reads it
+   * checks it (`lib/platform/alerts.ts`).
+   */
+  get sentryDsn(): string | undefined {
+    return process.env.SENTRY_DSN?.trim() || undefined;
+  },
   /** When unset, the manual revalidation and maintenance endpoints answer 404. */
   get opsToken(): string | undefined {
     return value("OPS_TOKEN");

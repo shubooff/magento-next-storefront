@@ -22,6 +22,19 @@ export function redact(text: string): string {
   return PERSONAL.reduce((result, [pattern, label]) => result.replace(pattern, label), text);
 }
 
+export type EventLine = Readonly<Record<string, Value>>;
+/** Hears every event, as it is logged. The alerts are the only one (`alerts.ts`). */
+export type EventListener = (level: "info" | "warn" | "error", line: EventLine) => void;
+type Holder = Record<symbol, EventListener | undefined>;
+
+/**
+ * Kept on `globalThis`: Next.js bundles instrumentation.ts, which sets it, apart from the routes, so
+ * a variable of this module would be another one there.
+ */
+export function onEvent(listener: EventListener | undefined): void {
+  (globalThis as unknown as Holder)[Symbol.for("shubo.storefront.event-listener")] = listener;
+}
+
 export function logEvent(
   level: "info" | "warn" | "error",
   event: string,
@@ -34,4 +47,9 @@ export function logEvent(
       typeof value === "string" ? redact(value) : Array.isArray(value) ? value.map(redact) : value;
   }
   console[level](JSON.stringify(line));
+  try {
+    (globalThis as unknown as Holder)[Symbol.for("shubo.storefront.event-listener")]?.(level, line);
+  } catch {
+    // An alert that cannot be sent never fails what it is about.
+  }
 }

@@ -11,6 +11,7 @@ import { fetchAccountCustomer } from "@/lib/customer/operations";
 import { MagentoUnauthenticated } from "@/lib/magento/magento";
 import { isHuman } from "@/lib/platform/bot-check";
 import { formatMoney } from "@/lib/format/money";
+import { logEvent } from "@/lib/platform/log";
 import { salesPaused } from "@/lib/platform/maintenance";
 import { browserContext, requestStore } from "@/lib/session/context";
 import {
@@ -391,7 +392,7 @@ async function answer(placement: Placement, visitor: CheckoutAccess): Promise<Pl
     case "unavailable":
       // Without the lock and the state the single placement cannot be kept: an alert (spec 06
       // section 5.2), and nothing was sent.
-      console.error("checkout: Redis is unreachable; placement is refused");
+      logEvent("error", "order.placement", { state: "unavailable" });
       return { ok: false, reason: "busy" };
     case "none":
       return { ok: false, reason: "none" };
