@@ -12,6 +12,9 @@ import {
   writeEditorSession,
   writeGuestOrder,
   writeSession,
+  clearPaymentCookie,
+  readPaymentCookie,
+  writePaymentCookie,
 } from "@/lib/session/cookies";
 import { seal } from "@/lib/session/seal";
 
@@ -33,6 +36,13 @@ const NOW = Date.UTC(2026, 10, 21, 12);
 const nowSeconds = NOW / 1000;
 
 const session = { token: "header.payload.signature", expiresAt: nowSeconds + 3600, customerId: 42 };
+const payment = {
+  number: "000000123",
+  cartId: "masked-cart-id",
+  store: "base",
+  customerId: null,
+  reported: false,
+} as const;
 const cart = { cartId: "masked-cart-id", owner: "guest", store: "base" } as const;
 
 beforeEach(() => {
@@ -84,6 +94,22 @@ describe("writers", () => {
   it("give the guest order cookie 30 minutes", async () => {
     await writeGuestOrder({ number: "000000123", token: "guest-token" });
     expect(jar.get("sf_guest_order")?.options).toMatchObject({ maxAge: 1800 });
+  });
+
+  it("give the payment cookie a day, on the checkout's paths alone", async () => {
+    await writePaymentCookie(payment);
+    expect(jar.get("sf_payment")?.options).toMatchObject({
+      path: "/checkout",
+      maxAge: 86_400,
+      httpOnly: true,
+    });
+    await clearPaymentCookie();
+    expect(jar.get("sf_payment")).toMatchObject({ options: { path: "/checkout", maxAge: 0 } });
+  });
+
+  it("never seal a client secret into the payment cookie", async () => {
+    await writePaymentCookie({ ...payment, clientSecret: "secret" } as never);
+    await expect(readPaymentCookie()).resolves.toEqual(payment);
   });
 
   it("refuse a session whose token has already expired", async () => {
@@ -196,12 +222,14 @@ describe("payload schemas", () => {
     sf_session: readSession,
     sf_cart: readCartCookie,
     sf_guest_order: readGuestOrder,
+    sf_payment: readPaymentCookie,
     sf_editor: readEditorSession,
   } as const;
   const valid = {
     sf_session: session,
     sf_cart: { ...cart, writtenAt: nowSeconds },
     sf_guest_order: { number: "000000123", token: "guest-token" },
+    sf_payment: payment,
     sf_editor: {
       token: "e".repeat(64),
       expiresAt: nowSeconds + 60,
@@ -266,6 +294,9 @@ describe("payload schemas", () => {
       ["sf_guest_order", { number: 123, token: "t" }],
       ["sf_guest_order", { number: "1".repeat(65), token: "t" }],
       ["sf_guest_order", { number: "1", token: "t".repeat(1025) }],
+      ["sf_payment", { ...payment, number: "" }],
+      ["sf_payment", { ...payment, customerId: 0 }],
+      ["sf_payment", { ...payment, reported: "yes" }],
       ["sf_editor", { ...valid.sf_editor, permissions: "cms-page:edit" }],
       ["sf_editor", { ...valid.sf_editor, permissions: [""] }],
       ["sf_editor", { ...valid.sf_editor, permissions: Array(65).fill("cms-page:edit") }],

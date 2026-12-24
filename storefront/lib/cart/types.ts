@@ -133,13 +133,25 @@ export type CartPageRead = {
   readonly read: string;
 };
 
+/** An order the shopper has not heard of: its number, where it is shown or paid, and which. */
+export type EarlierOrder = {
+  readonly number: string;
+  readonly href: string;
+  readonly unpaid: boolean;
+};
+
 /**
  * What a cart action answers (spec 05, section 4.2): the full cart and Magento's messages, or why
  * nothing was done. `cart` is the cart as it is after the action; null when it could not be read.
  * `cartKey` names the cart it answered from and `at` is the server's time of the answer (#562),
- * when there was a cart.
+ * when there was a cart. `earlier`: this add started a new cart, because the one before had become an
+ * order whose answer was lost (#74).
  */
-export type CartActionResult = { readonly cartKey?: string; readonly at?: number } & (
+export type CartActionResult = {
+  readonly cartKey?: string;
+  readonly at?: number;
+  readonly earlier?: EarlierOrder;
+} & (
   | { readonly ok: true; readonly cart: Cart; readonly errors: readonly string[] }
   | {
       readonly ok: false;

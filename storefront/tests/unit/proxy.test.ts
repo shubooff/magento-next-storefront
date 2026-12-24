@@ -1,5 +1,10 @@
 import { NextRequest } from "next/server";
-import { getRedirectUrl, getRewrittenUrl, isRewrite } from "next/experimental/testing/server";
+import {
+  getRedirectUrl,
+  getRewrittenUrl,
+  isRewrite,
+  unstable_doesMiddlewareMatch,
+} from "next/experimental/testing/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ResolvedRoute } from "@/lib/catalog/request";
@@ -21,7 +26,7 @@ vi.mock("@/lib/catalog/request", async (importActual) => {
   };
 });
 
-import { proxy } from "@/proxy";
+import { config, proxy } from "@/proxy";
 
 const ORIGIN = "http://shop.test:3000";
 
@@ -80,6 +85,16 @@ describe("before Magento", () => {
     });
     expect(await run("/sales/guest/view?order=000000042")).toMatchObject({
       rewrite: "/default/sales/guest/view?order=000000042",
+    });
+    // The cancellation link opens its own page, with or without the slash Magento writes (D-208).
+    const link = "order_id=NDI%3D&confirmation_key=k&orderRef=r&action=cancel";
+    for (const path of ["/sales/guest/view/", "/sales/guest/view"]) {
+      const { rewrite } = await run(`${path}?${link}`);
+      expect(rewrite).toMatch(/^\/default\/sales\/guest\/cancel\/?\?/);
+      expect(rewrite?.split("?")[1]).toBe(link);
+    }
+    expect(await run("/sales/guest/view?action=view")).toMatchObject({
+      rewrite: "/default/sales/guest/view?action=view",
     });
   });
 
@@ -172,6 +187,28 @@ describe("cookie presence (spec 02 check 10)", () => {
     });
     expect(await run("/account/orders", { sf_session: "v1.x" })).toMatchObject({
       rewrite: "/default/account/orders",
+    });
+  });
+
+  // D-223: a placed card order's payment is finished on the checkout's own address.
+  it("hands /checkout?payment= to the finish page, only with the payment's cookie", async () => {
+    const address = "/checkout?payment=000000123";
+    expect(await run(address, { sf_payment: "v1.x" })).toMatchObject({
+      rewrite: `/default/checkout/finish?payment=000000123`,
+    });
+    // No order here, whatever the number and whatever cart the visitor has: one answer.
+    for (const cookies of [undefined, { sf_cart: "v1.x" }]) {
+      expect(await run(address, cookies)).toMatchObject({ status: 302, redirect: "/cart" });
+    }
+    // What Stripe adds to a return address, the client secret among it, goes at once.
+    expect(
+      await run(`${address}&payment_intent=pi_1&payment_intent_client_secret=pi_1_secret_2`, {
+        sf_payment: "v1.x",
+      }),
+    ).toMatchObject({ status: 302, redirect: address });
+    // The page has the one address: its route is not reachable by its own path.
+    expect(await run("/checkout/finish", { sf_payment: "v1.x" })).toMatchObject({
+      rewrite: "/default/not-found-page",
     });
   });
 
@@ -352,5 +389,24 @@ describe("Magento's URL space", () => {
   it("looks the decoded path up", async () => {
     await run("/caf%C3%A9");
     expect(routes.paths).toEqual(["café"]);
+  });
+});
+
+describe("the matcher and Stripe's webhook", () => {
+  const runs = (url: string) => unstable_doesMiddlewareMatch({ config, nextConfig: {}, url });
+
+  it.each(["/stripe/webhooks", "/stripe/webhooks/"])("leaves %s alone", (path) => {
+    expect(runs(path)).toBe(false);
+  });
+
+  it.each([
+    "/stripe/webhooks/index",
+    "/stripe/webhooks/%2e%2e/%2e%2e/graphql",
+    "/stripe/webhooks/%252e%252e/graphql",
+    "/stripe/webhooks//graphql",
+    "/stripe/webhooksx",
+    "/stripe/",
+  ])("runs the proxy for %s, like any path of the shop", (path) => {
+    expect(runs(path)).toBe(true);
   });
 });

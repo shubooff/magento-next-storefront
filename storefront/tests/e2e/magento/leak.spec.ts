@@ -8,9 +8,11 @@ import { en } from "@/messages/en";
 
 import { register, uniqueEmail } from "../support/account";
 import { cartCount, readCartCookieOf } from "../support/cart";
+import { BOARD_ADDRESS } from "../support/checkout";
 import { requiredTestEnv } from "../support/env";
 import { Visitor, describeHit, expectNoLeak, sweep } from "../support/leak";
 import { fixtures } from "../support/magento";
+import { choose, confirmed, placeButton, toPayment } from "../support/placement";
 
 // The two-visitor test (P5-6, spec 10 section 4 item 1, D-181) against local Magento, with real
 // sessions. Visitor A is a customer with a cart, a wishlist, an address, an order and a purchased
@@ -406,6 +408,183 @@ test("two customers and a guest never receive each other's data, on any page or 
   // The guest received no Set-Cookie and holds no cookie (spec 05 check 1, across every page).
   expect(guest.setCookies).toEqual([]);
   expect(await gPage.context().cookies()).toEqual([]);
+
+  for (const visitor of visitors) await visitor.page.context().close();
+});
+
+// The checkout's pages (P6-12, #74): a customer and a guest each with their own address on their own
+// cart, a guest who has just placed an order, and a visitor with no cookie at all.
+test("the checkout and the confirmation never show another visitor's address, cart or order", async ({
+  browser,
+  baseURL,
+}) => {
+  test.setTimeout(600_000);
+  const origin = new URL(baseURL!).origin;
+  await fixtures.reset();
+  const addressOf = (who: Customer) => ({
+    ...BOARD_ADDRESS,
+    firstName: who.names.first,
+    lastName: who.names.last,
+    street: `${who.names.first} Lane 7`,
+  });
+  const personal = (who: Customer) => ({
+    "first name": who.names.first,
+    "last name": who.names.last,
+    "e-mail": who.email,
+    street: addressOf(who).street,
+  });
+  /** The sealed cookies a guest holds, and the cart's masked ID. */
+  const guestMarkers = async (page: Page, names: string[], cartId: string) => {
+    const cookies = await page.context().cookies();
+    const values = names.map((name) => {
+      const value = cookies.find((cookie) => cookie.name === name)?.value;
+      expect(value, `the ${name} cookie`).toBeTruthy();
+      return [`${name} cookie`, value!] as const;
+    });
+    return { "cart ID": cartId, ...Object.fromEntries(values) };
+  };
+
+  const buyer = customer("checkout-a");
+  const aPage = await newPage(browser, baseURL!);
+  await register(aPage, buyer.email, undefined, buyer.names);
+  const aOrder = await fixtures.placeOrder(buyer.email);
+  await toPayment(aPage, null, addressOf(buyer));
+
+  const other = customer("checkout-b");
+  const bPage = await newPage(browser, baseURL!, true);
+  await addToCart(bPage, "/e2e-virtual");
+  await toPayment(bPage, other.email, addressOf(other));
+  const bCart = (await readCartCookieOf(bPage.context()))!.cartId;
+
+  const placed = customer("checkout-c");
+  const cPage = await newPage(browser, baseURL!);
+  await toPayment(cPage, placed.email, addressOf(placed));
+  const cCart = (await readCartCookieOf(cPage.context()))!.cartId;
+  await choose(cPage, "Bank transfer");
+  await placeButton(cPage).click();
+  const cOrder = await confirmed(cPage);
+  const guestOrder = (await cPage.context().cookies()).find((c) => c.name === "sf_guest_order");
+  const { token: cToken } = (await unseal("sf_guest_order", guestOrder!.value, {
+    secrets: [requiredTestEnv("SESSION_SEAL_SECRET")],
+  })) as { token: string };
+  expect(cToken, "the guest order's token").toBeTruthy();
+
+  const aConfirmation = `/checkout/confirmation/${aOrder}`;
+  const cConfirmation = `/checkout/confirmation/${cOrder}`;
+  /** The order with its lines for the visitor who placed it; for anyone else its number alone. */
+  const checks = (page: Page, who: Customer | null, own: string | null) => async (url: string) => {
+    if (url === "/checkout") {
+      if (who) await expect(page.locator("main")).toContainText(addressOf(who).street);
+      else await expect(page).toHaveURL(/\/cart$/);
+    }
+    if (url !== aConfirmation && url !== cConfirmation) return;
+    const lines = page.locator('[data-slot="confirmation-line"]:visible');
+    if (url === own) await expect(lines).not.toHaveCount(0);
+    else {
+      await expect(
+        page.locator("main").getByText(en.checkout.confirmationMailed).filter({ visible: true }),
+      ).toBeVisible();
+      await expect(lines).toHaveCount(0);
+    }
+  };
+
+  const a = new Visitor(
+    "the customer",
+    aPage,
+    origin,
+    { ...personal(buyer), "order number": aOrder, ...(await sessionMarkers(aPage)) },
+    "1",
+    checks(aPage, buyer, aConfirmation),
+  );
+  const b = new Visitor(
+    "the guest at the payment step",
+    bPage,
+    origin,
+    { ...personal(other), ...(await guestMarkers(bPage, ["sf_cart"], bCart)) },
+    "2",
+    checks(bPage, other, null),
+  );
+  const c = new Visitor(
+    "the guest with an order",
+    cPage,
+    origin,
+    {
+      ...personal(placed),
+      "order number": cOrder,
+      "guest order token": cToken,
+      ...(await guestMarkers(cPage, ["sf_guest_order"], cCart)),
+    },
+    "0",
+    checks(cPage, null, cConfirmation),
+  );
+  const dPage = await newPage(browser, baseURL!);
+  const d = new Visitor(
+    "the visitor with no cookie",
+    dPage,
+    origin,
+    {},
+    "0",
+    checks(dPage, null, null),
+  );
+
+  const visitors = [a, b, c, d];
+  // Each page has shown its own visitor's data before anybody else asks for it: `checks` has seen the
+  // street on the checkout and the lines of the order.
+  for (const [visitor, path] of [
+    [a, "/checkout"],
+    [b, "/checkout"],
+    [a, aConfirmation],
+    [c, cConfirmation],
+  ] as const) {
+    await visitor.load(path);
+  }
+  await sweep(visitors, ["/checkout", cConfirmation, "/cart", aConfirmation, "/checkout"]);
+  expectNoLeak(
+    visitors,
+    new Map([
+      [a, ["/checkout"]],
+      [b, ["/checkout"]],
+    ]),
+  );
+  // The order's own shopper reads their name there; its number alone would only echo the address.
+  for (const [visitor, who, path] of [
+    [a, buyer, aConfirmation],
+    [c, placed, cConfirmation],
+  ] as const) {
+    expect(
+      visitor.received.some(
+        (entry) => entry.visit === path && entry.text.includes(who.names.first),
+      ),
+      `${visitor.name} saw their own name on their confirmation`,
+    ).toBe(true);
+  }
+  // The customer's order is the fixture's, to an address and with a tracking number nobody else has.
+  for (const visitor of [b, c, d]) {
+    for (const text of ["Harbour Street", "1Z999AA10123456784"]) {
+      expect(
+        visitor.received.some((entry) => entry.text.includes(text)),
+        `the customer's order in ${visitor.name}'s responses`,
+      ).toBe(false);
+    }
+  }
+  // The only thing of another's in any response: the order number the request's own address named.
+  const unexpected: string[] = [];
+  let echoed = 0;
+  for (const visitor of visitors) {
+    for (const owner of visitors) {
+      if (owner === visitor) continue;
+      for (const hit of visitor.found(owner.markers).excused) {
+        const { pathname } = new URL(hit.url, origin);
+        const own = owner === a ? aConfirmation : cConfirmation;
+        if (pathname === own && hit.labels.join() === "order number") echoed += 1;
+        else unexpected.push(describeHit(visitor, owner, hit));
+      }
+    }
+  }
+  expect(unexpected, unexpected.join("\n")).toEqual([]);
+  expect(echoed, "another's number, echoed from the address").toBeGreaterThan(0);
+  expect(d.setCookies).toEqual([]);
+  expect(await dPage.context().cookies()).toEqual([]);
 
   for (const visitor of visitors) await visitor.page.context().close();
 });

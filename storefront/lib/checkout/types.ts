@@ -4,6 +4,7 @@
 import type { Cart } from "@/lib/cart/types";
 import type { AccountAddress } from "@/lib/customer/types";
 
+import type { PaymentAmount } from "./payment/types";
 import type { ShippingMethod } from "./shipping/types";
 
 /** An address on the quote. */
@@ -60,10 +61,16 @@ export type PaymentMethod = { readonly code: string; readonly title: string };
 export type CheckoutState =
   | { readonly kind: "empty" }
   /** The cart's order is being placed, or its outcome is not known to the page yet. */
-  | { readonly kind: "placement"; readonly state: "placing" | "unknown" | "placed" }
+  | {
+      readonly kind: "placement";
+      readonly state: "placing" | "unknown" | "checking" | "placed" | ChargedCart;
+      readonly tab: string;
+    }
   | {
       readonly kind: "open";
       readonly quote: CheckoutCart;
+      /** The cart the page is drawn from, sealed (`lib/checkout/tab.ts`), for its placement. */
+      readonly tab: string;
       readonly signedIn: boolean;
       /** The signed-in customer's address book; empty for a guest. */
       readonly addresses: readonly AccountAddress[];
@@ -96,6 +103,32 @@ export type ShippingMethodResult =
   | { readonly ok: false; readonly reason: "invalid" | "gone" | "unavailable" };
 
 /**
+ * Where a placed card order's payment stands (`finishCardPayment`). `next` leaves for the
+ * confirmation; `unpaid` carries what Stripe.js needs to finish this one payment; `received`: Stripe
+ * has the money and Magento has not confirmed it; `unknown`: neither could be asked; `gone`: this
+ * browser holds no such order.
+ */
+export type CardPaymentResult =
+  | { readonly ok: true; readonly next: string }
+  | { readonly ok: false; readonly reason: "unpaid"; readonly clientSecret: string }
+  | { readonly ok: false; readonly reason: "received" | "unknown" | "gone" };
+
+/** The page that finishes a card order's payment, as it is first drawn (no secret in it). */
+export type CardOrder = {
+  readonly number: string;
+  /** `open`: Stripe has said, for this request, that nothing is paid; `unknown`: it did not answer. */
+  readonly state: "open" | "received" | "unknown";
+  readonly total: PaymentAmount | null;
+  readonly billingCountry: string | null;
+};
+
+/**
+ * A cart whose card payment Stripe has and Magento made no order of (D-225): `held` when the amount is
+ * only reserved, `told` once the shop's e-mail about it is out.
+ */
+export type ChargedCart = { readonly held: boolean; readonly told: boolean };
+
+/**
  * The placement's answer (`placeCheckoutOrder`, `checkoutPlacementStatus`; spec 06 section 5.2).
  * `placed` leaves for the confirmation page (`next`); `pending` waits on another attempt or an
  * outcome not known yet, and the page asks again; `failed` is Magento's refusal, with its words when
@@ -104,7 +137,13 @@ export type ShippingMethodResult =
  */
 export type PlacementResult =
   | { readonly ok: true; readonly next: string }
-  | { readonly ok: false; readonly reason: "pending"; readonly state: "placing" | "unknown" }
+  | {
+      readonly ok: false;
+      readonly reason: "pending";
+      readonly state: "placing" | "unknown" | "checking";
+    }
+  /** The card was charged and Magento saved no order: nothing more is placed or paid here. */
+  | ({ readonly ok: false; readonly reason: "charged" } & ChargedCart)
   | { readonly ok: false; readonly reason: "failed"; readonly message: string | null }
   | {
       readonly ok: false;
@@ -112,4 +151,8 @@ export type PlacementResult =
       readonly field: "payment" | "agreements" | "steps";
     }
   | { readonly ok: false; readonly reason: "refused"; readonly message: string }
+  /** The card was declined: no order was placed and nothing was charged. */
+  | { readonly ok: false; readonly reason: "declined" }
+  /** The cart's total, formatted, is not the one the page showed: nothing was sent (a card order only). */
+  | { readonly ok: false; readonly reason: "total"; readonly total: string | null }
   | { readonly ok: false; readonly reason: "none" | "busy" | "bot" | "gone" | "unavailable" };

@@ -2,7 +2,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { cartKey } from "@/lib/cart/cart-key";
 
-import { readCartCookie, readSession, writeCartCookie, writeSession } from "@/lib/session/cookies";
+import {
+  readCartCookie,
+  readGuestOrder,
+  readPaymentCookie,
+  readSession,
+  writeCartCookie,
+  writeSession,
+} from "@/lib/session/cookies";
 
 // The cart's Server Actions against a stubbed Magento (fetch) and an in-memory cookie jar: the
 // strict schemas (spec 05 check 9), the lazy cart, the cookie's renewal and the lifecycle rules of
@@ -29,7 +36,18 @@ const withLock = vi.hoisted(() =>
     result: await fn(),
   })),
 );
-vi.mock("@/lib/platform/redis", () => ({ withLock }));
+const kv = vi.hoisted(() => ({ entries: new Map<string, string>(), down: false }));
+vi.mock("@/lib/platform/redis", () => ({
+  withLock,
+  read: async (key: string) => {
+    if (kv.down) throw new Error("down");
+    return kv.entries.get(key) ?? null;
+  },
+  setEx: async (key: string, value: string) => void kv.entries.set(key, value),
+}));
+
+const sales = vi.hoisted(() => ({ paused: false }));
+vi.mock("@/lib/platform/maintenance", () => ({ salesPaused: async () => sales.paused }));
 
 const { addToCart, applyCoupon, changeLine, removeLine, repairCart, updateLine } =
   await import("@/lib/cart/action");
@@ -97,6 +115,9 @@ function graphqlError(category: string, message = "refused") {
 beforeEach(() => {
   jar.clear();
   calls.length = 0;
+  kv.entries.clear();
+  kv.down = false;
+  sales.paused = false;
   checkBotId.mockReset();
   vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
   vi.stubEnv("VERCEL_TARGET_ENV", undefined);
@@ -169,6 +190,25 @@ describe("the strict schemas (spec 05 check 9)", () => {
       });
     }
     expect(calls).toEqual([]);
+  });
+});
+
+describe("while sales are paused (maintenance, or an open circuit; P7-7)", () => {
+  it("refuses every change at once, sends nothing and keeps the cart", async () => {
+    await guestCookie("mine");
+    checkBotId.mockResolvedValue({ isBot: false });
+    sales.paused = true;
+    const results = await Promise.all([
+      addToCart({ kind: "simple", sku: "E2E-SIMPLE", quantity: 1 }),
+      updateLine({ line: "MQ==", quantity: 2 }),
+      removeLine({ line: "MQ==" }),
+      applyCoupon({ code: "E2E10" }),
+    ]);
+    for (const result of results) {
+      expect(result).toEqual({ ok: false, reason: "unavailable", cart: null, errors: [] });
+    }
+    expect(calls).toEqual([]);
+    expect(await readCartCookie()).toMatchObject({ cartId: "mine" });
   });
 });
 
@@ -699,5 +739,224 @@ describe("changeLine (#547)", () => {
       },
     });
     expect(calls.map((call) => call.operation)).toEqual(["Cart", "AddToCart"]);
+  });
+});
+
+// Spec 06 section 5.2: an order whose answer was lost closes its cart, and the cart's cookie is then
+// this browser's only way to it. A shop page or an add must not drop it unseen.
+describe("a cart that is gone because its order was placed", () => {
+  const RECORD = "checkout:placement:default:mine";
+  const record = (state: Record<string, unknown>) =>
+    kv.entries.set(RECORD, JSON.stringify({ at: NOW, ...state }));
+  const orderIs = (payment: string) => {
+    answers.OrderByCartId = () => ({
+      data: { orderByCartId: { status: "PLACED", order: { number: "000000101", token: "tok" } } },
+    });
+    answers.OrderPayment = () => ({
+      data: {
+        orderPaymentByCartId: {
+          status: payment,
+          order_number: "000000101",
+          grand_total: null,
+          billing_country: null,
+          client_secret: payment === "UNPAID" ? "pi_1_secret_2" : null,
+        },
+      },
+    });
+  };
+  beforeEach(async () => {
+    await writeCartCookie({ cartId: "mine", owner: "guest", store: "default" });
+    answers.CartQuantity = () => graphqlError("graphql-no-such-entity");
+    answers.Cart = () => graphqlError("graphql-no-such-entity");
+    answers.AddToCart = (v) =>
+      v.cartId === "mine"
+        ? graphqlError("graphql-no-such-entity")
+        : { data: { addProductsToCart: { user_errors: [], cart: cart(1) } } };
+  });
+  const kept = async () => ({
+    guest: (await readGuestOrder())?.number ?? null,
+    payment: (await readPaymentCookie())?.number ?? null,
+    cart: (await readCartCookie())?.cartId ?? null,
+  });
+
+  it.each([
+    ["a card's", true],
+    ["a bank transfer's", false],
+  ])(
+    "keeps the cookie when a shop page finds %s order placed: it leads there",
+    async (_name, card) => {
+      record({ state: "unknown", since: NOW, card });
+      orderIs(card ? "UNPAID" : "NO_PAYMENT");
+      await repairCart();
+      expect((await kept()).cart).toBe("mine");
+      // Recorded, so the next page and the checkout ask Magento no more.
+      expect(JSON.parse(kv.entries.get(RECORD) ?? "")).toMatchObject({
+        state: "placed",
+        order: { number: "000000101", card },
+      });
+      calls.length = 0;
+      await repairCart();
+      expect(calls.map((call) => call.operation)).toEqual(["CartQuantity"]);
+    },
+  );
+
+  it("keeps the cart's cookie while the outcome is not known, or cannot be asked", async () => {
+    record({ state: "unknown", since: NOW, card: true });
+    answers.OrderByCartId = () => ({
+      data: { orderByCartId: { status: "NOT_PLACED", order: null } },
+    });
+    answers.LostPayment = () => ({
+      data: { orderPaymentByCartId: { status: "NO_PAYMENT", shop_told: null } },
+    });
+    await repairCart();
+    expect(await kept()).toEqual({ guest: null, payment: null, cart: "mine" });
+    await expect(
+      addToCart({ kind: "simple", sku: "E2E-SIMPLE", quantity: 1 }),
+    ).resolves.toMatchObject({ ok: false, reason: "unavailable" });
+    kv.down = true;
+    await repairCart();
+    expect((await kept()).cart).toBe("mine");
+    // Half an hour with no order: the cart is only gone, and the visitor can shop again.
+    kv.down = false;
+    vi.setSystemTime(NOW + 31 * 60 * 1000);
+    await repairCart();
+    expect((await kept()).cart).toBeNull();
+  });
+
+  it("keeps the cookie when an older tab changes the cart that was ordered", async () => {
+    record({ state: "unknown", since: NOW, card: true });
+    orderIs("UNPAID");
+    for (const operation of ["UpdateCartLine", "RemoveCartLine", "ApplyCoupon"]) {
+      answers[operation] = () => graphqlError("graphql-no-such-entity");
+    }
+    checkBotId.mockResolvedValue({ isBot: false });
+    for (const change of [
+      () => updateLine({ line: "MQ==", quantity: 2 }),
+      () => removeLine({ line: "MQ==" }),
+      () => applyCoupon({ code: "WELCOME10" }),
+    ]) {
+      await expect(change()).resolves.toMatchObject({ ok: false, reason: "refused" });
+      expect((await kept()).cart).toBe("mine");
+    }
+    // Without an order the cookie of a gone cart goes, as before.
+    kv.entries.clear();
+    await removeLine({ line: "MQ==" });
+    expect((await kept()).cart).toBeNull();
+  });
+
+  it("keeps a guest's way to the order across a sign-in, until its outcome is known (#74)", async () => {
+    record({ state: "unknown", since: NOW, card: true });
+    answers.OrderByCartId = () => ({
+      data: { orderByCartId: { status: "NOT_PLACED", order: null } },
+    });
+    await writeSession({ token: "t.o.k", expiresAt: NOW / 1000 + 86_400, customerId: 42 });
+    answers.CustomerCartId = () => ({ data: { customerCart: { id: "customer-cart" } } });
+    await repairCart();
+    expect((await kept()).cart).toBe("mine");
+    await expect(
+      addToCart({ kind: "simple", sku: "E2E-SIMPLE", quantity: 1 }),
+    ).resolves.toMatchObject({ ok: false, reason: "unavailable" });
+    expect((await kept()).cart).toBe("mine");
+    // Magento has the order after all: it is kept, and the customer's own cart takes over.
+    orderIs("UNPAID");
+    await repairCart();
+    expect(await kept()).toEqual({
+      guest: "000000101",
+      payment: "000000101",
+      cart: "customer-cart",
+    });
+    expect(calls.map((call) => call.operation)).not.toContain("MergeCarts");
+  });
+
+  it("keeps the order when an add starts a new cart", async () => {
+    record({ state: "placed", order: { number: "000000101", token: "tok", card: true } });
+    orderIs("UNPAID");
+    await expect(
+      addToCart({ kind: "simple", sku: "E2E-SIMPLE", quantity: 1 }),
+    ).resolves.toMatchObject({
+      ok: true,
+      // Told to the shopper, who has not heard of it (#74).
+      earlier: { number: "000000101", href: "/checkout?payment=000000101#check", unpaid: true },
+    });
+    expect(await kept()).toEqual({ guest: "000000101", payment: "000000101", cart: "new-cart" });
+    // Never the client secret.
+    expect(JSON.stringify([...jar.values()])).not.toContain("secret");
+  });
+
+  it("keeps the guest's way to the order when the session ends before Magento has said (#74)", async () => {
+    record({ state: "unknown", since: NOW, card: true });
+    answers.CustomerCartId = refusedToken;
+    await writeSession({ token: "t.o.k", expiresAt: NOW / 1000 + 86_400, customerId: 42 });
+    await repairCart();
+    await expect(readSession()).resolves.toBeNull();
+    expect((await kept()).cart).toBe("mine");
+    // Without an order on its way the cookies go together, as before.
+    kv.entries.clear();
+    await writeSession({ token: "t.o.k", expiresAt: NOW / 1000 + 86_400, customerId: 42 });
+    await repairCart();
+    expect((await kept()).cart).toBeNull();
+  });
+
+  it("tells of the order also when the new cart cannot be made (#74)", async () => {
+    record({ state: "placed", order: { number: "000000101", token: "tok", card: false } });
+    answers.CreateGuestCart = () => ({ status: 503 });
+    await expect(
+      addToCart({ kind: "simple", sku: "E2E-SIMPLE", quantity: 1 }),
+    ).resolves.toMatchObject({
+      ok: false,
+      reason: "unavailable",
+      earlier: { number: "000000101", unpaid: false },
+    });
+  });
+
+  it("merges the guest's cart after half an hour with no order in Magento (#74)", async () => {
+    record({ state: "unknown", since: NOW, card: true });
+    answers.OrderByCartId = () => ({
+      data: { orderByCartId: { status: "NOT_PLACED", order: null } },
+    });
+    answers.LostPayment = () => ({
+      data: { orderPaymentByCartId: { status: "NO_PAYMENT", shop_told: null } },
+    });
+    answers.CustomerCartId = () => ({ data: { customerCart: { id: "customer-cart" } } });
+    answers.MergeCarts = () => ({ data: { mergeCarts: { id: "customer-cart" } } });
+    await writeSession({ token: "t.o.k", expiresAt: NOW / 1000 + 86_400, customerId: 42 });
+    vi.setSystemTime(NOW + 29 * 60 * 1000);
+    await repairCart();
+    expect((await kept()).cart).toBe("mine");
+    vi.setSystemTime(NOW + 30 * 60 * 1000);
+    await repairCart();
+    expect((await kept()).cart).toBe("customer-cart");
+    expect(calls.map((call) => call.operation)).toContain("MergeCarts");
+  });
+
+  it("lets go of a cart that was charged without an order, and never merges it (D-225)", async () => {
+    record({ state: "unknown", since: NOW, card: true });
+    answers.OrderByCartId = () => ({
+      data: { orderByCartId: { status: "NOT_PLACED", order: null } },
+    });
+    answers.LostPayment = () => ({
+      data: { orderPaymentByCartId: { status: "TAKEN_WITHOUT_ORDER", shop_told: false } },
+    });
+    // The checkout says what happened, so the cookie stays until the visitor shops again.
+    await repairCart();
+    expect((await kept()).cart).toBe("mine");
+    answers.CustomerCartId = () => ({ data: { customerCart: { id: "customer-cart" } } });
+    await writeSession({ token: "t.o.k", expiresAt: NOW / 1000 + 86_400, customerId: 42 });
+    await repairCart();
+    expect((await kept()).cart).toBe("customer-cart");
+    expect(calls.map((call) => call.operation)).not.toContain("MergeCarts");
+  });
+
+  it("does not call an order unpaid when nobody can say (#74)", async () => {
+    for (const [status, href, unpaid] of [
+      ["UNKNOWN", "/checkout?payment=000000101#check", false],
+      ["PAID", "/checkout/confirmation/000000101", false],
+    ] as const) {
+      await writeCartCookie({ cartId: "mine", owner: "guest", store: "default" });
+      record({ state: "placed", order: { number: "000000101", token: "tok", card: true } });
+      orderIs(status);
+      const result = await addToCart({ kind: "simple", sku: "E2E-SIMPLE", quantity: 1 });
+      expect(result.earlier).toEqual({ number: "000000101", href, unpaid });
+    }
   });
 });

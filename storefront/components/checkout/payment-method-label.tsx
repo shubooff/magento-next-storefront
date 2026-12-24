@@ -13,6 +13,12 @@ const NOTES: Readonly<Record<string, MessageKey>> = {
   cashondelivery: "checkout.paymentNoteCashondelivery",
 };
 
+/** The line under a method in step 3 alone: the confirmation says where a card payment stands. */
+const STEP_NOTES: Readonly<Record<string, MessageKey>> = {
+  ...NOTES,
+  stripe_payments: "checkout.paymentNoteCard",
+};
+
 /** The boards' line under a method of that code, if it has one (the confirmation repeats it). */
 export function paymentNote(code: string | null): MessageKey | null {
   return (code && NOTES[code]) || null;
@@ -27,7 +33,7 @@ export function PaymentMethodLabel({
   settings: PaymentSettings;
   t: Translate;
 }) {
-  const note = NOTES[method.code];
+  const note = STEP_NOTES[method.code];
   const instructions =
     method.code === "checkmo"
       ? [

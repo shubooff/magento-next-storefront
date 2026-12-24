@@ -1,8 +1,8 @@
-# Fixture: the firewall bypass list, with a prefix no adapter declares
+# Fixture: the firewall bypass list, with a path no adapter declares
 
-   <!-- callback-prefixes:begin -->
+   <!-- callback-paths:begin -->
    - `/courier/webhook/`
    - `/psp/callback/`
    - `/stale/`
    - `/psp/callback/`
-   <!-- callback-prefixes:end -->
+   <!-- callback-paths:end -->

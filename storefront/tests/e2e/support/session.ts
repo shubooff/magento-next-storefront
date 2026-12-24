@@ -13,11 +13,12 @@ const DAY = 24 * 60 * 60;
 export async function setSessionCookie(
   context: BrowserContext,
   baseURL = `http://localhost:${process.env.E2E_PORT || 3100}`,
+  token = "e2e-board-token",
 ): Promise<void> {
   const expiresAt = Math.floor(Date.now() / 1000) + 30 * DAY;
   const value = await seal(
     "sf_session",
-    { token: "e2e-board-token", expiresAt, customerId: 1 },
+    { token, expiresAt, customerId: 1 },
     { secret: requiredTestEnv("SESSION_SEAL_SECRET"), expiresAt },
   );
   await context.addCookies([
@@ -42,5 +43,25 @@ export async function setGuestOrderCookie(
   });
   await context.addCookies([
     { name: "sf_guest_order", value, url: baseURL, httpOnly: true, sameSite: "Lax" },
+  ]);
+}
+
+/**
+ * The payment cookie (`sf_payment`, spec 06 section 5.4): the guest's card order this browser placed
+ * last, by its cart, sealed as the storefront seals it, for the page that finishes a payment.
+ */
+export async function setPaymentCookie(
+  context: BrowserContext,
+  order: { number: string; cartId: string },
+  baseURL = `http://localhost:${process.env.E2E_PORT || 3100}`,
+): Promise<void> {
+  const expiresAt = Math.floor(Date.now() / 1000) + DAY;
+  const value = await seal(
+    "sf_payment",
+    { ...order, store: "default", customerId: null, reported: false },
+    { secret: requiredTestEnv("SESSION_SEAL_SECRET"), expiresAt },
+  );
+  await context.addCookies([
+    { name: "sf_payment", value, url: baseURL, httpOnly: true, sameSite: "Lax" },
   ]);
 }

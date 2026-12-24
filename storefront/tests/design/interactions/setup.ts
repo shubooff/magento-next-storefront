@@ -10,9 +10,12 @@ import {
   injectErrors,
   removeInjection,
 } from "../../e2e/support/fixture-origin";
+import { BOARD_ORDER_NUMBER, CANCELLATION_INPUT } from "../../e2e/support/guest-order";
 import { hydrated } from "../../e2e/support/hydration";
-import { setSessionCookie } from "../../e2e/support/session";
+import { setPaymentCookie, setSessionCookie } from "../../e2e/support/session";
+import { paymentIs, standInForStripe } from "../../e2e/support/stripe";
 
+import { ACCOUNT_STATE_TOKEN } from "./account-states";
 import { DRAWERS } from "./drawers";
 import { MENUS } from "./menus";
 
@@ -97,6 +100,46 @@ async function blur(page: Page) {
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await page.mouse.click(1, 1);
   await page.mouse.move(0, 0);
+}
+
+/** The guest order lookup sent with these details, and Magento finding no order with them. */
+export async function lookupNotFound(
+  page: Page,
+  details: { number: string; email: string; lastname: string },
+): Promise<void> {
+  await injectErrors("GuestOrderLookup", details, [
+    {
+      message: "We couldn't locate an order with the information provided.",
+      extensions: { category: "graphql-no-such-entity" },
+    },
+  ]);
+  const form = page.locator('[data-slot="guest-order-lookup"]');
+  const submit = form.getByRole("button", { name: "Find order" });
+  await hydrated(submit);
+  await form.getByLabel("Order number", { exact: true }).fill(details.number);
+  await form.getByLabel("Email", { exact: true }).fill(details.email);
+  await form.getByLabel("Billing last name", { exact: true }).fill(details.lastname);
+  await submit.click();
+  await form.getByRole("alert").waitFor();
+  await blur(page);
+}
+
+/** The page that finishes the board's card order, on a cart of this state's own; its button. */
+async function openFinishPayment(
+  page: Page,
+  status: "UNPAID" | "UNKNOWN" = "UNPAID",
+): Promise<Locator> {
+  const cartId = `e2e-design-checkout-finish-${crypto.randomUUID()}`;
+  await paymentIs(cartId, BOARD_ORDER_NUMBER, status);
+  await setPaymentCookie(page.context(), { number: BOARD_ORDER_NUMBER, cartId });
+  await page.goto(`/checkout?payment=${BOARD_ORDER_NUMBER}`);
+  const button = page.locator(
+    `[data-slot="${status === "UNPAID" ? "finish-payment" : "check-payment"}"]`,
+  );
+  // "Check again" comes once the page has asked by itself (three times, 3 s apart).
+  await button.waitFor({ timeout: 20_000 });
+  await hydrated(button);
+  return button;
 }
 
 export const SETUP: Record<string, (page: Page) => Promise<void>> = {
@@ -210,8 +253,8 @@ export const SETUP: Record<string, (page: Page) => Promise<void>> = {
   },
   /**
    * "Checkout · 3 payment and review" (P6-7, #69): the board cart's quote with steps 1 and 2 done,
-   * on a cart of this state's own: Anna Berg's address, free shipping chosen, and Magento's offline
-   * methods for it (the demo's bank transfer and cash on delivery). The page opens on the payment
+   * on a cart of this state's own: Anna Berg's address, free shipping chosen, a card and Magento's
+   * offline methods for it (the demo's bank transfer and cash on delivery), Stripe.js a stand-in. The page opens on the payment
    * step, as the board draws, its first method chosen; the store's agreement is its recording's.
    */
   "open-checkout-payment": async (page) => {
@@ -251,6 +294,7 @@ export const SETUP: Record<string, (page: Page) => Promise<void>> = {
           ],
           billing_address: quoted,
           available_payment_methods: [
+            { code: "stripe_payments", title: "Card" },
             { code: "banktransfer", title: "Bank transfer" },
             { code: "cashondelivery", title: "Cash on delivery" },
           ],
@@ -259,10 +303,37 @@ export const SETUP: Record<string, (page: Page) => Promise<void>> = {
       },
       20,
     );
+    await standInForStripe(page.context(), () => undefined);
     await setCartCookie(page.context(), cartId);
     await page.goto("/checkout");
     const step = page.locator('[data-slot="checkout-step"][data-step="payment"]');
     await hydrated(step.locator('[data-slot="checkout-place-order"]'));
+    // The first method, the card, is chosen when the step opens: its form is drawn.
+    await step.locator('[data-slot="card-form"]:not([aria-busy])').waitFor();
+    await blur(page);
+  },
+  /**
+   * "Checkout · finish your payment" (#69, D-223): a card order this browser placed, its payment
+   * open at Stripe. The number is the Confirmation boards'.
+   */
+  "open-checkout-finish": async (page) => {
+    await openFinishPayment(page);
+  },
+  /** The same with no answer about the payment, once the page has asked by itself. */
+  "open-checkout-finish-checking": async (page) => {
+    await openFinishPayment(page, "UNKNOWN");
+  },
+  /** The same after the bank's check failed: the refusal, and Stripe's form for another card. */
+  "open-checkout-finish-failed": async (page) => {
+    // As the bank's refusal is: the payment waits for a card again. An error alone blames nobody.
+    await standInForStripe(page.context(), (call) =>
+      call.name === "handleNextAction"
+        ? { error: "failed", status: "requires_payment_method" }
+        : { status: "requires_action" },
+    );
+    const button = await openFinishPayment(page);
+    await button.click();
+    await page.locator('[data-slot="card-form"]:not([aria-busy])').waitFor();
     await blur(page);
   },
   /**
@@ -505,25 +576,21 @@ export const SETUP: Record<string, (page: Page) => Promise<void>> = {
    * "Guest order lookup · not found" (P6-9): the board's three details sent, and Magento finding no
    * order with them (`graphql-no-such-entity`, as it answers whichever detail is wrong).
    */
-  "lookup-not-found": async (page) => {
-    await injectErrors(
-      "GuestOrderLookup",
-      { number: "000000042", email: BOARD_EMAIL, lastname: "Berg" },
-      [
-        {
-          message: "We couldn't locate an order with the information provided.",
-          extensions: { category: "graphql-no-such-entity" },
-        },
-      ],
-    );
-    const form = page.locator('[data-slot="guest-order-lookup"]');
-    const submit = form.getByRole("button", { name: "Find order" });
-    await hydrated(submit);
-    await form.getByLabel("Order number", { exact: true }).fill("000000042");
-    await form.getByLabel("Email", { exact: true }).fill(BOARD_EMAIL);
-    await form.getByLabel("Billing last name", { exact: true }).fill("Berg");
-    await submit.click();
-    await form.getByRole("alert").waitFor();
+  "lookup-not-found": (page) =>
+    lookupNotFound(page, { number: "000000042", email: BOARD_EMAIL, lastname: "Berg" }),
+  /**
+   * "Guest order cancellation · could not confirm" (P6-9, D-208): the button pressed, and Magento's
+   * `confirmCancelOrder` failing.
+   */
+  "cancellation-unanswered": async (page) => {
+    await injectErrors("ConfirmGuestOrderCancel", CANCELLATION_INPUT, [
+      { message: "Internal server error" },
+    ]);
+    const view = page.locator('[data-slot="guest-cancellation"]:not([aria-busy])');
+    const button = view.getByRole("button", { name: /^Cancel order/ });
+    await hydrated(button);
+    await button.click();
+    await view.getByRole("alert").waitFor();
     await blur(page);
   },
   /** "Account · sign in or register": the board's address and a wrong password, refused (P5-2). */
@@ -622,9 +689,18 @@ export const SETUP: Record<string, (page: Page) => Promise<void>> = {
   "profile-saved-and-refused": async (page) => {
     const current = "xxxxxxxx";
     const next = "E2e-Board-5678";
-    await injectErrors("ChangeAccountPassword", { currentPassword: current, newPassword: next }, [
-      { message: "Invalid login or password.", extensions: { category: "graphql-authentication" } },
-    ]);
+    await injectErrors(
+      "ChangeAccountPassword",
+      { currentPassword: current, newPassword: next },
+      [
+        {
+          message: "Invalid login or password.",
+          extensions: { category: "graphql-authentication" },
+        },
+      ],
+      1,
+      ACCOUNT_STATE_TOKEN,
+    );
     const password = page.locator('section[data-slot="profile-password"]:visible');
     await password.getByLabel("Current password", { exact: true }).fill(current);
     await password.getByLabel("New password", { exact: true }).fill(next);

@@ -218,14 +218,20 @@ jobs:
             fi
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload the step logs
+      # Artifacts are public: the logs with the stack's secrets and the run's tokens removed, and the
+      # traces that hold none of the stack's secrets (they can hold sessions of the runner's own shop).
+      # `.local-checks/` itself is a hidden folder, which upload-artifact leaves out.
+      - name: The step logs without their secrets
+        id: logs
         if: ${{ !cancelled() && steps.head.outcome == 'success' }}
+        run: python3 .ci/.github/actions/magento-stack/step_logs.py . "$RUNNER_TEMP/magento-check"
+
+      - name: Upload the step logs
+        if: ${{ !cancelled() && steps.logs.outcome == 'success' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: magento-check
-          path: |
-            storefront/.local-checks/
-            storefront/test-results/
+          path: ${{ runner.temp }}/magento-check/
           retention-days: 14
           if-no-files-found: ignore
 

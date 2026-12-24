@@ -7,11 +7,13 @@ import { useFailureMessage } from "@/components/account/form-parts";
 import { useTranslator } from "@/components/shell/locale-provider";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Label } from "@/components/ui/label";
+import { PlaceholderSwitch } from "@/components/ui/placeholder";
 import { Switch } from "@/components/ui/switch";
 import { textLinkVariants } from "@/components/ui/text-link-variants";
 import { useNotify } from "@/components/ui/toaster";
 import { deleteAddress, reorder, saveNewsletter } from "@/lib/customer/action";
 import type { AccountFailure } from "@/lib/customer/types";
+import { useKeepFocus } from "@/lib/hooks/use-keep-focus";
 
 // The account pages' one-press controls (spec 05 section 5): reorder, the newsletter switch and an
 // address's Delete. Each sends its Server Action in a transition; a session that ended under it goes
@@ -120,6 +122,7 @@ export function ReorderButton({
   const t = useTranslator();
   const refuse = useRefusal(`reorder-${number}`);
   const [pending, startTransition] = useTransition();
+  useKeepFocus(pending);
   const press = () =>
     startTransition(async () => {
       const result = await sent(() => reorder({ number }));
@@ -155,7 +158,7 @@ export function NewsletterSwitch({
   waiting = false,
 }: {
   subscribed: boolean;
-  /** The hole's placeholder: the switch itself, off and inert, while the choice is read. */
+  /** The hole's placeholder while the choice is read: neither on nor off, and inert (D-209). */
   waiting?: boolean;
 }) {
   const t = useTranslator();
@@ -163,6 +166,7 @@ export function NewsletterSwitch({
   const id = useId();
   const [checked, setChecked] = useState(subscribed);
   const [pending, startTransition] = useTransition();
+  useKeepFocus(pending);
   return (
     <div
       data-slot="newsletter"
@@ -171,22 +175,26 @@ export function NewsletterSwitch({
       className="flex flex-col gap-2"
     >
       <div className="flex max-w-90 items-start gap-2.5">
-        <Switch
-          id={id}
-          checked={checked}
-          disabled={pending}
-          onCheckedChange={(next) => {
-            setChecked(next);
-            startTransition(async () => {
-              const result = await sent(() => saveNewsletter({ subscribed: next }));
-              if (result.ok) return;
-              if (result.reason === "expired") return signInAgain();
-              startTransition(() => setChecked(!next));
-              refuse(result);
-            });
-          }}
-        />
-        <Label htmlFor={id} variant="switch">
+        {waiting ? (
+          <PlaceholderSwitch />
+        ) : (
+          <Switch
+            id={id}
+            checked={checked}
+            disabled={pending}
+            onCheckedChange={(next) => {
+              setChecked(next);
+              startTransition(async () => {
+                const result = await sent(() => saveNewsletter({ subscribed: next }));
+                if (result.ok) return;
+                if (result.reason === "expired") return signInAgain();
+                startTransition(() => setChecked(!next));
+                refuse(result);
+              });
+            }}
+          />
+        )}
+        <Label htmlFor={waiting ? undefined : id} variant="switch">
           {t("account.newsletter")}
         </Label>
       </div>
@@ -200,6 +208,7 @@ export function DeleteAddressButton({ uid, name }: { uid: string; name: string }
   const refuse = useRefusal(`delete-address-${uid}`);
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  useKeepFocus(pending);
   const press = () =>
     startTransition(async () => {
       const result = await sent(() => deleteAddress({ uid }));

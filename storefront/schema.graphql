@@ -5990,6 +5990,11 @@ type MessageStyles {
   text: MessageStyleText
 }
 
+type ModuleConfiguration {
+  apiKey: String
+  locale: String
+}
+
 """
 Defines a monetary value, including a numeric value and a currency code.
 """
@@ -6748,6 +6753,29 @@ type OrderItemPrices {
   total_item_discount: Money!
 }
 
+"""The state of an order's card payment."""
+type OrderPaymentByCartIdOutput {
+  """
+  The billing address's two-letter country code, for the card form.
+  """
+  billing_country: String
+  """
+  What Stripe.js needs to finish this one payment. Only with status UNPAID. Never to be logged, cached or put into a URL.
+  """
+  client_secret: String
+  """
+  The order's total, which the payment is for; null when the cart has no order.
+  """
+  grand_total: Money
+  """The order's number; null when the cart has no order."""
+  order_number: String
+  """
+  Whether the shop's e-mail about a payment without an order is out; null with every other status.
+  """
+  shop_told: Boolean
+  status: OrderPaymentStatusEnum!
+}
+
 """Contains details about the payment method used to pay for the order."""
 type OrderPaymentMethod {
   """Additional data per payment method type."""
@@ -6756,6 +6784,39 @@ type OrderPaymentMethod {
   name: String!
   """The payment method code that indicates how the order was paid for."""
   type: String!
+}
+
+enum OrderPaymentStatusEnum {
+  """
+  The order, or its payment at Stripe, is canceled, and Stripe took nothing.
+  """
+  CANCELED
+  """The same, with the amount only reserved on the card."""
+  HELD_WITHOUT_ORDER
+  """
+  Magento closed the cart and made no order, and Stripe has no money for it, or took it more than seven days ago.
+  """
+  NOTHING_TAKEN
+  """
+  No card order was tried from the cart, no money was taken from an open one, or its order is not a Stripe one.
+  """
+  NO_PAYMENT
+  """Magento has the order paid."""
+  PAID
+  """
+  Stripe has the payment, or is working on it, and Magento has not confirmed it yet: also for an order that was canceled in the same moment. Never ask for another payment.
+  """
+  RECEIVED
+  """
+  Magento made no order of the cart, and Stripe has taken the money. Never ask for another payment.
+  """
+  TAKEN_WITHOUT_ORDER
+  """
+  Not known: Stripe did not answer, Magento has the order on hold or in review and Stripe has no money for it, or no order was made of the cart a moment ago and it is not yet known whether it was charged.
+  """
+  UNKNOWN
+  """The order waits for its payment, which the shopper can finish."""
+  UNPAID
 }
 
 """Contains order shipment details."""
@@ -7052,6 +7113,7 @@ input PaymentMethodInput {
   paypal_express: PaypalExpressInput
   """The purchase order number. Optional for most payment methods."""
   purchase_order_number: String
+  stripe_payments: StripePaymentsInput
 }
 
 """Contains the payment order details"""
@@ -8293,6 +8355,7 @@ type Query {
     """Defines the origin location for that payment request"""
     location: PaymentLocation!
   ): GetPaymentSDKOutput
+  getStripeConfiguration: ModuleConfiguration
   """Retrieves the vault configuration"""
   getVaultConfig: VaultConfigOutput
   """
@@ -8321,6 +8384,13 @@ type Query {
     """The cart's masked ID, as placeOrder took it."""
     cart_id: String!
   ): OrderByCartIdOutput! @cache(cacheable: false)
+  """
+  Where the card payment of the order placed from a cart stands, for the shopper who placed it. Authorised as orderByCartId. Read-only.
+  """
+  orderPaymentByCartId(
+    """The cart's masked ID, as placeOrder took it."""
+    cart_id: String!
+  ): OrderPaymentByCartIdOutput! @cache(cacheable: false)
   """
   The pickup locations query searches for locations that match the search request requirements.
   """
@@ -10055,6 +10125,10 @@ type StorefrontUrls {
   The id of the last item: pass it as after_id for the next page. Null when items is empty.
   """
   last_id: Int
+}
+
+input StripePaymentsInput {
+  payment_method: String
 }
 
 """Contains the result of the `subscribeEmailToNewsletter` operation."""

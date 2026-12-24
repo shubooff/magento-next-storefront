@@ -9,12 +9,18 @@ backend default {
     .host = "web";
     .port = "8080";
     .first_byte_timeout = 600s;
+    # Not Magento's generated values (2 s, 5 s, 10, 5): #175, D-220. The health check boots Magento,
+    # which takes seconds while its configuration is rebuilt after a cache clean. With 2 s, a minute
+    # of cleans under traffic (developer mode, on a runner) marked a working Magento sick, and Varnish
+    # answered every miss and POST with 503. Sick is four failures in the last five probes; Varnish
+    # waits the interval after each probe has ended, so a PHP that hangs is sick after about 40 s, as
+    # before.
     .probe = {
         .url = "/health_check.php";
-        .timeout = 2s;
-        .interval = 5s;
-        .window = 10;
-        .threshold = 5;
+        .timeout = 8s;
+        .interval = 2s;
+        .window = 5;
+        .threshold = 2;
    }
 }
 

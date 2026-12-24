@@ -4,6 +4,7 @@ import { CircleAlertIcon, ShoppingBagIcon } from "lucide-react";
 import { use, useState } from "react";
 
 import { CartLineItem } from "@/components/cart/cart-line";
+import { EarlierOrderLine } from "@/components/cart/earlier-order";
 import { useCart, useCartSnapshot, useCartSummary } from "@/components/cart/cart-provider";
 import { CartTotals } from "@/components/cart/cart-totals";
 import { CouponChips, CouponForm } from "@/components/cart/coupon";
@@ -53,11 +54,21 @@ export default function CartDrawer() {
           </span>
           <SheetCloseButton label={t("cart.close")} />
         </div>
+        {/* Always there, so that a screen reader hears what is put into it. */}
+        <div role="status">
+          {snapshot.earlier && (
+            <EarlierOrderLine earlier={snapshot.earlier} onLeave={() => store.setOpen(false)} />
+          )}
+        </div>
         {lines.length > 0 ? (
           <>
             <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
               <Announcement snapshot={snapshot} t={t} />
-              <ul data-slot="cart-lines" className="m-0 list-none px-4 py-0">
+              <ul
+                data-slot="cart-lines"
+                tabIndex={-1}
+                className="m-0 outline-none list-none px-4 py-0"
+              >
                 <RefusedLine snapshot={snapshot} t={t} onDismiss={() => store.dismissAdded()} />
                 {lines.map((line) => (
                   <CartLineItem key={line.uid || "adding"} line={line} compact />
@@ -113,7 +124,11 @@ export default function CartDrawer() {
               data-slot="cart-drawer-unknown"
               className="flex min-h-0 flex-1 flex-col overflow-y-auto"
             >
-              <ul data-slot="cart-lines" className="m-0 list-none px-4 py-0">
+              <ul
+                data-slot="cart-lines"
+                tabIndex={-1}
+                className="m-0 outline-none list-none px-4 py-0"
+              >
                 <RefusedLine snapshot={snapshot} t={t} onDismiss={() => store.dismissAdded()} />
               </ul>
             </div>
@@ -132,7 +147,11 @@ export default function CartDrawer() {
           <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
             <Announcement snapshot={snapshot} t={t} />
             {snapshot.added?.ok === false && (
-              <ul data-slot="cart-lines" className="m-0 list-none px-4 py-0">
+              <ul
+                data-slot="cart-lines"
+                tabIndex={-1}
+                className="m-0 outline-none list-none px-4 py-0"
+              >
                 <RefusedLine snapshot={snapshot} t={t} onDismiss={() => store.dismissAdded()} />
               </ul>
             )}

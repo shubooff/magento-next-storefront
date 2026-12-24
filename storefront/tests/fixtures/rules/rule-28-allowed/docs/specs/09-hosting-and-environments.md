@@ -1,7 +1,7 @@
-# Fixture: the firewall bypass list, equal to the declared prefixes
+# Fixture: the firewall bypass list, equal to the declared paths
 
-   <!-- callback-prefixes:begin -->
+   <!-- callback-paths:begin -->
    - `/carrier/hook/`
    - `/psp-return/`
    - `/psp/notify/`
-   <!-- callback-prefixes:end -->
+   <!-- callback-paths:end -->

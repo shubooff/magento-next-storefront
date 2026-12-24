@@ -8,6 +8,7 @@ import type {
   OrderSummaryFieldsFragment,
 } from "@/lib/graphql/graphql";
 
+import { offersCancellation } from "./cancellation";
 import type {
   AccountAddress,
   AccountCustomer,
@@ -136,7 +137,7 @@ export function toOrderDetail(
     ),
   );
   // A cancellation needs a reason (`cancelOrder`'s is required), so without one it is not offered.
-  const canCancel = order.available_actions.includes("CANCEL") && cancellationReasons.length > 0;
+  const canCancel = offersCancellation(order) && cancellationReasons.length > 0;
   return {
     ...toOrderSummary(order),
     canCancel,

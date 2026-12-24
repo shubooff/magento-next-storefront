@@ -2893,6 +2893,90 @@ Rejected:
 
 Known limits: the 2.4.9 source of `Magento_SalesGraphQl`'s guest order resolvers and `Magento_OrderCancellationGraphQl` was read on GitHub's `2.4.9` tag, not the installed `vendor/` (the cloud session has none); the lookup is checked by the Magento check's run of `tests/e2e/magento/guest-order.spec.ts`. The lookup has no rate limit of its own beyond the bot check (spec 05 section 3's design; P7-3 adds per-account limits to sign-in only).
 
+## D-207 · 2026-12-21 · Accepted · Claude (#71, P6-9; the owner's answers 4A and 6A of 2026-12-21)
+
+**A checkout page keeps the cart it was drawn from as a sealed value and hands it to the placement's two actions, so a second tab finds the order the first one placed; the guest order lookup says an order belongs to an account, because Magento says so only once e-mail and last name are right.** Supersedes D-206 in one point (an account's order no longer answers "not found") and D-205 in one (`checkoutPlacementStatus` has an input).
+
+- **The second tab.** A placed order clears `sf_cart`, so a tab that pressed "Place order" had nothing left to ask with, reloaded, and landed on the empty cart. The checkout's hole now seals `{ cart ID, store view, customer ID or null }` (`lib/checkout/tab.ts`: the cookies' AES-256-GCM under a name of its own, 24 h, as long as the placement's state) into the page, and `placeCheckoutOrder` and `checkoutPlacementStatus` take it back. The browser can neither read the masked cart ID, a guest cart's only credential, nor make a value up.
+- **What it may do.** Only the cookie's cart is ever placed, and only when it is the page's cart. When they differ (ordered, signed in or out, or a new cart since), nothing is sent to place: the actions settle the page's own cart with `settlePlacement` (Redis, and `orderByCartId` for an unknown outcome) and answer its confirmation, a wait, or `gone`, on which the page reads the visitor's cart again. Before, such a page would have placed the new cart, which it does not show. A customer's cart is settled only with that customer's session.
+- **The cookies there.** `sf_cart` may be a new cart's, so it is never cleared. For an order already recorded, `sf_guest_order` was written by the tab that placed or found it, in the same browser; an old tab must not renew its 30 minutes, after which the confirmation shows the number alone. Only the call that finds the order of a lost answer in Magento writes it, since no tab has (the review of #638).
+- **An order of an account.** Core's `Magento\SalesGraphQl\Model\Resolver\GuestOrder::validateOrder` (2.4.9, read on GitHub's tag) compares the billing last name and the e-mail first and throws `graphql-no-such-entity` with one message, the same as for an unknown number; only then does an order with a customer throw `graphql-authorization`. `tests/e2e/magento/guest-order.spec.ts` asserts it against Magento: a customer's order with a wrong e-mail, or a wrong last name, answers exactly what an unknown number does. If an upgrade changes that order, the test fails and the message has to go. Magento sends that answer with HTTP 403 and a JSON body, so `MagentoForbidden` now carries the body's `errors` (none for edge's own 403, a wrong origin secret, which stays a failure of the lookup); their text is in no message or log. The first Magento check of #638 found it: the fixture origin had answered 200.
+
+Rejected:
+- **A cookie naming the last placed order:** the action could not tell which cart the tab shows, so a shopper with a newer cart would be shown an older order's "Thank you".
+- **The cart's HMAC (`cartKey`, D-203) in the page:** it finds a placed order only through a second Redis record, and cannot settle an unknown outcome, which needs the cart's ID.
+
+## D-208 · 2026-12-21 · Accepted · Claude (#71, P6-9; the owner's answer 8A, the boards approved 2026-12-21)
+
+**The link in Magento's guest cancellation e-mail opens a page that changes nothing; only its button cancels the order.** Completes D-206, and supersedes spec 05 section 3's "cancellation confirm" among the links that act on a GET. Rule 13 of spec 00 (rule 4 of `CLAUDE.md`) keeps its list of such links unchanged.
+
+- **Magento's side, unchanged:** `requestGuestOrderCancel` e-mails `sales/guest/view/?order_id=…&confirmation_key=…&orderRef=…&action=cancel`; `confirmCancelOrder` with the ID and key cancels. Both answer an error while the shop has customers' cancellation off (`sales/cancellation/enabled`, Magento's default, and the demo's by the owner's decision of 2026-12-14).
+- **The page** (`/sales/guest/cancel`, the Account-cancel boards) is a route of its own, to which the proxy hands a guest order address with `action=cancel`, so its placeholder is the question's and not the lookup form. It reads the order with the link's own token, needs no cookie, and shows a number only when that order's ID is the link's `order_id`: the number on the button is always the order it cancels.
+- **The action** (`confirmGuestCancellation`): the link's three values through a strict schema, no session; the order read again, then `confirmCancelOrder` once per press. Magento's key is the signature. Before it is sent, it is noted in Redis under the order's ID for 30 minutes (Magento's PHP limit); any answer clears the note, a timeout or a lost connection leaves it. While it stands, a press in any tab only reads the order: Magento 2.4.9 takes no lock in `CancelOrder`, and a second call during a paid order's refund could refund twice. Without Redis nothing is sent. The note is claimed under a `SET NX` lock, so two tabs pressing at once send one; a timeout is no answer. The cost, accepted by the coordinator: when the first call never reached Magento, the shopper reads "try again in a moment" for up to 30 minutes.
+- **Adds to D-182:** a signed-in customer's `cancelOrder` runs the same Magento code, so it is under the same note. While it stands, a second request is not sent and the order's page says the answer did not arrive, as after a lost answer.
+- **One rule for a canceled order,** on the page and in the action: canceled, or refunded without a shipment, as Magento leaves a paid order it cancels.
+- **A used link** says "Your order … is canceled." while Magento has the order canceled (or refunded unshipped), rather than "no longer works": the shopper who opens the e-mail twice reads the true state.
+- `Referrer-Policy: no-referrer` on `/sales/guest/*`, as on the reset link: the address holds the token and the key.
+
+Rejected:
+- **Canceling on opening,** as Magento's own storefront does and spec 05 first had it: a mail scanner that opens links would cancel orders.
+- **The link's values in a cookie, with a redirect to a clean address:** opening the link would write state, and a second link opened in another tab would replace the first.
+
+## D-209 · 2026-12-21 · Accepted · Owner (2026-12-21, the coordinator's chat, on #554 and #580: "for v1 version I want to choose stuff like that as recommended. dont ask me or show me examples. u choose recommended approaches"), Claude (the recommendation and how it is built; the number the coordinator reserved)
+
+**While an account page is read, its placeholder draws the first item only, and what stands below it, the footer included, is not painted until the answer. The newsletter's switch is drawn neither on nor off. The canvas gets no boards for loading states.** Amends D-123 (the fixed count is one on the account pages) and extends D-189 (the footer waits) to them.
+
+- **Why:** the page is prerendered before the customer is known, so one drawing serves an empty list and a full one. Three or four items suited the full one only: in 14 of 44 cases (22 states, 390 and 1440 px, fixture origin) the footer moved in view, the empty wishlist by 646 px on a phone, CLS 0.281. With the first item only, the sum was 0.000 in all 44, in two loads each.
+- **What waits:** the overview's sections under the orders and an order's addresses, methods and totals (`invisible`, so their boxes are still compared on the pair page), and the footer (`data-footer-waits`). An order's placeholder draws no shipment, because one not yet sent has none.
+- **The switch:** `PlaceholderSwitch` (`components/ui/placeholder.tsx`), a `muted` pill in the switch's box. Off is a value, and a placeholder claims none (research 19, rule 4).
+- **No loading boards** (research 19 section 7.2 listed 20): each placeholder is compared with the real content's boxes on every pull request (spec 11 section 5.3.1), now in every state of the account pages. That check does not see a change of a placeholder's colour or shape.
+
+Rejected:
+- **Today's counts, with only the footer waiting:** no shift either, but a customer with nothing still sees three or four items turn into an empty box.
+- **A hint of the last count, kept in the browser:** no cookie reaches a full load's first paint, so the page would change twice; and it needs a cookie bound to the customer, so a shared browser does not show one customer's counts to the next.
+- **The previous page kept until the answer:** a click would show nothing for the length of Magento's read.
+
+Known limits: a full list grows downwards from its first item. At the bottom of the page there is no footer until the answer. On a phone an order's status can wrap to a second line, which moves the lines under it by 28 px.
+
+## D-210 · 2026-12-21 · Accepted · Claude (#81, P7-7)
+
+**The circuit breaker is fed by the Magento client and asked only by the cart's and the checkout's own entry points; the maintenance flag pauses the same places; the 503 page is a document of its own drawn to its board.** Builds spec 10 section 6 and section 4, item 3.
+
+- **The client reports, and never refuses.** `magento()` tells `lib/platform/circuit-breaker.ts` how each POST ended; it does not ask whether to send. So no state of the breaker can stop `placeOrder`, or `orderByCartId`, which finds out whether an order exists (rule 7 of `CLAUDE.md`), and no later call site can forget an exemption.
+- **Only POSTs count.** Varnish answers GETs from its cache while Magento is down, so a GET's success says nothing, and it would close the circuit during an outage.
+- **Opening and closing:** three `MagentoUnavailable` in a row, each within 30 s of the last, open it for 10 s. After that everyone may call, with no single probe: with little traffic, one page's two reads would otherwise compete for the probe, and the loser would show an error with Magento up. One more failure opens it again, however late it comes, because nothing is sent while it is open; any answer, a refusal included, closes it.
+- **What does not count:** a 429, which can be about one visitor's forwarded address, and the timeout of a call given longer than the usual 8 s (a carrier's rates, a placement). Counting them, one client could pause sales for everyone.
+- **`salesPaused()`** (`lib/platform/maintenance.ts`) is an open circuit or `ops:maintenance` = `checkout`. Asked first by every change a shopper makes to the cart ("Order again" included), by checkout steps 1 and 2 and by the checkout's read, which looks at the cart's placement before it. "Place order" asks it under the lock, only when there is no earlier attempt: asked any earlier, a placement whose outcome is unknown would be answered "Your order was not placed". The badge's and the cart page's reads ask the breaker alone, since a paused shop still shows its cart.
+- **What the shopper sees** is what an unreachable Magento already gave: the cart's "could not be changed just now" and the checkout's region notice with "Try again". No new copy or state.
+- **The flag has no expiry.** One that ran out during a long Magento upgrade would open the checkout onto a shop in maintenance.
+- **The 503 page** repeats six tokens, the heading's scalars among them, and the names of next/font's files, each checked against its source by a unit test. next/font names a file by its content and offers no URL to a route handler. A name that a build does not have leaves the system font.
+- **`CLAUDE.md` rule 4 does not change:** it lists what the browser may post to. `/api/ops/maintenance` is called by an operator with a Bearer token, as `/api/revalidate/manual` is, and like it is not in that list.
+
+Rejected:
+- **The breaker inside the client, with exemptions for the placement's calls:** safe only while every such call remembers its exemption.
+- **Embedding the fonts in the 503 page:** about 170 KB on every answer during an outage, where the visitor's browser usually holds the files already.
+
+Known limits: the breaker is per process, so each instance finds an outage itself. The endpoint and the pages hold separate copies of the flag's memo (measured under `next start`), so a page follows a switch within 15 s, on the same instance too. The 503 page leaves out the shop's name, and with it the header, when the store config is not cached and Magento is down. A `placeOrder` under way when the flag is switched on is finished, so the flag is switched on before Magento's own maintenance, not together with it.
+
+## D-211 · 2026-12-21 · Accepted · Claude (#79, P7-5 part 1; the outside tool is put to the owner on #79)
+
+**One OpenTelemetry span per Magento call and one JSON line per event, both free of personal data at the source: a Magento error's message no longer holds Magento's words.** Builds spec 10 section 5, without the outside tool.
+
+- **`@opentelemetry/api` alone** (1.9.0, the version Vercel's documentation pins): the interface, with no SDK, so spans cost next to nothing until a tool registers one. It favours no tool.
+- **Errors are safe by construction.** About 60 places log an error, and Next.js logs the ones a render throws, whole. Cleaning each place would miss the last kind and every new place. So `MagentoError`'s message is built from categories, codes and field names, and its `errors` sit in a private field: Node.js prints a property named `errors` of any error, even one that is not enumerable (measured; the test caught it).
+- **Hashes are keyed** (HMAC with the origin secret): an e-mail address or an order number could be found again from a plain hash by trying values.
+- **A log never fails what it is about:** the hash falls back to a key of the process when the environment lacks the secret, so a placement cannot fail on its log line.
+- **Levels:** a refusal, recognised by its category, and an expired token are Magento's ordinary answers (`warn`), as is an exhausted revalidation budget; alerts look at `error`. A 200 whose errors have no category is a fault inside Magento, so `error`.
+
+Rejected:
+- **Redaction by pattern alone:** no pattern finds a name or a street. It stays as the second line.
+- **Wrapping `console` in `instrumentation.ts`:** it would hide from readers of the code what is logged.
+
+Known limits:
+- Less detail in the logs: for a refused cart or checkout call, the category and field but not Magento's sentence.
+- Next.js's own spans hold the address of a request with its query string, a password reset's token among them, and of a GET to Magento with its variables. Nothing records them today; part 2 must strip both before a tool receives them.
+- The Redis client publishes every command with its key on Node.js's `diagnostics_channel` (`node-redis:command`; read in 6.3.1), and the placement's and the merge's keys hold a cart ID. It makes no span itself, and nothing subscribes today; part 2 must not turn on a tool's Redis instrumentation unless it strips the keys.
+
 ## D-212 · 2026-12-21 · Accepted · Claude (#78, P7-4; the number the coordinator assigned)
 
 **The Content Security Policy is one header that `next.config.ts` builds (`lib/config/security-headers.ts`), sent as `Content-Security-Policy-Report-Only` until staging has shown no violation; its hosts come from the configuration, the Video block and the adapters' manifests.** Builds D-201's `script-src` with spec 10 section 4 item 5's allow-lists.
@@ -2909,3 +2993,261 @@ Rejected:
 - **A report endpoint:** a public route that anyone can post to, for a policy that a browser's console and the tests show.
 
 Not verified: a Vercel deployment (its toolbar, BotID), Firefox and Safari.
+
+## D-214 · 2026-12-21 · Accepted · Claude (#223, P6-16; as recommended, by the owner's word of 2026-12-21 recorded on #223: the demo and staging select the theme, a real shop chooses for itself)
+
+**The customer e-mails' templates live in a Magento theme of their own, `Shubo/north-loom`, which changes nothing until a store selects it.** Answers the open point of spec 08 section 3. Read in Magento 2.4.9's source (`Email\Model\Template\Config`, the view files' fallback, `Config\Source\Email\Template`).
+
+| | E-mail theme (chosen) | A `Shubo_` module with templates of its own | Templates chosen in configuration |
+|---|---|---|---|
+| **Turned on by** | One setting of a store view, the applied theme | Default values for each e-mail's setting, active wherever the module is enabled | A copy in the database and a setting for each e-mail |
+| **Stock's templates** | Untouched on disk; another theme brings them back; both versions are in the admin's "Load default template" list | Untouched, but each setting's list names only stock's as the default, so it shows the wrong one, and saving that page can switch back to it | Untouched and selectable |
+| **A shop's own edits** | As in stock: a copy, chosen for its e-mail | The same | The same |
+| **What an upgrade can break** | A file that replaces a stock one misses that file's changes; a test compares the stock files' hashes | The same for copied templates, plus the settings' paths | Copies in each database never follow our repository; the lines and totals are PHP templates, which cannot live there |
+
+- **`cli/setup` selects it** at the default scope when `SHOP_CONTENT` is `demo` (local, staging, the demo's production), by the theme's path, on each run; a website's or store view's own choice wins. It also writes `STORE_NAME` as the shop's name in store information, for every shop.
+- The data parts (lines, totals, tracking, payment) are layout handles of our own (`shubo_email_*`) that extend stock's, so a stock template a shop picks still gets stock's table.
+- A customer's order button opens `/account/orders/<number>`, a guest's `/sales/guest/view`; the shipment's goes to the same pages until the tracking page exists (#73).
+- No web font is loaded: Archivo is named first, with Helvetica and Arial behind it. A download would send each reader's address to a font host, and Gmail and Outlook ignore it.
+- The button's words are the design system's near-white. The e-mail boards drew them black, because the canvas's `.wf a` rule overrode the button's colour (contrast 3.7, where near-white has 4.7); the canvas is corrected (`1797892076-d117`).
+
+Rejected: **a view-model module beside the theme**, for the reset link's exact lifetime and a footer address without gaps: a module active in every shop for two details. The reset e-mail says "after a short time".
+
+- **The boards' tests** compare the HTML Magento sent (spec 11 section 4, `email`): a copy per e-mail in `storefront/tests/fixtures/emails/`, checked against a fresh one by `tests/e2e/magento/emails.spec.ts`, which selects the theme for its run and opens every link. The boards' placeholders stand in for the shop's data. Not compared: the shipment's button and the link under it (#73), and the reset e-mail's sentence on the link's lifetime.
+- **The address block is Magento's own format,** so it ends with the telephone number, which the boards do not draw.
+
+Known limits: no real mail client was tried. A shop whose `STORE_NAME` is empty and that has not filled in its name in Magento's store information shows Magento's store name ("Main Website Store").
+
+## D-215 · 2026-12-21 · Accepted · Claude (#75, P7-1; the number the coordinator assigned)
+
+**Production Magento is the staging stack with `STACK=production`, set up by the same `cli/setup`. A second setting, `SHOP_CONTENT` (`demo` or `none`, production's default), says whether the demo catalogue and content are installed; the browser-test fixtures are never installed in production.** Fills in spec 08 sections 1 to 3 for P7-1 and closes the gap of #557.
+
+- **One script, not two.** `cli/setup` branches on "a server" (TLS front, https, Magento's production mode, maintenance during an upgrade) and on production alone (SMTP, introspection off, no Mailpit, no `kv`). Locally and on staging it does what it did.
+- **Two settings,** because the demo has a production of its own (D-042, spec 08 section 7.4) and a real shop has none of the demo. The default is the safe one: an empty shop. v1's production is the demo's (P7-2), so it sets `demo`.
+- **Disabled modules go in `env.php`,** as the local two-factor switch does: `config.php` is committed with them on, and a changed `config.php` would stop the next `git merge --ff-only`. `setup:install` gets `--disable-modules`, so their tables, attributes and data are never created. A shop installed with them is refused later instead of being half switched off.
+- **No fixtures means no token:** `E2E_CONTROL_TOKEN` is not generated, and a value in `.env` is refused.
+- **Mail is locked in `env.php`** (`config:set --lock-env`, the password encrypted), so a run of `cli/setup` and an admin save cannot undo each other. Magento's example sender addresses are replaced by `STORE_EMAIL`; an address set in the admin is kept.
+- **Introspection off** is what the roadmap's P7-1 and spec 08 section 2.3 name. No other stock feature is turned off.
+- **Proof without a server:** `cli/production/rehearse` runs the whole set-up twice on `*.localhost` names, and `cli/production/check` is the same script the owner runs on the server.
+
+Rejected: a separate production installer (it would drift from the one every other stack tests daily); leaving the modules out of `config.php` (local, CI and staging need them on, and each would need its own list); a release build without the modules' code (the routes are off either way, and the server deploys by `git`).
+
+Known limits: Composer still downloads the demo catalogue's package on a real shop, so its token is needed there. The sizes in `compose.production.yaml` are chosen, not measured.
+
+## D-217 · 2026-12-21 · Accepted · Owner (his words of 2026-12-21, quoted below), Claude (how they are written down, and the narrower reading where they could be read wider; #648; the number the coordinator assigned)
+
+**While v1 is open, the coordinator decides the design and wording questions of v1's tasks, as recommended, in the owner's place; there is no fixed number of open pull requests or sessions; and the sessions run on `claude-opus-5-6`.** Amends D-185 and D-187 (who approves a design change) for v1's tasks, and D-191's "At most four pull requests open at once, one of them in the Magento lane stays". The owner, all on 2026-12-21:
+
+1. "ok change other child sessions to opus 5.6 too. Also use same 5.6 for future agens and sesstions too."
+2. "u can run many sessions as many as need. we need to finalize v1 milestone asap"
+3. "for v1 version I want to choose stuff like that as recommended. dont ask me or show me examples. u choose recommended approaches". It was said of open design questions: the boards of a new page, the look of loading states, whether to draw loading boards, and the customer e-mails on the demo and staging.
+
+- **Design and wording (3).** The session posts the question and its recommendation on the task's issue and tells the coordinator, with no `needs-owner` label, no inbox line and no picture page. The coordinator records the choice on the issue, checks it, and publishes the approved files to his artifacts (the canvas, the design system). Design still comes before code: the code waits until the choice is recorded and, where a board changes, the changed board is published and pulled (spec 11 section 8), and the boards stay the target. D-187's steps stay (the copy, the hashes, the order of the publishes) without its comparison page and its question to the owner. If his permission is asked for the write to his artifact, that prompt is still his to answer, and a publish that waits on it gets a line in the Owner inbox.
+- **Unchanged, still the owner's:** a change of Magento 2 core behaviour in a real shop (D-185's definition, and when in doubt it is asked for), budgets, money, accounts, secrets, repository settings, DNS, production, moving an item into or out of v1, and what a v1 task must meet (its "done when"). "Budgets" includes the performance budgets: a board element that would break one still goes to him (spec 11 section 1, item 5).
+- **A choice loosens no check.** A mask, a waiver, an `expected-fail` or a changed test that follows from one is still named under "Loosened checks" and gets its reviewer (`docs/WORKFLOW.md`, section 4).
+- **v1's edge, left to the coordinator by the owner, once.** Asked on 2026-12-21 whether v1's final checks skip the features already on the later list and accept the small board differences, he answered: "i dont know u decide and u r main focus is closing and resolving all current sessions. I am going to sleep so work without me ok?" The coordinator decided (#82, `docs/V1.md`): P6-12 leaves out spec 06's cases 7 and 8 (the wallets, #70); the boards of later work (#378, #299, #70, #73, #285) do not hold P7-8; #128 is done inside P7-9 and P7-3; and the masks, crops and waivers in #82's table of that day are accepted as built, except one found to hide a defect. These are the coordinator's decisions, not his own choice, and they answer those questions only: what a v1 task must meet stays his otherwise. #175 and #176 were not put to him and stay open.
+- **Sessions and pull requests (2).** No fixed number of either. Merges stay one at a time.
+- **The Magento lane, the coordinator's reading and not the owner's words (#648).** So that v1's sessions can run side by side, the lane no longer holds all of `magento/` while v1 is open. One session at a time still holds `Shubo_E2eFixtures` and, named for the first time, `Shubo_HeadlessGraphQl`. Other sessions may work under `magento/` in files of their own that the coordinator names in the brief, `Shubo_Content` included. One whose change alters what Magento answers runs the recording run on its own branch when the coordinator gives it the turn, so that one open pull request at a time changes the recordings. A pull request that changes `magento/` runs the Magento check before it merges, in the lane or not.
+- **The model (1).** The coordinator starts task sessions with the exact ID `claude-opus-5-6`: the alias `opus` still gave 5.5 on 2026-12-20. The agents a session starts take the session's model, so the STATUS fact-check no longer runs on Sonnet.
+- **How long.** Design and wording, the number of sessions and pull requests, and the lane's narrower hold are for v1. After v1, D-185 and D-187 hold as written, the limit is four open pull requests again, and the lane holds all of `magento/`, unless he says otherwise. The model holds until he names another.
+
+Written into both `CLAUDE.md` files, `docs/WORKFLOW.md` (sections 1 to 6, 9 and 10), `docs/GUARDRAILS.md` (section 4), spec 11 (sections 1 and 8), `docs/ROADMAP.md` (P6-12, P7-8) and the coordinate skill.
+
+Rejected:
+- **Reading the third quote as covering every question of v1:** he said it of design questions, so core behaviour, budgets and the rest of the list stay his.
+- **Dropping the limit of four for good:** he gave v1 as the reason.
+
+Known limits: nothing on GitHub holds any of this; the coordinator, the sessions and the reviews do. The review workflow names its own model in `.github/workflows/claude-code-review.yml`, which this entry does not change.
+
+## D-218 · 2026-12-22 · Accepted · Claude (#664; the number the coordinator assigned)
+
+**The two form helpers take over what a form's fields hold when the page hydrates.** Adds to D-121.
+
+React hydrates a controlled field without touching the text already in it and calls no `onChange` for it, so the form's state keeps the starting value and the next render writes that over the text. With React Hook Form that render comes at once (`useForm` sets `isReady` in its own layout effect); with `useFieldForm` it came with the first press, whose error emptied the field. React Hook Form takes over early edits of `register`ed inputs only, not of a `Controller`'s.
+
+- **`useServerForm`:** `action(send)` answers the form element's props (`ref`, `action`, `noValidate`), spread on it. A layout effect reads the form's controls by `name` and sets the values that differ from the state, before React Hook Form's render, so the field is never written again and the caret stays. An empty field never replaces a value the form starts with, and nothing is validated by it. They are set a second time once the commit's effects have run, for a `useWatch` in the form's own component, which subscribes after the helper.
+- **`useFieldForm`:** the same through the field's own ref. A send reads the field, because React replays a press made before hydration ahead of the render with the taken-over state.
+- **The address fields:** a country chosen before hydration never ran the select's `onChange`, so the fields clear the first country's region, as that does.
+- **Once:** the takeover runs on the first mount only. Next.js shows a kept page again by running the effects again, and a password the form had given up meanwhile would come back.
+- **One send at a time** (`useSend`, both helpers): React replays every press made before hydration at once, before the button is drawn disabled, so two presses registered twice. A send under way lets no other start.
+- **After a send,** both helpers cancel the reset React makes of a form after its action (#667). The fields are controlled, so the reset changed only what a checkbox, a radio or a select showed: a ticked newsletter box looked unticked and was still sent, and the checkout showed the first country while the form held another.
+- **"Find a guest order"** drew its live form as the hole's placeholder, and the text typed into it went when the hole's own form arrived; so did the profile page with its password form. Both placeholders are `inert`, as every other form's.
+
+Nothing is stored or logged: a value goes from the field into the form's state, as `onChange` puts it.
+
+Rejected:
+- **In the primitives (`Input`, `NativeSelect`, `Checkbox`):** they are also the cart's quantities and the listing's sort, where a value the browser restored on Back would change the cart or navigate.
+- **Uncontrolled fields (`register`):** the forms are controlled so that they keep what was typed when React resets a form after its action (D-121).
+- **Disabling the fields until hydration:** the shopper would wait, and it shows.
+
+## D-219 · 2026-12-22 · Accepted · Claude (#660; the number and the use of D-198's list, the coordinator)
+
+**The refine view lists the default view's categories in its `generateStaticParams`, so the segments its links prefetch are rendered for each category; its HTML is still rendered for each request.** Amends D-193 for the refine view's prefetched segments only.
+
+- **What was wrong:** on a category page that had settled, a hover on a link to another category prefetched the target's page and count but never its layout, so the click waited for the server (spec 02 section 7 means it not to).
+- **Why, read in Next.js 16.4.6 and measured:**
+  - The refine route had no static params, so one shell served every category, rendered with `uid` unknown. Since D-193 the layout awaits `params` outside a boundary, so in that shell it is unfinished. Next.js bundles so small a layout into the page segment that filter links prefetch.
+  - Next.js records a param as read when its value is read. An unknown param never resolves, so the unfinished layout says it depends on none, and the router stores it as valid for any `uid`. The shell also reports no request-time data, so the router takes it as the most a prefetch can bring.
+  - A later hover finds that entry for the other category's layout and asks for nothing.
+- **The cause shown:** with only the refine segments' requests blocked in the browser, 5 of 5 held clicks commit and the layout is prefetched; without that, 0 of 5.
+- **The fix:** the same list, order and bounds as the default view's (`warmUpCategoryUids`, D-198), so there is no second source of categories. A category outside it has its segments rendered, with its `uid`, on the first request, and stored: Next.js never answers it with a shell of an unknown `uid`. Measured with `/e2e/paging` taken out of the list: the first click on each of three fresh servers committed.
+- **Why the HTML stays per request:** a stored shell cannot know the query string. Measured without that part: the grid of `/e2e/paging?color=4` was first painted at 294 px and moved to 346 px when the chips' row came, which D-188 prevents. `RequestUrl` reads the URL in a client component with no boundary around it, so the server leaves the HTML to the request while the prefetched segments stay whole. It is in `filters-space.tsx` so that the listing's client modules stay the same set (D-193, `check:bundles`).
+- **The trap, for any route:** a layout or page that awaits `params` outside a boundary, together with a shell rendered with those params unknown. The other pages that await them outside a boundary list their params (`x-product/[urlKey]`, `x-cms/[...identifier]`). The search's query layout lists its placeholder and awaits inside boundaries. Read in the code, not measured.
+
+Measured on the fixture origin with `next start`, before and after:
+
+| | Before | After |
+| --- | --- | --- |
+| Held clicks that commit, category to its parent, page settled | 0 of 5 | 5 of 5 |
+| The same from `?color=4` and `?p=2`, and hovered while loading | 25 of 25 | 25 of 25 |
+| Prefetch requests of a load of `/e2e/paging` | 26 | 26 |
+| Their size, uncompressed | 203.6 KB | 202.7 KB |
+| The grid's top on a full load of `?color=4`, first paint and loaded | 346, 346 px | 346, 346 px |
+| Pages prerendered by `next build` | 348 | 383 |
+| Generating them (one build before, two after) | 10.9 s | 11.6 and 13.2 s |
+| `server/app` in the build | 103 MB | 112 MB |
+| Most cache tags on a refine shell (limit 128) | 21 | 53 |
+
+The first byte of a refine page is the same within its spread, and a listed category's page loads ask Magento for nothing more.
+
+**The cost:** one more prerendered page per listed category (so up to 500 more, D-198's bound), and for a category outside the list one more render on the first request for its refine view, a prefetch or a full load alike, which reads the shared parts (the frame, the menu, the blocks) through the cache.
+
+Rejected:
+- **Static params alone, without `RequestUrl`:** the grid moves on a filtered full load (above).
+- **The placeholder alone, as the search does:** it also fixes the click and builds one page, not 35 more, but each category's first visitor pays that extra render, and Next.js bundles the frame into every filter prefetch (214.5 KB).
+- **A boundary around the category's frame:** D-193 removed it.
+- **`experimental.prefetchInlining: false`:** it would keep the layout out of that response, but only for the whole app, with more requests on every page.
+- **A patch of Next.js:** not ours to carry. It should record an unknown param as read.
+
+Known limits: measured on the fixture origin, not on Vercel or local Magento.
+
+## D-220 · 2026-12-22 · Accepted · Claude (#175; the values, the coordinator; the number the coordinator assigned)
+
+**Varnish's health probe waits 8 s instead of 2 s, asks every 2 s instead of 5 s, and calls Magento sick after four failures in the last five probes. `cli/setup` restarts Varnish when its VCL changed.** Changes the probe that spec 08 took unchanged from Magento's generated VCL.
+
+- **Why.** `/health_check.php` boots Magento. While the configuration is rebuilt after a cache clean it can take longer than 2 s, and Varnish then marked a working Magento sick and answered every miss and POST with 503. Reproduced twice on a runner, in developer mode.
+- **Why these values.** Varnish waits the interval after a probe has ended, so four failures of a hung PHP take 4 × (8 + 2) s: a longer timeout is paid for with a shorter interval, and a hang is seen as fast as before.
+- **The restart.** A `git merge` replaces the VCL file, and the container's single-file mount keeps showing the old one. `compose up` sees no change, so a deploy left Varnish on the old VCL. The step compares the VCL that runs with the file, and does nothing when they are equal.
+
+Measured on a GitHub runner (4 CPUs, 8 parallel clients with uncached queries, a clean or a flush every 10 s or, where it took longer, back to back). Runs 51014665345, 51019980681, 51025038136 and 51028860300:
+
+| Probe (timeout, interval, window, threshold) | Developer mode | Production mode, 4 workers | Hung PHP sick after |
+|---|---|---|---|
+| 2 s, 5 s, 10, 5 (before) | sick after 67 and 71 s; 6 and 89 requests with 503 | no 503, slowest probe 1.1 s | 40 to 41 s |
+| 5 s, 5 s, 5, 2 | sick after 141 s; 257 | no 503, 0.7 s | 37 s |
+| 12 s, 2 s, 4, 2 | sick after 88 s; 308 | no 503, 1.0 s | 42 s |
+| **8 s, 2 s, 5, 2** | sick after 64 s; 287 | no 503, 1.2 s | 39 s |
+
+The developer-mode rows are not one contest: the cleans took 1 to 2 s in some runs and 10 to 20 s in others, so each row had another load.
+
+Rejected:
+- **Only a longer timeout:** 10 s with the other values as they were sees a hung PHP after 89 s.
+- **A lighter health check** (a static file, or PHP-FPM's ping): it would not see a database or cache that is down, which Magento's own check does.
+- **Fetches through a second backend entry without a probe,** so that the probe decides only when stale copies are served. Measured with the old probe values (run 51033841873), it did what no probe setting did: no 503 in developer mode (387 answers, the slowest 37 s, while the probe called Magento sick), none in production mode, and after PHP had hung for 60 s under 8 clients that give up after 8 s, every answer was normal within 2 s (21 s with the old VCL, whose probe had to recover first). Not chosen, because it gives up load shedding: while PHP hangs, every miss waits for its client's own time limit (56 timeouts in that minute, where the old VCL gave 40 timeouts and 280 quick 503s), and a real shop's traffic on few workers was not tried. To be taken up again if staging or production shows this 503 again.
+
+Known limits:
+- **In developer mode, constant cleaning under load can still give this 503.** The health check then takes longer than 8 s for minutes, and a probe cannot tell that from a hang. A stray 503 in a test run against local or a runner's Magento can be this.
+- In production mode the runner showed no 503 with the old probe either. What the change gives there is room for a slower server: 8 s in place of 2 s.
+- Staging's own time was not measured; `docs/RUNBOOK.md` has the open step.
+
+## D-221 · 2026-12-22 · Accepted · Claude (#101, P6-14; the directions, the coordinator; customers' cancellation, the owner)
+
+**Card payments go through Stripe's official Magento module, order first, with the module untouched and a small companion module of ours beside it.** Fills in what spec 06 left "to be verified by P6-14"; its sections 5 to 9 are rewritten for it. The measurements, their runs and what was not verified are in `research/22-stripe-magento-module.md`.
+
+- **It works headless on 2.4.9:** installed from the Marketplace with the project's keys; cards, 3-D Secure, declines, a resumed payment and refunds through GraphQL and the admin's code, in test mode. No case charged twice or made two orders of one cart.
+- **Order first.** Magento places the order, then the shopper finishes 3-D Secure. Such an order is `pending_payment` until Stripe's webhook.
+- **The client secret is sealed in an httpOnly cookie** beside the placement's state: Magento gives it once, and nothing in the module's GraphQL gives it again.
+- **The companion is an addition, not a change of core** (D-185; the coordinator): it does nothing for other methods or without Stripe's module. It also answers an unfinished payment's state and client secret, to the holder of its cart only.
+- **The payment is canceled with its order,** by the companion. Without that a shopper can pay an order Magento has canceled, and the reopened order's stock is not reserved.
+- **The webhook goes through the storefront's domain.** The module registers it at Magento's API host, which refuses it. `cli/setup` moves the endpoint, whose signing secret stays, and turns the module's automatic set-up off. The edge stays closed.
+- **The storefront enforces the terms:** core GraphQL does not.
+- **Customers' cancellation stays off, and Magento is not patched** (the owner, 2026-12-22: "ok leave customer cancellation off for now"). On 2.4.9 it fails for a paid card order (magento/magento2 #40302). The storefront offers none on such an order even where a shop turns it on.
+- **What a shop takes on:** the two modules register 70 plugins, nearly all on Magento's core classes, and add 22 tables. They are Stripe's, and come only where a shop installs them. Installed without keys, the checkout worked as before.
+
+Rejected:
+- **Declaring the callback prefix `/stripe/`:** it would pass every controller of the module to Magento, and only the webhook checks a signature.
+- **Opening the edge for `/stripe/webhooks`:** the origin secret would no longer hold for all of Magento.
+- **Placing a new order after a failed 3-D Secure:** the same order takes another card.
+- **Repairing a lost webhook with the module's commands:** they left the order unpaid, and the ordinary event then no longer completed it.
+- **Trusting Stripe.js's result as proof of payment:** it comes from the browser. It only chooses the words on the shopper's own confirmation.
+
+Known limits: test mode, a plain page and events posted by the check itself; Stripe's own delivery, our security policy, the Next.js form, wallets and saved cards were not tried. Two refunds pressed at the same moment made one refund at Stripe and two credit memos in Magento (one try).
+
+## D-222 · 2026-12-22 · Accepted · Claude (#64, P6-3; the module in every install, the owner)
+
+**Stripe's module is part of every install, its keys come from `magento/.env`, and `cli/setup` keeps its webhook at the storefront's address.** Carries out D-221.
+
+- **In `composer.json`, not optional.** v1 has one shop, and it uses Stripe. The price: every `repo.magento.com` account that installs this repository needs the module from the Marketplace. Without Stripe keys the module offers nothing.
+- **It hooks into Magento's own code:** `StripeIntegration_Payments` registers 58 plugins, nearly all on core classes (quote, order, invoice, credit memo, e-mails). That is a change of core behaviour (D-185). The owner said yes on 2026-12-22 (recorded on #64), on the condition that the integration test that failed with the module shows no harm to a real shop; the cause was the tax module, below, and with it off all 236 integration tests pass (run 51133341482).
+- **`StripeIntegration_Tax` is switched off** in `config.php`: nothing uses it, and its 12 plugins go with it. A card payment, a refund and four carts' totals were the same without it (`research/22-stripe-magento-module.md`). The integration tests' own Magento leaves out what `config.php` has off: with Tax on there, its plugin on every invoice's tax total failed one of our e-mail tests.
+- **The keys** are saved with `cli/stripe-keys`, which asks for them hidden. Only test keys are taken, except on a production stack, which also takes a live pair.
+- **The webhook** is registered by the module, because only then does it hold the signing secret, and then moved through Stripe's API to `<STOREFRONT_URL>stripe/webhooks/`. The module's automatic set-up stays off, or it would register the API host again.
+- **What is deleted at Stripe:** endpoints at exactly this shop's own webhook addresses that this Magento does not know. An earlier database made them, and their secrets are lost with it. No other endpoint is touched. Two installs that share a Stripe account and a storefront address (two laptops on `http://shop.test:3000/`) therefore replace each other's endpoint; Stripe reaches neither.
+- **Stripe being down does not take the shop down:** three tries, then everything else is finished and `cli/setup` ends with an error. A wrong kind of key stops it at the start, before maintenance.
+
+Rejected:
+- **Keys saved in Magento's admin:** the webhook would not be moved with them.
+- **An endpoint made by us at Stripe:** the module would not know its secret, and refuse its events.
+- **An optional install per shop:** later, with a second shop.
+
+## D-223 · 2026-12-22 · Accepted · Claude (#69, the card half; the number the coordinator assigned)
+
+**What the storefront needs beside Stripe's Magento module is `Shubo_StripeCompanion`: a cron job that cancels at Stripe the open payments of orders Magento has canceled, and a query, `orderPaymentByCartId`. The storefront finishes a placed card payment on a page of its own and never keeps the client secret.** Builds the companion of D-221, and changes its "the client secret is sealed in an httpOnly cookie" (spec 06 section 5.4).
+
+- **The cancellation is found, not hooked.** A job of its own cron group reads the canceled `stripe_payments` orders from Magento's tables each minute, cancels their open payments and keeps one row per order. An order of any age stays in the list until Stripe has said that its payment is closed. No observer or plugin runs inside a cancellation, so Stripe can neither stop nor slow one, and a cancellation by any way (core's cron, the admin, GraphQL) is seen. A failure is tried again after 1, 2, 4 … minutes, at most an hour apart.
+- **The cost:** for up to about a minute after the cancellation the shopper can still pay; the webhook then reopens the order, as when both happen in the same second.
+- **Paid and held payments are left alone:** a paid one needs a refund, which is the merchant's, and a held one is Stripe's module's to release.
+- **The query** answers who `orderByCartId` answers, through the same lookup. An order Magento has paid is `PAID`. For any other Stripe is asked too: money taken or in work is `RECEIVED` until the webhook has come, also when the shopper paid in the moment of the cancellation, so nobody is asked to pay again or told that nothing was taken. The client secret goes out only with `UNPAID`; no answer is `UNKNOWN`.
+- **Stripe is reached only through its module's own client,** its class named by a string, so the companion compiles and does nothing without the module. The logs name an order's number and an error's class, never Stripe's message, which names payment and account IDs.
+
+The storefront's half (the coordinator's decisions on #69, 2026-12-22):
+- **The client secret is not stored.** The companion gives it again whenever it is needed, so the sealed cookie `sf_payment` holds only the order's number, its cart, whose it is and whether Stripe reported success. The secret reaches the browser in one Server Action's answer, asked for just before it is used, so a payment that arrived meanwhile is noticed first.
+- **The payment is finished on `/checkout?payment=<number>`,** also right after the placement, so the first bank check and every later one go the same way, and a reload or Back finds them. On the checkout's address, because its security policy alone admits Stripe's hosts. The number must be the sealed cookie's; any other gets one answer, the cart.
+- **The checkout is entered by a full page load only,** since a document keeps the policy it was loaded with (D-212).
+- **A card is charged only the total the page showed:** the page's sealed value holds it, and the placement refuses another, also when only setting the payment method changed it.
+- **Nobody is asked to pay while nobody can say where the payment stands:** the page asks again, then offers to.
+- **A cart that is gone keeps its cookie while it leads to an order.** Clearing it after a lost answer would leave a paid or payable order the shopper never hears of, and a second one. An offline method is placed at Magento's total, as before.
+- **No cancellation is offered on any card order,** paid or not: GraphQL does not say for certain which it is.
+- **`schema.graphql` holds the few fields of Stripe's module the storefront uses,** by a named list (`scripts/schema-third-party.mjs`), without the module's texts: the repository is public and the module is Stripe's.
+- **Known limit:** the cookie holds one order. Of two unfinished ones the older cannot be finished in the browser; Magento cancels it.
+
+Rejected:
+- **An observer on the order's save that calls Stripe:** Stripe's answer time would be part of every cancellation, and of core's cron run over all expired orders.
+- **An observer that only writes the row:** it would add a write that can fail to Magento's own transaction, for a row the job can work out.
+- **The bank's check inside the checkout's third step:** the order is placed and its cart gone, so a reload there would show an empty cart.
+
+## D-224 · 2026-12-22 · Accepted · Claude (#64, P6-3; the coordinator)
+
+**A provider's callback is forwarded as one exact path to one fixed address, POST only; never as a prefix.** Changes P6-15's rule of prefixes (spec 06, section 6; spec 09, section 4).
+
+- **Why:** the platform route adds the origin secret. With the rest of the path captured, `/stripe/webhooks/%2e%2e/%2e%2e/graphql` might be passed on as written and normalised on our server: anyone would have Magento behind our secret. Whether Vercel normalises first was not checked, and it does not matter now.
+- **How it is held:** the adapters declare paths (`callbackPaths`, `webhookPaths`), and rule 28 of `check:rules` refuses any other form of route, matcher exclusion or destination.
+- **A path with a part that varies** needs a change of that rule first: a strict pattern with no dot, percent sign or double slash.
+- **Cookies pass in neither direction.** The query string and the caller's other headers do pass (spec 09, section 4, says what they can do).
+
+Rejected: relying on Vercel, `edge` or nginx to normalise the path. Three programs would have to agree.
+
+## D-225 · 2026-12-23 · Accepted · the owner (#74, P6-12: "Email shop and shopper"; the design and the words, the coordinator, D-217)
+
+**When a card was charged and Magento saved no order, the shop and the shopper are told by e-mail, and nothing of ours moves the money.** Found by a check with Stripe's test cards (run 51342191498): Magento failing after the charge leaves the money taken, no order and a closed cart. Stripe's module refunds nothing and tells the shopper nothing. It writes a line to a log file and sends one e-mail, "A payment was collected, but the order could not be saved" (run 51354190220, after this was decided; not to the shopper, its recipient was not printed). Ours is sent all the same: the shopper's e-mail and the page's "We have told the shop" need one whose sending we know of, and it names the shopper and the cart's lines.
+
+- **No automatic refund.** A program that decides wrongly gives back the money of a real order, or gives it back twice. The shop refunds in Stripe, or agrees with the shopper.
+- **It is found from Magento's side:** a cart with Stripe's method, an order number and no order row at all, 15 minutes untouched, closed by Stripe's module or left open by a process that died; then Stripe is asked; then the orders are read again. Starting from Stripe's payments instead would name every payment whose order only came late, and those of another shop on the same account.
+- **The shop's e-mail goes first,** to the store's sales contact, and is tried again until it is sent. Each e-mail is sent at least once: a process that dies between sending and recording sends it twice, which is better than never. The shopper is told that the shop knows only when it does.
+- **The checkout says it at once,** and never offers to pay again for that cart, nor while nobody can say whether it was charged, and asks before any further order from it. A cart left open is free again once the money goes back, or 7 days after the charge (the coordinator): a shop that makes the order by hand leaves no trace on the cart (spec 06, sections 5.2 and 5.4).
+- **It lives in `Shubo_StripeCompanion`:** its own cron job, table and two templates. Magento's core and Stripe's module are untouched, and without Stripe's module nothing runs. The templates are the module's, in the e-mail theme's look, since stock Magento has none for this; a theme can replace them. The theme's footer gains their two last lines.
+
+Rejected: **an automatic refund** (above); **a note in the admin alone,** which nobody reads until a shopper complains; **reading Stripe's crash log,** a file of the module's that can change with any version.
+
+## D-226 · 2026-12-24 · Accepted · the owner (his words of that day, relayed by the coordinator: "can we make /admin path of admin of magento 2 always?" and "also turn off 2FA"), Claude (how it is built)
+
+**The admin's path is `/admin` on every stack, and staging may sign in without two-factor authentication. Production keeps it.** Supersedes the known limit of D-060 ("behind its secret path, password and two-factor authentication") and the random path `cli/setup` made.
+
+- **The path:** `ADMIN_FRONTNAME` in `magento/.env`, `admin` by default, applied by every `cli/setup` and no longer only at install. A Magento whose `.env` names another path, as every one set up before has, keeps it until its owner changes the line; on staging he did so himself the same day (the coordinator saw the sign-in page answer there). A secret path kept scanners away; it was never a protection to rely on.
+- **The second step** is off only where `.env` says `ADMIN_TWO_FACTOR=off`; nothing switches it off by default. It was a local setting and is now taken on staging too.
+- **What that means on staging, plainly:** its admin answers from the internet at a path everybody knows, and **the password alone protects it**. Whoever has it can change the shop, read its test customers and orders, and refund in Stripe's test mode. Magento's own limits on wrong passwords stay as they are. Admin tokens over REST can then be made with user and password, but only behind the origin secret, since the admin host refuses `/rest`.
+- **Production refuses the setting,** in `cli/setup`, and `cli/production/check` fails without the second step: there the admin holds real customers' addresses and orders and can send real money back, and one leaked or guessed password must not be enough.
+- **Compiled code:** the modules are switched off after `setup:upgrade` and before `setup:di:compile`, because compiled code keeps the plugins and preferences of the modules that were on. Until now they were switched off after it, which only local, uncompiled Magento ever used.
+- **The public deploy log** no longer hides the path when it is `admin`: masking that word would take it from every line. Another path is hidden as before, and the hosts always.
+
+Rejected: the second step off by default (production would depend on someone turning it on); the modules off in the committed `config.php` (every stack would lose them); an address list or a second password in front of staging's admin (not asked for, and the owner's address changes; it stays possible).

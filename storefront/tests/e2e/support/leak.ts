@@ -112,15 +112,29 @@ export const ROUTES: readonly LeakRoute[] = [
   { file: `${SHOP}/sign-in/page.tsx`, probes: [shared("/sign-in")] },
   {
     // Without a cart cookie the proxy sends the visitor to the cart; with one, the quote is read at
-    // request time (P6-13).
+    // request time (P6-13), which leak.spec.ts covers with real carts (P6-12).
     file: "[store]/(checkout)/checkout/page.tsx",
     probes: [
       { url: "/checkout", status: 302, cache: "none", location: "/cart", withCookies: false },
     ],
   },
   {
+    // Reached only through `/checkout?payment=<number>` (D-223), which the proxy sends to the cart
+    // without the payment's cookie; the browser tests read it with one (checkout-card.spec.ts).
+    file: "[store]/(checkout)/checkout/finish/page.tsx",
+    probes: [
+      {
+        url: "/checkout?payment=000000123",
+        status: 302,
+        cache: "none",
+        location: "/cart",
+        withCookies: false,
+      },
+    ],
+  },
+  {
     // With a session the page reads the customer's order by its number (P6-9), as the account does:
-    // the two-visitor test covers that with real sessions.
+    // the checkout's test in leak.spec.ts covers that with real orders (P6-12).
     file: `${SHOP}/checkout/confirmation/[number]/page.tsx`,
     probes: [{ ...requestTime("/checkout/confirmation/000000123"), withCookies: false }],
   },
@@ -190,6 +204,11 @@ export const ROUTES: readonly LeakRoute[] = [
   {
     file: `${SHOP}/sales/guest/view/page.tsx`,
     probes: [requestTime("/sales/guest/view"), requestTime("/sales/guest/view?order=000000123")],
+  },
+  // The page Magento's cancellation link opens (D-208); a link that is not whole asks Magento nothing.
+  {
+    file: `${SHOP}/sales/guest/cancel/page.tsx`,
+    probes: [requestTime("/sales/guest/view/?action=cancel"), requestTime("/sales/guest/cancel")],
   },
   {
     file: `${SHOP}/downloadable/download/[...link]/route.ts`,
@@ -280,6 +299,18 @@ export const ROUTES: readonly LeakRoute[] = [
     probes: [
       {
         url: "/api/revalidate/manual",
+        method: "POST",
+        status: 401,
+        cache: "no-store",
+        unconfigured: true,
+      },
+    ],
+  },
+  {
+    file: "api/ops/maintenance/route.ts",
+    probes: [
+      {
+        url: "/api/ops/maintenance",
         method: "POST",
         status: 401,
         cache: "no-store",
@@ -473,6 +504,8 @@ export class Visitor {
 
   /** The badge shows this visitor's own count, and `onPage` its own state, on the page now open. */
   private async checkPage(url: string) {
+    // The checkout's own header has no cart link: there, only `onPage` checks.
+    if (new URL(this.page.url()).pathname === "/checkout") return this.onPage(url);
     const badge = cartCount(this.page).first();
     await expect(badge, `${this.name}'s badge on ${url}`).toBeVisible();
     await expect(badge, `${this.name}'s badge on ${url}`).toHaveText(this.cartCount);

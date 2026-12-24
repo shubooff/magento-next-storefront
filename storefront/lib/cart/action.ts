@@ -3,6 +3,7 @@
 import { unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 
+import { endSession } from "@/lib/cart/end-session";
 import { getProduct, getProductPrices, getProductStock } from "@/lib/catalog/server";
 import type {
   CustomOption,
@@ -10,14 +11,15 @@ import type {
   ProductPrices,
   ProductStock,
 } from "@/lib/catalog/types";
+import { leadsToOrder, orderedCart, releaseCart } from "@/lib/checkout/keep-order";
 import { MagentoUnauthenticated } from "@/lib/magento/magento";
 import type { MagentoGraphQLError } from "@/lib/magento/magento";
 import { isHuman } from "@/lib/platform/bot-check";
+import { salesPaused } from "@/lib/platform/maintenance";
 import { browserContext, requestStore } from "@/lib/session/context";
 import {
   cartCookieDue,
   clearCartCookie,
-  clearSession,
   readCartCookie,
   readSession,
   writeCartCookie,
@@ -54,7 +56,7 @@ import type { CartAccess, CartMutation } from "./operations";
 import { takeCartAtSignIn } from "./sign-in";
 import { cartSummary } from "./summary";
 import { EMPTY_CART } from "./types";
-import type { Cart, CartActionResult, CartSummary } from "./types";
+import type { Cart, CartActionResult, CartSummary, EarlierOrder } from "./types";
 
 // The cart's Server Actions (spec 05, section 4.2). Each parses its input with a strict schema, reads
 // the session and the cart cookie itself, and acts only on the cookie's cart: no action takes a cart
@@ -156,6 +158,19 @@ async function cartExists(visitor: Visitor, cartId: string): Promise<Cart | null
   }
 }
 
+/** Whether the cookie of a cart Magento no longer has still leads to its order. */
+function ordered({ cookie, session, store, access }: Visitor): Promise<boolean> {
+  return leadsToOrder(orderedCart(cookie, session, store, access.browser));
+}
+
+/**
+ * Whether a new cart may take the cookie of one Magento no longer has: not while the cart's order may be on its
+ * way to being placed; one placed without the shopper hearing of it is kept in its own cookies, and told.
+ */
+function released({ cookie, session, store, access }: Visitor) {
+  return releaseCart(orderedCart(cookie, session, store, access.browser));
+}
+
 function refusalMessages(error: MagentoGraphQLError): string[] {
   return error.errors.flatMap((entry) => (entry.message ? [entry.message] : []));
 }
@@ -181,7 +196,13 @@ async function mutate(
   run: (access: CartAccess, cartId: string) => Promise<CartMutation>,
 ): Promise<CartActionResult> {
   let current: Visitor | null = null;
+  let earlier: EarlierOrder | undefined;
+  // Told with every answer from then on, also when the new cart cannot be made: nothing else would.
+  const told = (result: CartActionResult): CartActionResult =>
+    earlier ? { ...result, earlier } : result;
   try {
+    // Refused at once, with nothing sent: maintenance, or Magento has just failed repeatedly.
+    if (await salesPaused()) return { ok: false, reason: "unavailable", cart: null, errors: [] };
     current = await visitor();
     if (unmergedGuestCart(current) && current.session) {
       if (!(await takeCartAtSignIn(current.session, current.store, current.access.browser))) {
@@ -191,6 +212,10 @@ async function mutate(
         });
       }
       current = await visitor();
+      // Still the guest's: an order may be on its way from that cart, and only this cookie leads to it.
+      if (unmergedGuestCart(current)) {
+        return { ok: false, reason: "unavailable", cart: null, errors: [] };
+      }
     }
     const shopper = current;
     let cartId = await currentCartId(shopper);
@@ -212,8 +237,17 @@ async function mutate(
         await keepCookie(shopper, cartId);
         return of(cartId, { ok: false, reason: "refused", cart, errors: refusalMessages(error) });
       }
+      if (!create) {
+        // Nothing takes the cookie's place, so it stays while the checkout finds an order by it.
+        if (!(await ordered(shopper))) await clearCartCookie();
+        return { ok: false, reason: "refused", cart: EMPTY_CART, errors: [] };
+      }
+      const release = await released(shopper);
+      if (release.kind === "wait") {
+        return { ok: false, reason: "unavailable", cart: null, errors: [] };
+      }
+      earlier = release.earlier;
       await clearCartCookie();
-      if (!create) return { ok: false, reason: "refused", cart: EMPTY_CART, errors: [] };
       // Once, on a new cart, whose cookie is written first: a refusal of the second try keeps it.
       cartId = await newCartId({ ...shopper, cookie: null });
       holder = await writeFreshCookie(shopper, cartId);
@@ -222,17 +256,19 @@ async function mutate(
       } catch (retryError) {
         unstable_rethrow(retryError);
         if (!isCartRefusal(retryError)) throw retryError;
-        return of(cartId, {
-          ok: false,
-          reason: "refused",
-          cart: EMPTY_CART,
-          errors: refusalMessages(retryError),
-        });
+        return told(
+          of(cartId, {
+            ok: false,
+            reason: "refused",
+            cart: EMPTY_CART,
+            errors: refusalMessages(retryError),
+          }),
+        );
       }
     }
     await keepCookie(holder, cartId);
     const answered = cartId;
-    const done = (result: CartActionResult): CartActionResult => of(answered, result);
+    const done = (result: CartActionResult): CartActionResult => told(of(answered, result));
     if (outcome.kept && outcome.cart) {
       return done({ ok: false, reason: "kept", cart: outcome.cart, errors: [] });
     }
@@ -249,11 +285,11 @@ async function mutate(
     if (error instanceof MagentoUnauthenticated && current?.session) {
       // The customer's token expired or was revoked: the session and its cart end together
       // (spec 05, sections 3 and 4.3), and the browser goes to sign-in (spec 05 check 5).
-      await Promise.all([clearSession(), clearCartCookie()]);
+      await endSession();
       return { ok: false, reason: "expired", cart: EMPTY_CART, errors: [] };
     }
     console.error("cart: the action failed", { action, error: String(error) });
-    return { ok: false, reason: "unavailable", cart: null, errors: [] };
+    return told({ ok: false, reason: "unavailable", cart: null, errors: [] });
   }
 }
 
@@ -462,7 +498,8 @@ export async function loadCartSummary(): Promise<CartSummary> {
 /**
  * Clears a cart cookie that names no usable cart (spec 05, section 4.3): the badge's read found it
  * gone, and a Server Component cannot clear a cookie. It checks again itself, so a request cannot
- * clear a cart that is still there. When Magento refuses the customer's token, the session ends
+ * clear a cart that is still there, nor one whose order was placed, or may be, without the shopper
+ * hearing of it: the checkout leads to that order by this cookie. When Magento refuses the customer's token, the session ends
  * with its cart (spec 05 section 3, Expiry), as `repairSession` does.
  */
 export async function repairCart(): Promise<void> {
@@ -472,7 +509,7 @@ export async function repairCart(): Promise<void> {
     if (!cookie) return;
     if (unmergedGuestCart(shopper) && session) {
       if (!(await takeCartAtSignIn(session, shopper.store, shopper.access.browser))) {
-        await Promise.all([clearSession(), clearCartCookie()]);
+        await endSession();
       }
       return;
     }
@@ -485,11 +522,12 @@ export async function repairCart(): Promise<void> {
       } catch (error) {
         unstable_rethrow(error);
         if (error instanceof MagentoUnauthenticated && shopper.session) {
-          await Promise.all([clearSession(), clearCartCookie()]);
+          await endSession();
           return;
         }
         if (!isCartGone(error)) throw error;
       }
+      if (await ordered(shopper)) return;
     }
     await clearCartCookie();
   } catch (error) {

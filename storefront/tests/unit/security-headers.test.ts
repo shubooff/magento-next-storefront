@@ -79,11 +79,19 @@ describe("the Content Security Policy", () => {
   });
 });
 
-// A document keeps the policy it was loaded with, and the cart's links to /checkout are client
-// navigations: a provider's hosts would be missing after one. The adapter that declares the first
-// host makes the way into /checkout a full page load, in the same change, and then removes this test
-// (spec 06, section 5.3; D-212).
-it("no registered adapter declares a host while /checkout can be entered by a client navigation", () => {
+// A document keeps the policy it was loaded with, so a page's policy admits a payment provider only
+// where it is needed: `/checkout`, entered by a full page load (`isFullLoad`, tests/unit/link.test.tsx;
+// spec 06, section 5.3; D-212, D-223).
+it("admits the payment provider's hosts on /checkout alone", () => {
   const names: CheckoutCspDirective[] = ["script-src", "frame-src", "connect-src", "img-src"];
-  expect(names.flatMap((directive) => checkoutCspHosts(directive))).toEqual([]);
+  const hosts = names.flatMap((directive) => checkoutCspHosts(directive));
+  expect(hosts).toContain("https://js.stripe.com");
+  const [everywhere, checkout] = contentSecurityPolicyHeaders({
+    mediaOrigin: MEDIA,
+    development: false,
+  }).map((entry) => entry.headers[0]?.value ?? "");
+  for (const host of hosts) {
+    expect(everywhere).not.toContain(host);
+    expect(checkout).toContain(host);
+  }
 });

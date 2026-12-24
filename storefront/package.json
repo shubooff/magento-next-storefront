@@ -18,6 +18,7 @@
     "check:bundles": "node scripts/check-bundles.mjs",
     "codegen": "graphql-codegen --config codegen.mts",
     "schema:pull": "node scripts/pull-schema.mjs",
+    "schema:diff": "node scripts/schema-diff.mjs",
     "check:graphql": "node scripts/check-graphql.mjs",
     "test:graphql": "node scripts/check-graphql-fixtures.mjs",
     "test": "vitest run",
@@ -29,11 +30,13 @@
     "design:fonts": "node scripts/design-fonts.mjs",
     "design:export": "node scripts/design-export.mjs",
     "test:design": "node scripts/design.mjs",
-    "check:local": "node scripts/check-local.mjs"
+    "check:local": "node scripts/check-local.mjs",
+    "ops:maintenance": "node scripts/ops-maintenance.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
     "@graphql-typed-document-node/core": "3.2.0",
+    "@opentelemetry/api": "1.9.0",
     "@puckeditor/core": "0.24.1",
     "@redis/client": "6.3.1",
     "@vercel/functions": "3.11.3",

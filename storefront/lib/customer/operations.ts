@@ -10,6 +10,7 @@ import type { StoreContext } from "@/lib/store/request";
 import type { CountryCodeEnum } from "@/lib/graphql/graphql";
 
 import { toAccountCustomer, toOrderDetail, toOrderSummary } from "./account";
+import { isCardOrder, offersCancellation } from "./cancellation";
 import { CANCELLATION_REASON_LENGTH } from "./limits";
 import type { AccountCustomer, CustomerProfile, OrderDetail, OrderPage } from "./types";
 
@@ -379,6 +380,7 @@ export const ORDER_DETAIL_FRAGMENT = graphql(`
     shipping_method
     payment_methods {
       name
+      type
     }
     shipping_address {
       firstname
@@ -469,6 +471,9 @@ const ORDER_CANCELLATION_DOCUMENT = graphql(`
         items {
           id
           number
+          payment_methods {
+            type
+          }
         }
       }
     }
@@ -598,7 +603,7 @@ export async function fetchOrder(
   );
   const order = data.customer?.orders?.items?.[0];
   if (!order || order.number !== number) return null;
-  const cancellable = order.available_actions.includes("CANCEL");
+  const cancellable = offersCancellation(order);
   return toOrderDetail(order, cancellable ? await fetchCancellationReasons(access, token) : []);
 }
 
@@ -607,7 +612,10 @@ export async function fetchOrder(
  * request, so a shop without Magento's order cancellation modules (whose schema then lacks the
  * field) still gets its order pages. A failure hides the button only (spec 00 rule 21).
  */
-async function fetchCancellationReasons(access: CustomerAccess, token: string): Promise<string[]> {
+export async function fetchCancellationReasons(
+  access: CustomerAccess,
+  token: string | undefined,
+): Promise<string[]> {
   try {
     const { data } = await magento(
       CANCELLATION_REASONS_DOCUMENT,
@@ -640,7 +648,8 @@ function cancellationReasons(
 
 /**
  * What cancelling the customer's order with that number needs: Magento's ID of the order and the
- * store's reasons; null when the customer has no order with that number.
+ * store's reasons; null when the customer has no order with that number, or it is a card order,
+ * whose cancellation is never offered (`isCardOrder`).
  */
 export async function fetchOrderCancellation(
   access: CustomerAccess,
@@ -653,7 +662,7 @@ export async function fetchOrderCancellation(
     { store: access.store, method: "POST", token },
   );
   const order = data.customer?.orders?.items?.[0];
-  return order && order.number === number
+  return order && order.number === number && !isCardOrder(order)
     ? { id: order.id, reasons: cancellationReasons(data.storeConfig) }
     : null;
 }

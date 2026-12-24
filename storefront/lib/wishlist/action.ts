@@ -2,9 +2,10 @@
 
 import { unstable_rethrow } from "next/navigation";
 
+import { endSession } from "@/lib/cart/end-session";
 import { MagentoGraphQLError, MagentoUnauthenticated } from "@/lib/magento/magento";
 import { browserContext, requestStore } from "@/lib/session/context";
-import { clearCartCookie, clearSession, readSession } from "@/lib/session/cookies";
+import { readSession } from "@/lib/session/cookies";
 
 import { guestWishlistSchema, wishlistItemSchema, wishlistProductSchema } from "./input";
 import { fetchAddToWishlist, fetchRemoveFromWishlist, fetchWishlistEntries } from "./operations";
@@ -50,12 +51,13 @@ async function withToken(
     if (refusalCounts && refused.length > 0) {
       return { ok: false, reason: "refused", message: refused.join(" ") };
     }
-    if (refused.length > 0) console.warn(`wishlist: ${label}: Magento refused some`, { refused });
+    if (refused.length > 0)
+      console.warn(`wishlist: ${label}: Magento refused some`, { count: refused.length });
     return { ok: true, items: entries };
   } catch (error) {
     unstable_rethrow(error);
     if (error instanceof MagentoUnauthenticated) {
-      await Promise.all([clearSession(), clearCartCookie()]);
+      await endSession();
       return { ok: false, reason: "expired" };
     }
     if (isInputRefusal(error)) {
@@ -80,7 +82,7 @@ export async function loadWishlistState(): Promise<WishlistState> {
   } catch (error) {
     unstable_rethrow(error);
     if (error instanceof MagentoUnauthenticated) {
-      await Promise.all([clearSession(), clearCartCookie()]);
+      await endSession();
       return { signedIn: false };
     }
     console.error("wishlist: the state could not be read", { error: String(error) });

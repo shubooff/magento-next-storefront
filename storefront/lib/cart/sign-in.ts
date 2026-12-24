@@ -2,6 +2,7 @@ import "server-only";
 
 import { unstable_rethrow } from "next/navigation";
 
+import { orderedCart, releaseCart } from "@/lib/checkout/keep-order";
 import { readPlacement } from "@/lib/checkout/placement";
 import { redisPlacementStore } from "@/lib/checkout/placement-store";
 import { MagentoUnauthenticated } from "@/lib/magento/magento";
@@ -36,7 +37,8 @@ export function mergeLockKey(customerId: number): string {
  * names, in this store view, is merged into the customer's Magento cart once, under a Redis lock
  * keyed by the customer; a caller that finds the lock held waits for it, then merges its own guest
  * cart (the same cart, merged by the holder, is then refused as gone and skipped); a guest cart whose
- * order is being placed, or may have been, is not merged (D-205). Then `sf_cart`
+ * order is being placed, or may have been, is not merged (D-205), and while that is not known its
+ * cookie stays, the only way to that order; `repairCart` and the next cart action ask again. Then `sf_cart`
  * names the customer's cart, so the badge and the cart page show it from the first page after
  * sign-in. Sign-in never fails because of the cart: when Redis cannot be reached or the merge fails,
  * it is logged and the customer's cart is used. When the customer's cart cannot be read, a guest
@@ -67,6 +69,7 @@ export async function takeCartAtSignIn(
     if (cookie && !guestCart) await clearCartCookie();
     return true;
   }
+  let waits = false;
   if (cookie?.owner === "guest" && cookie.store === store.code && cookie.cartId !== cartId) {
     try {
       await mergeUnderLock(session.customerId, async () => {
@@ -78,10 +81,22 @@ export async function takeCartAtSignIn(
           now: Date.now,
         });
         if (placement.kind !== "none") {
-          console.error("cart: the guest cart was not merged: its order is being placed", {
-            placement: placement.kind,
-          });
-          return;
+          const release = await releaseCart(orderedCart(cookie, null, store, browser));
+          // Not known yet: this cookie is the only way to that order, so it stays. Found: the order is
+          // kept in its own cookies, and the cookie names the customer's cart from here on.
+          // Charged without an order (D-225): Magento has closed the cart. Given up after half an hour
+          // without an order (`UNKNOWN_LIMIT_MS`): merged as any guest cart.
+          waits = release.kind === "wait";
+          if (release.kind === "wait" || release.earlier || release.charged) {
+            const charged = release.kind === "clear" && release.charged === true;
+            console.error(
+              charged
+                ? "cart: the guest cart was not merged: its card was charged without an order"
+                : "cart: the guest cart was not merged: its order is being placed",
+              { placement: placement.kind },
+            );
+            return;
+          }
         }
         await fetchMergeCarts(access, cookie.cartId, cartId);
       });
@@ -95,7 +110,7 @@ export async function takeCartAtSignIn(
       }
     }
   }
-  await writeCartCookie({ cartId, owner: "customer", store: store.code });
+  if (!waits) await writeCartCookie({ cartId, owner: "customer", store: store.code });
   return true;
 }
 

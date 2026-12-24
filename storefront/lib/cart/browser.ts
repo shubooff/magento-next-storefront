@@ -10,7 +10,14 @@ import {
 } from "@/lib/cart/known-lines";
 import type { AddToCartInput } from "@/lib/cart/input";
 import { EMPTY_CART_SUMMARY, NO_CHOICE } from "@/lib/cart/types";
-import type { AddedProduct, Cart, CartActionResult, CartLine, CartSummary } from "@/lib/cart/types";
+import type {
+  AddedProduct,
+  Cart,
+  CartActionResult,
+  CartLine,
+  CartSummary,
+  EarlierOrder,
+} from "@/lib/cart/types";
 
 // The cart's client state (spec 05, section 4.2): the confirmed cart from the last action's answer,
 // an optimistic overlay, and a pending set per line. One store per CartProvider, so nothing lives at
@@ -65,6 +72,11 @@ export type CartSnapshot = {
     | { readonly ok: true; readonly line: string | null; readonly product: AddedProduct }
     | { readonly ok: false; readonly product: AddedProduct; readonly message: string }
     | null;
+  /**
+   * An order the shopper has not heard of, whose cart the last add replaced (#74): told until the
+   * drawer is closed or something else is added.
+   */
+  readonly earlier: EarlierOrder | null;
   /** The line a change of options made (#547), highlighted until the next change. */
   readonly changed: string | null;
   /**
@@ -118,6 +130,7 @@ export const INITIAL_SNAPSHOT: CartSnapshot = {
   lines: {},
   adding: null,
   added: null,
+  earlier: null,
   changed: null,
   editing: null,
   linesGone: 0,
@@ -430,6 +443,7 @@ export function createCartStore(messages: CartMessages, onExpired: () => void = 
         open,
         ...(!open && {
           added: null,
+          earlier: null,
           changed: null,
           editing: snapshot.editing?.compact ? null : snapshot.editing,
         }),
@@ -474,6 +488,7 @@ export function createCartStore(messages: CartMessages, onExpired: () => void = 
           held,
         },
         added: null,
+        earlier: null,
         inFlight: snapshot.inFlight + 1,
       });
       const result = await settle(addToCart(input));
@@ -494,6 +509,7 @@ export function createCartStore(messages: CartMessages, onExpired: () => void = 
         added: result.ok
           ? { ok: true, line, product }
           : { ok: false, product, message: failureOf(result) },
+        earlier: result.earlier ?? null,
       });
     },
 

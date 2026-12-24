@@ -35,25 +35,25 @@
    "source": "9fb87fa2521eb7d1a1bb38f42b523bb06ab0c390d3498b7528ec10e845178f8d",
    "files": {
     "announcement.png": "0dcda8a2fbb9ba3e57bad0a1849bd97f10f0c313b4e8ee9571a89e122c59aff3",
-    "board.png": "fedd741c68549d8d248b46901535ea8c0be6c697642bc7c0f980a47d693fba39",
+    "board.png": "5472a1008862f8aa33b8bf2fc81300a4e43bddd22f1c4c8c6474f2dae9604df8",
     "breadcrumb.png": "e9a9a7c91b2c432815dd06775c3eebab8c07beab90622f0cbc568f2757c45933",
     "dark/announcement.png": "71dc1dc5cd0f51de8ff28f626851f4dc4de94d5f94d49e9b9e0216308b5cb7ab",
-    "dark/board.png": "0368374f1c4a1e5ccb64916e304dd47ba94eb27fa45f57537b0894082476d44f",
+    "dark/board.png": "944f649984b1866bd97c702869cef1249bd81bec11ea155c345beac760e04674",
     "dark/breadcrumb.png": "e5938f257cdf80c7fc7f62a0266fe0c8c76293bc992ed7d0a12b7c924e645a0e",
     "dark/footer-columns.png": "92374611df3edd35112adaab1066a582f84370d58f31e515e57c30b9737e95a7",
     "dark/footer.png": "2969ff190a7dd597d49187fdd82a83d0915de50570e3de14bd5f00d1c154b99c",
     "dark/header.png": "766ef59004afb6f49e7a11fb72b14af2b90f65f6e681288a9297806db4364791",
     "dark/heading.png": "a16aff80c829e2ae72fd43b9096dcde7c9aa29272c2c6c5f4c1b330102166957",
-    "dark/layout.json": "09df5da4f59de11aaa937a2eb24256b510dd3ae569390261e738d268a1b50dd1",
+    "dark/layout.json": "6efbcaef51f57b42594c6a26ca808e5a51bf9346262b6a23ad14f641568ffb1a",
     "dark/list.png": "5f448a57b05298cf393ed7554cfdde7f6d9f34ec535d8e7a8a402963eca333df",
-    "dark/menu.png": "c4ceb228e5bf1a0e676314afee4cf204e9e993812525d621e04601cea832ffc4",
+    "dark/menu.png": "7e1aae0385bb7812125ba417590c0ebbd62619444d9e2b1181a8ef83339a499d",
     "footer-columns.png": "8c2d628a5c896292924e23cd47695c3856b9669e7a643a103d5d67c7efe514a5",
     "footer.png": "f740600a1d20a658c068b30fb064740df5f2d17c87f7e1bf9a721138ebe26a18",
     "header.png": "ef2bfeb6c099678e24b6bfb305592b9a3c7249decbf0455ed4f30347a1d5c4a2",
     "heading.png": "882ee2b4a97005fcb4e56776bc7a0a93d0c5f7cd30578a5ecdd043acf2fe0fb1",
-    "layout.json": "9575c7d5739e488635c9404418a48da12c316157f4053e776d26f5db12f8e376",
+    "layout.json": "924b7b4d9cd6e03b3c59ac8da5bc07d68782f2ff2d465e49d9a912dfc70a8db5",
     "list.png": "96007fce307a9f2a0a440ef9c714821ccc17f0d264d6fe513935c68111ca233b",
-    "menu.png": "c7b4bcd41dce12a7fab4dc94a58132b2b61eb0a6269680005cb6f91d99b7bccc"
+    "menu.png": "ae5f17495f1500079f8ee3dfc6df774cc26d6a0ecff92add56c97ce78d3bc7e9"
    }
   },
   "Account-addressform-mobile.dc.html": {
@@ -82,6 +82,166 @@
     "heading.png": "b10d3ab56a2029b1144bfbcc3404eae0eeeafaca8510594cb75d193e25d6c4a8",
     "layout.json": "cbbd402be760d243ad6d88afd926be6fa9a5a0fecafab8a5f1e8680254b584a2",
     "menu.png": "acde54e1b4d0252f8591152961bfc075a905b202f8c6ed16f18890108770882d"
+   }
+  },
+  "Account-cancel-done-mobile.dc.html": {
+   "page": "account",
+   "source": "0a8850da669ecdb6a02fad84e21c3f90b3be245f2451971907ebbcddd9da3804",
+   "files": {
+    "announcement.png": "dc306325d583daf26134cce9384fb7efd7861d2b996c12f4db75d6692d175708",
+    "board.png": "9558f371b0d6692ab7bef7dc8b790cb9b04ea3897011048b2af3e96e35f1304c",
+    "cancellation.png": "7cb52ad0a9fc61821bcdb359c2adb7695cf56e8778be74710de84614120ebe49",
+    "dark/announcement.png": "35ccf3cb26722e769f7da240c68a922872113675d2ce71a9e94e0466d8d6168f",
+    "dark/board.png": "f8e095664d7c66e77374e69b25113818683b3667a1aa9d15c53dcc8591d52ac9",
+    "dark/cancellation.png": "3b041b150ab57ca3d05d925da0ad47c633cf36413f054a09bb8e22d15a9ee084",
+    "dark/footer-columns.png": "81d9dddb8c8b22716de09ff0b9f208290966b325e5750706906510b4aa910429",
+    "dark/footer.png": "5f5dc4c204f2ed585b18b55f42f82dbb0810c11566212641d6d54dfe66bf4d0c",
+    "dark/header.png": "b7b3eaf56ae8bdc5bbaaed43a14cab48718b070d09fe1de3c85c45a81adb924c",
+    "dark/layout.json": "abf90b7fc04023ca078da44edc1b0d1bf473f0a05c68b0a1e5f4c5cc15b183b6",
+    "footer-columns.png": "54423f6d6d1346a39ce1a431fd4b0cf5f1b15a36be988820c653332aec1b0cff",
+    "footer.png": "d2627eef8f6c01db551aa78f95c70d6574527c1910e2aeb6f0f8d9369655a919",
+    "header.png": "37dfaeb4e3a5954486fcc218ffd45fcb12822341488fc9539d4241029e9ab9a6",
+    "layout.json": "2169c213aa4646dfa9c17e6bfe5f59e253341d924ee195fabd7977319eec6fcb"
+   }
+  },
+  "Account-cancel-done.dc.html": {
+   "page": "account",
+   "source": "a019ee5af53b52592ee89cd061edf208d531a01c79e8e4857fcb6ad38730ed64",
+   "files": {
+    "announcement.png": "0dcda8a2fbb9ba3e57bad0a1849bd97f10f0c313b4e8ee9571a89e122c59aff3",
+    "board.png": "d47c9eebbc9bf18d7d9c5c5a74901c7d02fd72ef91cc00f692c000458bc75f67",
+    "cancellation.png": "912a82c78eeedcce13aff2670dd2ce27053ae8e508cd380a676d6e0e9ab58cf3",
+    "dark/announcement.png": "71dc1dc5cd0f51de8ff28f626851f4dc4de94d5f94d49e9b9e0216308b5cb7ab",
+    "dark/board.png": "bbf7767399b5f759622b8b470aee1c93c446bc73e7ad9a707b1ebdc0495edc86",
+    "dark/cancellation.png": "7c0e1fc25fc0644efc0fe53065368c697a6030285a1dffa41c106c52f367649e",
+    "dark/footer-columns.png": "92374611df3edd35112adaab1066a582f84370d58f31e515e57c30b9737e95a7",
+    "dark/footer.png": "2969ff190a7dd597d49187fdd82a83d0915de50570e3de14bd5f00d1c154b99c",
+    "dark/header.png": "766ef59004afb6f49e7a11fb72b14af2b90f65f6e681288a9297806db4364791",
+    "dark/layout.json": "cd41175866c517ea06f35dee3ae0d4bfb946b0423f73afc2a9bcd94fb34f82e2",
+    "footer-columns.png": "8c2d628a5c896292924e23cd47695c3856b9669e7a643a103d5d67c7efe514a5",
+    "footer.png": "f740600a1d20a658c068b30fb064740df5f2d17c87f7e1bf9a721138ebe26a18",
+    "header.png": "ef2bfeb6c099678e24b6bfb305592b9a3c7249decbf0455ed4f30347a1d5c4a2",
+    "layout.json": "d5cfe7dd4b22f21854ce6107563bc6f9c0ea9dc17e47b68b4cd4961a95b7e603"
+   }
+  },
+  "Account-cancel-failed-mobile.dc.html": {
+   "page": "account",
+   "source": "87357802d7c229627b11810ace1cb29e0695772eba89a93f1e33c81a4b32320d",
+   "files": {
+    "announcement.png": "dc306325d583daf26134cce9384fb7efd7861d2b996c12f4db75d6692d175708",
+    "board.png": "a7ff630ed306d03e1980ae83ed2a337eecce1985509eeb7036b5511dce46da80",
+    "cancellation.png": "2940ce2afeb250cb6c7532fad7b68516d7a958de1dcd2c83a1c242ecd8263fec",
+    "dark/announcement.png": "35ccf3cb26722e769f7da240c68a922872113675d2ce71a9e94e0466d8d6168f",
+    "dark/board.png": "d3c64894337e47e1560c2b30e72af673f55f4375056ed1317581e3bb8de0fc83",
+    "dark/cancellation.png": "e04c6f91f54a5c8cc11a6fd1a4a62e8c1356a026a2e5398f5dc7077391b1863d",
+    "dark/footer-columns.png": "81d9dddb8c8b22716de09ff0b9f208290966b325e5750706906510b4aa910429",
+    "dark/footer.png": "5f5dc4c204f2ed585b18b55f42f82dbb0810c11566212641d6d54dfe66bf4d0c",
+    "dark/header.png": "b7b3eaf56ae8bdc5bbaaed43a14cab48718b070d09fe1de3c85c45a81adb924c",
+    "dark/layout.json": "8a49a321a91d5c283fed220c5ae038ae4181cebf3b36a9110754d0aa1ef19dbd",
+    "footer-columns.png": "54423f6d6d1346a39ce1a431fd4b0cf5f1b15a36be988820c653332aec1b0cff",
+    "footer.png": "d2627eef8f6c01db551aa78f95c70d6574527c1910e2aeb6f0f8d9369655a919",
+    "header.png": "37dfaeb4e3a5954486fcc218ffd45fcb12822341488fc9539d4241029e9ab9a6",
+    "layout.json": "1a3f34d59033f7e82a1780ed8d134e52b7283ac2fc55cfb0d5613bb2ece0d77c"
+   }
+  },
+  "Account-cancel-failed.dc.html": {
+   "page": "account",
+   "source": "8218d0428989b67db516dc58e03d3b6d80c42931a94b3e43a7f937335e805c6a",
+   "files": {
+    "announcement.png": "0dcda8a2fbb9ba3e57bad0a1849bd97f10f0c313b4e8ee9571a89e122c59aff3",
+    "board.png": "795475398f4803b809fc6e336f414c25f28acd1ac4bac1a650021a9186b62f9f",
+    "cancellation.png": "23b0ab46f24467067bb774b1214d61ff96329d6c3227227c7dfcb7aba9cc75f2",
+    "dark/announcement.png": "71dc1dc5cd0f51de8ff28f626851f4dc4de94d5f94d49e9b9e0216308b5cb7ab",
+    "dark/board.png": "80dd0d7134176ad58f1392b80306eda99c9ac08d54791b743cd409a5b814ed65",
+    "dark/cancellation.png": "4a4ed9c0c9744ec6945ff926856a3212d01bca29b5460bbe58ebfed5676b25ce",
+    "dark/footer-columns.png": "92374611df3edd35112adaab1066a582f84370d58f31e515e57c30b9737e95a7",
+    "dark/footer.png": "2969ff190a7dd597d49187fdd82a83d0915de50570e3de14bd5f00d1c154b99c",
+    "dark/header.png": "766ef59004afb6f49e7a11fb72b14af2b90f65f6e681288a9297806db4364791",
+    "dark/layout.json": "e18e0ecb397df03cfc019c3f18e2c2f6685df1e145c15cd1dca89df739e759ee",
+    "footer-columns.png": "8c2d628a5c896292924e23cd47695c3856b9669e7a643a103d5d67c7efe514a5",
+    "footer.png": "f740600a1d20a658c068b30fb064740df5f2d17c87f7e1bf9a721138ebe26a18",
+    "header.png": "ef2bfeb6c099678e24b6bfb305592b9a3c7249decbf0455ed4f30347a1d5c4a2",
+    "layout.json": "422da5de7c37a7feeb0bed127616c1dd9ee8b484155897fd397f136d8f156797"
+   }
+  },
+  "Account-cancel-invalid-mobile.dc.html": {
+   "page": "account",
+   "source": "7a3c16116b775f027c5cdfd415ec4bcd4056dad343cafa7f023d8f16b45b71a2",
+   "files": {
+    "announcement.png": "dc306325d583daf26134cce9384fb7efd7861d2b996c12f4db75d6692d175708",
+    "board.png": "13ccaeeff3bb34feb24dae76d22eb95b8b3d4316eb6524fc8cfc7ea82bfc513b",
+    "cancellation.png": "bfac57d8179660c863f9652326c38157dc4600d5649565de925085671d1ec016",
+    "dark/announcement.png": "35ccf3cb26722e769f7da240c68a922872113675d2ce71a9e94e0466d8d6168f",
+    "dark/board.png": "db9b7dd4e19d3ba3ff9ff998e51330de06d8c2f4dfc8631a706f9d25999495e3",
+    "dark/cancellation.png": "27e845886e498182ba1f9001618a947eaebc26fb724436488f60b5040557470b",
+    "dark/footer-columns.png": "81d9dddb8c8b22716de09ff0b9f208290966b325e5750706906510b4aa910429",
+    "dark/footer.png": "5f5dc4c204f2ed585b18b55f42f82dbb0810c11566212641d6d54dfe66bf4d0c",
+    "dark/header.png": "b7b3eaf56ae8bdc5bbaaed43a14cab48718b070d09fe1de3c85c45a81adb924c",
+    "dark/layout.json": "4c9be90b62335dfd533692b8b3642d28cf651ca7599b44a1841299e5a7ef3382",
+    "footer-columns.png": "54423f6d6d1346a39ce1a431fd4b0cf5f1b15a36be988820c653332aec1b0cff",
+    "footer.png": "d2627eef8f6c01db551aa78f95c70d6574527c1910e2aeb6f0f8d9369655a919",
+    "header.png": "37dfaeb4e3a5954486fcc218ffd45fcb12822341488fc9539d4241029e9ab9a6",
+    "layout.json": "7006015e9d95ebfd622a97c7af30fa3d82d280e279109d26944b81df1672ed3c"
+   }
+  },
+  "Account-cancel-invalid.dc.html": {
+   "page": "account",
+   "source": "23c483ffda8ad257ab6e8a8315f60f70f6e8e6834290f2516c07e3ff51a3e802",
+   "files": {
+    "announcement.png": "0dcda8a2fbb9ba3e57bad0a1849bd97f10f0c313b4e8ee9571a89e122c59aff3",
+    "board.png": "d1258d323b03ceb78f19622746b0bcc5583f2669bb0b520a5617dbd65f277aa6",
+    "cancellation.png": "a6871fcf67b43e1ce3d6108058c4bafa5657b6240a90706ceeb0dcf7f21485b9",
+    "dark/announcement.png": "71dc1dc5cd0f51de8ff28f626851f4dc4de94d5f94d49e9b9e0216308b5cb7ab",
+    "dark/board.png": "ff4744b7fa686ce6aed6dffdebc43cbd1c9fbfe82e0097daf2c439ebd4d5ba5d",
+    "dark/cancellation.png": "4f6f4bf26998bd0bbd08aeef0db357a78168e74be06d35abe872c5289e7ebcbd",
+    "dark/footer-columns.png": "92374611df3edd35112adaab1066a582f84370d58f31e515e57c30b9737e95a7",
+    "dark/footer.png": "2969ff190a7dd597d49187fdd82a83d0915de50570e3de14bd5f00d1c154b99c",
+    "dark/header.png": "766ef59004afb6f49e7a11fb72b14af2b90f65f6e681288a9297806db4364791",
+    "dark/layout.json": "2fda05641bd20bc1c8e8ae5b6ba5993dfa7bee4c48a3f28352928f7d185fa226",
+    "footer-columns.png": "8c2d628a5c896292924e23cd47695c3856b9669e7a643a103d5d67c7efe514a5",
+    "footer.png": "f740600a1d20a658c068b30fb064740df5f2d17c87f7e1bf9a721138ebe26a18",
+    "header.png": "ef2bfeb6c099678e24b6bfb305592b9a3c7249decbf0455ed4f30347a1d5c4a2",
+    "layout.json": "d23a66bcb96d551d4e7211c50874ca81b44df9427ba276e3b2fd35c1d9cf5af0"
+   }
+  },
+  "Account-cancel-mobile.dc.html": {
+   "page": "account",
+   "source": "713c85f841bfacad5d16558a385dcd23712af306c86eedcd00d9702042ff067a",
+   "files": {
+    "announcement.png": "dc306325d583daf26134cce9384fb7efd7861d2b996c12f4db75d6692d175708",
+    "board.png": "9af7f8b9c217e5b778270b26c4be33a4a92ee6745fcfe92984786abb6cfeea15",
+    "cancellation.png": "e2b1826365fcb9147568a85193f7c197f88979b7cc16056019a6ee2e59078821",
+    "dark/announcement.png": "35ccf3cb26722e769f7da240c68a922872113675d2ce71a9e94e0466d8d6168f",
+    "dark/board.png": "505971c7829d0b038a569305dcadba970d6e6c4b0b90558edf3365435977a519",
+    "dark/cancellation.png": "d873452b8afeb81bd60c62680019a4922a510bbfa033893064ab1f5e86f31301",
+    "dark/footer-columns.png": "81d9dddb8c8b22716de09ff0b9f208290966b325e5750706906510b4aa910429",
+    "dark/footer.png": "5f5dc4c204f2ed585b18b55f42f82dbb0810c11566212641d6d54dfe66bf4d0c",
+    "dark/header.png": "b7b3eaf56ae8bdc5bbaaed43a14cab48718b070d09fe1de3c85c45a81adb924c",
+    "dark/layout.json": "8b43ce00a3be6ea0aada753dfa44d7015d56fc1336519bade42f11e4bbd3b880",
+    "footer-columns.png": "54423f6d6d1346a39ce1a431fd4b0cf5f1b15a36be988820c653332aec1b0cff",
+    "footer.png": "d2627eef8f6c01db551aa78f95c70d6574527c1910e2aeb6f0f8d9369655a919",
+    "header.png": "37dfaeb4e3a5954486fcc218ffd45fcb12822341488fc9539d4241029e9ab9a6",
+    "layout.json": "09ebfffa1a908071e72b24489eec485255ecadfb31f7e2fe8b10555cac7af1d1"
+   }
+  },
+  "Account-cancel.dc.html": {
+   "page": "account",
+   "source": "9c7cee49354bead65fdfcb2b5617a5ae2463462f3949237c08cc7dafa8f3e7ee",
+   "files": {
+    "announcement.png": "0dcda8a2fbb9ba3e57bad0a1849bd97f10f0c313b4e8ee9571a89e122c59aff3",
+    "board.png": "afe541ba714403a377a1c4815e66a3cd07ef6d0416e64ae9acc65747cc0f6f18",
+    "cancellation.png": "f8c184a829795fa03e6b34eb32f29ff8a804bdf8822077484050065d82720b77",
+    "dark/announcement.png": "71dc1dc5cd0f51de8ff28f626851f4dc4de94d5f94d49e9b9e0216308b5cb7ab",
+    "dark/board.png": "66c6c4e473cfb6d80fa0f8e256b686302c09306b62a2340621bec4e32175d809",
+    "dark/cancellation.png": "0e9c1a8697f746c1a60edfc875ad1cbc08efbc1f935c890300951393dda5e31c",
+    "dark/footer-columns.png": "92374611df3edd35112adaab1066a582f84370d58f31e515e57c30b9737e95a7",
+    "dark/footer.png": "2969ff190a7dd597d49187fdd82a83d0915de50570e3de14bd5f00d1c154b99c",
+    "dark/header.png": "766ef59004afb6f49e7a11fb72b14af2b90f65f6e681288a9297806db4364791",
+    "dark/layout.json": "ddc727d3c5f0de77902ad9877bff1fbeb3668a353b76b31f428351e5b5d12e02",
+    "footer-columns.png": "8c2d628a5c896292924e23cd47695c3856b9669e7a643a103d5d67c7efe514a5",
+    "footer.png": "f740600a1d20a658c068b30fb064740df5f2d17c87f7e1bf9a721138ebe26a18",
+    "header.png": "ef2bfeb6c099678e24b6bfb305592b9a3c7249decbf0455ed4f30347a1d5c4a2",
+    "layout.json": "610ecd8ca529627b602cf3b122363a65f57b40b3558cd7f23287aa159d6fafb6"
    }
   },
   "Account-cards-mobile.dc.html": {
@@ -214,7 +374,7 @@
     "dark/footer.png": "5f5dc4c204f2ed585b18b55f42f82dbb0810c11566212641d6d54dfe66bf4d0c",
     "dark/header.png": "b7b3eaf56ae8bdc5bbaaed43a14cab48718b070d09fe1de3c85c45a81adb924c",
     "dark/heading.png": "200f1d050354da0493e67023fac5d45618e82f3585ea629550c1b03783fdae84",
-    "dark/layout.json": "30b579f87e1dc5ce03f0c2e19b3ffb7e0ca65cf5f8dbca28d83346d3a952133b",
+    "dark/layout.json": "dcb9a79cf0e20fdecab006c574814c3c35091227b55fcdd63b753c0988579a96",
     "dark/menu.png": "0ca078c9e78f1901f3a21aa6e03d8abff6be69c67184b1db223167afeb2819f7",
     "dark/orders.png": "b98c5dc6c04eeeebbab8360b15347e37c6e7bab1eb1ef7727e2d852d2a33dcb8",
     "dark/profile.png": "a1491b1a550c98c9e800c926ce32b8edfcebf710a1a0c658827ac9b54d224746",
@@ -222,7 +382,7 @@
     "footer.png": "d2627eef8f6c01db551aa78f95c70d6574527c1910e2aeb6f0f8d9369655a919",
     "header.png": "37dfaeb4e3a5954486fcc218ffd45fcb12822341488fc9539d4241029e9ab9a6",
     "heading.png": "cb5547bbe1c82d4b5c968ab7a4adb70df789912c827c386aad11e6300a91a8ed",
-    "layout.json": "9f4ecb1f2829b3ecca7536ed0642ccd54a2c86e29b398c6586fc4aba7207b7f3",
+    "layout.json": "fc8912a82aa6d9b1cf3b2f4d64bd8e6dce4cccf728449ce1923b81fb921b230b",
     "menu.png": "9c1cf9ac7dd4c84caa8a163de00031cac0c2031d1eabe278d73e788b42cad8ad",
     "orders.png": "fbff5f6c259b93389b0f479cb7b5eb561e7a708c17503a8cc3b06baf2ce8e9fc",
     "profile.png": "cd6b8e5d831078b451648008f577bff47ea446f516137f355ec2e19133cfe536"
@@ -288,28 +448,28 @@
    "files": {
     "actions.png": "a89cf426f43340f3f5e400fe9a14af7f22e2c2cd51a4904b7f4159c3c4da244d",
     "announcement.png": "0dcda8a2fbb9ba3e57bad0a1849bd97f10f0c313b4e8ee9571a89e122c59aff3",
-    "board.png": "a71413034db823c0b7a2884ce6ce4415621ab3fe187aebab28c1bb584fabe9cf",
+    "board.png": "ffb60595a8aeddd02893b708a3fba10992de7b1da796ae4d27ea2ad701bbb58d",
     "breadcrumb.png": "db29de8a6c92648ec9c0ceebc65a2c9f20e845d27571370decc4b2be2b3352c5",
     "dark/actions.png": "4def6c324aeaf4d8fce9e224344397d9dcf7981b3a6ac9af2a6cd22f57b3ea24",
     "dark/announcement.png": "71dc1dc5cd0f51de8ff28f626851f4dc4de94d5f94d49e9b9e0216308b5cb7ab",
-    "dark/board.png": "f961704ebc52b445a45b23c358370829932dd5dfa46841a20077e86e5f92d613",
+    "dark/board.png": "db97e5bc43ce60a7bbe4c213b1250642f46347e00f189fbb2921aea2ed8190c7",
     "dark/breadcrumb.png": "db29de8a6c92648ec9c0ceebc65a2c9f20e845d27571370decc4b2be2b3352c5",
     "dark/footer-columns.png": "92374611df3edd35112adaab1066a582f84370d58f31e515e57c30b9737e95a7",
     "dark/footer.png": "2969ff190a7dd597d49187fdd82a83d0915de50570e3de14bd5f00d1c154b99c",
     "dark/header.png": "766ef59004afb6f49e7a11fb72b14af2b90f65f6e681288a9297806db4364791",
     "dark/heading.png": "fcd121cac6418e2891c531150403d1b4f95fc723f602b8e3f6cc33c384f696ca",
-    "dark/layout.json": "437a7b8aced48b697dc3b42d8e3cddcacdbaacf37f3de69b707d2982905bad85",
+    "dark/layout.json": "d0a5173d40a7fc55798e20ee4d0a753a0c3e1e0a15f87aeb31e205cd60a1a7ac",
     "dark/lines.png": "702a46fb5acec4f10506b79a991c3687f313a77555ad65b54470af45884e5af0",
-    "dark/menu.png": "e0df38617db27a5b3b2ac9a7cc9db0c0efe7420f4556758199208b3641be87ec",
+    "dark/menu.png": "a2623cc9483dbc3d59425b0f79dc8a37d320c6bde3f9bafc2dd3a69218d1b26f",
     "dark/shipment.png": "881ea15b0c126bdb6c15e687edf4ba2fe32b1a777c9a0a07205768bfff33dcf4",
     "dark/summary.png": "dfaf5491eb22f6fb5e7f6ee43bfdacdb43e250d3c9110b71f483d1d899b70c05",
     "footer-columns.png": "8c2d628a5c896292924e23cd47695c3856b9669e7a643a103d5d67c7efe514a5",
     "footer.png": "f740600a1d20a658c068b30fb064740df5f2d17c87f7e1bf9a721138ebe26a18",
     "header.png": "ef2bfeb6c099678e24b6bfb305592b9a3c7249decbf0455ed4f30347a1d5c4a2",
     "heading.png": "d781ba453023a87ff0dc9d70eec196662e93bdc3b254209fbf44fcef28f64a80",
-    "layout.json": "b0ad9398f85643157e5d3d01afefaec33dd1b516fab74ddd5dc5574e6c45e52e",
+    "layout.json": "087fa6ed5d2f0ca70851312678ac22d109d94b8ff6c55d93f07ab73f99e37d47",
     "lines.png": "7519ebf6648018f651911bcb6bc5427ac06bb8cadc6acfe46aee2aa057d41bd3",
-    "menu.png": "82410037164f109367b0d35ec648b784837c573281851a8c9c7c9c860b0ac1be",
+    "menu.png": "7c06fdb252d4b838e10c357f5759875a1d74c8ba2891d6f766681f18233fa70b",
     "shipment.png": "914016bf509049ed786fca21be6e5e39184e0fe1703bd36bf6788cb907a2f277",
     "summary.png": "fd53cbb4f553cece5ab2b595dd7e5a96bfb46dbce1890031f6024debec4054df"
    }
@@ -345,25 +505,25 @@
    "source": "6c0fc5fe8dfd656740138aceb4f4d59e02607c2a983d835ba8c241a5d1563e0c",
    "files": {
     "announcement.png": "0dcda8a2fbb9ba3e57bad0a1849bd97f10f0c313b4e8ee9571a89e122c59aff3",
-    "board.png": "445332ffc39c376ebab79cd4cb3268398ba935eb1400b25e60f6092570017308",
+    "board.png": "296388d7d56cf76da1f18d46285bab64e1b2332d09c923ac59028525f23cf37d",
     "breadcrumb.png": "e2e3c00fa43eec96cdfc95d4d0c1583e5022470fbe515e42a639689d4f6ecba6",
     "dark/announcement.png": "71dc1dc5cd0f51de8ff28f626851f4dc4de94d5f94d49e9b9e0216308b5cb7ab",
-    "dark/board.png": "be9263cd37daa2ca9136c78155d54edba5f5e7f98837bf9e3953d2c7ec30cea0",
+    "dark/board.png": "ebc75a2347346b8d9dd1b3ffe70769f7772dc2d1d10dcce7b05071b943fec6ae",
     "dark/breadcrumb.png": "551eb743640c6eefbd788ff8dc2703fa666d312a4b70b8d6d80c88d971fab51b",
     "dark/footer-columns.png": "92374611df3edd35112adaab1066a582f84370d58f31e515e57c30b9737e95a7",
     "dark/footer.png": "2969ff190a7dd597d49187fdd82a83d0915de50570e3de14bd5f00d1c154b99c",
     "dark/header.png": "766ef59004afb6f49e7a11fb72b14af2b90f65f6e681288a9297806db4364791",
     "dark/heading.png": "15e9319ddd864e6a469a656ce41fcadbf09d984684e1eb1fe7cecc317bfe74e3",
-    "dark/layout.json": "f38d3092911202144cd61b5ac611e9266b4cc2ad5a18e1a4da659092bfc5f6a4",
-    "dark/menu.png": "e0df38617db27a5b3b2ac9a7cc9db0c0efe7420f4556758199208b3641be87ec",
+    "dark/layout.json": "8e612ef55663a8bedc604c5f4c808523ef713580c275c4d9bd1c92fc155f713e",
+    "dark/menu.png": "a2623cc9483dbc3d59425b0f79dc8a37d320c6bde3f9bafc2dd3a69218d1b26f",
     "dark/pagination.png": "f9475cb589bd18581a8397ca25ebdc341ad385ecebc52e04fd1cd425c7d7e98e",
     "dark/table.png": "042949bd6a7c44eda45bae91bacf060f4ce1bf26110d01eb87295bf31a430de0",
     "footer-columns.png": "8c2d628a5c896292924e23cd47695c3856b9669e7a643a103d5d67c7efe514a5",
     "footer.png": "f740600a1d20a658c068b30fb064740df5f2d17c87f7e1bf9a721138ebe26a18",
     "header.png": "ef2bfeb6c099678e24b6bfb305592b9a3c7249decbf0455ed4f30347a1d5c4a2",
     "heading.png": "58e400a42183700ba86c194d907a7fabe98b1c9f69012da2f7c4663688bbd414",
-    "layout.json": "128fa716af35894b052f826170b437daa9d74e8b25c103dc1710920ce5c32d96",
-    "menu.png": "82410037164f109367b0d35ec648b784837c573281851a8c9c7c9c860b0ac1be",
+    "layout.json": "0a8253303e5be6273a4dc19ea4f228beb8a9dc1e9b3f4b91cea52dc7b5e9f17e",
+    "menu.png": "7c06fdb252d4b838e10c357f5759875a1d74c8ba2891d6f766681f18233fa70b",
     "pagination.png": "1d4f97218ba0ea9f02433bf3af1c44a7faf3b6c3bf45bb6beeba303114e37410",
     "table.png": "65c628a304a7c7baccde1fe4697c6e01166789413b92238dce184333f4548bba"
    }
@@ -373,11 +533,11 @@
    "source": "25a31504967bbea3e1f171ff488a556ab1d794db83a608afa9b66675e61fab6f",
    "files": {
     "announcement.png": "0dcda8a2fbb9ba3e57bad0a1849bd97f10f0c313b4e8ee9571a89e122c59aff3",
-    "board.png": "e2b1883d3b9c87a93f140e9f37a4e294113e1d94f1542d992e00bbd962dc301c",
+    "board.png": "a67746960fca8b3888d3120549ee82d9ac5b934a757cfb9db71f60801d23cbf3",
     "breadcrumb.png": "445f2be51514a4493698265994d1ca6baa2c1d33e0ce05bc333cc2134a9b0891",
     "change.png": "781c3cde324b85ca306611df66ff212029f75bc8d7b02fa6453bf630b3df1f35",
     "dark/announcement.png": "71dc1dc5cd0f51de8ff28f626851f4dc4de94d5f94d49e9b9e0216308b5cb7ab",
-    "dark/board.png": "8d700c59ece165fe0cdb1ff267a2dcfd23cc536dbdfb9e8df2119d0a27d2f744",
+    "dark/board.png": "780efb303fb596bf18d01a6ac92db39c6420a2957f37bb0ae4263a10df15c749",
     "dark/breadcrumb.png": "063063dc4ad4652b2ea7e12d5d55e941d7bcb5f514c7bceee43d94f15afb808b",
     "dark/change.png": "0c61922a1452e0e04b37f4ad5e684eb396aacd93226d77b30e14f988a7e13d9f",
     "dark/details.png": "75162658c35853ad9ca9ca2ba5f41172d65a80ff569e0f8b2f0b453ec2ce62e9",
@@ -385,16 +545,16 @@
     "dark/footer.png": "25f0fcd798d015287880ed6a550b195083e8970c7c1c8c0a5abfe0b16be81f0e",
     "dark/header.png": "766ef59004afb6f49e7a11fb72b14af2b90f65f6e681288a9297806db4364791",
     "dark/heading.png": "9b996ef3a23600efe5bc94e44f681eb0c81bdb7d4c4716108b1022bd587830ab",
-    "dark/layout.json": "65b336e8ba0e97f16520210df7c3005b0dd48d05f9991866a607628a1117dbf0",
-    "dark/menu.png": "519893890f1e3b5b69b6dfed00d523f37b34ef39f22833e9290939991bfc142f",
+    "dark/layout.json": "3f0b1b279c083ae6514d9bf73710096f11b7f503a103e74bc55eccb848f99beb",
+    "dark/menu.png": "38813dee44972560febbe8cbe60f5dea5ed1a2d17d9035ac3f0929e6b8f54397",
     "dark/toasts.png": "6961a980e1923843b14b4a3fd4cc5db89e92370a6d492c7290a368459f331b99",
     "details.png": "ea8e8740c52319449bb137dda34ab4812203ef860ee1020e84be89f1f131c348",
     "footer-columns.png": "8c2d628a5c896292924e23cd47695c3856b9669e7a643a103d5d67c7efe514a5",
     "footer.png": "1a527353331358dbe17e8675308e75c825a9a4eac35cf5f90b795885c08074d5",
     "header.png": "ef2bfeb6c099678e24b6bfb305592b9a3c7249decbf0455ed4f30347a1d5c4a2",
     "heading.png": "970367b2b55fc5f2755b27268186f0885e52c7e994d893990728e46a726eaaa1",
-    "layout.json": "d5149b9ed18c7601ad4d326b783e33068771438156671c5b1ec47106ed1c107b",
-    "menu.png": "932f3bdeeaeac80879348670003e4c74adbaa2ff817a993ed080ee04996b2741",
+    "layout.json": "599fe26644df753b82b8f6aa3327e778eec36982c7f424ff4ec859623db34fb3",
+    "menu.png": "5e8e1e604bccdabe7d9981a77bd697d90e48d882cdd125b5dd3009cfe436ede0",
     "toasts.png": "45723e5f08e464c4d65baebac1b94e68ab61e334b1167d921331b372014ba429"
    }
   },
@@ -429,14 +589,14 @@
    "source": "b54e206b331a06de12e2da6e900cdc0029a623b4d220c52270e07e8efccdf653",
    "files": {
     "announcement.png": "0dcda8a2fbb9ba3e57bad0a1849bd97f10f0c313b4e8ee9571a89e122c59aff3",
-    "board.png": "2b811d1e6a764eb93513c46ba4b234655d20ca42907684b0b4386ad924703002",
+    "board.png": "b0440473ad42642139e1a54b6f21d482d303ab4cbefebc141b538f08ccdf18df",
     "breadcrumb.png": "4baf6aec0b18e1bd2c929f42a6677895f10e3943e8a7179c91918ee4e02048c1",
     "card-1.png": "6d700df4c1135c4b740a53a9c93be3ad1d5f0c55a6c41536f76553781f836596",
     "card-2.png": "0e8159da12f3e31cd5f07c52e9041915485db47585237042f680b05e220ceeee",
     "card-3.png": "9308c458df782ecbda0e9550e97926ed783c0db85d2e4fa09a959e504a4503e3",
     "card-4.png": "c0e9d7f7ccdaff8d171ff98afa5589d741c9b334ffdc86f2e54e58c91ee46b03",
     "dark/announcement.png": "71dc1dc5cd0f51de8ff28f626851f4dc4de94d5f94d49e9b9e0216308b5cb7ab",
-    "dark/board.png": "0bee64a1fec2bbdf4391074db0af7d1341a01465f33215bc0c4cb6fbaf2f5cab",
+    "dark/board.png": "175babebb37f46b5506d21129c01c4e24df83221eb6941449d00cd008dca810f",
     "dark/breadcrumb.png": "db2152f31c2d8522e47e4b55125dca0083dfc3ede4d2e7bca046591e4b573fc8",
     "dark/card-1.png": "ea2de5bddc42ecb2b9754d5bb91b2e458a36147ff02ce8b6607761d6ed87359c",
     "dark/card-2.png": "24afc916534d493f7b75b8ca9f54953cdd030b7dc56971ecfa81774e413a0703",
@@ -446,40 +606,40 @@
     "dark/footer.png": "2969ff190a7dd597d49187fdd82a83d0915de50570e3de14bd5f00d1c154b99c",
     "dark/header.png": "766ef59004afb6f49e7a11fb72b14af2b90f65f6e681288a9297806db4364791",
     "dark/heading.png": "5f650e5d080b663db156d4cde32bb6cdbf61ac060815014134b51064adb3502a",
-    "dark/layout.json": "11ebd8e8effd252c0cda0ab52867c082cea2e9ac0e5b54f7ad72a317c4212287",
-    "dark/menu.png": "aebe89ac488d4ab29701e0d4d4c2575cb644a0d229da8f0f0a642e9cc9c48182",
+    "dark/layout.json": "0c9f97501ae06cc5827b02f53cebcc1b748a54e4813b13cf5e856d3ecf74e46b",
+    "dark/menu.png": "0f599089ac58726cd4829b78e71adf95baf3777c2fa8e3ed9bf8a012f3950f44",
     "footer-columns.png": "8c2d628a5c896292924e23cd47695c3856b9669e7a643a103d5d67c7efe514a5",
     "footer.png": "f740600a1d20a658c068b30fb064740df5f2d17c87f7e1bf9a721138ebe26a18",
     "header.png": "ef2bfeb6c099678e24b6bfb305592b9a3c7249decbf0455ed4f30347a1d5c4a2",
     "heading.png": "d2bc3d31f3d2a31cd40c41ad6f54d2d809058e6968932eb7977c3f7231a216f9",
-    "layout.json": "06ce351d5fc15ac93bb90112e903ff5d2325637cf25e8c8c88b7d03439ca09e2",
-    "menu.png": "50e75ee08297e0dd25ba39c9059754845e848543839e33fe01a016d93028a982"
+    "layout.json": "17c015c9bee4fe814a7147e897d7891e241add0d15a8a1f36fcb9711c04dc0f5",
+    "menu.png": "4f092c14d82471c23b9c37097800f51000e64d616541164d03f60fc78a5b49b7"
    }
   },
   "Account.dc.html": {
    "page": "account",
-   "source": "d67b9b1cab158cf3477ca866f65425a456cae16abba9c01240628c2ced91ee45",
+   "source": "23caff30db24a398c1c0e79f0af6d263a7dacda9a6c53a0080ef2e7664697c4b",
    "files": {
     "addresses.png": "74d1231b293e4f297b3268620d89060ced2e26ef915b5f207c7876b6c1068a26",
     "announcement.png": "0dcda8a2fbb9ba3e57bad0a1849bd97f10f0c313b4e8ee9571a89e122c59aff3",
-    "board.png": "c52ceb04444424db39bb4e08a4454d89749b08e37d5b209cb7d312a9cf9db42d",
+    "board.png": "e7ff89d26d35fad9e15fe8838491a4c1b93cd98d1b9678265b9f3d123453b31f",
     "dark/addresses.png": "1e375335358af24f28f3cec79b3231df163d0ebd6100c0b29a97aab82e06ef63",
     "dark/announcement.png": "71dc1dc5cd0f51de8ff28f626851f4dc4de94d5f94d49e9b9e0216308b5cb7ab",
-    "dark/board.png": "0f55667d6a73655cd01cf970dee93651cfc1a002cfab882e01059b780fb88257",
+    "dark/board.png": "c016860704755b9443441c2a536ea08293c76f1e123758bc0dc923de8420f0e9",
     "dark/footer-columns.png": "92374611df3edd35112adaab1066a582f84370d58f31e515e57c30b9737e95a7",
     "dark/footer.png": "2969ff190a7dd597d49187fdd82a83d0915de50570e3de14bd5f00d1c154b99c",
     "dark/header.png": "766ef59004afb6f49e7a11fb72b14af2b90f65f6e681288a9297806db4364791",
     "dark/heading.png": "8a640caa84976518f225349442031cf8494a26ec609f379d7b119e4d3606dd0e",
-    "dark/layout.json": "f60765158880fc6a06bee1b9c8391620689a8a88ffd65c498638c70763eb0a03",
-    "dark/menu.png": "3f8c83fa0c87e36988cf5e27e56abbfb4dc53d87005cad63ca5bab1cb5a978d1",
+    "dark/layout.json": "0df074268d6beb4ba84e1c41bed4f1c5d4107aa0c2a6c10ad27beaeedc2d6b6b",
+    "dark/menu.png": "94e7ce29bb54fd453e80cb8e7343e1c859cf37c4e7712a011d48c804e8583d90",
     "dark/orders.png": "99d85e023af385008897550776395164ad254b6ca385b8b8c4d682903eb67c47",
     "dark/profile.png": "2aa2f70001cfa627f6afdf296adabc8472180c93a102b1a85a72f473adab3509",
     "footer-columns.png": "8c2d628a5c896292924e23cd47695c3856b9669e7a643a103d5d67c7efe514a5",
     "footer.png": "f740600a1d20a658c068b30fb064740df5f2d17c87f7e1bf9a721138ebe26a18",
     "header.png": "ef2bfeb6c099678e24b6bfb305592b9a3c7249decbf0455ed4f30347a1d5c4a2",
     "heading.png": "8ac361b848321e6a00559e3abe425079ba9d102c7639a37b3e050e3dd609342a",
-    "layout.json": "8f0408aab7d698a0bc777d1e2b4a6f38274b6436d60a548f7bda807089e84ffe",
-    "menu.png": "5978a9ceb9ae1afa25c490d7c48249f9647d9feaac72aae40d038d266b9d3a2c",
+    "layout.json": "58d249113b9c7683a5430df4da4983176479d71b5a8ff0b03657df5a73b5eca9",
+    "menu.png": "2d5ff47911911ac6022a74396568157b0069f0c907845507ccb3ed9dc6169543",
     "orders.png": "acd0fe3241f326f86a683d972b006716f0b54e607022cd10af1a7ea87c52b4dc",
     "profile.png": "be019b789b0ae3a587e901d3611bbcc63bf9dd4dcfe6bb950bb2adb3430958de"
    }
@@ -512,6 +672,18 @@
     "dark/board.png": "eb159ded43b2e1a79ea1d36e9baee76b847ab0a384547c33ef0d3ce3c40ea4ff",
     "dark/layout.json": "4ea4dd5d9dca4533bcba3b18b7f0c75e05ff043baa934661e7c8deac43585bb9",
     "layout.json": "522891f11fd9081a7e87da84899b2c026f503b742a749d422c1a9810e43a1976"
+   }
+  },
+  "CartDrawer-earlier-mobile.dc.html": {
+   "page": "cart",
+   "source": "8f6fcb0ab7324fe400bf80be5460e7bcf23e0aedb8b2d4ec7719f0bf66cbcbde",
+   "files": {
+    "board.png": "b05fb13eb0b7cf7405f84a673b8ae25ba9eb68cb828e0397e568a53b878f50ab",
+    "dark/board.png": "3373c55990533e560df3a7d9f438291466adb06f9a841c225e45bc9f9ae041f3",
+    "dark/drawer-earlier.png": "71f78697a2cf062acd188af0f0ee7c43ff722a1710b64c351603e3c604b066a0",
+    "dark/layout.json": "560b3c4f328a485b7527a0aebe0907677ecfe99d6eecfb05785fe80db71779f3",
+    "drawer-earlier.png": "f99bc61c56a333f5ae18add648ccd8cb7d260d3bd3139564dc06e713a4fd04c2",
+    "layout.json": "4f46fd22b55856d80d410be4b8ac470db76be8c6498764ad3990391e204be4b8"
    }
   },
   "CartDrawer-edit-error-mobile.dc.html": {
@@ -698,7 +870,7 @@
   },
   "CartDrawer.dc.html": {
    "page": "cart",
-   "source": "e4c1984abe3c9cbc912939b5e61af5011a9385e00d40297e984209e9d09d2f94",
+   "source": "68be33327fb28473701db1f4586e3af892f9dcbaf9f154dfdbc56c5079008809",
    "files": {
     "board.png": "f008b213e7271df68da3bcc93c8687b6527da52bc4d77b844e724594bfc5ca8a",
     "dark/board.png": "df026c7c34b97694ab21facb3f906332ab594751c5bf940e89d2e7c26d348a50",
@@ -1102,6 +1274,26 @@
     "toolbar.png": "7b8160f144594d8dc710faca9829a8d5b9f0406afe43018ae3d122e30535d681"
    }
   },
+  "Checkout-charged-states.dc.html": {
+   "page": "checkout",
+   "source": "2ecd22719695f3571079018bba65d8d90a69b791512285dcf2150b2eb5135e8b",
+   "files": {
+    "board.png": "13933c60d55fa51d60fa17ebed529f6435557313b75c92bc9c0caf31b8b6cd1f",
+    "checking.png": "9c612d2935fce2f5e52e883e920cb2ec1e489e80e973a2a21dce90779e708c98",
+    "dark/board.png": "d23d0743d5e2d6750534ceb6397bff442e0feebcfad917da4b8ae2d5845f8f24",
+    "dark/checking.png": "3c478dcf59c5c0fd981b1b8b907a36a635fc107f9177791a357faaf8145e57fd",
+    "dark/heading.png": "218b3286fe26db247ec74d8e5ad7b622422e65d11b244da571bb6de43a5db2a3",
+    "dark/held.png": "01f46b59dbdb080a9068e7ed236ee4331704db5a55ea1e6421e7e1a989df1e54",
+    "dark/layout.json": "f7a16399800b0cfbd4f303643264c8465d8efdbc57da1a357a7e20101f50c9d7",
+    "dark/telling.png": "f6a55fd156b7d5d3b368cdd81a6cc5eb5a93f469e5ef69c57cb3b11645ea08a8",
+    "dark/told.png": "130ea413ef8b32a422a96409e44a36030783d6cf1983e8a1158db0c3224779cd",
+    "heading.png": "c9af009d3c8f4a8d3365c2f2b90d3ae47f456e0647b06435e9c62b28b11a5884",
+    "held.png": "07f9082d16ea6ac3293742ca89c015de5fcfcffcf2ac709a70e1584012ff2e38",
+    "layout.json": "7096a48886666190a681684df6c5756e4496d6c4994f22fb15faeeed0584199a",
+    "telling.png": "e0129630a77397f642a6053f01ffa132ef833a72b403abc9ed9e13133786e6c5",
+    "told.png": "457d10a3e5e3bfe98716cc659ed17845d8f1134d1dd6f8ddc1652d338d1fc7c6"
+   }
+  },
   "Checkout-delivery-mobile.dc.html": {
    "page": "checkout",
    "source": "89f66ba0d07fcc77f2e531f20283f5ce1e92ad49b6ba5b5fc29bca32e9b07826",
@@ -1162,6 +1354,70 @@
     "summary-totals.png": "38dc6ae1558a3c1624397760d694ea7af513f8aeb461ccf6874924c995c0aafa"
    }
   },
+  "Checkout-finish-checking-mobile.dc.html": {
+   "page": "checkout",
+   "source": "44ba445396dfb730764121196e2d0c4484208d4f83e5f951c1bee759931434a3",
+   "files": {
+    "board.png": "8b82a4fe6cf28a73cdd861630de1fd2988ead7598bc73bf399a4c71681ff6db3",
+    "card.png": "5820dc5d448d553c74a84a9ea58885b84b77852f773393a2d4eb410975dfd255",
+    "dark/board.png": "19f83dee0702aa944081781a5542fd039df458e50648313d5a743b984698533e",
+    "dark/card.png": "ce1e861c899a07fba8faf87833fa1b8fa79e245187b827bfebc02d9c31c942db",
+    "dark/header.png": "691f2ca29cdafbe65a2ff12283e0df2ad9c592778b299c9bccf4ae5df1345ace",
+    "dark/heading.png": "26c76d60ae1611428e9fe9082da577b1bf703d29f40653f62754765e8f8fe1fe",
+    "dark/layout.json": "344dd815512516795e9e99d7e8bf95162e11e5bdc2c484b8ab83c6accd0cc799",
+    "header.png": "34953d5de2b3ae4d49074882ea83d1134b306c980558a7847af810a2013f2cd2",
+    "heading.png": "27f0d7e849843437cef39e698e21baed62f9558804bec03f5cf1fc60a1bcb4b6",
+    "layout.json": "8f3e539be7df0782ef75dbccd0b18f43414e67a9f0afd1cdd0ed245959d60033"
+   }
+  },
+  "Checkout-finish-failed-mobile.dc.html": {
+   "page": "checkout",
+   "source": "962f642185bd6f4a5ff0e7e562c983b121cb924a07da52b092ff4b921949905d",
+   "files": {
+    "board.png": "942e956fb43c7e5e8cbbd793d248b716faf62c3e8bf3fd4dd9235c7f5b995026",
+    "card.png": "9806331ca30de86752eb8e77abbb1317b0889c026ce2e38a4dc28650171cc27e",
+    "dark/board.png": "eecd2d51a4d4c223567d1985b8b5cb55497cc8e7135c2b27377ff902b8e96ef0",
+    "dark/card.png": "202aab39859e8bdf3f5a6c2c40a711d81f3027ad741892357072cd5f7f9e6a81",
+    "dark/header.png": "691f2ca29cdafbe65a2ff12283e0df2ad9c592778b299c9bccf4ae5df1345ace",
+    "dark/heading.png": "26c76d60ae1611428e9fe9082da577b1bf703d29f40653f62754765e8f8fe1fe",
+    "dark/layout.json": "ccc6e6de7ddbb2b2c34f3f3655f539a2d461d24c8d8c0408e237b313161be3f4",
+    "header.png": "34953d5de2b3ae4d49074882ea83d1134b306c980558a7847af810a2013f2cd2",
+    "heading.png": "27f0d7e849843437cef39e698e21baed62f9558804bec03f5cf1fc60a1bcb4b6",
+    "layout.json": "06c088bb4165330534b3400df60142c508dc1098d2c77eadbbca9f587de56e6f"
+   }
+  },
+  "Checkout-finish-mobile.dc.html": {
+   "page": "checkout",
+   "source": "dcb1010f08fea77024fe3c04635edfd6c00bfef504f5d1e43e98bb913035e7d1",
+   "files": {
+    "board.png": "019f0705c00e24c887eed1918cab7b18183d42a24a2f41e1b6db86df1914f781",
+    "card.png": "42982057703a31ecae9ec522bc0ccb160e4d529d3922d14b3ee7c6af770e1f31",
+    "dark/board.png": "bb7a28ed4cd8f166bc51c275d6bb039373d76e2d49b4985fb2eb125e2ef97807",
+    "dark/card.png": "836b4445aa629dfb850f10fa43fba9ef9a3551ce0adf37d0d2c687eaa2562a26",
+    "dark/header.png": "691f2ca29cdafbe65a2ff12283e0df2ad9c592778b299c9bccf4ae5df1345ace",
+    "dark/heading.png": "26c76d60ae1611428e9fe9082da577b1bf703d29f40653f62754765e8f8fe1fe",
+    "dark/layout.json": "c36df1a3a2bccb0ef965ad93f6866407e8612d2f1a9531231de45115a723b87a",
+    "header.png": "34953d5de2b3ae4d49074882ea83d1134b306c980558a7847af810a2013f2cd2",
+    "heading.png": "27f0d7e849843437cef39e698e21baed62f9558804bec03f5cf1fc60a1bcb4b6",
+    "layout.json": "7f4a87e702ed87dec1267a70e35c3de73a1254e5735be86107d0c2ca25d382ab"
+   }
+  },
+  "Checkout-finish.dc.html": {
+   "page": "checkout",
+   "source": "5c1003926fa7c25a3b8c6d34bc85f0413e44f3514144ce06a6b320e98a32c214",
+   "files": {
+    "board.png": "66b47c6c2c6535ca7b88945c4dd2d35e0b785f139dc411992e2e76104f10d585",
+    "card.png": "2e4bece1d45c8c883168ec9852d1aa946e10b54cad9f6796cb399cd72a393f1f",
+    "dark/board.png": "c54497fad5b2df632eb21b8885708c452494fe656adbc983b6ba33d9c3d47217",
+    "dark/card.png": "19e7e3fd23afc626826824f943379b374dac781c185ed58255d709cb62abbc4b",
+    "dark/header.png": "025e923d67acc7fc182c08b9b72c47d75a87d5a07a33d19e2425d1d1e6bfd9fd",
+    "dark/heading.png": "318ef7da19d53c09025a0d6d83858eb8998cdcfde95d6adb8195b46437745f19",
+    "dark/layout.json": "85643ee23419f78222a4e8a2c891cf65830d5f5bbbd96dd6557b24668c62a882",
+    "header.png": "067e8f70a7cd56d99de49c38cd08af6bd2e8159b592f22ff507d0151c1506f54",
+    "heading.png": "9bdfb98e0853f679fd05ec563768636abd7df3cbcbf1fa962e7789d05affca03",
+    "layout.json": "086ecd73c98c12ac37ca5d47c60b8f1e6f756da571ba7991230ceafddc737f75"
+   }
+  },
   "Checkout-mobile.dc.html": {
    "page": "checkout",
    "source": "3e357c2699dd0e8078aab6eb109af9dd56a7d673ed4e2f24358089a55371e5c1",
@@ -1197,29 +1453,33 @@
    "source": "1c9db75484b73054459a751a20c42b35f31a6a177049a88efff7544a565081e0",
    "files": {
     "agreements.png": "d33175b08b9e7a8633d5e47b1ffa29c90a326bc21d512170e55819ddb64e1a48",
-    "board.png": "c3d2bae85a4e9db80705c499622d519421d34d1783fa1be1be38a5ccdff50f4f",
+    "board.png": "0b36451d5ae502e56a8ef3db5fc1eda216c8ac430de2e7dddbd42adb1c88efbe",
     "contact-done.png": "3df8f61268b63f310fbcc7e5030140461772f1c80fb0d42c1b4e106f9ed0d246",
     "contact-head.png": "4a80ef722247f650e93f0fbdcdc652170b5fba16425e2f532d47ce0c74a513e0",
     "dark/agreements.png": "053ffb04ffa5ae9c497b3fb26bfa552fc1b1385baf386e299aa4c6918fd5df60",
-    "dark/board.png": "235e2b39e8d918009a8507c50c27482466a57755c6ab0a3f33af700a42535821",
+    "dark/board.png": "ad132dad20309549cd53c21aa94be341dc2d775df7d2e59b4ecb25461826d559",
     "dark/contact-done.png": "0c1177a7497df5737931f165f620b1a20f1e025d8035ce566eb8466d6b461f12",
     "dark/contact-head.png": "781d40349ca58eeeaf910a3f69c65bed72143ee885f5e2ab59a7b29e48c7866a",
     "dark/delivery-done.png": "90f4b9e191a526e69539e2dbb2aad20829dc49637c5c4bf9844094adbb0340be",
     "dark/delivery-head.png": "6c149624aded1a2e6c85847a16f11bda55eec9580ad9be913efa32ba0475088f",
     "dark/header.png": "691f2ca29cdafbe65a2ff12283e0df2ad9c592778b299c9bccf4ae5df1345ace",
     "dark/heading.png": "6f16f46e603c125f9b02fdc110b3ad3268e68b7f0dd55d3f15538a40f4fefd71",
-    "dark/layout.json": "e9a5fbbfe61442a4b2c83fcc0438cedd6fecadb8ab352847329c08916b605089",
+    "dark/layout.json": "11dd81ec0099d43f1220d858e0ce1a59f34037e587c44432db20969bc7cb08a2",
+    "dark/payment-card.png": "9868b469f07ff710d7d74b542fcdfc315c42f349c5dfb62e15eaf465ed69a9de",
     "dark/payment-head.png": "57bfc97ead257bdf6b50e0174cf4c6176c7f1dffa41705f153179af37d9529a0",
     "dark/place-order.png": "20e0429c4d038254cd95d0a30ad992d87ae3a4c6a53dde5ec901bf2c2660ef48",
     "dark/summary-bar.png": "9e4671590ddd7c1f1962011aeb78c9f8e18be5c49bf87a6128dd168ee1c41c20",
+    "dark/you-pay.png": "4ec61be405e80c4bc856d12e2df39fff0860c5e16da1ca444ea04b37087d7270",
     "delivery-done.png": "dd2f67833af3299ec7a201d6a85a1774fa3afb79dbb11ab2560b9f67f277bb2b",
     "delivery-head.png": "2fc8889d469e1fd640684f6c68d3fc8dec49bd121ef0fb1af4defe0ba6c36411",
     "header.png": "34953d5de2b3ae4d49074882ea83d1134b306c980558a7847af810a2013f2cd2",
     "heading.png": "a706a1a640ad3bcab22e1809f72e969094e0e56d3291eb55a119a6d8baf38d48",
-    "layout.json": "2d1ee7808f2749113e2c76bee90870355309e2449af0a2fceb14f5e5d8905d6e",
+    "layout.json": "1fbeee7065bd6a8b60dfd784092196d2bb93ce17eb37cbf024060f2dcd14ff36",
+    "payment-card.png": "f78e5d71c35081a1117eecba668541b1fa9bf7826bc3417e0ef6b8df429fdc15",
     "payment-head.png": "c6a759b893b903f03849c02bf4f458d204a62a84c46a4f7358ec868e91250527",
     "place-order.png": "9eaa41b6d549db69e3fe1c37a0a5e5db02f7a83b4d53612ba5c1136f5f2222a1",
-    "summary-bar.png": "51d8ffd0c698d7c5d830ac6d60f2c94e5757a540d63bd9f85ee3cf8582c0a6ce"
+    "summary-bar.png": "51d8ffd0c698d7c5d830ac6d60f2c94e5757a540d63bd9f85ee3cf8582c0a6ce",
+    "you-pay.png": "2f9b776eb75331a23b3c00ebeb12f4077be00c16cd1a2c9c2da734b77d37093c"
    }
   },
   "Checkout-payment.dc.html": {
@@ -1227,58 +1487,64 @@
    "source": "1a0640e03558db1fd232c0c2fd80e5d515905683f45d720af7c226ea8d743a5a",
    "files": {
     "agreements.png": "44c3f70aedfba24f5a658c956a3052079f8f6f0cbee21fdde601d82d0a04d774",
-    "board.png": "a8b88d8492f9e8e2f88797e9f1309deff2fd896410d6c5ceedc43c3c7daf5de9",
+    "board.png": "50ba59334fee96dbbf16e2b87062f342ef1ee0a6030f75a501f4b6f2bf12beac",
     "contact-done.png": "64dfa66bbe1ed2d331d7557711f855209a5117f71ae41d2325d13ff69e8d6127",
     "contact-head.png": "360d00936054b69db0ce99fcf7e33bc8fdb19608deed2f61e0c408db4c02bf6f",
     "dark/agreements.png": "7bdc7d11f4fe12f739ea2503ab3526731cbab362e3a19e7d082dfcded146a848",
-    "dark/board.png": "30040dabff111b648b054fd99438d6bc1d666eb3cd84eeb3f1039bebda54fb5c",
+    "dark/board.png": "1a6e952bd27008f1676d33348a63b1171abab2938e6e78f82710331684c39969",
     "dark/contact-done.png": "861b02bac6abd9b9533f0ab1f2f22951366ae48aa8f32829371d19336d370b28",
     "dark/contact-head.png": "14c1bdb727afd51e01708299781c86b224a95b242ccc48d6b41079b467ac459f",
     "dark/delivery-done.png": "332943a475e7f399a4da0fd0e23a3433e50b17020a576690836def793dfb9c51",
     "dark/delivery-head.png": "e92c98c0dea9b70ccc279ebbc71d533d211b9c4bb2b00e1e9b93263223fa5cb4",
     "dark/header.png": "025e923d67acc7fc182c08b9b72c47d75a87d5a07a33d19e2425d1d1e6bfd9fd",
     "dark/heading.png": "1d4a6aa4e2730c551fbbd643e3680766efe5b3e360048b2e948e1090ad534b10",
-    "dark/layout.json": "8f47e8aa4bd5a5990675625b4cc2e30c97eca23554e0a512ba57ed81bde8b97c",
+    "dark/layout.json": "4e329e2aa1b1979994f6e9a209fd3390b357ad576d7ed7c32976acc70332426a",
+    "dark/payment-card.png": "ab88f089e1f42c938434f9af152e2ff0c5eab9ec107c337445cce6e0a52fa4b1",
     "dark/payment-head.png": "cb0b600eed92f96ae7217b4a5731fea8a762cdbc8922937b8685cde991c72643",
     "dark/place-order.png": "4623e79e89079eb0b217ffec5a8b2bb82430b9efa2d04a925d89a7eadc9e40d8",
     "dark/summary-heading.png": "3fb7074dafaefa2aa442a0cf3860715ec9a1dec70caa01abd71c01427d8ddd61",
     "dark/summary-lines.png": "25bc5312bcc7e0a1ffe55f4c5bff42cc1968051c68f76d4e979bb6a406e9fdf8",
     "dark/summary-totals.png": "31707535d8c4d4f128dc26ed2dc57b3dc2bd992cc432901410b013237c2f457e",
+    "dark/you-pay.png": "b3bf300d5f0c3b3ecc653cd47f8234f67501fc251c70e6e4baa13994e4959954",
     "delivery-done.png": "8ed887505f5da077761617a7a3ec632c0e0cb2dd826b2e026b966ec7ea4b1b58",
     "delivery-head.png": "2153991a306acd9fd0b8abf287ded0c49972d358cf32ddb0e213a6670ea46f4f",
     "header.png": "067e8f70a7cd56d99de49c38cd08af6bd2e8159b592f22ff507d0151c1506f54",
     "heading.png": "ffc8114e93866d8f2c466d2aa5317581675c33ec3bafb676884212279dc7f719",
-    "layout.json": "1821479766e3e4c4264cfcacb39b58142f652c1bdb1fc623eafbf97ca4922836",
+    "layout.json": "9686411762487621449318ed9e0f3ba337c05adf43dec918b2c2d1c22caf32b8",
+    "payment-card.png": "cc8401cd2f586c36876da182146ffa5a67c7662946eecdd87eba2757a9805d79",
     "payment-head.png": "9b7bc622c7c461d875714e8f6ad9e24b9dd83c0447e87f724e363624d2549c2d",
     "place-order.png": "947bc0b66206569865c933df5fbf38a78e21a78b5b11863d49ae85deacf46de3",
     "summary-heading.png": "05f0504baf775e57e602a14367957a6c71703a46390e2861b4562e44a63bc58b",
     "summary-lines.png": "aaa4a0e26cd4350d7d6ca09eed430d8e396e6a83009513c2aa49f2ca05f6ce05",
-    "summary-totals.png": "38dc6ae1558a3c1624397760d694ea7af513f8aeb461ccf6874924c995c0aafa"
+    "summary-totals.png": "38dc6ae1558a3c1624397760d694ea7af513f8aeb461ccf6874924c995c0aafa",
+    "you-pay.png": "939107d1154ee88d52e04f17a6dbff05203cb96eb0d1794135a802aa250c2187"
    }
   },
   "Checkout-placement-states.dc.html": {
    "page": "checkout",
-   "source": "f81402f0deba646f15ec0cfe25ee6ff6278c49cd8cc21a01aebcc3e2b83e9640",
+   "source": "874e6cf7675c8988befc22277ae54541038903504d7ef5468cacd576c976410c",
    "files": {
-    "board.png": "990b8b911298d10b26365e51269566dc1e895ed1ab0e20fbe293d4ccaffd76e3",
+    "bank.png": "1c3520f562117077229cc5a5a0486f3332cabd5d77c3d9bf59005af8660de467",
+    "board.png": "218c14b8a06192fd1c1e3b3db59cf67afbcc6e80b2b8edf6a185736bfbc9a5c7",
     "busy.png": "3bb74f7426b2eda0200100724e7f5638863e0a69bb42f38e36efacbca3d3f5c2",
-    "dark/board.png": "e17f4deb5f0ae217ccc3efb7d3af9a999931da6ea4306b65a31ce4cc316b2bf2",
+    "dark/bank.png": "5797683f713dcee750913d9e7e0e87582c62ec79c58b3a19c469871add266a6e",
+    "dark/board.png": "364248abf5ce95310fd1c41aefff9dda2a06e24b34541f5fea6e0c66b3435f3a",
     "dark/busy.png": "ef6060e7137a3db7331e96016855bd9470dd98d06079ecb825d1e8c95b283366",
-    "dark/failed.png": "93157d281711671c73fc792abc19e9f78f94ae33b4f00faa63c9885c99f77f9f",
+    "dark/failed.png": "c838066fcec411459a7a18978cf6c07b7d5d903d0b96ce3ceb2e50bc715b215d",
     "dark/heading.png": "0b06202a9a2960ba0bdada866983fccf8c1f153be0f58437ed1ef03efc432f0f",
-    "dark/layout.json": "6caf56291d3572b0114d6ab710656f5ff59ccdac10ca947bf6106fd689654eb7",
+    "dark/layout.json": "3055fcbd61f2f7366d3c81d74e52d6a01d8706c4fc862394d75d9e7ecb310af5",
     "dark/placing.png": "5358b958205188adac69a71ddf81efe92459f3acc348292f90f91b18e5a351ef",
     "dark/unknown.png": "0a1bb10742a29d73638f8ad506a29ec4f8fb9f383ee866dcb93acc266588d2c4",
-    "failed.png": "3659d8e84deae5ca538ef7f113df4d2ed92b4d29db27151d5f53546016fb40e2",
+    "failed.png": "fd7c39c35baa0025d3f3fcd33fa89161fbf48d0477ded29a5986de8caa154bd3",
     "heading.png": "7f35c40c2fecc09d73a040f0175cf901107e5599869c3ee015b712ba98abe90c",
-    "layout.json": "835f2d608f7233f2f2127aae67e98bbeeb162875370670a132a1d8c07496acee",
+    "layout.json": "25366b842485e205ef1d6b8f83a26ff620a363b3ee22243fb2346a854e72731c",
     "placing.png": "3d348b7166cb41e866cb261ee57416c4bd254b6cce539ef82b75d215776c6c35",
     "unknown.png": "1b97365dc3cae08de1c9f9772261cb0bac61897f921bf5218777f0a201bf2d19"
    }
   },
   "Checkout.dc.html": {
    "page": "checkout",
-   "source": "0b278d24cdd30fe0d9bf4c07271cd00108b2160cc2823433d160290d85bf79ac",
+   "source": "de0f6fd8783d5beb388337b4b87a56efe6e3151ef7360d0ca0a5918ac37413ec",
    "files": {
     "address.png": "44207a3049040a42dbf43b1ef679717c960719413fa590e4d31ae7a251703af5",
     "board.png": "627c78853fda3aa570ffd2d772ffe145729bcec397eb231ddbdbaf0ed11428da",
@@ -1310,6 +1576,16 @@
     "summary-totals.png": "0bce8a17801b9c99bfc633a79fa58fbdb5d165ad1d7802013d38778f9ecb0159"
    }
   },
+  "CheckoutFinish.dc.html": {
+   "page": "templates",
+   "source": "331af4494837e694d3560d6f4336062d073a6ed884022dc73f64bbe6595b1fb4",
+   "files": {
+    "board.png": "66b47c6c2c6535ca7b88945c4dd2d35e0b785f139dc411992e2e76104f10d585",
+    "dark/board.png": "40475f93701c397d7b70ff575d677d112f049d306e6d1625d66829090d449cb2",
+    "dark/layout.json": "6933b46e4aab53a8de9543ac78ad7d33b6828c0ba334d0776a7705c0f4ab95fd",
+    "layout.json": "ec40c684ce9d4bbadfe552c45edf41e3e609aa7ee89ecabef4d27ed15da3992b"
+   }
+  },
   "CheckoutStates-address.dc.html": {
    "page": "checkout",
    "source": "6fb06971dd1d6b7d79c53e00072c13164863bd1a0b4f44cb4e02de18a36105d3",
@@ -1334,21 +1610,29 @@
    "page": "checkout",
    "source": "26d0de58e1b6cca1283cfd4079109c95ecfd3ae087faf42726a38dd0352ec2a1",
    "files": {
-    "board.png": "5d81fb4348f55cbc848d9ecf25b1a7880b8ace2d10e2f4a21d2d81590ad338e3",
-    "dark/board.png": "fa9dc3636b8738d2270fc04642587378ece5ce864efabbc7b4f9f68df83aa36a",
+    "board.png": "96aa10946c0b6ea382a0537e5ceaba7d33b674e810c5ad5677388b021547cb14",
+    "card-declined.png": "cfc482532b05c710526ba6dedd0fc1734c78d020dc31672a768fe5913183e254",
+    "card-failed.png": "40c7d7fb1f7addf71f21d8604f1217ceddc90373cc6f916d8a473571cb2b38fc",
+    "card-loading.png": "1765e1e9e2796755dc6b519a54e50786e6115cc6c5d59cbb97bc8812ce2a7f07",
+    "dark/board.png": "b9a91d01cafb9301db92946dbeb375894b2f9a184ccf401e95b339469a7ba06b",
+    "dark/card-declined.png": "9c77b4e9d5b8ac002177f2c61dc010a9a04dbe95bf5730f966555e522970d8b1",
+    "dark/card-failed.png": "bdd0ef29e4b26e3614ca02e41e592c1aaa4a721ee934a766a789ac6d24c54d8a",
+    "dark/card-loading.png": "768ed188b9b8567aa2cf862a3ae97ada0066f8442be3eb9f015aea9f45f6598b",
     "dark/delivery-loading-status.png": "c99ebb9d224249ad64222e0a90148c15b07f76ce5b402317ce3ec6125ccb6c08",
     "dark/delivery-loading.png": "30efac5c05e6f193e4aee9d43c256a18ef64c4fe0f8d764018e5ddfc18f4f6e3",
     "dark/heading.png": "edac13cc65fe1da7c8354635d491e9c100aecae649f5dbbe44d96f35ace53437",
-    "dark/layout.json": "7519614b1df79ce1d246847ed08848a7f6358c217d016f118a807d004f7a8818",
+    "dark/layout.json": "42381dec1adeff9934dacb018a58770c838ca0c8a69b6649d9ce6c4eb1d8f9df",
+    "dark/total-changed.png": "d33685994e5c791c46862471d8553fd75c8637749a1aa09f06ff9a77526321b4",
     "delivery-loading-status.png": "ac545b4f5181dc09c44977d4abc51206d379a3dc350a755a9edd474e5c2a999f",
     "delivery-loading.png": "5cd7a34fba3b541dac53c1b3dad37a103aa01a0b62be5db4786b61d264c8f33a",
     "heading.png": "6736997517159d641d80099dddbb2cd57097d547ccea8d4cbe472417a8976976",
-    "layout.json": "8e7f6bcdf41675e63ca323fbf4c8c23332f3cb363de64e91729cd39ae2c74851"
+    "layout.json": "9a2f19ca5ed975b75325c5a33785883edb15e3659facb7e516b3e4d6c91f5ac1",
+    "total-changed.png": "a513d3b17a1ebb1561cfba93ccea7b3ec0d5f0584f6943072454cd3e6ea6c897"
    }
   },
   "CheckoutStates.dc.html": {
    "page": "templates",
-   "source": "52470220cee22fe38ee64b7f91d2989b1af363a1d884f5b1e5336b49c579225c",
+   "source": "7aa42eff1710e6a97e41c1fd0cbcffc999f6ce050b7b2866b7fe543b0c30ff2d",
    "files": {
     "board.png": "f3b39ce3e5437af85aebc66b7775362db40e7bede265b1765930ae1408f33b86",
     "dark/board.png": "78c307b3c6966d0c90f9615958dbb230c68dbf7de7f3286363c0bda6f6dc177b",
@@ -1444,6 +1728,24 @@
     "payment.png": "41257bde6cf10088134a45f0288da707e335ce29a9abe7243e4c8ec8d39c5367"
    }
   },
+  "Confirmation-payment-states.dc.html": {
+   "page": "checkout",
+   "source": "71c1b651ecc3aba7974c328d9af77d5e958853ff8354ff92cc6da682a797fe56",
+   "files": {
+    "board.png": "a1247a5d497738c2395990cab3d5e875c99abcaa82a5d147450867b0c5c43f9c",
+    "canceled.png": "f39acb30f2db2dda832e8676386c6c3a90a2db52d45f63099a9f9860766f3a86",
+    "confirming.png": "0b3435bf5046ed70e22919e59a70d43a6f5a4bd90756bfd439ea3acd5b2187c4",
+    "dark/board.png": "2cc348755036e3fea9b0f5337c2bec88f42f3c18151d0c36185118ea425cbfa9",
+    "dark/canceled.png": "9497134f2691d72b26f9b34a6c23a423b9118d4d3bebd4804317aa29f06c0da8",
+    "dark/confirming.png": "d146f110542c2c25922615e8709d69140c696e6c957da3f908230f07b6d1e485",
+    "dark/heading.png": "00f2a6254db0312398f10dac47624938845a9f1b549760c9fb016fa37452c8ac",
+    "dark/layout.json": "1060426de3a1dffa4bc600b2de99ed9528f62ae39122fafc75f64288b8aa3541",
+    "dark/unfinished.png": "f70234f208285ef8b9d149e35c6574ed8282f0e420bee5e0ab36799ab3fadeea",
+    "heading.png": "a5c1879d9836a9935614f06895806b68c283f878a31ec1a971ea4dcf4ffd5be4",
+    "layout.json": "e59bcd92022c15122506c40fd707bd11294063d6a736e734bec356770c2d3620",
+    "unfinished.png": "a7c02a220f755f9fed626580dcb401dcfd0a8fa94d44806092ab93e6e17fc911"
+   }
+  },
   "Confirmation.dc.html": {
    "page": "checkout",
    "source": "563b5cedfe511b7edd01bd9f45f52137368226ba0dbcbb1878238a43fc723916",
@@ -1508,68 +1810,116 @@
     "layout.json": "27726f6682b02edf4b8a8caa21179dfec67ad762901094fbd1121540c9b7fe51"
    }
   },
+  "Email-charged-shop.dc.html": {
+   "page": "emails",
+   "source": "f60bf52de49c16dd351facaf65f1261b77f246c180e6c78638540ef3983f06d6",
+   "files": {
+    "board.png": "924e80540b721450061f37265185b9c242f605a22c473fb2dc6bfdb51a1223f6",
+    "content.png": "c405eda575c9c38a0d84ad4042b9230bf1f1a4069f647d388ab4a4a357ac1b6c",
+    "footer.png": "2d131cc052174196ea09be4b89f3bed3ee5d478e00ede16d02deb763fffe872d",
+    "header.png": "e290171f1e98611a29d314bf8649a8fc105dae27796a91c8b7354bc235ead24e",
+    "layout.json": "c5441efa4c5774c3cf4a7ce0b216d96a7e0635712451b7877d15482b3e0b6ca0"
+   }
+  },
+  "Email-charged.dc.html": {
+   "page": "emails",
+   "source": "8e5d8cc145b9c6b4b39d519d3ca517aa04f2fd0869fa172f555c86f57042021c",
+   "files": {
+    "board.png": "882cf61738898a6f1589855c660bd364647147783ec40a93b8bfb8c33611f8de",
+    "content.png": "2db4e859e6aeeefe99fde7702cdb48a1f6bc11636e5ecb4e59600233650059fe",
+    "footer.png": "7e3938a6b8182549e164e7eb57b3b910c249dfe7a1aa702bd2b3f6a583b0ad4b",
+    "header.png": "e290171f1e98611a29d314bf8649a8fc105dae27796a91c8b7354bc235ead24e",
+    "layout.json": "1e6b774d0f61056eef2b412b1f90c5ae8eba444dc21bda5c35e432537e3db6b1"
+   }
+  },
   "Email-confirm.dc.html": {
    "page": "emails",
    "source": "090ec4e0fa082e2a76885e3fe07a07accbec197fe29c94ae5df92c7a51e9ad25",
    "files": {
-    "board.png": "b79e1bd5b9544735cc2b9e4177efe51178beaf64e046e2c4572ea9b5091b7344",
-    "layout.json": "271e61600cfaf7150f8185d50ecb1e1af6b60293b151fdb3249feddf4db1fd9f"
+    "board.png": "f558201bbc1bfc0da63b4d990565cdd623f4457fdd51620c255445e68434b43f",
+    "content.png": "46d105b886062350e844767ce09d8b56e81af4b435b931da906ae29e2d1a27aa",
+    "footer.png": "e57ccf17db1e99b20e7486dec25ec41b956165ab045b72f8d78f715da565694b",
+    "header.png": "e290171f1e98611a29d314bf8649a8fc105dae27796a91c8b7354bc235ead24e",
+    "layout.json": "6006e021ac0783efb85bbda8bb868a7ac9137b858804c748e0bff8cf1511a4b6"
    }
   },
   "Email-newsletter.dc.html": {
    "page": "emails",
    "source": "559691d5c941a09036f3c321c4ad02ee19b8786625fe156be690b9d1332ccb88",
    "files": {
-    "board.png": "8caef1a42a770fa59c8f4b40c4aa712ea457984ed25d61f6a700e1dc3cc1edc7",
-    "layout.json": "840ae26ab72a80ffdafcfafc025f9ebebac87528510eb19bd099f21e8056192d"
+    "board.png": "43ee64a9df7b7ce3cafe3d20b390186bbcb485a8965e7e928b23b48f64a65743",
+    "content.png": "7d594ae8defd9317bafc880655d382631af31ab43bda5a1453788605677b3338",
+    "footer.png": "4e8227dbfcd16b2161bce963e4e7dee446b1f02736ce3a13fc91d8dc0e47b53b",
+    "header.png": "e290171f1e98611a29d314bf8649a8fc105dae27796a91c8b7354bc235ead24e",
+    "layout.json": "fd93524504285d8137099cc17ad889f2109f88bafab81072ce9c848782b3bc58"
    }
   },
   "Email-order-phone.dc.html": {
    "page": "emails",
    "source": "d926412ec159ab5d653649d6a28adb4ddb9a738f3a303544fa2333e37d1aa386",
    "files": {
-    "board.png": "d868bf3e8fca2c1588cfeea53eb10de476437de463ca5b2610d633a38dd52088",
-    "layout.json": "9c8639bc3f8f7e3652e370d0a4daff1fee8dd21eb70e32b52f32d2a20ce46583"
+    "board.png": "f17fee1da2603afb3db547c267a360f55aab07b8b31eb51fec1c462375763b94",
+    "content.png": "5ed3e7d046df38b288076c6f116506e44ac47c2836e3632f3aa68a64bda7e7ea",
+    "footer.png": "d113bd6fcfe09806bb73de20b5c5401dd7bda98a495bb94ae09878fe00f65270",
+    "header.png": "665603c6e5faae55ec1bd8d41fc49bcb594116828d01769bcf1ffff7b710d95f",
+    "layout.json": "8843978ab27331655fd735e12d20d39046a51b537035b2a33b962e0a3eac224a"
    }
   },
   "Email-order.dc.html": {
    "page": "emails",
    "source": "229a0f148c55e0ee76c9783a48d9bfe113ba4aab80b13d8d9804970a1fab76e9",
    "files": {
-    "board.png": "aedbfe802ff11ea81aa473d3f617613f2c86699efa43abc7b2844963040be6f4",
-    "layout.json": "4f7041d13243406cb20385daf58113fded34073abc7513cd4a45d7aa71c51884"
+    "board.png": "9169023da11ecf8410fcb970e29b6ad647d8b5198a3e40ffa82b23691c07ec5b",
+    "content.png": "e8262b6223411751d99bda0290fef15a8b1539c1e2edc39ffc7127fd675535b3",
+    "footer.png": "32506811da0daffdbded565fee4fa98dd2798f2e78ba202c93aa6ab08ecf01df",
+    "header.png": "e290171f1e98611a29d314bf8649a8fc105dae27796a91c8b7354bc235ead24e",
+    "layout.json": "2e41781fb876c37f33341b1e176c708f9de5e2ae4c96afa056bf72346a7455ab"
    }
   },
   "Email-refund.dc.html": {
    "page": "emails",
    "source": "9a38ac5208c51c41ae1561fb93defc3366af22d6005f793aa34047760f98a2d8",
    "files": {
-    "board.png": "174d2ca389628ba2dd46f12291bc04c2b92ae4f0ec98a62a4f84eb171b4980c0",
-    "layout.json": "764f609d7f8dd75707587d72e1b53e005a06f89190f6931c9571daa49adddd07"
+    "board.png": "66ed7e77dad5af9def88a2a9b64f5cc1f3448c368e2036e48d829c458c1f5247",
+    "content.png": "519303d4c5ce4c90e4b76b3f4bc529f1eef937c49c2c16b4fd14f1e7f2962d2a",
+    "footer.png": "32506811da0daffdbded565fee4fa98dd2798f2e78ba202c93aa6ab08ecf01df",
+    "header.png": "e290171f1e98611a29d314bf8649a8fc105dae27796a91c8b7354bc235ead24e",
+    "layout.json": "1e4a2128335694312ca476fc13ec9b91d8e02d4203df92566dc170d0287e04a3"
    }
   },
   "Email-reset-phone.dc.html": {
    "page": "emails",
    "source": "0aaf5594978b5bf57ca2f81b1878fe347bc148e3dec3f83735a1592aa12f45e9",
    "files": {
-    "board.png": "5572c2724cb7804f1d112ecf745575c9d1eef68bb0e42103741dcd312abe2346",
-    "layout.json": "2c4f1a5d02f0a2a7f46061342c0957071319f2cc57af873b35b6d61ee564426a"
+    "board.png": "baf1c8a3ce2e0ad873827805f1ed79ff0bc7271669202cc0105929978857f7fe",
+    "content.png": "def2d642e14f513d4ad961e644789e7793e1afbb8aa60f5fe29a53d9b422c9dd",
+    "footer.png": "dd8db6a8bcccc6904f5d91133ce51f8ecbc79da01d58d7f40d17381914f23670",
+    "header.png": "665603c6e5faae55ec1bd8d41fc49bcb594116828d01769bcf1ffff7b710d95f",
+    "layout.json": "51cfb1f02ab212c0d6ff5486ad6e40882c65304d354324b299924a80a1f779e3"
    }
   },
   "Email-shipment.dc.html": {
    "page": "emails",
    "source": "615d7739940958ec9ad1de5799f5e0c4479b99eecb33a0218765b1215de0df5c",
    "files": {
-    "board.png": "aa78d325cccf9268a4d5d3b24f87754797bfec0f39ad536e25d0a4e8b0e54f65",
-    "layout.json": "895521229b574f1517e4fb89c0231dc1b7edcc03695b018abe8391ce0fb0df61"
+    "board.png": "137d9939e1a6c160a9eb0df97ec8b614d2601e28cf076ae0dd20b2abd3f96c81",
+    "content.png": "ca2d62821b05134b0611e89ab02da7f6b617ede2e1383404c4a86c9aa787c5d1",
+    "footer.png": "32506811da0daffdbded565fee4fa98dd2798f2e78ba202c93aa6ab08ecf01df",
+    "header.png": "e290171f1e98611a29d314bf8649a8fc105dae27796a91c8b7354bc235ead24e",
+    "items.png": "fc7a73d72d08280ae47dc5ef938a16f011159b3c578dd300e5fc6b82d52abeef",
+    "layout.json": "043c9913c06a930b01899de75854cc5f93790051d34b4d0ffb3561ed0087b639",
+    "outro.png": "3ddb90951c12a97ace44300c5b61c918e8877072e1d39cbb70fe4f003dfc9aa9"
    }
   },
   "Email-welcome.dc.html": {
    "page": "emails",
    "source": "00a546e1b8ec0d72d6550903f104bfd098f23406faa65c622b82caa31acc9f9c",
    "files": {
-    "board.png": "0db41622b3f525acfa61fe534653bced7d79c8b1b31c61d034ba2526221431b4",
-    "layout.json": "9940477acc8de9644968f9714c93b15e193192d1df7f4cce81a425d68c0b4550"
+    "board.png": "56c614dabb637cf0f0d16960f2196fbcd16a8f254551fb58c5e617bc963adcae",
+    "content.png": "b1ba261fd41aed9a1b25649c8f28a548021e3225038c56500d4239a552ffaba9",
+    "footer.png": "c1b5e80def1dbec6b0190e08c747f3a8d5a85ac39251a7148b6924a3769b461f",
+    "header.png": "e290171f1e98611a29d314bf8649a8fc105dae27796a91c8b7354bc235ead24e",
+    "layout.json": "18e9087eb6b5cf63fd546ff48b6aaed8fe01ad24f3c0cae2ae696fec42d396ff"
    }
   },
   "Email.dc.html": {
@@ -1614,32 +1964,32 @@
    "page": "shell",
    "source": "e9ffea46595ad6f934815c9d9655762aa4b429c205a59493c571d5f69b630916",
    "files": {
-    "board.png": "5905bc9ed0183cac5de1befa21ce1e9e293e87f9cfa48a94a89589f9b4b29f26",
-    "dark/board.png": "76d008adc15256ba2309954cdfbaddbdd86c5a6c5a781e3fcca5d4ed43b4b4fb",
+    "board.png": "860e9984f7660950121b464ba31097a9c182a7bbc90c84f8dcd875608498dbe5",
+    "dark/board.png": "5d29aa99e1244b591523f7d8b523c85a425eed0c92eedfd62e55310a7cf25813",
     "dark/drawer-foot.png": "4e4d0ac64329d4ed7a3d8cca8f22d03d573e9ab075b211b15ff5b9ec4b675cc3",
-    "dark/drawer-list.png": "9d78ea9785502800e90bdbe4b8fcfac07fe88f88f531ead38699f313e99ef837",
+    "dark/drawer-list.png": "b599903f2c37a6231ab24547fa378584b232c6d4af9a24d98fc05c33aadac9ea",
     "dark/drawer-top.png": "11a0c3ece481b07dcd355d9a1cb222d030f9f8f61b274cd073dc2785dc4fe2d3",
-    "dark/layout.json": "ab2ee499dc126296bea0e99683fde337ccc9a1f9f542d04ad0e5bf75750fd60f",
+    "dark/layout.json": "b3b41a831ca454b8fc38d72851d70ba29a7e4d6a7ad5b0ab0f4672dbe1904902",
     "drawer-foot.png": "eb2387f9015e608f73c1580eb39e1ba14e3eedfebe5fcb00e2f7f0534155279e",
-    "drawer-list.png": "c4717f90508623c2ad9953980abdc8562ce6ec73ee416a09e6691fb873871edf",
+    "drawer-list.png": "a144cbec1913868a78ad3cdb0a8ca3189c1915963c080374d12cff4db7f6a2e7",
     "drawer-top.png": "bf436e7a9dec20ce39c65afb032f1a8309115e4e7fb7086a872289fdc2e5b130",
-    "layout.json": "ba6cbed4bef02432d291b38d6a13de50dc24c8886620a9336a25aae75b903694"
+    "layout.json": "54efc4ec60310e60060908d43dfcd8e8ec9fd837c7a2a04a049c3c368ffeb855"
    }
   },
   "Header-drawer-signedin-mobile.dc.html": {
    "page": "shell",
    "source": "bd46440a54cd1f269a7296fc792cd78c4b28c73cbd2360583f1137fe65e9c7a4",
    "files": {
-    "board.png": "8294b334a5745e9e5896c48b42519b3e29ae2e11e59807c19b488ed24257b70f",
-    "dark/board.png": "0ec761ca99d3e2b79f7cdac121ac94ca10dae6eef0dd6c6abc44057c790a722c",
+    "board.png": "f396d951af58508208df57094b00008e56caf6cbc948981d970039446731b2f7",
+    "dark/board.png": "f605403c49dc33ef4de7618d6e6bcfabdff024b79b984de67d3e3904f7874bdd",
     "dark/drawer-foot.png": "dfb39f3cbabfd0fdcddcab89658919959f836a8b8b7124060e31b30da412db71",
-    "dark/drawer-list.png": "9d78ea9785502800e90bdbe4b8fcfac07fe88f88f531ead38699f313e99ef837",
+    "dark/drawer-list.png": "b599903f2c37a6231ab24547fa378584b232c6d4af9a24d98fc05c33aadac9ea",
     "dark/drawer-top.png": "11a0c3ece481b07dcd355d9a1cb222d030f9f8f61b274cd073dc2785dc4fe2d3",
-    "dark/layout.json": "80c404e5c56d6adcffe034181f79fd4bdf2cf5dfa8b96493ae19753b5cd1516d",
+    "dark/layout.json": "15bf46d6dc46a6a01840b97ad36b8f505ae5571d640f753c779a3bad78bc86e0",
     "drawer-foot.png": "b1dcd84791ce6137c1ddc784040f7a0b1fee7f13836b0f170b7986a8b47c1c1c",
-    "drawer-list.png": "c4717f90508623c2ad9953980abdc8562ce6ec73ee416a09e6691fb873871edf",
+    "drawer-list.png": "a144cbec1913868a78ad3cdb0a8ca3189c1915963c080374d12cff4db7f6a2e7",
     "drawer-top.png": "bf436e7a9dec20ce39c65afb032f1a8309115e4e7fb7086a872289fdc2e5b130",
-    "layout.json": "19efbb006cc8d09cf082449dbfc710aa5869710bc3eaaaf9e13fe2ae83fe9fed"
+    "layout.json": "83534d03113d88c2a39b5c762a8fd9831b7b4803e29ce91ae4dc69aaf07873d3"
    }
   },
   "Header-mega.dc.html": {
@@ -1666,7 +2016,7 @@
   },
   "Header.dc.html": {
    "page": "shell",
-   "source": "6546cbb4f2be9a45db3a0fa19b1bd3e522161b7d7fb36f63c61a48d80e0e6eff",
+   "source": "ed7b87261b9a7a2748ea4faa19a1a329c17b0d4013c5c7da086abe31cc6c3424",
    "files": {
     "announcement.png": "0dcda8a2fbb9ba3e57bad0a1849bd97f10f0c313b4e8ee9571a89e122c59aff3",
     "board.png": "0dd586b3fbc86f1822155172261f055214369ec80246455047e46eb14ab4d64f",
@@ -2418,8 +2768,12 @@
    "files": {
     "board.png": "de0aa6bdda859ab87c95949f8348a7354feff3fc9876f62fafeb4f0f5296e77d",
     "dark/board.png": "ab5843d9c06ac804b6adcfa3df28e00d5499680e7e61ca6968c638d22fc5e856",
-    "dark/layout.json": "a64ece9d1d9a38b99e09052efad49804e1e0b7f4c0288b3dc10d96a3701c0ce3",
-    "layout.json": "bdea473b1cf751636cfdc66251fc775792e7c773133a7a2a3c5d49c57255e090"
+    "dark/header.png": "0b31aa62b12308a932aeb03e60a0f6db1307bedc4e3138d7e0bb393244aa58fd",
+    "dark/layout.json": "a70d10a0cfe78826b29ecc810dd12e5f9c4d7efebfb15aaad1337533b585ad76",
+    "dark/main.png": "23fc6c5ec4429c5d165fc25c8bfa0026c71e594acfbf53344df6ddc03f9595c9",
+    "header.png": "527f7abf0cb6c308965a701d24f098335d6b7d1654ec95464c3f4390f85661f6",
+    "layout.json": "7cd03d6ca85c935388eac9f929f68c0bd53d6bc7a0e46d725a1c99235b79d206",
+    "main.png": "e57d6315b606736d94eaea12bb78d9acac03be11fe20e3bcd052c6eadfad11e4"
    }
   }
  }

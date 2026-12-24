@@ -7,8 +7,8 @@ import type { TypedDocumentString } from "@/lib/graphql/graphql";
 
 /**
  * `manifest.ts`: plain data with no imports, read at build time by the Content Security Policy and
- * by `check:rules` (rule 28), which compares `webhookPrefixes` with the proxy matcher, the platform
- * rewrites and the firewall bypass list (spec 06, section 6).
+ * by `check:rules` (rule 28), which compares `webhookPaths` with the proxy matcher, the platform
+ * routes and the firewall bypass list (spec 06, section 6).
  */
 export type ShippingAdapterManifest = {
   readonly id: string;
@@ -16,8 +16,8 @@ export type ShippingAdapterManifest = {
   readonly carrierCodes: readonly string[];
   /** Image hosts it adds to `/checkout`'s `img-src` (carrier logos). */
   readonly imageHosts: readonly string[];
-  /** Path prefixes of the carrier's webhooks, each `/segment/…/`, forwarded to Magento. */
-  readonly webhookPrefixes: readonly string[];
+  /** The exact paths of the carrier's webhooks, each `/segment/…/`, forwarded to Magento. */
+  readonly webhookPaths: readonly string[];
 };
 
 /** One of Magento's available shipping methods, as the delivery step shows it. */

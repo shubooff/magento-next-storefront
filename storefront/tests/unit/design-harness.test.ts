@@ -343,8 +343,8 @@ describe("design:source", () => {
 });
 
 describe("the manifest", () => {
-  it("lists the 115 boards; the shell, P3-9's areas included, enforced on every active board", () => {
-    expect(BOARDS).toHaveLength(115);
+  it("lists the 133 boards; the shell, P3-9's areas included, enforced on every active board", () => {
+    expect(BOARDS).toHaveLength(133);
     const notFound = BOARDS.find((entry) => entry.board === "NotFound.dc.html")!;
     expect(notFound.status).toBe("active");
     expect(notFound.regions?.map((region) => [region.name, region.status, region.issue])).toEqual([
@@ -364,6 +364,14 @@ describe("the manifest", () => {
       "Account-addresses-empty-mobile.dc.html",
       "Account-addresses.dc.html",
       "Account-addressform-mobile.dc.html",
+      "Account-cancel-done-mobile.dc.html",
+      "Account-cancel-done.dc.html",
+      "Account-cancel-failed-mobile.dc.html",
+      "Account-cancel-failed.dc.html",
+      "Account-cancel-invalid-mobile.dc.html",
+      "Account-cancel-invalid.dc.html",
+      "Account-cancel-mobile.dc.html",
+      "Account-cancel.dc.html",
       "Account-checkemail-mobile.dc.html",
       "Account-forgot-mobile.dc.html",
       "Account-forgot.dc.html",
@@ -379,6 +387,7 @@ describe("the manifest", () => {
       "Account-wishlist-empty-mobile.dc.html",
       "Account-wishlist.dc.html",
       "Account.dc.html",
+      "CartDrawer-earlier-mobile.dc.html",
       "CartDrawer-edit-error-mobile.dc.html",
       "CartDrawer-edit-mobile.dc.html",
       "CartDrawer-edit-saving-mobile.dc.html",
@@ -405,8 +414,13 @@ describe("the manifest", () => {
       "Category-filters-mobile.dc.html",
       "Category-mobile.dc.html",
       "Category.dc.html",
+      "Checkout-charged-states.dc.html",
       "Checkout-delivery-mobile.dc.html",
       "Checkout-delivery.dc.html",
+      "Checkout-finish-checking-mobile.dc.html",
+      "Checkout-finish-failed-mobile.dc.html",
+      "Checkout-finish-mobile.dc.html",
+      "Checkout-finish.dc.html",
       "Checkout-mobile.dc.html",
       "Checkout-payment-mobile.dc.html",
       "Checkout-payment.dc.html",
@@ -417,8 +431,19 @@ describe("the manifest", () => {
       "CmsPage-mobile.dc.html",
       "CmsPage.dc.html",
       "Confirmation-mobile.dc.html",
+      "Confirmation-payment-states.dc.html",
       "Confirmation.dc.html",
       "Contact.dc.html",
+      "Email-charged-shop.dc.html",
+      "Email-charged.dc.html",
+      "Email-confirm.dc.html",
+      "Email-newsletter.dc.html",
+      "Email-order-phone.dc.html",
+      "Email-order.dc.html",
+      "Email-refund.dc.html",
+      "Email-reset-phone.dc.html",
+      "Email-shipment.dc.html",
+      "Email-welcome.dc.html",
       "ErrorPage.dc.html",
       "Footer.dc.html",
       "Header-drawer-mobile.dc.html",
@@ -453,6 +478,7 @@ describe("the manifest", () => {
       "SignIn.dc.html",
       "Toasts-mobile.dc.html",
       "Toasts.dc.html",
+      "Unavailable-mobile.dc.html",
     ]);
     // DS-8: a pending Product board names why it waits.
     for (const entry of BOARDS.filter(
@@ -466,7 +492,7 @@ describe("the manifest", () => {
     )) {
       expect(entry.regions!.find((region) => region.name === "header")?.status).toBe("enforced");
     }
-    expect(BOARDS.filter((entry) => entry.status === "template")).toHaveLength(9);
+    expect(BOARDS.filter((entry) => entry.status === "template")).toHaveLength(10);
   });
 
   it("pins the image by digest, and holds the budgets of spec 11 section 5.7", () => {

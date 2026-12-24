@@ -11,12 +11,13 @@ import { useTranslator } from "@/components/shell/locale-provider";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { FieldError } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
-import { Link } from "@/components/ui/link";
 import { RadioGroupItem } from "@/components/ui/radio-group";
 import { Placeholder } from "@/components/ui/placeholder";
 import { Spinner } from "@/components/ui/spinner";
+import { Link } from "@/components/ui/link";
 import { textLinkVariants } from "@/components/ui/text-link-variants";
 import { setCheckoutShippingMethod } from "@/lib/checkout/action";
+import { useKeepFocus } from "@/lib/hooks/use-keep-focus";
 
 // Step 2 of the checkout, "Delivery" (the boards `Checkout-delivery` and `Checkout-delivery-mobile`,
 // and "delivery options loading" of "Checkout · steps 2 and 3 states"; spec 06 section 4): the
@@ -235,6 +236,7 @@ function DeliveryMethods({
   const router = useRouter();
   const id = useId();
   const [pending, startTransition] = useTransition();
+  useKeepFocus(pending);
   const [sent, choose] = useOptimistic(selected);
   // A choice made with the keys, not sent yet (`KEYBOARD_CHOICE_MS`).
   const [draft, setDraft] = useState<DeliveryOption | null>(null);
@@ -269,6 +271,7 @@ function DeliveryMethods({
                     : [
                         <Link
                           key="contact"
+                          fullLoad
                           href="/contact"
                           className={textLinkVariants({ className: "text-muted-foreground" })}
                         >

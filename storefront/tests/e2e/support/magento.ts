@@ -139,6 +139,12 @@ export const fixtures = {
    */
   slowPlacement: (cartId: string, seconds: number) =>
     control<number>("PUT", "slow-placement", { cartId, seconds }),
+  /**
+   * #74: Magento fails the next order placed from that cart (its masked ID) after its payment was
+   * taken: `refused`, `crashed` or `killed` before the order is saved, `saved` after. Only that cart, once.
+   */
+  failedPlacement: (cartId: string, kind: "" | "refused" | "crashed" | "killed" | "saved") =>
+    control<string>("PUT", "failed-placement", { cartId, kind }),
   /** P5-5: a test address's subscriber gets one newsletter with Magento's unsubscribe link. */
   newsletterIssue: (email: string) => control<boolean>("POST", "newsletter/issue", { email }),
 };
@@ -206,7 +212,36 @@ export async function graphqlPost<T>(
   variables: Record<string, unknown> = {},
   headers: Record<string, string> = {},
 ): Promise<T> {
-  const response = await fetch(requiredTestEnv("MAGENTO_GRAPHQL_URL"), {
+  const response = await graphqlPostResponse(query, variables, headers);
+  const body = (await response.json()) as { data?: T; errors?: { message: string }[] };
+  if (!response.ok || body.errors?.length || !body.data) {
+    throw new Error(`GraphQL ${response.status}: ${JSON.stringify(body.errors ?? body)}`);
+  }
+  return body.data;
+}
+
+/** The errors Magento refuses a query with: each one's message and category. */
+export async function graphqlPostErrors(
+  query: string,
+  variables: Record<string, unknown>,
+): Promise<{ message: string; category: string | null }[]> {
+  const response = await graphqlPostResponse(query, variables);
+  const body = (await response.json()) as {
+    errors?: { message: string; extensions?: { category?: string } }[];
+  };
+  return (body.errors ?? []).map((error) => ({
+    message: error.message,
+    category: error.extensions?.category ?? null,
+  }));
+}
+
+/** A GraphQL POST to Magento, answered as it is. */
+export function graphqlPostResponse(
+  query: string,
+  variables: Record<string, unknown>,
+  headers: Record<string, string> = {},
+): Promise<Response> {
+  return fetch(requiredTestEnv("MAGENTO_GRAPHQL_URL"), {
     method: "POST",
     headers: {
       ...headers,
@@ -217,21 +252,18 @@ export async function graphqlPost<T>(
     },
     body: JSON.stringify({ query, variables }),
   });
-  const body = (await response.json()) as { data?: T; errors?: { message: string }[] };
-  if (!response.ok || body.errors?.length || !body.data) {
-    throw new Error(`GraphQL ${response.status}: ${JSON.stringify(body.errors ?? body)}`);
-  }
-  return body.data;
 }
 
 /** A GraphQL GET through edge and Varnish, as the storefront sends it, answered as it is. */
 export async function graphqlGetResponse(
   query: string,
   variables: Record<string, unknown> = {},
+  operationName?: string,
 ): Promise<Response> {
   const url = new URL(requiredTestEnv("MAGENTO_GRAPHQL_URL"));
   url.searchParams.set("query", query);
   url.searchParams.set("variables", JSON.stringify(variables));
+  if (operationName) url.searchParams.set("operationName", operationName);
   return fetch(url, {
     headers: {
       Store: "default",

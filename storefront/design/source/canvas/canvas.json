@@ -296,6 +296,14 @@
       "title": "Checkout · mobile · 3 payment and review",
       "page": "checkout"
     },
+    "Checkout-charged-states.dc.html": {
+      "x": 5170,
+      "y": 2420,
+      "w": 390,
+      "h": 860,
+      "title": "Checkout · a payment without an order: states",
+      "page": "checkout"
+    },
     "Checkout-placement-states.dc.html": {
       "x": 1410,
       "y": 2420,
@@ -720,6 +728,22 @@
       "title": "E-mail · password reset · phone",
       "page": "emails"
     },
+    "Email-charged.dc.html": {
+      "x": 3124,
+      "y": 0,
+      "w": 648,
+      "h": 920,
+      "title": "E-mail · payment without an order, to the shopper",
+      "page": "emails"
+    },
+    "Email-charged-shop.dc.html": {
+      "x": 3852,
+      "y": 0,
+      "w": 648,
+      "h": 1130,
+      "title": "E-mail · payment without an order, to the shop",
+      "page": "emails"
+    },
     "Email-refund.dc.html": {
       "x": 1456,
       "y": 0,
@@ -936,6 +960,14 @@
       "title": "Cart drawer · mobile · add refused, inline",
       "page": "cart"
     },
+    "CartDrawer-earlier-mobile.dc.html": {
+      "x": 3860,
+      "y": 3700,
+      "w": 390,
+      "h": 844,
+      "title": "Cart drawer · mobile · an earlier order found",
+      "page": "cart"
+    },
     "CartDrawer-refused.dc.html": {
       "x": 2350,
       "y": 3700,
@@ -975,6 +1007,118 @@
       "h": 844,
       "title": "Cart page · mobile · an item was removed, toast",
       "page": "cart"
+    },
+    "Account-cancel.dc.html": {
+      "x": 0,
+      "y": 13631,
+      "w": 1440,
+      "h": 900,
+      "title": "Guest order cancellation · desktop · the link opened",
+      "page": "account"
+    },
+    "Account-cancel-mobile.dc.html": {
+      "x": 1520,
+      "y": 13631,
+      "w": 390,
+      "h": 1240,
+      "title": "Guest order cancellation · mobile · the link opened",
+      "page": "account"
+    },
+    "Account-cancel-failed.dc.html": {
+      "x": 1990,
+      "y": 13631,
+      "w": 1440,
+      "h": 900,
+      "title": "Guest order cancellation · desktop · could not confirm",
+      "page": "account"
+    },
+    "Account-cancel-failed-mobile.dc.html": {
+      "x": 3510,
+      "y": 13631,
+      "w": 390,
+      "h": 1240,
+      "title": "Guest order cancellation · mobile · could not confirm",
+      "page": "account"
+    },
+    "Account-cancel-done.dc.html": {
+      "x": 0,
+      "y": 14991,
+      "w": 1440,
+      "h": 900,
+      "title": "Guest order cancellation · desktop · canceled",
+      "page": "account"
+    },
+    "Account-cancel-done-mobile.dc.html": {
+      "x": 1520,
+      "y": 14991,
+      "w": 390,
+      "h": 1240,
+      "title": "Guest order cancellation · mobile · canceled",
+      "page": "account"
+    },
+    "Account-cancel-invalid.dc.html": {
+      "x": 1990,
+      "y": 14991,
+      "w": 1440,
+      "h": 900,
+      "title": "Guest order cancellation · desktop · link no longer works",
+      "page": "account"
+    },
+    "Account-cancel-invalid-mobile.dc.html": {
+      "x": 3510,
+      "y": 14991,
+      "w": 390,
+      "h": 1240,
+      "title": "Guest order cancellation · mobile · link no longer works",
+      "page": "account"
+    },
+    "Checkout-finish.dc.html": {
+      "x": 6600,
+      "y": 0,
+      "w": 1440,
+      "h": 560,
+      "title": "Checkout · desktop · finish your payment",
+      "page": "checkout"
+    },
+    "Checkout-finish-mobile.dc.html": {
+      "x": 3290,
+      "y": 2420,
+      "w": 390,
+      "h": 560,
+      "title": "Checkout · mobile · finish your payment",
+      "page": "checkout"
+    },
+    "Checkout-finish-failed-mobile.dc.html": {
+      "x": 3760,
+      "y": 2420,
+      "w": 390,
+      "h": 720,
+      "title": "Checkout · mobile · finish your payment, the bank check failed",
+      "page": "checkout"
+    },
+    "Checkout-finish-checking-mobile.dc.html": {
+      "x": 4700,
+      "y": 2420,
+      "w": 390,
+      "h": 560,
+      "title": "Checkout · mobile · finish your payment, no answer about it yet",
+      "page": "checkout"
+    },
+    "Confirmation-payment-states.dc.html": {
+      "x": 4230,
+      "y": 2420,
+      "w": 390,
+      "h": 860,
+      "title": "Order confirmation · card payment states",
+      "page": "checkout"
+    },
+    "CheckoutFinish.dc.html": {
+      "x": 10758,
+      "y": 0,
+      "w": 1440,
+      "h": 560,
+      "title": "Template · finish your payment",
+      "page": "templates"
     }
   },
   "order": [
@@ -1013,6 +1157,7 @@
     "CartDrawer-edit-unavailable-mobile.dc.html",
     "CartDrawer-edit-error-mobile.dc.html",
     "CartDrawer-refused-mobile.dc.html",
+    "CartDrawer-earlier-mobile.dc.html",
     "CartDrawer-refused.dc.html",
     "CartPage-reorder.dc.html",
     "CartPage-reorder-mobile.dc.html",
@@ -1038,6 +1183,7 @@
     "Checkout-mobile.dc.html",
     "Checkout-delivery-mobile.dc.html",
     "Checkout-payment-mobile.dc.html",
+    "Checkout-charged-states.dc.html",
     "Checkout-placement-states.dc.html",
     "Confirmation-mobile.dc.html",
     "CheckoutStates-address.dc.html",
@@ -1071,6 +1217,8 @@
     "CmsPage-mobile.dc.html",
     "Email-order.dc.html",
     "Email-shipment.dc.html",
+    "Email-charged.dc.html",
+    "Email-charged-shop.dc.html",
     "Email-refund.dc.html",
     "Email-order-phone.dc.html",
     "Email-reset-phone.dc.html",
@@ -1092,7 +1240,21 @@
     "Header-drawer-mobile.dc.html",
     "Header-drawer-signedin-mobile.dc.html",
     "Toasts.dc.html",
-    "Toasts-mobile.dc.html"
+    "Toasts-mobile.dc.html",
+    "Account-cancel.dc.html",
+    "Account-cancel-mobile.dc.html",
+    "Account-cancel-failed.dc.html",
+    "Account-cancel-failed-mobile.dc.html",
+    "Account-cancel-done.dc.html",
+    "Account-cancel-done-mobile.dc.html",
+    "Account-cancel-invalid.dc.html",
+    "Account-cancel-invalid-mobile.dc.html",
+    "Checkout-finish.dc.html",
+    "Checkout-finish-mobile.dc.html",
+    "Checkout-finish-failed-mobile.dc.html",
+    "Checkout-finish-checking-mobile.dc.html",
+    "Confirmation-payment-states.dc.html",
+    "CheckoutFinish.dc.html"
   ],
   "notes": {
     "n-home": {
@@ -1146,7 +1308,7 @@
       "w": 440,
       "size": "m",
       "fill": "gray",
-      "text": "One page, three steps that open in order (spec 06 §2); a finished step collapses to a summary with Change. Guest checkout by default, sign-in offered.\n\nMethods are the owner's P5-0 answers: flat rate, and free shipping above $100; bank transfer, cash on delivery, and a card form from the provider still to be chosen (Stripe or Flitt, after P5-14).\n\nPlaceholders in [brackets]: the flat-rate amount, bank details, terms text, order number.\n\nThe header is reduced to the wordmark and Back to cart (open question).",
+      "text": "One page, three steps that open in order (spec 06 §2); a finished step collapses to a summary with Change. Guest checkout by default, sign-in offered.\n\nMethods are the owner's P5-0 answers: flat rate, and free shipping above $100; bank transfer, cash on delivery, and a card through Stripe, whose own form takes the card (D-221).\n\nPlaceholders in [brackets]: the flat-rate amount, bank details, terms text, order number.\n\nThe header is reduced to the wordmark and Back to cart (open question).",
       "page": "checkout"
     },
     "n-account": {
@@ -1404,6 +1566,14 @@
       "kind": "title1",
       "maxW": 2380,
       "page": "shell"
+    },
+    "t-account-5": {
+      "x": 0,
+      "y": 13331,
+      "text": "A guest's cancellation",
+      "kind": "title1",
+      "maxW": 3900,
+      "page": "account"
     }
   },
   "designSystems": [

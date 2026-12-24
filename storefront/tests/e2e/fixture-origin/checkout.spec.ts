@@ -1,3 +1,4 @@
+import { createClient } from "@redis/client";
 import { expect, test } from "@playwright/test";
 import type { BrowserContext, Page } from "@playwright/test";
 
@@ -12,6 +13,7 @@ import {
   fillGuestStep,
 } from "../support/checkout";
 import { failOnCspViolations } from "../support/csp";
+import { requiredTestEnv } from "../support/env";
 import { injectData, injectErrors, removeInjection, requestCount } from "../support/fixture-origin";
 import { boardOrder } from "../support/guest-order";
 import { hydrated } from "../support/hydration";
@@ -630,6 +632,7 @@ test("without the order's cookie the confirmation shows only the number and the 
     main.getByRole("heading", { level: 1, name: en.checkout.confirmationTitle }),
   ).toBeVisible();
   await expect(main).toContainText(en.checkout.confirmationNumber.replace("{number}", "000000123"));
+  await expect(main).toContainText(en.checkout.confirmationMailed);
   await expect(main.getByRole("link", { name: en.account.findGuestOrder })).toHaveAttribute(
     "href",
     "/sales/guest/view",
@@ -1180,6 +1183,159 @@ test("the payment step lists Magento's methods, asks for the terms inline, and p
       name: en.checkout.confirmationThanks.replace("{name}", "Anna"),
     }),
   ).toBeVisible();
+});
+
+// The owner, #71 point 6 (D-207).
+test("a second tab that presses Place order after the first shows the same confirmation", async ({
+  page,
+  context,
+}) => {
+  const cartId = `e2e-checkout-payment-tabs-${crypto.randomUUID()}`;
+  const token = `tabs-token-${cartId}`;
+  await answer("CheckoutCart", { cartId }, await deliveryQuote([FREE], FREE, OFFLINE));
+  await answer(
+    "SetCheckoutPaymentMethod",
+    { cartId, method: { code: "banktransfer" } },
+    {
+      setPaymentMethodOnCart: { cart: { selected_payment_method: { code: "banktransfer" } } },
+    },
+  );
+  await answer(
+    "PlaceCheckoutOrder",
+    { cartId },
+    { placeOrder: { errors: [], orderV2: { number: "000000778", token } } },
+  );
+  await answer(
+    "GuestOrderByToken",
+    { token },
+    { guestOrderByToken: { ...boardOrder(), number: "000000778" } },
+  );
+  await setCartCookie(context, cartId);
+  const second = await context.newPage();
+  for (const tab of [page, second]) {
+    await tab.goto("/checkout");
+    await hydrated(paymentStep(tab).locator('[data-slot="checkout-place-order"]'));
+    const agreements = paymentStep(tab)
+      .locator('[data-slot="checkout-agreements"]')
+      .getByRole("checkbox");
+    for (const agreement of await agreements.all()) await agreement.check({ force: true });
+  }
+  for (const tab of [page, second]) {
+    await paymentStep(tab).locator('[data-slot="checkout-place-order"]').click();
+    await tab.waitForURL(/\/checkout\/confirmation\/000000778$/);
+    await expect(
+      tab.getByRole("heading", {
+        level: 1,
+        name: en.checkout.confirmationThanks.replace("{name}", "Anna"),
+      }),
+    ).toBeVisible();
+  }
+  expect(await requestCount("PlaceCheckoutOrder", { cartId })).toBe(1);
+});
+
+/** The step for a guest's cart of its own, its terms ticked, ready for "Place order". */
+async function readyToPlace(page: Page, context: BrowserContext, name: string) {
+  const cartId = `e2e-checkout-payment-${name}-${crypto.randomUUID()}`;
+  await answer("CheckoutCart", { cartId }, await deliveryQuote([FREE], FREE, OFFLINE));
+  await answer(
+    "SetCheckoutPaymentMethod",
+    { cartId, method: { code: "banktransfer" } },
+    { setPaymentMethodOnCart: { cart: { selected_payment_method: { code: "banktransfer" } } } },
+  );
+  await setCartCookie(context, cartId);
+  await page.goto("/checkout");
+  const step = paymentStep(page);
+  const place = step.locator('[data-slot="checkout-place-order"]');
+  await hydrated(place);
+  const agreements = step.locator('[data-slot="checkout-agreements"]').getByRole("checkbox");
+  for (const agreement of await agreements.all()) await agreement.check({ force: true });
+  return { cartId, place };
+}
+
+// Spec 06 section 8, case 12. The browser tests share one Redis, so it fails for this cart alone: its
+// placement's key holds another type, which Redis refuses to read. That Redis cannot be reached at all
+// is the unit test's (checkout-place-action.test.ts), with the same answer.
+test("when Redis cannot keep the placement nothing is sent, and Place order works again after it", async ({
+  page,
+  context,
+}) => {
+  const { cartId, place } = await readyToPlace(page, context, "redis");
+  const token = `redis-token-${cartId}`;
+  await answer(
+    "PlaceCheckoutOrder",
+    { cartId },
+    { placeOrder: { errors: [], orderV2: { number: "000000779", token } } },
+  );
+  await answer(
+    "GuestOrderByToken",
+    { token },
+    { guestOrderByToken: { ...boardOrder(), number: "000000779" } },
+  );
+  const redis = await createClient({ url: requiredTestEnv("REDIS_URL") }).connect();
+  const key = `checkout:placement:default:${cartId}`;
+  try {
+    await redis.rPush(key, "not a placement");
+    await place.click();
+    const note = page.locator('[data-slot="checkout-placement-note"]');
+    await expect(note).toHaveAttribute("data-state", "busy");
+    await expect(note).toContainText(en.checkout.placeBusyHelp);
+    expect(await requestCount("PlaceCheckoutOrder", { cartId })).toBe(0);
+    expect(
+      await requestCount("SetCheckoutPaymentMethod", { cartId, method: { code: "banktransfer" } }),
+    ).toBe(0);
+  } finally {
+    await redis.del(key);
+    await redis.close();
+  }
+  await expect(place).toBeEnabled();
+  await place.click();
+  await page.waitForURL(/\/checkout\/confirmation\/000000779$/);
+  expect(await requestCount("PlaceCheckoutOrder", { cartId })).toBe(1);
+});
+
+// Spec 06 section 8, case 13: with a card the new total is shown first (checkout-card.spec.ts).
+test("a total that changed in another tab: an offline order is placed at Magento's, which the confirmation shows", async ({
+  page,
+  context,
+}) => {
+  const { cartId, place } = await readyToPlace(page, context, "total");
+  const token = `total-token-${cartId}`;
+  const shown = page.locator('[data-slot="checkout-you-pay"]');
+  await expect(shown).toContainText("$");
+  await expect(shown).not.toContainText("$87.65");
+  // Another tab changes the cart: Magento has another total from here on.
+  const quote = await deliveryQuote([FREE], FREE, OFFLINE);
+  const { prices } = quote.cart as { prices?: object };
+  await answer(
+    "CheckoutCart",
+    { cartId },
+    { cart: { ...quote.cart, prices: { ...prices, grand_total: { value: 87.65 } } } },
+  );
+  await answer(
+    "PlaceCheckoutOrder",
+    { cartId },
+    { placeOrder: { errors: [], orderV2: { number: "000000780", token } } },
+  );
+  const order = boardOrder();
+  await answer(
+    "GuestOrderByToken",
+    { token },
+    {
+      guestOrderByToken: {
+        ...order,
+        number: "000000780",
+        total: { ...order.total, grand_total: { value: 87.65, currency: "USD" } },
+      },
+    },
+  );
+  // The placement reads the changed cart, and an offline order is not held up by it; the total the
+  // confirmation shows is the order's own answer, not the one the page showed before.
+  const reads = await requestCount("CheckoutCart", { cartId });
+  await place.click();
+  await page.waitForURL(/\/checkout\/confirmation\/000000780$/);
+  await expect(page.locator('main[data-template="confirmation"]')).toContainText("$87.65");
+  expect(await requestCount("CheckoutCart", { cartId })).toBeGreaterThan(reads);
+  expect(await requestCount("PlaceCheckoutOrder", { cartId })).toBe(1);
 });
 
 test("Magento's refusal of the order is shown, and Place order can be pressed again", async ({

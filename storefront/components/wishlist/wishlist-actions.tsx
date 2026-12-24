@@ -11,6 +11,7 @@ import { useNotify } from "@/components/ui/toaster";
 import type { ProductTile } from "@/lib/catalog/types";
 import { removeFromWishlist } from "@/lib/wishlist/action";
 import { mergeGuestWishlistNow, readGuestWishlist } from "@/lib/wishlist/browser";
+import { useKeepFocus } from "@/lib/hooks/use-keep-focus";
 
 // The wishlist page's controls (spec 05 section 5, D-165): a card's Add to cart, which adds one of
 // the product through the cart (`addToCart`, as the buy box does), its Remove, and the merge of a
@@ -32,9 +33,11 @@ export function WishlistAddToCart({
     <button
       type="button"
       data-slot="wishlist-add-to-cart"
-      disabled={!cart || adding}
+      disabled={!cart}
+      // Not `disabled`: the drawer gives the focus back to the button that opened it.
+      aria-disabled={adding || undefined}
       onClick={() => {
-        if (!cart) return;
+        if (!cart || adding) return;
         void cart.store.add(
           { kind: "simple", sku: product.sku, quantity: 1 },
           {
@@ -61,6 +64,7 @@ export function WishlistRemove({ id, name }: { id: string; name: string }) {
   const router = useRouter();
   const notify = useNotify();
   const [pending, startTransition] = useTransition();
+  useKeepFocus(pending);
   // A refusal is an error toast (#546), so the row does not grow.
   const refused = (text: string) =>
     notify({ tone: "error", title: text, id: `wishlist-remove-${id}` });

@@ -20,7 +20,7 @@ import type { AccountAddress } from "@/lib/customer/types";
 import { formatMoney } from "@/lib/format/money";
 import type { MoneyFormat } from "@/lib/format/money";
 import type { Translate } from "@/lib/i18n/messages";
-import type { PaymentSettings } from "@/lib/settings/types";
+import type { PaymentSettings, StripeSettings } from "@/lib/settings/types";
 import type { AddressFormConfig } from "@/lib/store/types";
 
 // The checkout's steps and order summary (the Checkout boards, spec 06 section 2): three steps that
@@ -67,6 +67,7 @@ function deliveryQuote(quote: CheckoutCart, money: MoneyFormat, t: Translate): D
 function paymentQuote(
   quote: CheckoutCart,
   settings: PaymentSettings,
+  stripe: StripeSettings | null,
   money: MoneyFormat,
   t: Translate,
 ): PaymentQuote {
@@ -74,16 +75,24 @@ function paymentQuote(
     // Purchase order needs its PO number field, which no board draws yet (put to the owner, #69).
     if (method.code === "purchaseorder") return false;
     if (paymentAdapterFor(method.code)) return true;
-    console.error("checkout: Magento offers a payment method no adapter renders", {
+    console.error("checkout: Magento offers a payment method the checkout cannot render", {
       code: method.code,
     });
     return false;
   });
+  const card = {
+    publishableKey: stripe?.publishableKey ?? null,
+    locale: stripe?.locale ?? null,
+    amount: { value: quote.cart.total ?? 0, currency: money.currency },
+    country: quote.billingAddress?.countryCode ?? null,
+    postcode: quote.billingAddress?.postcode ?? null,
+  };
   const chosen = methods.find((method) => method.code === quote.paymentMethod) ?? methods[0];
   return {
     options: methods.map((method) => ({
       code: method.code,
       label: <PaymentMethodLabel method={method} settings={settings} t={t} />,
+      card: paymentAdapterFor(method.code)?.form ? card : undefined,
     })),
     selected: chosen?.code ?? null,
     agreements: settings.agreements.map((agreement) => ({
@@ -149,19 +158,25 @@ function SummaryAside({ children, t }: { children: ReactNode; t: Translate }) {
 
 export function CheckoutView({
   quote,
+  tab,
   signedIn,
   addresses,
   addressForm,
   paymentSettings,
+  stripeSettings,
   botCheck,
   money,
   t,
 }: {
   quote: CheckoutCart;
+  /** The cart the page is drawn from, sealed, for the placement's actions (D-207). */
+  tab: string;
   signedIn: boolean;
   addresses: readonly AccountAddress[];
   addressForm: AddressFormConfig;
   paymentSettings: PaymentSettings;
+  /** Null without a card method, or when the shop has no key. */
+  stripeSettings: StripeSettings | null;
   botCheck: boolean;
   money: MoneyFormat;
   t: Translate;
@@ -178,7 +193,8 @@ export function CheckoutView({
             billingAddress: quote.billingAddress,
           }}
           delivery={deliveryQuote(quote, money, t)}
-          payment={paymentQuote(quote, paymentSettings, money, t)}
+          payment={paymentQuote(quote, paymentSettings, stripeSettings, money, t)}
+          tab={tab}
           signedIn={signedIn}
           addresses={addresses}
           config={addressForm}

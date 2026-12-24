@@ -1,6 +1,7 @@
 # Local Magento on a GitHub-hosted runner (D-156, #454): the Docker stack of magento/compose.yaml,
-# installed by magento/cli/setup exactly as on the owner's Mac, for the workflows magento-batch.yml
-# and magento-record.yml. Only those two use it: they run on workflow_dispatch from main, in the
+# installed by magento/cli/setup exactly as on the owner's Mac, for the workflows magento-batch.yml,
+# magento-record.yml, magento-pr-check.yml and magento-provider-check.yml. Only those four use it:
+# they run on workflow_dispatch from main, in the
 # environments "magento-batch" and "magento-record", which hold the secrets and admit main alone
 # (docs/WORKFLOW.md section 4; the owner's set-up is in magento/README.md, "Magento on GitHub
 # Actions").
@@ -309,7 +310,9 @@ runs:
         generated = ("DB_PASSWORD", "DB_ROOT_PASSWORD", "ADMIN_PASSWORD", "ADMIN_FRONTNAME", "ADMIN_TOTP_SECRET",
                      "ORIGIN_SECRET", "REVALIDATE_HMAC_SECRET", "EDITOR_HMAC_SECRET", "SAMPLE_CUSTOMER_PASSWORD",
                      "E2E_CONTROL_TOKEN")
-        for secret in [env.get(name, "") for name in generated] + [values["SESSION_SEAL_SECRET"], values["OPS_TOKEN"]]:
+        # The default admin path (D-226) is no secret, and a word of ordinary logs.
+        kept = [env.get(name, "") for name in generated if (name, env.get(name)) != ("ADMIN_FRONTNAME", "admin")]
+        for secret in kept + [values["SESSION_SEAL_SECRET"], values["OPS_TOKEN"]]:
             if secret:
                 print(f"::add-mask::{secret}")
         fd = os.open("storefront/.env.local", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)

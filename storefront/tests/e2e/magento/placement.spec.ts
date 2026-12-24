@@ -7,7 +7,14 @@ import { PASSWORD, register, uniqueEmail } from "../support/account";
 import { readCartCookieOf } from "../support/cart";
 import { fixtures, graphqlPost } from "../support/magento";
 import { hydrated } from "../support/hydration";
-import { choose, confirmed, paymentStep, placeButton, toPayment } from "../support/placement";
+import {
+  checkoutWithAProduct,
+  choose,
+  confirmed,
+  paymentStep,
+  placeButton,
+  toPayment,
+} from "../support/placement";
 
 // Step 3 and order placement against Magento (P6-7, #69; spec 06 sections 5.1–5.3 and 8): the
 // demo's offline methods (bank transfer and cash on delivery, `Shubo_DemoContent`), its terms ticked,
@@ -104,6 +111,32 @@ test("a guest places an order with bank transfer: one order in Magento, with tha
   await expect(page).toHaveURL(/\/cart$/);
 });
 
+// Spec 06 section 8, case 9.
+test("a guest whose e-mail address has an account orders without signing in", async ({
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const email = uniqueEmail("place-known");
+  const owner = await browser.newContext();
+  await register(await owner.newPage(), email);
+  await owner.close();
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await toPayment(page, email);
+  const cartId = await cartIdOf(context);
+  await choose(page, "Bank transfer");
+  await placeButton(page).click();
+  const number = await confirmed(page);
+  const { status, order } = (await orderOf(cartId)).orderByCartId;
+  expect({ status, number: order?.number }).toEqual({ status: "PLACED", number });
+  // Magento gives the order to the account with that address, and so refuses it to a visitor who is not
+  // signed in: the confirmation shows its number and nothing else of it.
+  expect(await orderCount(await customerToken(email))).toBe(1);
+  await expect(paymentOf(order!.token!)).rejects.toThrow("Please login to view the order.");
+  await expect(page.locator("main")).not.toContainText("Harbour Street");
+  await context.close();
+});
+
 test("a signed-in customer double-clicks Place order with cash on delivery: one order", async ({
   browser,
 }) => {
@@ -177,11 +210,37 @@ test("two tabs that both press Place order make one order", async ({ browser }) 
   await choose(first, "Bank transfer");
   await choose(second, "Bank transfer");
   await Promise.all([placeButton(first).click(), placeButton(second).click()]);
-  await confirmed(first, 60_000).catch(() => confirmed(second, 60_000));
-  const token = await customerToken(email);
-  await expect.poll(() => orderCount(token), { timeout: 30_000 }).toBe(1);
-  // Neither tab places a second one afterwards.
-  await second.waitForTimeout(4_000);
-  expect(await orderCount(token)).toBe(1);
+  // Both show the one order's confirmation (the owner, #71 point 6).
+  const [one, other] = await Promise.all([confirmed(first, 60_000), confirmed(second, 60_000)]);
+  expect(other).toBe(one);
+  expect(await orderCount(await customerToken(email))).toBe(1);
   await context.close();
+});
+
+test("a guest's second tab, pressed after the order, shows its confirmation and leaves a new cart alone", async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(120_000);
+  await toPayment(page, uniqueEmail("place-late-tab"));
+  const cartId = await cartIdOf(context);
+  const second = await context.newPage();
+  await second.goto("/checkout");
+  await expect(paymentStep(second)).toHaveAttribute("data-state", "open");
+  await hydrated(placeButton(second));
+  await choose(second, "Bank transfer");
+  await choose(page, "Bank transfer");
+  await placeButton(page).click();
+  const number = await confirmed(page);
+  // The shopper starts another cart before turning to the second tab.
+  await checkoutWithAProduct(page);
+  const next = await cartIdOf(context);
+  expect(next).not.toBe(cartId);
+  await placeButton(second).click();
+  expect(await confirmed(second)).toBe(number);
+  await expect(
+    second.locator('main[data-template="confirmation"] [data-slot="confirmation-line"]'),
+  ).toHaveCount(1);
+  expect(await cartIdOf(context)).toBe(next);
+  expect((await orderOf(next)).orderByCartId.status).toBe("NOT_PLACED");
 });

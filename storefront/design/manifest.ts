@@ -123,6 +123,12 @@ export type Board = {
   route?: string;
   origin?: "fixtures" | "magento";
   /**
+   * An e-mail's board (P6-16): the name of its copy in `tests/fixtures/emails/`, the HTML Magento
+   * sent, which the tests serve at `route` in place of a page of the app
+   * (`tests/design/support/emails.ts`).
+   */
+  email?: string;
+  /**
    * A signed-in state (`tests/design/interactions/account-states.ts`): the session cookie and the
    * customer's reads the fixture origin answers, set before the route loads (P5-4).
    */
@@ -158,6 +164,10 @@ const P6_6: Owner = { task: "P6-6", issue: 68 };
 const P6_7: Owner = { task: "P6-7", issue: 69 };
 const P6_8: Owner = { task: "P6-8", issue: 70 };
 const P6_9: Owner = { task: "P6-9", issue: 71 };
+const P6_12: Owner = { task: "P6-12", issue: 74 };
+/** Magento's cancellation link as the proxy hands it on; its order is `guest-order.ts`'s. */
+const GUEST_CANCELLATION_ROUTE =
+  "/sales/guest/cancel?order_id=NDI%3D&confirmation_key=E2EcancellationKey00000000000000&orderRef=0%3A3%3Ae2e-cancel-order-token&action=cancel";
 const P6_11: Owner = { task: "P6-11", issue: 73 };
 const P6_13: Owner = { task: "P6-13", issue: 66 };
 const P6_16: Owner = { task: "P6-16", issue: 223 };
@@ -439,6 +449,23 @@ const ERROR_PAGE: Partial<Board> = {
   ],
 };
 
+/** "Shop unavailable · mobile" (P7-7): the 503 page, which has no menu and no footer. */
+const UNAVAILABLE: Partial<Board> = {
+  status: "active",
+  route: "/default/e2e/unavailable-board.test",
+  origin: "fixtures",
+  regions: [
+    { name: "header", board: "header", page: "header", owner: P7_7, status: "enforced" },
+    {
+      name: "main",
+      board: "main",
+      page: 'main[data-template="unavailable"]',
+      owner: P7_7,
+      status: "enforced",
+    },
+  ],
+};
+
 /** The route the shell boards are checked on: any shop page carries the header and footer. */
 const SHELL_ROUTE = "/e2e-no-such-page";
 
@@ -565,15 +592,6 @@ const MENU_DRAWER: Partial<Board> = {
         decision:
           "#271: coordinator on the owner's delegation, 2026-11-23 (D-097), every category stays reachable on phones; the extra links: spec 04 section 4.6 and check 16 (P3-9, D-095)",
       },
-      waived: [
-        {
-          element: 'link "All Women"',
-          property: "target",
-          reason:
-            "the board puts the first link 2 px under its category's row, nearer than WCAG 2.5.8's 24 px spacing; waiting on the owner (STATUS.md)",
-          decision: "#248",
-        },
-      ],
     },
     {
       name: "drawer-foot",
@@ -796,7 +814,7 @@ const NO_DOWNLOADS_ENTRY: NonNullable<Region["omit"]> = {
   page: ['li[data-account-entry="downloads"]'],
   reason: "the boards' account menu has no Downloads entry; the shop lists purchased files there",
   decision:
-    "D-178 (#441): the purchased downloads have their own account page, in the menu after Orders",
+    "D-178 (#441): the purchased downloads have their own account page, in the menu after Orders; kept without a board, #82 (2026-12-21)",
 };
 
 /**
@@ -919,6 +937,47 @@ function guestOrderLookup(phone: boolean): Partial<Board> {
         ...(phone
           ? phoneFields(3)
           : { pairs: namedFields(["Order number", "Email", "Billing last name"]) }),
+      },
+      ...shellRegions({ header: false, footer: true }),
+    ],
+  };
+}
+
+/**
+ * "Guest order cancellation" (P6-9, #71, D-208): the page Magento's cancellation e-mail opens, with
+ * the board's order answered for the link's token (`guest-cancellation…`), and the button pressed
+ * for the two answers it brings (`setup`).
+ */
+function guestCancellation(
+  account: "guest-cancellation" | "guest-cancellation-canceled" | "guest-cancellation-closed",
+  setup: string[] = [],
+): Partial<Board> {
+  const link = (name: string, goes: string): Pair => ({
+    board: `button "${name}"`,
+    page: `link "${name}"`,
+    reason: `it goes to ${goes}: a link drawn as the board's button`,
+  });
+  return {
+    status: "active",
+    route: GUEST_CANCELLATION_ROUTE,
+    origin: "fixtures",
+    account,
+    setup,
+    regions: [
+      ...shellRegions(),
+      {
+        name: "cancellation",
+        board: "main section:has(> h1)",
+        page: 'main[data-template="guest-cancel"] [data-slot="guest-cancellation"]',
+        owner: P6_9,
+        status: "enforced",
+        pairs: [
+          account === "guest-cancellation"
+            ? link("Keep the order", "the guest order lookup")
+            : account === "guest-cancellation-canceled"
+              ? link("Continue shopping", "the home page")
+              : link("Find a guest order", "the guest order lookup"),
+        ],
       },
       ...shellRegions({ header: false, footer: true }),
     ],
@@ -2105,7 +2164,7 @@ const PALETTE_FIELD: Region = {
     board: ['button[aria-label="Close search"]'],
     page: ['[data-slot="dialog-close"]'],
     reason:
-      "the design system's icon-sm Button puts its icon 4 px off centre (an empty label beside it); centred in the shop",
+      "the design system's icon-sm Button puts its icon 4 px off centre (an empty label beside it); centred in the shop, kept so (#82, 2026-12-21)",
   },
 };
 
@@ -2285,7 +2344,7 @@ const WISHLIST_BUTTON_MASK: NonNullable<Region["mask"]> = {
   board: ['button[aria-label="Add to wishlist"]'],
   page: ['[data-slot="wishlist-button"]'],
   reason:
-    "the design system's Button puts the heart 4 px off centre (an empty label beside it); centred in the shop",
+    "the design system's Button puts the heart 4 px off centre (an empty label beside it); centred in the shop, kept so (#82, 2026-12-21)",
 };
 
 /**
@@ -2855,9 +2914,9 @@ const CONTACT_BOARD: Partial<Board> = {
         {
           element: BOARD_INTRO,
           reason:
-            "open question for the owner (spec 11 section 1, item 4): the intro leaves out the board's response-time promise, [two working days], since a promise is the shop's to make, in its details block",
+            "the intro leaves out the board's response-time promise, [two working days], since a promise is the shop's to make, in its details block",
           decision:
-            "pending the owner's decision; proposed by Claude, P5-9 (#224): a code-owned text cannot promise a shop's response time",
+            "kept out, #82 (2026-12-21): a code-owned text cannot promise a shop's response time",
         },
       ],
     },
@@ -3063,7 +3122,7 @@ function cartLineChecks(
               property: "opacity",
               reason:
                 "the pending line stays opaque: at the board's 60 % its muted text fails WCAG contrast",
-              decision: "D-111 (P5-1, #53)",
+              decision: "D-111 (P5-1, #53); kept, #82 (2026-12-21)",
             },
           ]
         : []),
@@ -3188,6 +3247,25 @@ const CART_DRAWER_REFUSED: Partial<Board> = {
   ],
 };
 
+/**
+ * "Cart drawer · mobile · an earlier order found" (#74): the line above the drawer's lines, in its real
+ * component on a test page of the drawer's width. What is around it is the filled drawer's board.
+ */
+const CART_DRAWER_EARLIER: Partial<Board> = {
+  status: "active",
+  route: "/default/e2e/cart-earlier-order.test",
+  origin: "fixtures",
+  regions: [
+    {
+      name: "drawer-earlier",
+      board: `${BOARD_CART_DRAWER} > div:nth-child(2) > p`,
+      page: '[data-slot="states-earlier-placed"] [data-slot="cart-earlier-order"]',
+      owner: P6_12,
+      status: "enforced",
+    },
+  ],
+};
+
 /** The toast bench (#546): the shop frame's region, with buttons that raise the boards' toasts. */
 const TOAST_BENCH = "/default/e2e/toasts.test";
 
@@ -3228,7 +3306,7 @@ function toastRegion(titles: readonly string[]): Region {
       board: [".nl-btn--size-icon-sm"],
       page: ['[data-slot="toast-close"]'],
       reason:
-        "Close: the design system's icon-sm Button draws an empty label after its icon, whose 8 px gap puts the board's X 4 px left of centre; the shop's is centred (the button's box is still compared)",
+        "Close: the design system's icon-sm Button draws an empty label after its icon, whose 8 px gap puts the board's X 4 px left of centre; the shop's is centred, kept so (#82, 2026-12-21; the button's box is still compared)",
     },
     pairs: toastPairs(titles),
   };
@@ -3812,14 +3890,47 @@ const CHECKOUT_DELIVERY_MOBILE: Partial<Board> = {
 
 // The board cart's quote with steps 1 and 2 done (the setup `open-checkout-payment`, on a cart of
 // the board's own): Anna Berg's address, free shipping chosen, and Magento's offline methods for it.
-// The board draws a payment provider's card first, chosen, with its form; the provider is part 2 of
-// #69, so the methods' list is in no region here (the browser tests check the offline methods), and
-// neither is the line under the button, whose second sentence is the card's ("With a card, …").
+// The board draws a card first, chosen, with its form: Stripe's own frames, which the board leaves as
+// a box and the tests fill with a stand-in (tests/e2e/support/stripe.ts). The methods after it are in no
+// region: the board writes Magento's bank transfer instructions as a placeholder under the second,
+// where GraphQL exposes none (the browser tests check the offline methods).
 
 const BOARD_DONE_DELIVERY = "main ol > li:nth-child(2)";
 const BOARD_PAYMENT_STEP = "main ol > li:nth-child(3)";
 const BOARD_PAYMENT_BODY = `${BOARD_PAYMENT_STEP} > div:nth-child(2)`;
 const PAGE_PAYMENT_STEP = '[data-slot="checkout-step"][data-step="payment"]';
+
+/** Stripe's own form: the board draws its box alone, and the shop never draws what is in it. */
+const STRIPE_FORM: NonNullable<Region["mask"]> = {
+  board: [".wf-region"],
+  page: ['[data-slot="card-form"]'],
+  reason: "the fields are Stripe's own frames; the board draws the box they take",
+};
+
+/**
+ * The look of the wireframe's dashed box (`.wf-region`), by which a board marks the place of a
+ * provider's form and which the shop does not draw. Its place and size stay compared.
+ */
+function wireframeBox(element: string, properties: string[]): Waiver[] {
+  return properties.map((property) => ({
+    element,
+    property,
+    reason:
+      "the wireframe's dashed box marks the place of the provider's form; the shop does not draw it",
+    decision: "D-223: the card's fields are Stripe's own frames",
+  }));
+}
+const SIDES = ["Top", "Right", "Bottom", "Left"];
+const BOX_COLOURS = SIDES.map((side) => `border${side}Color`);
+const BOX_CORNERS = ["TopLeft", "TopRight", "BottomRight", "BottomLeft"].map(
+  (corner) => `border${corner}Radius`,
+);
+const STRIPE_FORM_BOX = [
+  ...SIDES.map((side) => `border${side}Width`),
+  ...BOX_COLOURS,
+  ...BOX_CORNERS,
+  ...SIDES.map((side) => `padding${side}`),
+];
 
 function paymentRegions(phone: boolean): Region[] {
   const own = (name: string, board: string, page: string): Region => ({
@@ -3871,6 +3982,15 @@ function paymentRegions(phone: boolean): Region[] {
     ),
     {
       ...own(
+        "payment-card",
+        `${BOARD_PAYMENT_BODY} > fieldset > div:nth-of-type(1)`,
+        '[data-slot="checkout-payment-card"]',
+      ),
+      mask: STRIPE_FORM,
+      waived: wireframeBox("slot", STRIPE_FORM_BOX),
+    },
+    {
+      ...own(
         "agreements",
         `${BOARD_PAYMENT_BODY} > div:nth-child(3)`,
         '[data-slot="checkout-agreements"]',
@@ -3907,6 +4027,7 @@ function paymentRegions(phone: boolean): Region[] {
       `${BOARD_PAYMENT_BODY} > .sc-host-x > button`,
       '[data-slot="checkout-place-order"]',
     ),
+    own("you-pay", `${BOARD_PAYMENT_BODY} > p`, '[data-slot="checkout-you-pay"]'),
     ...(phone
       ? []
       : [
@@ -3948,8 +4069,8 @@ const CHECKOUT_PAYMENT_MOBILE: Partial<Board> = {
 
 // The board is a collage of the Place order area by state; the test page
 // (tests/e2e/pages/checkout-placement-states.test) frames the real note and button the same way. Its
-// fourth panel, "failed, payment released", needs a payment provider's payment state (part 2 of
-// #69): it is on no region and not on the page. The note is announced (a status while placing and
+// fourth panel, the bank's check open on a placed card order, shows on the page that finishes a
+// payment (D-223). The note is announced (a status while placing and
 // confirming, an alert when the order is refused), where the board draws plain text.
 const BOARD_PLACEMENT_PANEL = (index: number) => `section:nth-of-type(${index})`;
 
@@ -3997,7 +4118,61 @@ const CHECKOUT_PLACEMENT_STATES: Partial<Board> = {
     },
     placementPanel("unknown", 2, "status"),
     placementPanel("failed", 3, "alert"),
+    {
+      ...placementPanel("bank", 4, "status"),
+      mask: {
+        board: ["div > .sc-host-x > svg"],
+        page: ['[data-slot="spinner"]'],
+        reason:
+          "the waiting icon turns, as the placing one does (the owner, #69 point 7), where the board draws it still",
+      },
+    },
     placementPanel("busy", 5, "alert"),
+  ],
+};
+
+/** "Checkout · a payment without an order: states" (#74, D-225). */
+function chargedPanel(name: string, index: number, role: "status" | "alert"): Region {
+  return {
+    ...placementPanel(name, index, role),
+    page: `[data-slot="states-charged-${name}"]`,
+    owner: P6_12,
+    ...(role === "alert" && {
+      pairs: [
+        {
+          board: 'button "Back to the shop"',
+          page: 'link "Back to the shop"',
+          reason: "it leads to the home page, so it is a link drawn as the board's button",
+        },
+      ],
+    }),
+  };
+}
+
+const CHECKOUT_CHARGED_STATES: Partial<Board> = {
+  status: "active",
+  route: "/default/e2e/checkout-charged-states.test",
+  origin: "fixtures",
+  regions: [
+    {
+      name: "heading",
+      board: "h1",
+      page: 'main[data-template="checkout-charged-states"] > h1',
+      owner: P6_12,
+      status: "enforced",
+    },
+    {
+      ...chargedPanel("checking", 1, "status"),
+      mask: {
+        board: ["div > .sc-host-x > svg"],
+        page: ['[data-slot="spinner"]'],
+        reason:
+          "the waiting icon turns, as the placing one does (the owner, #69 point 7), where the board draws it still",
+      },
+    },
+    chargedPanel("telling", 2, "alert"),
+    chargedPanel("told", 3, "alert"),
+    chargedPanel("held", 4, "alert"),
   ],
 };
 
@@ -4079,11 +4254,157 @@ const CONFIRMATION: Partial<Board> = {
   regions: confirmationRegions(),
 };
 
+// ---- Checkout · finish your payment (#69, D-223) ---------------------------------------------------
+
+// A placed card order whose payment waits (the set-ups `open-checkout-finish` and `…-failed`: the
+// payment's cookie, Magento's answer injected, Stripe.js a stand-in; `…-checking`: nobody can say where
+// the payment stands). The note is announced.
+function finishRegions(failed = false): Region[] {
+  const own = (name: string, board: string, page: string): Region => ({
+    name,
+    board,
+    page,
+    owner: P6_7,
+    status: "enforced",
+  });
+  // Only the number's own span: the total, a figure too, is compared.
+  const number = "p:first-child > .figure:first-child";
+  return [
+    own("header", BOARD_HEADER, PAGE_HEADER),
+    own("heading", "main > h1", 'main[data-template="checkout-finish"] > h1'),
+    {
+      ...own("card", "main > section", 'section[data-slot="finish-payment-card"]'),
+      mask: {
+        board: [number, ...(failed ? STRIPE_FORM.board : [])],
+        page: [number, ...(failed ? STRIPE_FORM.page : [])],
+        reason: `${CONFIRMATION_NUMBER.reason}${failed ? `; ${STRIPE_FORM.reason}` : ""}`,
+      },
+      // The first slot is the order's number.
+      ...(failed && { waived: wireframeBox("slot #2", STRIPE_FORM_BOX) }),
+      pairs: [
+        {
+          board: 'paragraph "Your order [000000042] is placed. You pay $219.60 ."',
+          page: 'paragraph "Your order 00000000042 is placed. You pay $219.60 ."',
+          reason: CONFIRMATION_NUMBER.reason ?? "",
+        },
+      ],
+    },
+  ];
+}
+
+const CHECKOUT_FINISH: Partial<Board> = {
+  status: "active",
+  route: "/checkout",
+  origin: "fixtures",
+  cart: "e2e-board-cart",
+  setup: ["open-checkout-finish"],
+  regions: finishRegions(),
+};
+const CHECKOUT_FINISH_FAILED: Partial<Board> = {
+  ...CHECKOUT_FINISH,
+  setup: ["open-checkout-finish-failed"],
+  regions: finishRegions(true),
+};
+
+const CHECKOUT_FINISH_CHECKING: Partial<Board> = {
+  ...CHECKOUT_FINISH,
+  setup: ["open-checkout-finish-checking"],
+};
+
+// ---- Order confirmation · card payment states (#69) ----------------------------------------------
+
+// A collage: the payment panel of a card payment on its way, and the head of an order not paid and of
+// one canceled, on the test page tests/e2e/pages/confirmation-payment-states.test. The board draws
+// the two heads' titles as paragraphs, since it holds three pages; each is its page's heading.
+const CONFIRMATION_PAYMENT_STATES: Partial<Board> = {
+  status: "active",
+  route: "/default/e2e/confirmation-payment-states.test",
+  origin: "fixtures",
+  regions: [
+    {
+      name: "heading",
+      board: "h1",
+      page: 'main[data-template="confirmation-payment-states"] > h1',
+      owner: P6_7,
+      status: "enforced",
+    },
+    {
+      name: "confirming",
+      board: "section:nth-of-type(1)",
+      page: '[data-slot="states-payment-confirming"]',
+      owner: P6_7,
+      status: "enforced",
+    },
+    {
+      name: "unfinished",
+      board: "section:nth-of-type(2)",
+      page: '[data-slot="states-payment-unfinished"]',
+      owner: P6_7,
+      status: "enforced",
+      // Only the number's own span: the state's line above, a figure too, is compared.
+      mask: { ...CONFIRMATION_NUMBER, board: ["p > .figure"], page: ["p > .figure"] },
+      pairs: [
+        {
+          board: 'paragraph "Your payment is not finished yet."',
+          page: 'heading[1] "Your payment is not finished yet."',
+          reason: "the page's own heading; the board holds three pages",
+        },
+        {
+          board: 'paragraph "Your order [000000042] is placed. We prepare it once it is paid."',
+          page: 'paragraph "Your order 00000000042 is placed. We prepare it once it is paid."',
+          reason: CONFIRMATION_NUMBER.reason ?? "",
+        },
+        {
+          board: 'button "Finish payment"',
+          page: 'link "Finish payment"',
+          reason:
+            "it goes to the page that finishes the payment: a link drawn as the board's button",
+        },
+      ],
+    },
+    {
+      name: "canceled",
+      board: "section:nth-of-type(3)",
+      page: '[data-slot="states-payment-canceled"]',
+      owner: P6_7,
+      status: "enforced",
+      // Only the number's own span: the state's line above, a figure too, is compared.
+      mask: { ...CONFIRMATION_NUMBER, board: ["p > .figure"], page: ["p > .figure"] },
+      pairs: [
+        {
+          board: 'paragraph "Your order was canceled."',
+          page: 'heading[1] "Your order was canceled."',
+          reason: "the page's own heading; the board holds three pages",
+        },
+        {
+          board: 'paragraph "Order [000000042] was canceled before it was paid."',
+          page: 'paragraph "Order 00000000042 was canceled before it was paid."',
+          reason: CONFIRMATION_NUMBER.reason ?? "",
+        },
+        {
+          board: 'button "Continue shopping"',
+          page: 'link "Continue shopping"',
+          reason: "it goes to the home page: a link drawn as the board's button",
+        },
+      ],
+    },
+  ],
+};
+
 // ---- Checkout · steps 2 and 3 states (P6-6's panel; P6-7, #69) --------------------------------
 
 // The board is a collage of panels; its first, "delivery options loading", is the delivery step's
 // (P6-6). The test page (tests/e2e/pages/checkout-delivery-states.test) frames the real step's
-// loading body the same way; the payment panels are P6-7's and are not on it yet.
+// loading body the same way, and the payment step's card states (P6-7). The last panel, the phone's
+// order summary opened, is on no region: the browser tests open the real one.
+const statesPanel = (name: string, index: number): Region => ({
+  name,
+  board: `section:nth-of-type(${index})`,
+  page: `[data-slot="states-${name}"]`,
+  owner: P6_7,
+  status: "enforced",
+});
+
 const CHECKOUT_STATES_PAYMENT: Partial<Board> = {
   status: "active",
   route: "/default/e2e/checkout-delivery-states.test",
@@ -4110,6 +4431,19 @@ const CHECKOUT_STATES_PAYMENT: Partial<Board> = {
       owner: P6_6,
       status: "enforced",
     },
+    {
+      ...statesPanel("card-loading", 2),
+      mask: {
+        board: [".wf-region"],
+        page: ['[data-slot="states-provider-region"]'],
+        reason:
+          "the board draws the loading fields in the wireframe's dashed box, which the shop does not draw",
+      },
+      waived: wireframeBox("slot", [...BOX_COLOURS, ...BOX_CORNERS, "rowGap", "columnGap"]),
+    },
+    statesPanel("card-failed", 3),
+    statesPanel("card-declined", 4),
+    statesPanel("total-changed", 5),
   ],
 };
 
@@ -4404,6 +4738,107 @@ function cartPageEdit(state: EditState): Partial<Board> {
   };
 }
 
+/**
+ * An e-mail's board (P6-16, D-214): its header, its content and its footer, compared with the HTML
+ * Magento sent (tests/design/support/emails.ts). The board's "Subject:" line stands between the
+ * header and the content and is in no region: it is the message's subject, not its text.
+ */
+const BOARD_EMAIL = '[data-sc-name="Email"] > .wf > div';
+const LAYOUT_TABLES = [
+  {
+    page: "presentation*",
+    reason: "the tables that lay an e-mail out, hidden from assistive technology",
+  },
+];
+/** The phone board hyphenates the bank's details; an e-mail never breaks an IBAN with a hyphen. */
+const EMAIL_BANK: Partial<Region> = {
+  mask: {
+    board: ["> div:nth-of-type(1) > span:nth-of-type(2)"],
+    page: ["> table:nth-of-type(2) div:nth-of-type(2)"],
+    reason: "the shop's bank details, which the board writes as a placeholder and hyphenates",
+  },
+};
+/** The board names the link's lifetime, which Magento's templates cannot read (D-214). */
+const EMAIL_RESET: Partial<Region> = {
+  mask: {
+    board: ["> p:last-of-type"],
+    page: ["> p:last-of-type"],
+    reason: 'the board writes "[1 day]", the e-mail "after a short time" (D-214)',
+  },
+};
+/**
+ * The tracking page is later work (#73): until then the shipment's button opens the order page
+ * (D-214), so the board's button and the link under it are not compared: the content is compared
+ * down to the tracking number, and the lines and the last sentence as regions of their own.
+ */
+const EMAIL_SHIPMENT_TOP: Partial<Region> = {
+  crop: { height: 219, reason: "the button under it opens the tracking page on the board (#73)" },
+};
+const EMAIL_SHIPMENT_REST: Region[] = [
+  {
+    name: "items",
+    board: `${BOARD_EMAIL} > div:nth-of-type(2) > div:nth-of-type(2)`,
+    page: ".nl-items",
+    owner: P6_16,
+    status: "enforced",
+    extra: LAYOUT_TABLES,
+  },
+  {
+    name: "outro",
+    board: `${BOARD_EMAIL} > div:nth-of-type(2) > p:last-of-type`,
+    page: ".nl-content > p:last-of-type",
+    owner: P6_16,
+    status: "enforced",
+  },
+];
+function emailBoard(
+  email: string,
+  content: Partial<Region> = {},
+  more: Region[] = [],
+): Partial<Board> {
+  return {
+    status: "active",
+    route: `/e2e-email/${email}`,
+    email,
+    regions: [
+      {
+        name: "header",
+        board: `${BOARD_EMAIL} > div:nth-of-type(1)`,
+        page: ".nl-header",
+        owner: P6_16,
+        status: "enforced",
+        extra: [{ page: 'link "North Loom"', reason: "the shop's name links to its home page" }],
+      },
+      {
+        name: "content",
+        board: `${BOARD_EMAIL} > div:nth-of-type(2)`,
+        page: ".nl-content",
+        owner: P6_16,
+        status: "enforced",
+        extra: LAYOUT_TABLES,
+        ...content,
+      },
+      {
+        name: "footer",
+        board: `${BOARD_EMAIL} > div:nth-of-type(3)`,
+        page: ".nl-footer",
+        owner: P6_16,
+        status: "enforced",
+        waived: [
+          {
+            element: 'link "Unsubscribe"',
+            property: "width",
+            reason:
+              "the board's column stretches the link over the line; the e-mail's is its words",
+            decision: "D-214",
+          },
+        ],
+      },
+      ...more,
+    ],
+  };
+}
+
 export const BOARDS: Board[] = [
   board("Main.dc.html", "home", "Home · desktop", DS11, 1440, 4150, "light", true, HOME),
   board("Home-dark.dc.html", "home", "Home · desktop · dark", DS11, 1440, 4150, "dark", true, HOME),
@@ -4491,7 +4926,7 @@ export const BOARDS: Board[] = [
     true,
     {
       reason:
-        "The Mohair-blend Cardigan (W-KNT-07, every variant sold out) has no Route, ProductStock or ProductPrices recording yet; it needs `pnpm fixtures:record` in a Magento window (DS-8, #250). The sold-out button and note are built and unit-tested",
+        "Later work (#378): the Mohair-blend Cardigan (W-KNT-07, every variant sold out) has no Route, ProductStock or ProductPrices recording yet; it needs `pnpm fixtures:record` in a Magento window (DS-8, #250). The sold-out button and note are built and unit-tested",
     },
   ),
   board(
@@ -4538,7 +4973,7 @@ export const BOARDS: Board[] = [
     true,
     {
       reason:
-        "No demo product has a name of the board's length (a German name of 96 characters); spec 07 check 1's long strings cover the wrapping (DS-8, #250)",
+        "Later work (#378): no demo product has a name of the board's length (a German name of 96 characters); spec 07 check 1's long strings cover the wrapping (DS-8, #250)",
     },
   ),
   board(
@@ -4561,7 +4996,7 @@ export const BOARDS: Board[] = [
     844,
     "light",
     true,
-    { reason: "No demo product has a Magento product video yet (#299)" },
+    { reason: "Later work (#299): no demo product has a Magento product video yet" },
   ),
   board(
     "ProductType-bundle.dc.html",
@@ -4682,7 +5117,7 @@ export const BOARDS: Board[] = [
     true,
     {
       reason:
-        "No fixture is a product of a type the storefront cannot sell; the board's text is placeholders. The state is built and unit-tested (`NotAvailableOnline`)",
+        "Later work (#378): no fixture is a product of a type the storefront cannot sell; the board's text is placeholders. The state is built and unit-tested (`NotAvailableOnline`)",
     },
   ),
   board(
@@ -4717,6 +5152,17 @@ export const BOARDS: Board[] = [
     "light",
     true,
     CART_DRAWER_REFUSED,
+  ),
+  board(
+    "CartDrawer-earlier-mobile.dc.html",
+    "cart",
+    "Cart drawer · mobile · an earlier order found",
+    P6_12,
+    390,
+    844,
+    "light",
+    true,
+    CART_DRAWER_EARLIER,
   ),
   board(
     "CartDrawer-refused-mobile.dc.html",
@@ -5036,6 +5482,7 @@ export const BOARDS: Board[] = [
     844,
     "light",
     true,
+    UNAVAILABLE,
   ),
   board(
     "Checkout.dc.html",
@@ -5128,6 +5575,17 @@ export const BOARDS: Board[] = [
     CHECKOUT_PLACEMENT_STATES,
   ),
   board(
+    "Checkout-charged-states.dc.html",
+    "checkout",
+    "Checkout · a payment without an order: states",
+    P6_12,
+    390,
+    860,
+    "light",
+    true,
+    CHECKOUT_CHARGED_STATES,
+  ),
+  board(
     "Confirmation-mobile.dc.html",
     "checkout",
     "Order confirmation · mobile",
@@ -5159,6 +5617,61 @@ export const BOARDS: Board[] = [
     "light",
     true,
     CHECKOUT_STATES_PAYMENT,
+  ),
+  board(
+    "Checkout-finish.dc.html",
+    "checkout",
+    "Checkout · desktop · finish your payment",
+    P6_7,
+    1440,
+    560,
+    "light",
+    true,
+    CHECKOUT_FINISH,
+  ),
+  board(
+    "Checkout-finish-mobile.dc.html",
+    "checkout",
+    "Checkout · mobile · finish your payment",
+    P6_7,
+    390,
+    560,
+    "light",
+    true,
+    CHECKOUT_FINISH,
+  ),
+  board(
+    "Checkout-finish-failed-mobile.dc.html",
+    "checkout",
+    "Checkout · mobile · finish your payment, the bank check failed",
+    P6_7,
+    390,
+    720,
+    "light",
+    true,
+    CHECKOUT_FINISH_FAILED,
+  ),
+  board(
+    "Checkout-finish-checking-mobile.dc.html",
+    "checkout",
+    "Checkout · mobile · finish your payment, no answer about it yet",
+    P6_7,
+    390,
+    560,
+    "light",
+    true,
+    CHECKOUT_FINISH_CHECKING,
+  ),
+  board(
+    "Confirmation-payment-states.dc.html",
+    "checkout",
+    "Order confirmation · card payment states",
+    P6_7,
+    390,
+    860,
+    "light",
+    true,
+    CONFIRMATION_PAYMENT_STATES,
   ),
   board(
     "SignIn.dc.html",
@@ -5361,6 +5874,7 @@ export const BOARDS: Board[] = [
     1400,
     "light",
     true,
+    { reason: "Later work (#70): the saved cards' page" },
   ),
   board(
     "Account-wishlist.dc.html",
@@ -5405,6 +5919,94 @@ export const BOARDS: Board[] = [
     "light",
     true,
     guestOrderLookup(true),
+  ),
+  board(
+    "Account-cancel.dc.html",
+    "account",
+    "Guest order cancellation · desktop · the link opened",
+    P6_9,
+    1440,
+    900,
+    "light",
+    true,
+    guestCancellation("guest-cancellation"),
+  ),
+  board(
+    "Account-cancel-mobile.dc.html",
+    "account",
+    "Guest order cancellation · mobile · the link opened",
+    P6_9,
+    390,
+    1240,
+    "light",
+    true,
+    guestCancellation("guest-cancellation"),
+  ),
+  board(
+    "Account-cancel-failed.dc.html",
+    "account",
+    "Guest order cancellation · desktop · could not confirm",
+    P6_9,
+    1440,
+    900,
+    "light",
+    true,
+    guestCancellation("guest-cancellation", ["cancellation-unanswered"]),
+  ),
+  board(
+    "Account-cancel-failed-mobile.dc.html",
+    "account",
+    "Guest order cancellation · mobile · could not confirm",
+    P6_9,
+    390,
+    1240,
+    "light",
+    true,
+    guestCancellation("guest-cancellation", ["cancellation-unanswered"]),
+  ),
+  board(
+    "Account-cancel-done.dc.html",
+    "account",
+    "Guest order cancellation · desktop · canceled",
+    P6_9,
+    1440,
+    900,
+    "light",
+    true,
+    guestCancellation("guest-cancellation-canceled"),
+  ),
+  board(
+    "Account-cancel-done-mobile.dc.html",
+    "account",
+    "Guest order cancellation · mobile · canceled",
+    P6_9,
+    390,
+    1240,
+    "light",
+    true,
+    guestCancellation("guest-cancellation-canceled"),
+  ),
+  board(
+    "Account-cancel-invalid.dc.html",
+    "account",
+    "Guest order cancellation · desktop · link no longer works",
+    P6_9,
+    1440,
+    900,
+    "light",
+    true,
+    guestCancellation("guest-cancellation-closed"),
+  ),
+  board(
+    "Account-cancel-invalid-mobile.dc.html",
+    "account",
+    "Guest order cancellation · mobile · link no longer works",
+    P6_9,
+    390,
+    1240,
+    "light",
+    true,
+    guestCancellation("guest-cancellation-closed"),
   ),
   board(
     "Account-forgot-mobile.dc.html",
@@ -5506,9 +6108,52 @@ export const BOARDS: Board[] = [
     1350,
     "light",
     true,
+    emailBoard("order"),
   ),
-  board("Email-shipment.dc.html", "emails", "E-mail · shipment", P6_16, 648, 1000, "light", true),
-  board("Email-refund.dc.html", "emails", "E-mail · refund", P6_16, 648, 1000, "light", true),
+  board(
+    "Email-shipment.dc.html",
+    "emails",
+    "E-mail · shipment",
+    P6_16,
+    648,
+    1000,
+    "light",
+    true,
+    emailBoard("shipment", EMAIL_SHIPMENT_TOP, EMAIL_SHIPMENT_REST),
+  ),
+  board(
+    "Email-refund.dc.html",
+    "emails",
+    "E-mail · refund",
+    P6_16,
+    648,
+    1000,
+    "light",
+    true,
+    emailBoard("refund"),
+  ),
+  board(
+    "Email-charged.dc.html",
+    "emails",
+    "E-mail · payment without an order, to the shopper",
+    P6_12,
+    648,
+    920,
+    "light",
+    true,
+    emailBoard("charged"),
+  ),
+  board(
+    "Email-charged-shop.dc.html",
+    "emails",
+    "E-mail · payment without an order, to the shop",
+    P6_12,
+    648,
+    1130,
+    "light",
+    true,
+    emailBoard("charged-shop"),
+  ),
   board(
     "Email-order-phone.dc.html",
     "emails",
@@ -5518,6 +6163,7 @@ export const BOARDS: Board[] = [
     1700,
     "light",
     true,
+    emailBoard("order", EMAIL_BANK),
   ),
   board(
     "Email-reset-phone.dc.html",
@@ -5528,8 +6174,19 @@ export const BOARDS: Board[] = [
     720,
     "light",
     true,
+    emailBoard("reset", EMAIL_RESET),
   ),
-  board("Email-welcome.dc.html", "emails", "E-mail · welcome", P6_16, 648, 700, "light", true),
+  board(
+    "Email-welcome.dc.html",
+    "emails",
+    "E-mail · welcome",
+    P6_16,
+    648,
+    700,
+    "light",
+    true,
+    emailBoard("welcome"),
+  ),
   board(
     "Email-confirm.dc.html",
     "emails",
@@ -5539,6 +6196,7 @@ export const BOARDS: Board[] = [
     700,
     "light",
     true,
+    emailBoard("confirm"),
   ),
   board(
     "Email-newsletter.dc.html",
@@ -5549,6 +6207,7 @@ export const BOARDS: Board[] = [
     700,
     "light",
     true,
+    emailBoard("newsletter"),
   ),
   board(
     "AccountPages.dc.html",
@@ -5609,6 +6268,16 @@ export const BOARDS: Board[] = [
     P7_8,
     390,
     1700,
+    "light",
+    true,
+  ),
+  board(
+    "CheckoutFinish.dc.html",
+    "templates",
+    "Template · finish your payment",
+    P7_8,
+    1440,
+    560,
     "light",
     true,
   ),

@@ -174,6 +174,32 @@ describe("add (D-087)", () => {
 /** The buy box's add: its drawer waits for the page's own read of the cart. */
 const BUY_BOX = { waitForCart: true };
 
+describe("an earlier order the shopper has not heard of (#74)", () => {
+  it("is told until the drawer closes, whatever becomes of the added line", async () => {
+    const earlier = {
+      number: "000000042",
+      href: "/checkout/confirmation/000000042",
+      unpaid: false,
+    };
+    const store = createCartStore({ unavailable: "Try again" });
+    actions.addToCart.mockResolvedValue({
+      ok: false,
+      reason: "refused",
+      cart: cart(line("A", 1)),
+      errors: ["Not available"],
+      earlier,
+    });
+    await store.add({ kind: "simple", sku: "E2E-SIMPLE", quantity: 1 }, product);
+    store.dismissAdded();
+    expect(store.get()).toMatchObject({ added: null, earlier });
+    actions.updateLine.mockResolvedValue(ok(cart(line("A", 2))));
+    store.setQuantity("A", 2);
+    expect(store.get().earlier).toEqual(earlier);
+    store.setOpen(false);
+    expect(store.get().earlier).toBeNull();
+  });
+});
+
 describe("the page's own read of the cart (#584)", () => {
   it("opens the drawer with the cart's lines when the read answered before the add", async () => {
     const store = createCartStore({ unavailable: "Try again" });

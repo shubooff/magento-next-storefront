@@ -1,18 +1,40 @@
 # 18 — Our Magento additions: what each one changes, for the owner's review (#551)
 
-2026-12-13, on `main` at `76ca9b03` (staging's commit at the owner's review). This is a document only. It changes no code and no configuration, and proposes nothing that would be built before the owner decides (owner's rule, 2026-12-13: Magento 2 core behaviour is not changed without his approval).
+Written 2026-12-13 on `main` at `76ca9b03`; **updated 2026-12-23 on `main` at `19a735c6`** with what came since (section U). This is a document only. It changes no code and no configuration, and proposes nothing that would be built before the owner decides (owner's rule, 2026-12-13: Magento 2 core behaviour is not changed without his approval).
 
-**What was read.** Every module under `magento/app/code/Shubo/` (Content, ContentGraphQl, DemoContent, Downloads, E2eFixtures, HeadlessGraphQl, NextCache): every `etc/**/*.xml`, `schema.graphqls`, `webapi.xml`, `db_schema.xml`, the plugins, observers, cron classes, the one setup patch, the admin UI component XML and the README of each module. Also `magento/patches/` (with `README.md` and `series`), `magento/composer.json`, `magento/app/etc/config.php` (the module list) and `magento/cli/setup` (every `config:set`, `setup:install` and `setup:config:set` call).
+## In short, for the shop's owner
 
-**What was not read.**
+| What we added to Magento | What it does for the shop | Without it | Recommendation |
+|---|---|---|---|
+| 1. Adobe's security fixes | Closes known holes in this Magento version | Attackers can use them; one needs no password | **Keep** |
+| 2. Safety guards | Stop a bad redirect or a huge request from blocking the shop, and keep error answers from being stored | One wrong setting or one request can hang the shop | **Keep** |
+| 3. Instant updates | A change in the admin shows in the shop within about a minute | Old prices and texts stay until they expire | **Keep** |
+| 4. The visual editor, and an admin arranged for it | You edit pages by clicking; the footer cannot be deleted by accident | No page editing the shop can show | **Keep** |
+| 5. Small data the shop asks for | Sitemap, colour swatches, newsletter links, paid downloads, address fields, payment instructions | Those parts of the shop stop working | **Keep** |
+| 6. "Was my order placed?" | After a lost connection the shop finds the order in place of ordering twice | Shoppers do not know, and may order again | **Keep** |
+| 7. Stripe's own payment module | Card payments. It hooks deeply into Magento's orders; you said yes on 2026-12-22 | No card payments | **Keep** while you take cards |
+| 8. Our helper beside Stripe | Lets a shopper finish a card payment, cancels payments of canceled orders, e-mails you when a card was charged without an order | Lost or late payments nobody notices | **Keep** with 7 |
+| 9. Settings and the e-mails' look | 30-day sign-in, clean addresses, sold-out products stay visible; North Loom's e-mails in the demo only | Magento's own defaults and e-mails | **Keep**; each can be changed |
+| 10. Test and demo tools | Test the shop, and fill the demo | Nothing a real shop needs | **Keep for tests and the demo, never in a real shop.** The production set-up leaves the test tools out, and the demo too unless you ask for it |
+
+Nothing needs to be removed today. If you agree with the last column, "keep all as recommended" on #551 is the whole answer.
+
+---
+
+**What was read on 2026-12-13.** Every module under `magento/app/code/Shubo/` (Content, ContentGraphQl, DemoContent, Downloads, E2eFixtures, HeadlessGraphQl, NextCache): every `etc/**/*.xml`, `schema.graphqls`, `webapi.xml`, `db_schema.xml`, the plugins, observers, cron classes, the one setup patch, the admin UI component XML and the README of each module. Also `magento/patches/` (with `README.md` and `series`), `magento/composer.json`, `magento/app/etc/config.php` (the module list) and `magento/cli/setup` (every `config:set`, `setup:install` and `setup:config:set` call).
+
+**What was read on 2026-12-23.** The whole difference of `magento/` between the two commits, except tests: `Shubo_StripeCompanion` (its XML, schema, README and the classes that reach Stripe, the database and the mail), the changes to `Shubo_HeadlessGraphQl`, `Shubo_DemoContent` and `Shubo_E2eFixtures`, `cli/setup` and `cli/lib/`, `cli/production/check`, `config.php`, `composer.json` and `composer.lock`, the changed Docker files, and the e-mail theme's README and `theme.xml` (its 37 files were listed, not each read). `Shubo_Content`, `Shubo_ContentGraphQl`, `Shubo_Downloads`, `Shubo_NextCache` and `magento/patches/` have not changed.
+
+**What was not read, both times.**
+- **Stripe's own module** (`stripe/stripe-payments`), which is in `vendor/`. What A11 says of it was measured by #101 (`22-stripe-magento-module.md`), not read here.
 - **`shubo/module-sample-catalog`** (`Shubo_SampleCatalog`). It is a private Composer package in `vendor/`, and a cloud checkout has no `vendor/`. Section C describes it from spec 08 (sections 3 and 7) and D-044/D-047 only. **Its plugins, observers, tables and configuration writes were not read and are not listed here.** The owner, or a session on the Mac, should check `vendor/shubo/module-sample-catalog/etc/`.
 - **Stock Magento 2.4.9's own code and defaults.** `vendor/` is absent here, so the "Stock 2.4.9" text below comes from this repository's specs and READMEs, which name the core class and line they measured, and from general knowledge of Magento. A stock default marked *(not verified here)* was not checked against `vendor/magento/*/etc/config.xml`.
-- **`magento/docker/` and the compose files** (`compose.yaml`, `compose.staging.yaml`): the edge proxy's origin-secret check (`docker/edge/`), the Varnish VCL (`docker/varnish/default.vcl`), the PHP and nginx settings (`docker/php/`, `docker/web/`) and the TLS front. They change how Magento answers but are outside #551's list, and they were not audited here.
-- Nothing was run. No Magento, no tests, no upgrade. Every "file:line" below was read in this checkout. **The Risk column is a judgement from reading our code, not the result of trying an upgrade.**
+- **`magento/docker/` and the compose files** (`compose.yaml`, `compose.staging.yaml`): the edge proxy's origin-secret check (`docker/edge/`), the Varnish VCL (`docker/varnish/default.vcl`), the PHP and nginx settings (`docker/php/`, `docker/web/`) and the TLS front. They change how Magento answers but are outside #551's list, and they were not audited here. Of them only the changes since 2026-12-13 were read (section U).
+- Nothing was run. No Magento, no tests, no upgrade. Every "file:line" below was read in the checkout of its date (which commit: the paragraph on paths, below). **The Risk column is a judgement from reading our code, not the result of trying an upgrade.**
 
-**No preference replaces a core class.** The 16 `<preference>` entries all map one of our interfaces to one of our classes (`Content/etc/di.xml:3-12`, `E2eFixtures/etc/di.xml:3-6`, `NextCache/etc/di.xml:3-4`). No module has an `extension_attributes.xml`, and no `Shubo_*` resolver replaces a core resolver.
+**No preference of ours replaces a core class.** The 21 `<preference>` entries all map one of our interfaces to one of our classes (`Content/etc/di.xml:3-12`, `E2eFixtures/etc/di.xml:3-6`, `NextCache/etc/di.xml:3-4`, `StripeCompanion/etc/di.xml:3-7`). No module has an `extension_attributes.xml`, and no `Shubo_*` resolver replaces a core resolver.
 
-Paths without a leading `magento/` are relative to `magento/app/code/Shubo/`. "Every shop" means it runs wherever the module is enabled. Today that is every stack `cli/setup` builds, because `app/etc/config.php:370-377` enables all eight `Shubo_*` modules. "Demo only" and "test only" describe what the module is for, not what is enabled today. Finding F1 is about that gap.
+Paths without a leading `magento/` are relative to `magento/app/code/Shubo/`. **Line numbers of `cli/setup`, `config.php`, `HeadlessGraphQl/etc/schema.graphqls`, and of `Shubo_E2eFixtures`' and `Shubo_DemoContent`'s PHP classes in sections A, B, C and in F1 and F2's first paragraphs are those of `76ca9b03`**; what is marked "2026-12-23" or names `19a735c6` uses that commit, as `E2eFixtures/etc/di.xml` does. "Every shop" means it runs wherever the module is enabled: `app/etc/config.php:370-380` enables all nine `Shubo_*` modules and Stripe's payments module, and since D-215 `cli/setup` switches the test and demo modules off where a shop must not have them (F1).
 
 ---
 
@@ -33,7 +55,8 @@ Most intrusive first within each group. **Risk** is the risk when Magento is upg
 | A7 | Admin CMS lists: status / last published / last edited / used-on columns joined into core's grid; layout & design columns disabled; core's Pages and Blocks menu items moved | **after** `UiComponent\DataProvider\CollectionFactory::getReport`, `cms_*_listing.xml`, `menu.xml` `<update>` | every shop (admin) | medium (grid collection SQL) | Yes; editors lose the status overview (D-114) |
 | A8 | GraphQL: related/upsell/cross-sell nested more than 2 levels → validation error | **before** `Framework\GraphQl\Query\QueryProcessor::process` (adds a webonyx rule) | every shop (graphql) | low–medium (webonyx API) | No: 17 levels exhaust PHP memory (#149). Core's own limiter is off in developer mode |
 | A9 | GraphQL answers with `errors[]` are never cached by Varnish | **after** `QueryProcessor::process` → `CacheableQuery::setCacheValidity(false)` | every shop (graphql) | low | No: a transient fault stayed cached (#234, D-107) |
-| A10 | Core configuration set by `cli/setup`: Varnish, GraphQL sessions off, no URL suffixes, no category-product rewrites, sold-out shown with "only 5 left", 30-day customer token, store links on the storefront host, admin URL, sitemap off, 2FA Google (unless `ADMIN_TWO_FACTOR=off`, which switches core's two 2FA modules off, local only), mail to Mailpit; also our bridge and editor settings | `bin/magento config:set` and `env.php` (`cli/setup:23-45`, `:241-321`) | every stack `cli/setup` runs on | low (config paths) | Most values are spec 08's (sections 1, 2.1, 2.2). Weight unit, optional-zip countries and `force_providers` have no row there. Non-`--lock-env` default-scope values changed in the admin are overwritten by the next `cli/setup` run; `--lock-env` ones cannot be changed in the admin. SMTP-to-Mailpit is not for a real shop (F2) |
+| A10 | Core configuration set by `cli/setup`: Varnish, GraphQL sessions off, no URL suffixes, no category-product rewrites, sold-out shown with "only 5 left", 30-day customer token, store links on the storefront host, admin URL, sitemap off, 2FA Google (unless `ADMIN_TWO_FACTOR=off`, which switches core's two 2FA modules off, never in production; D-226), mail to Mailpit outside production and to the shop's own provider in production; also our bridge and editor settings | `bin/magento config:set` and `env.php` (`cli/setup:23-45`, `:241-321`) | every stack `cli/setup` runs on | low (config paths) | Most values are spec 08's (sections 1, 2.1, 2.2). Weight unit, optional-zip countries and `force_providers` have no row there. Non-`--lock-env` default-scope values changed in the admin are overwritten by the next `cli/setup` run; `--lock-env` ones cannot be changed in the admin. What changed since 2026-12-13 is in A10's second table |
+| A11 | **2026-12-23: Stripe's own payment module,** unchanged, in every install; its tax half is switched off | 58 plugins, nearly all on core classes, 62 observers, 5 cron jobs, 24 REST routes; 22 tables with the tax half on, as #101 measured; fewer with it off, not counted | every shop; offers nothing without keys | medium: Stripe's to keep up, and pinned in `composer.lock` (4.8.3) | Only with card payments. The owner said yes on 2026-12-22 (#64, D-222) |
 
 ### B. Adds functionality beside core
 
@@ -44,18 +67,21 @@ Most intrusive first within each group. **Risk** is the risk when Magento is upg
 | B3 | GraphQL fields for the trees: `CmsPage`/`CmsBlock.{page_id\|block_id, blocks_json, blocks_version, blocks_revision, updated_at}`, `ProductInterface.content_block`, EAV attribute `content_block` | `Shubo_ContentGraphQl`: `schema.graphqls`, data patch | every shop | low | No (D-083) |
 | B4 | GraphQL: `storefrontUrls`, `ProductInterface.listing_attributes`, `AggregationOption.swatch_data` (+ an **after** plugin on `Aggregations::resolve` that copies `attribute_code` onto options), `confirmNewsletterSubscription`, `unsubscribeNewsletterByCode` | `Shubo_HeadlessGraphQl` | every shop | low | Each fills a gap core GraphQL has (D-065, D-091, D-136). Core's `swatch_data` route is broken on 2.4.9 |
 | B5 | Downloadable links for token customers: `POST /shubo-downloads/link/download`; `title`, `link_title`, `link_hash` on `CustomerDownloadableProduct` (**after** plugins on two core classes); config field in core's `catalog/downloadable` section | `Shubo_Downloads` | every shop | medium (copies core's `Link::execute()` rules) | No: core's download needs a Luma PHP session (D-146, D-177) |
+| B6 | **2026-12-23:** what Stripe's module lacks for this shop: cancels the open payment of a canceled order, tells the shop and the shopper of a card charged without an order, answers where a payment stands | `Shubo_StripeCompanion`: 2 cron jobs in their own group, 2 tables, 2 e-mail templates, `Query.orderPaymentByCartId`; no plugin, observer or core preference | every shop; does nothing without Stripe's module | low–medium (reads core's quote and order tables, and Stripe's module's client and table) | No, with card payments (D-223, D-225) |
+| B7 | **2026-12-23:** GraphQL: `orderByCartId`, `CustomerOrder.payment_instructions`, `StoreConfig.storefront_address_fields` | `Shubo_HeadlessGraphQl`, resolvers only | every shop | low | No: core answers none of the three |
+| B8 | **2026-12-23:** the customer e-mails' look, theme `Shubo/north-loom` | `magento/app/design/frontend/Shubo/north-loom` | only a store that selects it; `cli/setup` does so for the demo and staging | medium: it stands in for stock's files, and a test compares their hashes | Yes: another theme brings Magento's own e-mails back (D-214) |
 
 ### C. Test and demo only
 
 | # | What | Where | Runs on today | Risk | Drop? |
 |---|---|---|---|---|---|
-| C0 | **What the control token unlocks**, on every stack with `Shubo_E2eFixtures` enabled: an editor entry code for the first active real admin, for any CMS page or block; deleting any guest's cart; creating an admin user and role; shop-wide switches (every new customer must confirm, every customer may cancel orders, cache bridge sent to another port); invalidating the catalogue-rule index; a GraphQL fault with no time limit | `Shubo_E2eFixtures` control routes behind `X-E2E-Token` | wherever the module is enabled; `cli/setup:356` writes the token on every stack | — | Ties to F1 and #557: this module must not be enabled on a real shop |
-| C1 | Browser-test fixtures and 27 token-guarded REST control routes; **4 plugins on core classes and 1 on our bridge's config** (account confirmation, order cancellation, quote access, `products` resolver; bridge targets), each inert unless a test switch is on | `Shubo_E2eFixtures` | **local and staging, and enabled in the committed `config.php`** (F1) | medium: three plugins sit on core in every area, one in graphql | Must not reach a real shop. Needed by the browser tests (D-057) |
-| C2 | The demo's CMS content (home tree, slot blocks, text pages, images) | `Shubo_DemoContent` | local and staging (enabled in `config.php`) | low | Demo only (D-096) |
+| C0 | **What the control token unlocks**, on every stack with `Shubo_E2eFixtures` enabled: an editor entry code for the first active real admin, for any CMS page or block; deleting any guest's cart; creating an admin user and role; shop-wide switches (every new customer must confirm, every customer may cancel orders, cache bridge sent to another port); invalidating the catalogue-rule index; a GraphQL fault with no time limit | `Shubo_E2eFixtures` control routes behind `X-E2E-Token` | local and staging, where `cli/setup` turns the module on and makes the token (`:131-142` of `19a735c6`); never production, where a token is refused (F1) | — | Ties to F1 and #557: this module must not be enabled on a real shop |
+| C1 | Browser-test fixtures and 30 token-guarded REST control routes (27 on 2026-12-13); **8 plugins on core classes (4 then) and 1 on our bridge's config** (account confirmation, order cancellation, quote access, `products` resolver, and since: shipping rates, `placeOrder`'s answer, the order's placement twice; bridge targets), each inert unless a test switch is on | `Shubo_E2eFixtures` | **local and staging**; never production (F1) | medium: seven plugins sit on core in every area, one in graphql | Must not reach a real shop. Needed by the browser tests (D-057) |
+| C2 | The demo's CMS content (home tree, slot blocks, text pages, images); since 2026-12-20 also the demo's delivery and payment methods and its terms | `Shubo_DemoContent` | where `SHOP_CONTENT=demo`: local, staging, the demo's production | low | Demo only (D-096) |
 | C3 | The demo catalogue | `Shubo_SampleCatalog` (Composer package, **not read**) | local, staging (spec 08: also the demo's production, once it exists) | unknown: not read | Demo only (D-044, D-047) |
-| C4 | Demo and test configuration: `shubo_headless/listing/attributes = material,fit`, the E2E control token | `cli/setup:351,356` | every stack `cli/setup` runs on | none | Demo/test only |
+| C4 | Demo and test configuration: `shubo_headless/listing/attributes = material,fit`, the E2E control token | `cli/setup:351,356` | the attributes where `SHOP_CONTENT=demo`; the token on local and staging, never production | none | Demo/test only |
 
-**Findings for the owner** (details at the end): **F1.** The test-fixture module and both demo modules are enabled in the committed module list, and `cli/setup` installs all three on every stack. The "disabled in production" step that spec 08 promises exists nowhere yet, and P7-1 does not name it. **F2.** `cli/setup` points mail at Mailpit on every stack, and writes it again on every run (filed with F1 in #557). **F3.** The sample catalogue was not read.
+**Findings for the owner** (details at the end), as of 2026-12-23: **F1** (test and demo modules on every stack) is **closed for a real shop** in the repository (#557, D-215) and still true, on purpose, on staging. **F2** (mail to the test mailbox) is **closed for production** the same way, and still true, on purpose, locally and on staging. Neither was seen on a real production server, because there is none. **F3** (the sample catalogue was not read) **still holds.**
 
 ---
 
@@ -155,7 +181,7 @@ Most intrusive first within each group. **Risk** is the risk when Magento is upg
 
 ### A10. Core configuration that `cli/setup` writes
 
-Unless its row says otherwise, every value below is written with `bin/magento config:set` on each `cli/setup` run, local and staging (`--lock-env` ones go to `env.php`). Exceptions: the `setup:install` options apply only on the first install (`if [ ! -f app/etc/env.php ]`). `optional_zip_countries` and `logo_alt` are written only when their `.env` value is set. `force_providers` is written only when `ADMIN_TWO_FACTOR` is not `off`. The rationale is spec 08 sections 2.1 and 2.2 (their tables), except where a row cites something else. "Stock" defaults are *(not verified here)* unless noted.
+Unless its row says otherwise, every value below is written with `bin/magento config:set` on each `cli/setup` run, on every stack (`--lock-env` ones go to `env.php`). Exceptions: the `setup:install` options apply only on the first install (`if [ ! -f app/etc/env.php ]`). `optional_zip_countries` and `logo_alt` are written only when their `.env` value is set. `force_providers` is written only when `ADMIN_TWO_FACTOR` is not `off`. The rationale is spec 08 sections 2.1 and 2.2 (their tables), except where a row cites something else. "Stock" defaults are *(not verified here)* unless noted.
 
 | Path (`cli/setup` line) | Stock | Ours | Why |
 |---|---|---|---|
@@ -174,10 +200,10 @@ Unless its row says otherwise, every value below is written with `bin/magento co
 | `cataloginventory/options/stock_threshold_qty` (265) | 0 | 5 | "only N left" (spec 08 section 2.2, `docs/specs/08-magento-backend.md:74`) |
 | locale, timezone, weight unit, country, currency, optional-zip countries (268-276) | install's | from `.env` (optional-zip countries only when set) | per shop (weight unit and optional-zip countries have no row in spec 08) |
 | `design/header/logo_alt` (281) | — | `STORE_NAME`, only when set | the shop's name in the storefront (#165) |
-| `system/smtp/{disable,transport,host,port}` (306-309) | sendmail | **SMTP `mail:1025` (Mailpit)** | local mail catcher (spec 08 section 1, the `mail` service); see F2 |
+| `system/smtp/{disable,transport,host,port}` (306-309) | sendmail | **SMTP `mail:1025` (Mailpit)** | local mail catcher (spec 08 section 1, the `mail` service); local and staging only since D-215 (F2) |
 | `twofactorauth/general/force_providers` (319) | none | google, only when `ADMIN_TWO_FACTOR` is not `off` | admin 2FA (spec 08 section 1, "Admin locally"; no row in spec 08 section 2) |
 | `security:tfa:google:set-secret` for the admin user (320-321) | — | the TOTP secret from `.env` | same; only when 2FA is on |
-| **`ADMIN_TWO_FACTOR=off`**: `Magento_TwoFactorAuth` and `Magento_AdminAdobeImsTwoFactorAuth` set to 0 in `env.php` (23-45, 311-314) | on | **off** | local only; `cli/setup:94-100` refuses it on staging (spec 08 section 1, "Admin locally") |
+| **`ADMIN_TWO_FACTOR=off`**: `Magento_TwoFactorAuth` and `Magento_AdminAdobeImsTwoFactorAuth` set to 0 in `env.php` (23-45, 311-314) | on | **off** | local, and since 2026-12-24 staging, at the owner's request; `cli/setup` refuses it in production (D-226) |
 | `shubo_nextcache/general/enabled`, the target's `enabled`, `url`, `secret`, the other target off (294-299, `--lock-env`) | module default off (`NextCache/etc/config.xml`) | **on**, to this stack's storefront | D-054 (B1) |
 | `shubo_content/editor/hmac_secret` (303, `--lock-env`) | empty | `EDITOR_HMAC_SECRET` | spec 04 section 5 (B2) |
 | `setup:install` options (184-199, **first install only**) and `setup:config:set --page-cache=valkey` (236-237, every run) | — | Valkey caches and sessions, OpenSearch, Varnish purge host | stack choice (spec 08 §2) |
@@ -185,6 +211,33 @@ Unless its row says otherwise, every value below is written with `bin/magento co
 
 - **Upgrade risk:** low *(a judgement; not verified across releases)*. A renamed path would silently stop applying.
 - **Drop?** These are configuration, not code. A `config` call without `--scope` writes only the default scope (`cli/setup:255-276`, `:281`, `:306-309`, `:319`; the comment at `:278-279` says so for `logo_alt`). So an admin change at the **default** scope to a value that is not `--lock-env` (the URL suffixes, `show_out_of_stock`, `stock_threshold_qty`, SMTP and the others) lasts only until the next `cli/setup` run, and on staging that is every deploy. A value saved for a **website or store view** survives the run and wins there, wherever the field allows that scope. Which scopes each core field allows was not checked here, because `vendor/` is absent. A `--lock-env` value cannot be changed in the admin at all. Most values are decisions in spec 08. The weight unit, the optional-zip countries and `force_providers` have no row there.
+
+**A10 since 2026-12-13** (lines of `19a735c6`):
+
+| Path (`cli/setup` line) | Stock | Ours | Where |
+|---|---|---|---|
+| `cataloginventory/options/enable_inventory_check` (359) | 1 | 1, written on each run so an admin change does not last | every stack (D-183) |
+| `general/store_information/name` (377) | empty | `STORE_NAME`, when set: the shop's name in e-mails | every stack |
+| `design/theme/theme_id` (510) | Magento's | the e-mail theme (B8) | where `SHOP_CONTENT=demo` |
+| Stripe's mode, keys and automatic webhook set-up (532) | — | A11 | where `.env` has keys |
+| `system/smtp/*` (406 and around) | sendmail | the shop's own provider, locked in `env.php` | production; elsewhere Mailpit as before |
+| `trans_email/ident_*/{email,name}` (434-439) | `…@example.com` | `STORE_EMAIL` and `STORE_NAME`, only where the example address is still there | production |
+| `graphql/disable_introspection` in `env.php` (445-449) | off | on: the schema is not told to strangers | production |
+
+By `Shubo_DemoContent`, only where the demo's content is installed: free shipping above 100 and flat rate, bank transfer and cash on delivery, and the checkout's terms on; **Check / Money order, on in stock Magento, off** (the owner's approval, 2026-12-20, #69). A setting an admin has changed is kept (`DemoContent/Model/Installer.php`, `deliverySettings()`, `paymentSettings()`).
+
+### A11. Stripe's payment module (2026-12-23; #64, #101, D-221, D-222)
+
+- **Stock 2.4.9:** no Stripe.
+- **What came in:** `stripe/stripe-payments`, `^4.8` in `magento/composer.json:26`, 4.8.0 in `composer.lock`: `stripe/module-payments` 4.8.3, `stripe/module-tax` 1.2.5 and `stripe/stripe-php` 20.3.2 (`composer.lock`). It is Stripe's code, unchanged. By #101's count the payments half registers 58 plugins, nearly all on core classes (quote, order, invoice, credit memo, e-mails, `placeOrder`), 62 observers, 5 cron jobs and 24 REST routes; with both halves on, 22 tables, and columns on core's quote, order, invoice, credit memo and tax class tables. With the tax half off, as committed, there should be fewer; nobody counted them. **It is the largest change of core behaviour in this list, and not ours.**
+- **What we set for it:**
+  - `StripeIntegration_Tax` is off in the committed `config.php:379`: nothing uses it, and its 12 plugins go with it.
+  - `cli/setup:532` (`cli/lib/stripe.sh`) saves the mode and the two keys from `.env`, only test keys outside production, and never prints them. Without keys it does nothing, and the module offers no payment method.
+  - The module's automatic webhook set-up (`payment/stripe_payments_advanced_configuration/automatic_webhooks_configuration`) is 0, but for the moment it registers its endpoint; then `cli/lib/stripe-webhook.php` moves that endpoint at Stripe to `<STOREFRONT_URL>stripe/webhooks/`, and deletes endpoints an earlier database of the same shop left at its two addresses. No other endpoint is touched.
+- **Runs on:** every shop. With nothing set, the checkout's browser tests passed as before (#101).
+- **Known limits:** a customer's own cancellation of a paid card order fails in Magento 2.4.9 itself (magento/magento2 #40302), so the storefront offers none on such an order; the owner left customers' cancellation off (2026-12-22). The live mode was never tried.
+- **Upgrade risk:** medium. A Magento upgrade waits for a version of the module that supports it.
+- **Drop?** Only together with card payments, or with another provider.
 
 ---
 
@@ -247,13 +300,42 @@ Unless its row says otherwise, every value below is written with `bin/magento co
 - **Upgrade risk:** medium. The access rules copy 2.4.9's `Link::execute()`, which a release could change.
 - **Drop?** No, while customers sign in by token.
 
+### B6. `Shubo_StripeCompanion` (2026-12-23; D-223, D-225)
+
+- **Stock and Stripe's module:** a canceled order's payment stays open at Stripe, so the shopper can still pay it; the client secret is answered once; and when Magento fails after the charge, the money stays taken with no order, and the shopper is told nothing.
+- **Ours** (`StripeCompanion/README.md`):
+  - `shubo_stripe_cancel_payments`, every minute: reads canceled `stripe_payments` orders and cancels their open payments at Stripe. A paid or held payment is left alone.
+  - `shubo_stripe_tell_lost_payments`, every minute: finds carts with a card payment and no order, untouched for 15 minutes, asks Stripe, and e-mails the shop, then the shopper. **It moves no money:** the shop refunds by hand.
+  - `Query.orderPaymentByCartId` (`etc/schema.graphqls:2`): the state of an order's payment, and the client secret only while it is unpaid, to the shopper of that cart. Not cacheable.
+  - Tables `shubo_stripe_cancellation` and `shubo_stripe_lost_payment` (`etc/db_schema.xml`); its own cron group, run as a separate process.
+- **It changes nothing of core's:** no plugin, observer or core preference. It reads core's quote and order tables, and reaches Stripe only through Stripe's module's client.
+- **For the shop:** the sales contact's address must be the shop's own. With stock Magento's `sales@example.com`, or with Magento's e-mails off, nobody is told and only the log says so.
+- **Runs on:** every shop; nothing without Stripe's module.
+- **Upgrade risk:** low to medium: a new version of Stripe's module could rename its client, its table or what it writes on a payment.
+- **Drop?** No, with card payments.
+
+### B7. `Shubo_HeadlessGraphQl` since 2026-12-13
+
+- `Query.orderByCartId` (D-205): the number and token of the order placed from a cart, for a storefront that lost `placeOrder`'s answer. A customer's cart answers only that customer; a guest's answers whoever holds its masked ID, for 24 hours (`etc/config.xml`, `shubo_headless/order_by_cart/guest_max_age`). Nothing else of the order is answered.
+- `CustomerOrder.payment_instructions`: the bank transfer or cash on delivery instructions Magento stored on the order.
+- `StoreConfig.storefront_address_fields`: whether the address form shows the company and the VAT number, read from Magento's own settings.
+- All three only read. **"Find a guest order" and a guest's cancellation added nothing to Magento:** they use core's GraphQL (D-206, D-208).
+- **Upgrade risk:** low. **Drop?** No.
+
+### B8. The e-mail theme `Shubo/north-loom` (D-214)
+
+- E-mail templates, their layouts and one picture size, for the customer e-mails (order, shipment, refund, account, newsletter). No plugin, preference or default changes (`north-loom/README.md`).
+- **It does nothing until a store selects it.** `cli/setup:510` selects it where `SHOP_CONTENT=demo`; a real shop keeps Magento's own e-mails until it chooses.
+- **Upgrade risk:** medium: a stock file it stands in for may change. `EmailsTest` compares the stock files' hashes and fails then.
+- **Drop?** Yes: select another theme.
+
 ---
 
 ## C. Test and demo only
 
 ### C0. What the control token unlocks
 
-All of this sits behind `X-E2E-Token` (`E2eFixtures/Model/Guard.php:32-53`: 404 without a configured token of at least 32 characters, 401 for a wrong one). `cli/setup:356` writes a token on every stack. So wherever `Shubo_E2eFixtures` is enabled, someone holding that token, or a leaked copy, can do the following. It is not limited to fixtures:
+All of this sits behind `X-E2E-Token` (`E2eFixtures/Model/Guard.php:32-53`: 404 without a configured token of at least 32 characters, 401 for a wrong one). `cli/setup` writes a token wherever the module is on, which since D-215 is never production. So wherever `Shubo_E2eFixtures` is enabled, someone holding that token, or a leaked copy, can do the following. It is not limited to fixtures:
 - `POST editor-entry-code` makes a visual-editor entry code for **the first active real admin who may edit**, for **any CMS page or block** (`Model/Control.php:260-276`, `:316-325`; README: "any page or block, not only fixtures"). With the storefront's editor, that means editing and, with that admin's rights, publishing the shop's content.
 - `POST carts/delete` deletes **any guest's cart** by its masked ID, as well as a test customer's (`Model/CartLifecycle.php:63-81`).
 - `POST test-editor` creates an admin user `e2e-editor` and its role (`Model/EditorAccess.php:102-132`).
@@ -262,33 +344,41 @@ All of this sits behind `X-E2E-Token` (`E2eFixtures/Model/Guard.php:32-53`: 404 
 - `POST catalog-rule-prices` invalidates the real catalogue-rule index (`Model/CatalogRulePrices.php:37`).
 - The other routes change prices, stock and status, make customer tokens, place orders and send newsletters, for fixture products and `e2e-…@example.com` addresses only (README).
 
+**Three more switches since** (`E2eFixtures/README.md`), behind the same token:
+- `PUT no-delivery`: Magento finds no delivery method for **every shopper**, for ten minutes at most, renewable. Its README says never to use it against staging.
+- `PUT slow-placement`: the next order of **one cart**, named by its masked ID, answers up to 60 s late.
+- `PUT failed-placement`: the next order of **one cart** goes wrong after its payment was taken, in one of four ways: Magento refuses it, crashes, or PHP's process ends (with a real card, a charge without an order), or Magento saves the order and still answers an error. It is limited to that cart, once, within ten minutes.
+
 This is why F1 matters. Filed with it in #557.
 
 ### C1. `Shubo_E2eFixtures` (D-057; spec 10 section 2)
 
 - Fixtures installed by `shubo:e2e-fixtures:install`: `E2E-` products, `e2e` categories, seven custom rewrites (two of them a deliberate loop), CMS pages and blocks, two customers, the coupon `E2E10`, board carts and fixture orders (`E2eFixtures/README.md`).
-- 27 REST routes under `/V1/shubo-e2e/`, all `anonymous` to the ACL (`etc/webapi.xml`, 27 `anonymous` resources counted). Each checks `X-E2E-Token` against `shubo_e2efixtures/control/token`, and answers 404 when no token of at least 32 characters is configured (README). What they can do, including the routes that reach beyond fixtures, is in C0. Admin section "Browser-Test Fixtures" (Advanced tab) with ACL resource `Shubo_E2eFixtures::config` (`etc/adminhtml/system.xml:7-8`, `etc/acl.xml:9`).
-- **Plugins** (four on core classes, one on our own bridge's config):
+- 30 REST routes under `/V1/shubo-e2e/`, all `anonymous` to the ACL (`etc/webapi.xml`, 30 `anonymous` resources counted on 2026-12-23; 27 on 2026-12-13). Each checks `X-E2E-Token` against `shubo_e2efixtures/control/token`, and answers 404 when no token of at least 32 characters is configured (README). What they can do, including the routes that reach beyond fixtures, is in C0. Admin section "Browser-Test Fixtures" (Advanced tab) with ACL resource `Shubo_E2eFixtures::config` (`etc/adminhtml/system.xml:7-8`, `etc/acl.xml:9`).
+- **Plugins** (on 2026-12-13 four on core classes and one on our own bridge's config; four more since, below):
   - **after** `Magento\Customer\Model\AccountConfirmation::isConfirmationRequired`, every area (`etc/di.xml:15`)
   - **after** `Magento\OrderCancellation\Model\Config\Config::isOrderCancellationEnabledForStore`, every area (`:20`)
-  - **after** `Magento\Quote\Api\ChangeQuoteControlInterface::isAllowed`, every area (`:25`)
+  - **after** `Magento\Quote\Api\ChangeQuoteControlInterface::isAllowed`, every area (`:42`)
   - **before** `Magento\CatalogGraphQl\Model\Resolver\Products::resolve`, graphql area (`etc/graphql/di.xml:5`)
   - **after** our own `Shubo\NextCache\Model\Config::targets`, every area (`etc/di.xml:10`)
 
   Each changes nothing unless a flag set by a control route is on (`FixtureOrderQuoteAccess`: an in-request marker). With the module enabled and no switch on, two of them (account confirmation, order cancellation) read a flag on core's path, and the bridge-port plugin reads one on our own config. That is a small cost, not a change of behaviour. The account-confirmation, order-cancellation and bridge-port flags lapse after ten minutes. The GraphQL fault does not (C0).
+  Since 2026-12-13, four more **after** plugins on core classes, in every area (`etc/di.xml:25,30,34,37`): `Magento\Shipping\Model\Shipping::collectRates` (no delivery), `Magento\Quote\Api\CartManagementInterface::placeOrder` (slow answer), `Magento\Sales\Model\Order::place` and `Magento\Sales\Api\OrderManagementInterface::place` (failed placement). Without a switch each reads a flag and changes nothing.
 - **Runs on:** local and staging today, through `cli/setup:355-364`. `app/etc/config.php:377` enables it. See F1.
 - **Upgrade risk:** medium. The plugins sit on core interfaces.
 - **Drop?** It must never be enabled on a real shop. It is needed by the local-Magento browser tests.
 
 ### C2. `Shubo_DemoContent` (D-096)
 
-The demo's home tree, slot blocks, terms page and text-page trees, and images copied under `pub/media/wysiwyg/storefront/demo/`. Installed by `shubo:demo-content:install` (`cli/setup:340-348`). No plugins or observers: its `etc/di.xml` registers only the console command. It remembers what it created in the flag `shubo_demo_content` and keeps editors' changes (`DemoContent/README.md`). Demo only. `config.php:372` enables it.
+The demo's home tree, slot blocks, terms page and text-page trees, and images copied under `pub/media/wysiwyg/storefront/demo/`. Installed by `shubo:demo-content:install` (`cli/setup:340-348`). No plugins or observers: its `etc/di.xml` registers only the console command. It remembers what it created in the flag `shubo_demo_content` and keeps editors' changes (`DemoContent/README.md`). Demo only. `config.php:372` enables it. Since 2026-12-20 it also writes the demo's delivery and payment settings and its terms (A10, "since 2026-12-13").
 
 ### C3. `Shubo_SampleCatalog` (D-044, D-047) — not read
 
 From spec 08 (table in section 3, section 7) only: the demo shop's fashion catalogue, a private Composer package `shubo/module-sample-catalog` (`magento/composer.json:25`, `^0.3.2`), installed by `shubo:sample-catalog:install` (`cli/setup:326-338`). Spec 08 says it is "installed locally, on staging and on the demo's production; never on a real shop". `config.php:376` enables it. **Its `etc/` (any plugin, observer, table, cron job or config write) was not read in this session**, because `vendor/` is absent from a cloud checkout.
 
 ### C4. Demo and test configuration in `cli/setup`
+
+Since D-215 the first only where `SHOP_CONTENT=demo`, the second never in production.
 
 - `shubo_headless/listing/attributes = material,fit` (`cli/setup:351`), the demo's card attributes. A shop sets its own.
 - `shubo_e2efixtures/control/token` from `E2E_CONTROL_TOKEN` (`cli/setup:356`).
@@ -297,15 +387,34 @@ From spec 08 (table in section 3, section 7) only: the demo shop's fashion catal
 
 ## Findings
 
-**F1 — The test and demo modules have no off switch yet.** `app/etc/config.php:372,376,377` enables `Shubo_DemoContent`, `Shubo_SampleCatalog` and `Shubo_E2eFixtures`. `cli/setup` installs all three on every stack it builds (`:326-364`), with no `STACK` condition. Spec 08 section 3 says "the production deploy leaves the module disabled (it is enabled in the committed `app/etc/config.php`, so that deploy disables it)". There is no production deploy yet, and P7-1's roadmap text (`docs/ROADMAP.md:212`) does not name this step. A real shop set up with today's `cli/setup` would get test routes, plugins on core and demo content. The routes reach beyond fixtures (C0): an editor entry code for a real admin, any guest's cart, a new admin user, shop-wide switches. The routes would answer 404 without a token, but `cli/setup:356` writes one. This was read, not run. Filed as #557 so it is not lost. No change is proposed here beyond naming the step.
+**F1, as found on 2026-12-13 — The test and demo modules have no off switch yet.** `app/etc/config.php:372,376,377` enables `Shubo_DemoContent`, `Shubo_SampleCatalog` and `Shubo_E2eFixtures`. `cli/setup` installs all three on every stack it builds (`:326-364`), with no `STACK` condition. Spec 08 section 3 says "the production deploy leaves the module disabled (it is enabled in the committed `app/etc/config.php`, so that deploy disables it)". There is no production deploy yet, and P7-1's roadmap text (`docs/ROADMAP.md:212`) does not name this step. A real shop set up with today's `cli/setup` would get test routes, plugins on core and demo content. The routes reach beyond fixtures (C0): an editor entry code for a real admin, any guest's cart, a new admin user, shop-wide switches. The routes would answer 404 without a token, but `cli/setup:356` writes one. This was read, not run. Filed as #557 so it is not lost. No change is proposed here beyond naming the step.
 
-**F2 — Mail goes to Mailpit on every stack.** `cli/setup:306-309` sets SMTP to `mail:1025` unconditionally, on staging too (intended, `magento/README.md`, "Staging server": Mailpit is installed there). It does this on every run, with no `STACK` condition. A production deploy that runs `cli/setup`, as staging's deploy does, would therefore put the default-scope SMTP values back on Mailpit each time. A provider configured only at the default scope would be overwritten. One saved at website or store-view scope would still win there, if core's SMTP fields allow those scopes, which was not checked here. P7-1's "an SMTP provider" does not cover this, because it names no change to `cli/setup`. Filed with F1 in #557, whose wanted state includes "writes no … Mailpit SMTP settings".
+**F1 on 2026-12-23: closed in the repository for a real shop; still true on staging, on purpose.** #557 is closed by D-215 (#639):
+- `Shubo_E2eFixtures` is never on in production: `cli/setup` switches it off in `env.php`, makes no token and refuses one in `.env` (`cli/setup:131-142`, `cli/lib/common.sh`, `disabled_modules`). The demo's two modules are off there too unless `SHOP_CONTENT=demo`, so their tables and attributes are never created.
+- `cli/production/check` proves it on the server: the modules off, no token, the test routes answer 404. A rehearsal on a GitHub runner passed it for an empty shop and for the demo's production (run 50909843167, 2026-12-21; before Stripe's module came in). No production server exists, so it was never run on one.
+- The module's **code** is still there, and `config.php` still says 1: a shop set up without `cli/setup` would have it on.
+- **Staging still has the module and its token,** with everything C0 lists. Staging runs the demo shop, and its set-up refuses live card keys.
 
-**F3 — The sample catalogue was not audited.** See C3.
+**F2, as found on 2026-12-13 — Mail goes to Mailpit on every stack.** `cli/setup:306-309` sets SMTP to `mail:1025` unconditionally, on staging too (intended, `magento/README.md`, "Staging server": Mailpit is installed there). It does this on every run, with no `STACK` condition. A production deploy that runs `cli/setup`, as staging's deploy does, would therefore put the default-scope SMTP values back on Mailpit each time. A provider configured only at the default scope would be overwritten. One saved at website or store-view scope would still win there, if core's SMTP fields allow those scopes, which was not checked here. P7-1's "an SMTP provider" does not cover this, because it names no change to `cli/setup`. Filed with F1 in #557, whose wanted state includes "writes no … Mailpit SMTP settings".
+
+**F2 on 2026-12-23: closed in the repository for production; still true locally and on staging, on purpose.** With `STACK=production`, `cli/setup` sends mail to the provider named in `.env`, locks that in `env.php` so that neither an admin save nor the next run undoes it, stops when the provider or the sender address is missing, and does not start Mailpit (D-215). No e-mail was ever delivered through a real provider.
+
+**F3 — The sample catalogue was not audited.** See C3. It still holds on 2026-12-23.
+
+---
+
+## U. What else changed in `magento/` since 2026-12-13
+
+Not Magento behaviour of a module, but it decides how the shop answers:
+
+- **Varnish's health check** (#175, D-220; `docker/varnish/default.vcl:12-24`): Varnish now waits 8 s for Magento's health check in place of 2 s, so a Magento that is rebuilding its configuration is no longer taken for dead. `cli/setup` restarts Varnish when that file has changed. **What the shop gains:** fewer "unavailable" answers after a cache clean. **Without it:** Magento's own values, and the 503s of #175. Recommendation: keep.
+- **The production server's files** (D-215): `compose.production.yaml`, a PHP pool for 8 GB, `cli/production/check` and `rehearse`. Nothing of it runs today.
+- **Set-up scripts:** `cli/stripe-keys`, `cli/lib/stripe.sh`, `cli/docker/compose`. They run only when somebody, or a deploy, runs them.
 
 ## For the owner to decide
 
-Nothing above is proposed for change. The choices this audit puts in front of you:
+The table at the top has the recommendation for each group. Nothing above is proposed for change. The choices this audit puts in front of you:
 1. Whether the **behaviour choices** in A2 (the 404 page answering `null`, the home page redirecting to `/`), A6 (hidden form fields) and A7 (moved menu items, removed columns) stay. They are product decisions, not necessities.
 2. Whether the **safety plugins** A2 (loop guard), A3, A8 and A9 stay. Without them, known failures come back: a held worker, a save that never returns, an out-of-memory error, a cached fault.
-3. How **F1** is closed: a `STACK`- or flag-driven `cli/setup` that leaves the test and demo modules off, or a separate shop setup. That is P7-1's design, and it waits for your go-ahead.
+3. **F1 is answered** since 2026-12-13: your "recommended, but this can be done later" (#557) was built as D-215. Nothing is left to decide there.
+4. **Stripe's module** (A11) you approved on 2026-12-22. It stays the deepest change to Magento in the shop, so it is worth knowing that it goes only together with card payments.

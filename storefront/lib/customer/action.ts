@@ -3,20 +3,16 @@
 import { unstable_rethrow } from "next/navigation";
 import type { z } from "zod";
 
+import { endSession } from "@/lib/cart/end-session";
 import { addressProblems } from "@/lib/address/rules";
 import { takeCartAtSignIn } from "@/lib/cart/sign-in";
 import { MagentoGraphQLError, MagentoUnauthenticated } from "@/lib/magento/magento";
+import { sendCancellationOnce } from "@/lib/order/cancellation";
 import { isHuman } from "@/lib/platform/bot-check";
+import { salesPaused } from "@/lib/platform/maintenance";
 import { browserContext, requestStore } from "@/lib/session/context";
 import { getAddressForm } from "@/lib/store/server";
-import {
-  clearCartCookie,
-  clearSession,
-  readCartCookie,
-  readSession,
-  writeCartCookie,
-  writeSession,
-} from "@/lib/session/cookies";
+import { readCartCookie, readSession, writeCartCookie, writeSession } from "@/lib/session/cookies";
 import type { CustomerSession } from "@/lib/session/cookies";
 
 import {
@@ -314,7 +310,7 @@ export async function signOut(): Promise<SignOutResult> {
       console.error("customer: the token could not be revoked", { error: String(error) });
     }
   }
-  await Promise.all([clearSession(), clearCartCookie()]);
+  await endSession();
   return { ok: true, next: SIGNED_OUT };
 }
 
@@ -335,7 +331,7 @@ export async function repairSession(): Promise<void> {
         if (!(error instanceof MagentoUnauthenticated)) throw error;
       }
     }
-    await Promise.all([clearSession(), clearCartCookie()]);
+    await endSession();
   } catch (error) {
     unstable_rethrow(error);
     console.error("customer: the session repair failed", { error: String(error) });
@@ -370,7 +366,7 @@ const UNAVAILABLE = { ok: false, reason: "unavailable" } as const;
 
 /** The session ended under an account action: both cookies go, and the browser goes to sign-in. */
 async function expire(): Promise<typeof EXPIRED> {
-  await Promise.all([clearSession(), clearCartCookie()]);
+  await endSession();
   return EXPIRED;
 }
 
@@ -516,7 +512,7 @@ export async function saveProfile(input: unknown): Promise<ProfileSaveResult> {
     }
     if (!changed) return { ok: false, reason: "credentials" } as const;
     if (!(await stillSignedIn(magento, session, email, password))) {
-      await Promise.all([clearSession(), clearCartCookie()]);
+      await endSession();
       return { ok: false, reason: "signInAgain" } as const;
     }
     return { ok: true } as const;
@@ -582,6 +578,8 @@ export async function reorder(input: unknown): Promise<ReorderResult> {
   const parsed = orderNumberSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   const { number } = parsed.data;
+  // It changes the cart, so it is refused when the cart's own changes are (spec 10, section 6).
+  if (await salesPaused()) return UNAVAILABLE;
   const result = await withAccount("the reorder failed", async (magento, session) => {
     const { cartId, refused } = await fetchReorder(magento, session.token, number);
     const cookie = await readCartCookie();
@@ -589,7 +587,7 @@ export async function reorder(input: unknown): Promise<ReorderResult> {
       await writeCartCookie({ cartId, owner: "customer", store: magento.store.code });
     }
     if (refused.length > 0) {
-      console.warn("customer: the reorder left items out", { refused });
+      console.warn("customer: the reorder left items out", { count: refused.length });
       return { ok: true, next: REORDER_PARTIAL } as const;
     }
     return { ok: true, next: "/cart" } as const;
@@ -602,7 +600,8 @@ export async function reorder(input: unknown): Promise<ReorderResult> {
  * is read again with the session's token by the URL's number, so another customer's finds nothing;
  * the reason must be one of the store's. Whether the order can be canceled is Magento's to decide:
  * its refusal comes back with its own message, and once it canceled the order the browser reads
- * the order's page again, which shows Magento's new status.
+ * the order's page again, which shows Magento's new status. Nothing is sent while the answer to an
+ * earlier request for that order is unknown (`sendCancellationOnce`): Magento could refund twice.
  */
 export async function cancelOrder(input: unknown): Promise<CancelOrderResult> {
   const parsed = cancelOrderSchema.safeParse(input);
@@ -614,8 +613,13 @@ export async function cancelOrder(input: unknown): Promise<CancelOrderResult> {
     if (!order.reasons.includes(reason)) {
       return { ok: false, reason: "invalid", fields: ["reason"] } as const;
     }
-    const { refused } = await fetchCancelOrder(magento, session.token, order.id, reason);
-    if (refused) return { ok: false, reason: "refused", message: refused } as const;
+    const answer = await sendCancellationOnce(order.id, () =>
+      fetchCancelOrder(magento, session.token, order.id, reason),
+    );
+    if (!answer) return UNAVAILABLE;
+    if (answer.refused) {
+      return { ok: false, reason: "refused", message: answer.refused } as const;
+    }
     return { ok: true, next: `/account/orders/${number}?cancel=sent` } as const;
   });
 }

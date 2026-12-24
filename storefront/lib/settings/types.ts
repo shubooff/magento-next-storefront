@@ -10,6 +10,9 @@ export type CheckoutAgreement = {
   readonly checkboxText: string;
 };
 
+/** What Stripe's form needs of the shop: its publishable key (public) and the form's language. */
+export type StripeSettings = { readonly publishableKey: string; readonly locale: string | null };
+
 /** What the payment step shows besides Magento's methods for the cart. */
 export type PaymentSettings = {
   /** The agreements to tick (Magento's manual mode); empty when the store asks for none. */

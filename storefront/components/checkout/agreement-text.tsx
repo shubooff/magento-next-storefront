@@ -6,7 +6,8 @@ import type { CheckoutAgreement } from "@/lib/settings/types";
 // An agreement's checkbox words (the board `Checkout-payment`; the owner, 2026-12-20, #69 point 2):
 // Magento's checkbox text, with the agreement's name in it a link to the shop's page of that name,
 // the CMS page whose URL key is the name in lower case with its words joined by hyphens ("Terms and
-// conditions" → `/terms-and-conditions`), in the same tab. Text without the name stays plain.
+// conditions" → `/terms-and-conditions`), in the same tab and, as every way out of the checkout, by a
+// full page load. Text without the name stays plain.
 
 export function AgreementText({ agreement }: { agreement: CheckoutAgreement }) {
   const text = agreement.checkboxText;
@@ -19,7 +20,7 @@ export function AgreementText({ agreement }: { agreement: CheckoutAgreement }) {
   return (
     <>
       {text.slice(0, at)}
-      <Link href={`/${path}`} className={textLinkVariants()}>
+      <Link href={`/${path}`} fullLoad className={textLinkVariants()}>
         {text.slice(at, end)}
       </Link>
       {text.slice(end)}
