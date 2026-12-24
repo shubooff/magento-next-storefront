@@ -175,7 +175,7 @@ test("Stripe's script loads only once a card is chosen, on a document whose poli
     if (request.url().includes("stripe.com")) asked.push(request.url());
   });
   const response = await page.goto("/checkout");
-  const policy = response?.headers()["content-security-policy-report-only"] ?? "";
+  const policy = response?.headers()["content-security-policy"] ?? "";
   expect(policy).toContain("script-src 'self' 'unsafe-inline' https://js.stripe.com;");
   await hydrated(placeButton(page));
   await expect(step(page).getByRole("radio", { name: /Bank transfer/ })).toBeChecked();
