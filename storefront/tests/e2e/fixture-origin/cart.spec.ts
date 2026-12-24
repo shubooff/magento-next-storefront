@@ -71,6 +71,13 @@ test("the cart page shows Magento's lines, a line that needs attention and the c
   await expect(page.locator('[data-slot="cart-count"]')).toHaveText("4");
 });
 
+/** Magento's recorded answer for a board cart (`Cart/<hash of its variables>.json`). */
+function recordedCart(file: string): unknown {
+  const recorded = path.resolve("tests/fixtures/origin/Cart", file);
+  return (JSON.parse(readFileSync(recorded, "utf8")) as { response: { data: { cart: unknown } } })
+    .response.data.cart;
+}
+
 test("a refused coupon shows Magento's message under the field", async ({ page, context }) => {
   await setCartCookie(context, "e2e-board-cart-nocoupon");
   await page.goto("/cart");
@@ -83,6 +90,25 @@ test("a refused coupon shows Magento's message under the field", async ({ page, 
   );
   await expect(form.getByRole("textbox")).toHaveAttribute("aria-invalid", "true");
   await expect(page.locator('[data-slot="cart-total"]')).toHaveText("$244.00");
+});
+
+// Magento's answer is the recorded board cart with WELCOME10 (#78: the one cart state the staging
+// console check did not see; `failOnCspViolations` above watches it).
+test("an applied coupon shows its code and Magento's lower total", async ({ page, context }) => {
+  const cartId = "e2e-board-cart-nocoupon";
+  await setCartCookie(context, cartId);
+  await page.goto("/cart");
+  await expect(page.locator('[data-slot="cart-total"]')).toHaveText("$244.00");
+  await injectData(
+    "ApplyCoupon",
+    { cartId, code: "WELCOME10" },
+    { applyCouponToCart: { cart: recordedCart("8f4ccb9bf2047be2.json") } },
+  );
+  const form = page.locator('[data-slot="coupon-form"]');
+  await form.getByRole("textbox").fill("WELCOME10");
+  await form.getByRole("button", { name: en.cart.apply }).click();
+  await expect(page.locator('[data-slot="cart-total"]')).toHaveText("$219.60");
+  await expect(page.locator('[data-slot="coupon-chip"]')).toContainText("WELCOME10");
 });
 
 test("an empty discount code says so under the field and sends nothing (#348)", async ({
@@ -320,10 +346,7 @@ const DRESS_ADD = {
 
 /** Magento's refusal of the dress's add for stock, the board cart as it was (a refusal is never recorded). */
 async function injectAddRefusal() {
-  const recorded = path.resolve("tests/fixtures/origin/Cart/b4aaaf2f022ef7f2.json");
-  const { cart } = (
-    JSON.parse(readFileSync(recorded, "utf8")) as { response: { data: { cart: unknown } } }
-  ).response.data;
+  const cart = recordedCart("b4aaaf2f022ef7f2.json");
   await injectData("AddToCart", DRESS_ADD, {
     addProductsToCart: {
       user_errors: [{ code: "INSUFFICIENT_STOCK", message: "The requested qty is not available" }],

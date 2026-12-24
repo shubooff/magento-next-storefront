@@ -71,6 +71,7 @@ function responseHeaders(phase: string): NonNullable<NextConfig["headers"]> {
       ...contentSecurityPolicyHeaders({
         mediaOrigin: env.magentoMediaOrigin,
         development: phase === PHASE_DEVELOPMENT_SERVER,
+        reportOnly: env.cspReportOnly,
       }),
       SECURITY_HEADERS,
       // Sign-out lands here (spec 05, section 3): a Server Action cannot set response headers, so

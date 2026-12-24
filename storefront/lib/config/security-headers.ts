@@ -50,22 +50,27 @@ export function contentSecurityPolicy({
     .join("; ");
 }
 
-const HEADER = "Content-Security-Policy";
-
 /** next.config.ts's `headers()` entries: the later one replaces the first's header on `/checkout`. */
-export function contentSecurityPolicyHeaders(options: Omit<PolicyOptions, "adapterHosts">) {
+export function contentSecurityPolicyHeaders({
+  reportOnly = false,
+  ...options
+}: Omit<PolicyOptions, "adapterHosts"> & {
+  /** `CSP_REPORT_ONLY`: reported in the browser's console, nothing blocked. */
+  readonly reportOnly?: boolean;
+}) {
+  const key = reportOnly ? "Content-Security-Policy-Report-Only" : "Content-Security-Policy";
   return [
     {
       // Everything but the build's own files: a policy on a script, style or font does nothing.
       source: "/:path((?!_next/static/).*)",
-      headers: [{ key: HEADER, value: contentSecurityPolicy(options) }],
+      headers: [{ key, value: contentSecurityPolicy(options) }],
     },
     {
       // With or without a trailing slash: the proxy serves the page at both.
       source: "/checkout{/}?",
       headers: [
         {
-          key: HEADER,
+          key,
           value: contentSecurityPolicy({ ...options, adapterHosts: checkoutCspHosts }),
         },
       ],

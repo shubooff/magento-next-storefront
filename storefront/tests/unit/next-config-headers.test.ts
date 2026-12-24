@@ -80,4 +80,15 @@ describe("the Content Security Policy", () => {
       expect(policy).toContain("'unsafe-eval'");
     }
   });
+
+  // docs/RUNBOOK.md, section 4: the way back when the policy breaks a shop.
+  it("is only reported with CSP_REPORT_ONLY=1, in production too", async () => {
+    vi.stubEnv("VERCEL_TARGET_ENV", "production");
+    vi.stubEnv("CSP_REPORT_ONLY", "1");
+    expect(await policies("phase-production-server")).toEqual([]);
+    const reported = ((await config("phase-production-server").headers?.()) ?? [])
+      .flatMap((rule) => rule.headers)
+      .filter((header) => header.key === "Content-Security-Policy-Report-Only");
+    expect(reported).toHaveLength(2);
+  });
 });
