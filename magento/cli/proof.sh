@@ -54,13 +54,18 @@ sed -i -e 's/^ADMIN_FRONTNAME=.*/ADMIN_FRONTNAME=admin/' -e 's/^ADMIN_TWO_FACTOR
 setup "2. the owner's two lines in .env, then a deploy's cli/setup"
 common
 is "sign-in page at /admin" 200 "$(code admin)"
-is "the old path" 404 "$(code $old)"
+is "the old path leads to the storefront" https://www.rehearsal.localhost "$(c -o /dev/null -w '%{redirect_url}' "https://$host/$old" | sed -E 's#^(https://[^/]*).*#\1#')"
 is "a wrong password" sign-in "$(sign_in admin wrong-password-1)"
 is "user and password alone" dashboard "$(sign_in admin "$(value ADMIN_PASSWORD)")"
 is "compiled files that name the two-factor module" 0 "$(compiled)"
 is "REST on the admin host" "404" "$(c -o /dev/null -w '%{http_code}' "https://$host/rest/V1/store/storeViews" | sed 's/403/404/')"
 is "errors in Magento's logs" 0 "$(cat var/log/exception.log 2>/dev/null | grep -c 'CRITICAL' || true)"
 tail -n 5 var/log/exception.log 2>/dev/null | cut -c1-400 || true
+
+setup "2b. the next deploy, nothing changed"
+common
+is "user and password alone" dashboard "$(sign_in admin "$(value ADMIN_PASSWORD)")"
+is "compiled files that name the two-factor module" 0 "$(compiled)"
 
 sed -i -e 's/^ADMIN_TWO_FACTOR=.*/ADMIN_TWO_FACTOR=/' .env
 setup "3. the setting taken out again"
