@@ -643,4 +643,12 @@ Magento is up.
   Security patches:               ${PATCH_LEVEL}
 The hostnames need /etc/hosts entries; see magento/README.md.
 EOF
+
+# THROWAWAY (never merged): the proof on the runner, which then stops the run on purpose.
+if [ "${GITHUB_ACTIONS:-}" = true ] && [ "${COMPOSE_PROJECT_NAME:-}" != m2next-proof ]; then
+    compose down
+    "$MAGENTO_DIR/cli/proof.sh" || echo "PROOF FAILED (the script stopped)"
+    echo "PROOF ends the run here."
+    exit 1
+fi
 finish
