@@ -15,6 +15,8 @@
 
 import { spawnSync } from "node:child_process";
 
+import { withoutTokens } from "./failure-log.mjs";
+
 export const TRACKING_TITLE = "Release checks";
 
 /**
@@ -198,10 +200,9 @@ export function failureIssue(failure, { head, since, cause, kind = KINDS.release
     : failure.label.replace(/`/g, "");
   let title = `${kind.name}: ${what}`;
   if (title.length > TITLE_LIMIT) title = `${title.slice(0, TITLE_LIMIT - 1)}…`;
-  const error = (
-    failure.error ||
-    failure.test?.error ||
-    "(no error text; see the step's log)"
+  // The issue is public, like the job's log.
+  const error = withoutTokens(
+    failure.error || failure.test?.error || "(no error text; see the step's log)",
   ).slice(0, ERROR_LIMIT);
   const body = [
     `The ${kind.name.toLowerCase()} (${kind.command}) on \`${head}\` failed here, and failed again on an immediate re-run.`,

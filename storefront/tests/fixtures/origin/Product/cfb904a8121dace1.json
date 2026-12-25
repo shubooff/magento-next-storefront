@@ -17,7 +17,7 @@
             "name": "E2E Grouped",
             "url_key": "e2e-grouped",
             "image": {
-              "url": "http://api.shop.test:8180/static/version1796996467/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/image.jpg",
+              "url": "http://api.shop.test:8180/static/version1797973024/frontend/Shubo/north-loom/en_US/Magento_Catalog/images/product/placeholder/image.jpg",
               "label": "E2E Grouped"
             },
             "media_gallery": [],
@@ -65,7 +65,7 @@
                   "sku": "E2E-PART-A",
                   "name": "E2E Part A",
                   "thumbnail": {
-                    "url": "http://api.shop.test:8180/static/version1796996467/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/thumbnail.jpg",
+                    "url": "http://api.shop.test:8180/static/version1797973024/frontend/Shubo/north-loom/en_US/Magento_Catalog/images/product/placeholder/thumbnail.jpg",
                     "label": "E2E Part A"
                   }
                 }
@@ -78,7 +78,7 @@
                   "sku": "E2E-PART-B",
                   "name": "E2E Part B",
                   "thumbnail": {
-                    "url": "http://api.shop.test:8180/static/version1796996467/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/thumbnail.jpg",
+                    "url": "http://api.shop.test:8180/static/version1797973024/frontend/Shubo/north-loom/en_US/Magento_Catalog/images/product/placeholder/thumbnail.jpg",
                     "label": "E2E Part B"
                   }
                 }

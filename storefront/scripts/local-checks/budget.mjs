@@ -11,8 +11,8 @@
 //   only (the smoke set, ordered by distance like the rest); the other boards it
 //   selects, and the main boards' dark scheme, are deferred.
 // - The local-Magento specs run only when the diff touches what talks to Magento (magento/, the
-//   Magento client, GraphQL documents or the schema, or a local-Magento spec); otherwise the specs
-//   the diff reaches are deferred.
+//   Magento client, GraphQL documents or the schema, a local-Magento spec, or a helper the specs
+//   import from tests/e2e/support/, #714); otherwise the specs the diff reaches are deferred.
 // - The performance checks the diff selects run their bundle budgets (`test:design --bytes-only`)
 //   whatever the budget, as the static checks do; the lab timing budgets are deferred to the
 //   release check.
@@ -47,6 +47,8 @@ export function talksToMagento(changes, graph) {
     if (file.startsWith("lib/magento/")) return `the Magento client (${file})`;
     if (file === "schema.graphql" || GENERATED.test(file)) return `the GraphQL schema (${file})`;
     if (file.startsWith("tests/e2e/magento/")) return `a local-Magento spec (${file})`;
+    // A helper is part of the specs that import it, and CI runs none of the local-Magento ones.
+    if (file.startsWith("tests/e2e/support/")) return `the specs' support files (${file})`;
     if (/\bgraphql\(\s*(\/\*[^*]*\*\/\s*)?`/.test(graph.text.get(file) ?? ""))
       return `a GraphQL document (${file})`;
   }
