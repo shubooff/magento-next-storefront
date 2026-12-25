@@ -4,21 +4,21 @@ import { slotNotice } from "@/lib/cms/slots";
 import type { CmsBlock } from "@/lib/cms/types";
 import { translator } from "@/lib/i18n/messages";
 import type { StoreContext } from "@/lib/store/request";
-import { storeLocale } from "@/lib/store/root";
 
 async function Announcement({
   store,
+  locale,
   block,
 }: {
   store: StoreContext;
+  locale: string;
   block: Promise<CmsBlock | null>;
 }) {
   const notice = await slotNotice(store, await block);
   if (!notice) return null;
-  const t = translator(await storeLocale(store));
   return (
     // Its own landmark: the bar is outside the header, which the boards draw without it (#711).
-    <section aria-label={t("header.announcement")}>
+    <section aria-label={translator(locale)("header.announcement")}>
       <div data-slot="announcement" className="border-b bg-muted">
         <div className="mx-auto flex min-h-9 max-w-360 flex-wrap items-center justify-center gap-x-2 gap-y-1 px-4 py-2 text-center text-xs md:px-8">
           <span>
@@ -38,14 +38,16 @@ async function Announcement({
  */
 export function AnnouncementBar({
   store,
+  locale,
   block,
 }: {
   store: StoreContext;
+  locale: string;
   block: Promise<CmsBlock | null>;
 }) {
   return (
     <Hole fallback={null} errorClassName="hidden">
-      <Announcement store={store} block={block} />
+      <Announcement store={store} locale={locale} block={block} />
     </Hole>
   );
 }

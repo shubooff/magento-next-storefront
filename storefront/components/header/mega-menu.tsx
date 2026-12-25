@@ -119,7 +119,7 @@ export function MegaMenu({
 }) {
   const t = useTranslator();
   const root = useRef<HTMLElement>(null);
-  // The category whose panel was opened last; kept while the panel fades out.
+  // The name of the category whose panel was opened last; kept while the panel fades out.
   const [opened, setOpened] = useState<string>();
   // The shop frame's header layer (shop-frame.tsx), above the page; the body elsewhere.
   const layer = useRef<HTMLElement | null>(null);
@@ -152,9 +152,9 @@ export function MegaMenu({
       ref={root}
       anchor={() => root.current?.closest("header") ?? null}
       container={layer}
-      panelLabel={categories.find((category) => category.uid === opened)?.name}
+      panelLabel={opened}
       onValueChange={(uid: string | null) => {
-        if (uid !== null) setOpened(uid);
+        if (uid !== null) setOpened(categories.find((category) => category.uid === uid)?.name);
       }}
       aria-label={t("header.navigation")}
       data-slot="mega-menu"

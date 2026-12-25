@@ -38,6 +38,8 @@ type Template = {
   panels?: true;
   /** Shown only from `lg`: checked at the desktop width alone. */
   desktop?: true;
+  /** What the state is about, still shown when axe has run. */
+  shows?: string;
 };
 
 const account = (state: string) => (context: BrowserContext) => ACCOUNT_STATES[state]!(context);
@@ -66,7 +68,13 @@ async function downloads(context: BrowserContext) {
 
 const TEMPLATES: Template[] = [
   { name: "home", route: "/" },
-  { name: "open mega menu", route: "/", setup: ["open-mega-menu"], desktop: true },
+  {
+    name: "open mega menu",
+    route: "/",
+    setup: ["open-mega-menu"],
+    desktop: true,
+    shows: '[data-slot="navigation-menu-panel"]',
+  },
   { name: "category", route: "/women/clothing", ready: '[data-slot="product-card"]' },
   { name: "refined category", route: "/women/clothing?color=4" },
   { name: "category, nothing matches", route: "/women/clothing?category_uid=OQ%3D%3D&color=22" },
@@ -313,6 +321,7 @@ for (const template of [...TEMPLATES, ...CHECKOUT_TEMPLATES]) {
         expect
           .soft(await axeFailures(page, !template.panels), `axe, ${width} px, ${colorScheme}`)
           .toEqual([]);
+        if (template.shows) await expect(page.locator(template.shows)).toBeVisible();
       }
       expect.soft(await sideways(page), `sideways scroll, ${width} px`).toEqual([]);
     }
