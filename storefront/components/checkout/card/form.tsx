@@ -32,7 +32,8 @@ export function CardFormBars() {
  * The form has rows of 77.5 px, and how many depends on its width, not on the country: five below
  * 288 px (most phones), four below 442, three below 592, then two. Its frame stands 4 px out of its
  * place above and below. Measured in the checkout with Stripe's script and the shop's font on
- * 2026-12-25, in English.
+ * 2026-12-25, in English;
+ * close to the first step Stripe can take a row more or fewer from one load to the next.
  */
 export function CardFormLoading() {
   return (

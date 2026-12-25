@@ -3404,6 +3404,6 @@ Rejected: **a third e-mail** (a new board, for something without hurry); **a sig
 - **Only over https,** which Stripe asks for. Where Stripe's frame may not read the file (a preview behind Vercel's login, expected and not tested), the fields keep the system's font.
 - **The place held (#740)** follows the form's width: five rows of 77.5 px below 288 px, four below 442, three below 592, then two, less the 8 px by which Stripe's frame stands out of its place. The form is shown when its height has stood still for 150 ms, since Stripe says "ready" about 0.4 s before. The bars in that place are the board's, unchanged.
 
-Known limits: the rows were measured in English, and the first step can follow the width of Stripe's labels, so in another language a phone near that width can see one row of movement. Stripe can change its form; the browser test uses a stand-in that copies these heights and would not notice.
+Known limits: the first step follows the width of Stripe's labels. At a form 286 px wide (a window of 422 px) Stripe took five rows in one load and four in another, and what is below then moves up by a row, 77.5 px; not at 390, 412, 414 or 430 px. The rows were measured in English: in another language that step can lie elsewhere. Stripe can change its form; the browser test uses a stand-in that copies these heights and would not notice.
 
 Rejected: **the font without its width axis** (35 KB instead of 90, for a second file and a second declaration of the same font to keep apart).
