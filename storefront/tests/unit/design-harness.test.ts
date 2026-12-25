@@ -37,7 +37,7 @@ import { withDefaults } from "@/scripts/design/canvas.mjs";
 // pnpm test:design.
 
 describe("connectOptions", () => {
-  it("draws every tile whole, for references and tests, overlay boards included (#746)", async () => {
+  it("draws every tile whole wherever pictures are compared, and nowhere else (#746)", async () => {
     const args = (options: { headers?: Record<string, string> }) =>
       JSON.parse(options.headers?.["x-playwright-launch-options"] ?? "{}").args;
     expect(args(connectOptions())).toEqual(["--disable-partial-raster"]);
@@ -45,12 +45,21 @@ describe("connectOptions", () => {
       "--disable-partial-raster",
       "--disable-lcd-text",
     ]);
-    // The design project's own browser, which playwright.config.ts connects.
+    // The boards' comparisons ask for it themselves; the project's browser, which the performance and
+    // motion checks use too, paints as a shopper's does.
+    const spec = (name: string) => readFileSync(`tests/design/${name}.spec.ts`, "utf8");
+    expect(spec("boards")).toContain("test.use({ launchOptions: { args: STEADY_ARGS } });");
+    for (const name of ["performance", "interactions"])
+      expect(spec(name)).not.toContain("STEADY_ARGS");
     vi.stubEnv("DESIGN_WS_ENDPOINT", "ws://127.0.0.1:1/");
     vi.resetModules();
     const { default: config } = await import("@/playwright.config");
     const design = config.projects!.find((project) => project.name === "design")!;
-    expect(design.use!.connectOptions).toMatchObject(connectOptions());
+    // Headers here would replace the ones Playwright sends a spec's launchOptions in.
+    expect(design.use!.connectOptions).toEqual({
+      wsEndpoint: "ws://127.0.0.1:1/",
+      exposeNetwork: "<loopback>",
+    });
     vi.unstubAllEnvs();
   });
 });

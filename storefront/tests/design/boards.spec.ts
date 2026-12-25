@@ -24,6 +24,7 @@ import {
   test,
 } from "./support/design";
 import type { Result, Scheme } from "./support/design";
+import { STEADY_ARGS } from "@/scripts/design/common.mjs";
 import { axeFailures } from "./interactions/axe";
 import { errorFailures } from "./interactions/errors";
 import {
@@ -38,6 +39,9 @@ import {
 // region gets the four checks as tests of their own; an expected-fail region gets one test that runs
 // all four and is marked test.fail() with the issue that owns it, so the run stays green while the
 // region differs and fails as soon as it matches (then the fixing pull request flips it to enforced).
+
+// Its pictures are compared with the references, so its browser paints as the export's does (#746).
+test.use({ launchOptions: { args: STEADY_ARGS } });
 
 type Check = "visual" | "layout" | "interaction" | "axe";
 const CHECKS: Check[] = ["visual", "layout", "interaction", "axe"];
