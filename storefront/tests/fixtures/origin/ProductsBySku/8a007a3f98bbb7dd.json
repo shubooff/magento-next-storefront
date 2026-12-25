@@ -6,7 +6,7 @@
     "skus": ["W-OUT-07", "W-SKT-04", "W-SHO-04", "W-DRS-08"],
     "pageSize": 48
   },
-  "documentHash": "18f5fd675c873fb6",
+  "documentHash": "00dad83f8e5d35ca",
   "response": {
     "data": {
       "products": {
@@ -34,6 +34,9 @@
                 },
                 "final_price": {
                   "value": 119
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -151,6 +154,9 @@
                 },
                 "final_price": {
                   "value": 79
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -261,6 +267,9 @@
                 },
                 "final_price": {
                   "value": 111.2
+                },
+                "discount": {
+                  "percent_off": 20
                 }
               },
               "maximum_price": {
@@ -370,6 +379,9 @@
                 },
                 "final_price": {
                   "value": 59
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {

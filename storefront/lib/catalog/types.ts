@@ -32,6 +32,8 @@ export type TilePrice = {
   readonly maximum: number;
   /** The regular price behind `minimum`; above it when that price is reduced. */
   readonly regular: number;
+  /** Magento's saving of `minimum` against `regular`, in percent; null when it gives none. */
+  readonly percentOff: number | null;
 };
 
 /** One attribute a product card shows ("Linen"), as Magento's `listing_attributes` answers it. */

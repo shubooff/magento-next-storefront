@@ -52,6 +52,7 @@ Format: ID · date · status · who.
 | D-060 (pull-request previews build against staging Magento on every push), D-157 (pull-request previews and `main` build on Vercel) | D-179 |
 | D-123 (the browser writes `sf_cart_lines` for every new count, a first 0 included) | D-181 |
 | D-134 (the gallery's image while its own file loads, after the morph) | D-190 |
+| D-134 (the morph's 100 ms cutoff, and the tree alone counting as an answered prefetch), D-190 (the prefetch ahead left open) | D-235 |
 | D-185 and spec 11 section 8 step 1 (the owner edits the artifact) | D-187 |
 | D-061 (content written out of place is as instant as the rest, with JavaScript), D-062 (its fallback without JavaScript accepted, for the category frame and the product section), D-123 (an unrendered category's frame and product page as placeholders) | D-193 |
 | D-087 (the drawer's optimistic line), D-112 (the badge's read) | D-194 |
@@ -3374,6 +3375,21 @@ Rejected: **telling it on any page,** which no board draws; **merging it into th
 
 Rejected: **holding the second order back until the first is paid or canceled.** A guest cannot cancel a card order (D-223), so a shopper who gave up at the bank's check could not buy until Magento cancels it; and the refusal would sit in the placement itself.
 
+## D-235 · 2026-12-25 · Accepted · the coordinator (the cutoff, its price known), Claude (the measurements; #593)
+
+**The product page's image joins the card's morph when the page renders within 250 ms of the click, not 100; the click arms the morph only once the page itself has answered, not its route's tree alone; and the listing's cards are not prefetched one screen ahead.** Amends D-134 (the cutoff, and what counts as an answered prefetch) and settles what D-190 left open. The owner asked on #544 for the animation to run more often. The coordinator told him about the 90 ms below on 2026-12-25; he judges it on staging, and if he says no the number goes back.
+
+- **Why:** on a slow phone the cutoff was what stopped the morph. A page the browser already held rendered 62 to 201 ms after the tap, and one it had to fetch after 700 ms or more, so 250 ms still tells the two apart.
+- **Measured** (fixture-origin build, cloud container's Chromium, Lighthouse's mobile profile, a listing card tapped 0.9 s after the scroll): the morph ran in 12 of 12 taps, 2 of 12 before. No request or byte is added. On a fast phone a held page renders within about 40 ms, so nothing changes.
+- **The price:** where the morph now runs, the product page is in place about 90 ms later on that slow phone (485 ms against 394, medians), because the browser takes its snapshots first. The tap's own response is the same (96 ms against 92).
+- **What counts as answered:** with 100 ms, a page fetched after the click came too late by itself. With 250 it can come in time on a fast connection, and the picture would move late, for a page that was not prefetched (the review of #735; a browser test showed it in 5 of 5 runs). So the Link wrapper now waits for two successful responses with different `_rsc` values: the router asks for the tree first, and the value is Next.js's hash of the request's headers, which name the part asked for. With this the morph still ran in 12 of 12 taps on the slow phone.
+- **Unchanged:** nothing runs under reduced motion.
+
+Known limit: it rests on Next.js's request shape, as D-134's guard does. If that changes, the morph stops running, and nothing runs in its place.
+
+Rejected:
+- **Prefetching the cards one screen ahead.** On the slow phone, tapped 0.5 s after the scroll, the morph ran in 0 of 10 taps with the full page ahead and 1 of 10 with the route's tree ahead, against 5 of 10 without: the neighbouring cards' requests go out before the tapped card's own. The failure D-190 records for a fast connection (1 to 2 of 18) no longer happens, on today's code or on that day's; what caused it was not found.
+
 ## D-236 · 2026-12-25 · Accepted · Claude, the coordinator (its conditions; #706)
 
 **The servers warm Magento's GraphQL caches themselves, every 15 seconds, so that no visitor waits for them.** The cause of #706 was measured before anything was built.
@@ -3434,6 +3450,39 @@ Rejected: **a third e-mail** (a new board, for something without hurry); **a sig
 - **The text link's hover has its words in the design system's "States" (#601):** the underline thickens to 2 px, as built since #596. No board draws a hover.
 
 Unchanged from D-175: the shop draws the design system's heart, and no board draws its filled state (it has a test of its own, #513).
+
+## D-241 · 2026-12-25 · Accepted · the coordinator (the options, their values and labels, and what is left out, as recommended on #332), Claude (how they are built)
+
+**Four more block options, each a choice from the design system whose stored default is the look before it: the side of the Hero's words, the space between Columns and their alignment, and the products per row of the grid and the carousel.** They land in two pull requests: the Hero (#742), then the rest (#743). An anchor for a block is #332's third part, with its own decision (D-242, the number the coordinator assigned).
+
+- **Hero, `wordsSide`** (`start`, `end`): from md, the words' column beside the image, or the panel over it, at the other side. One option for both layouts. The panel always covered the photo's lower start corner, also where its subject stands. The HTML keeps its order (words, then image), and phones do not change.
+- **Columns, `gap` and `align`:** from md 32 px between the columns, or 16 or 48 (the scale of a block's own space), and a shorter column at the top or in the middle. Stacked on phones they keep 32 px, as the blocks in one column do.
+- **ProductGrid and ProductCarousel, `perRow`:** 4 products side by side on wide screens, or 3 or 5: the grid from xl (three from md), the carousel three from md and five from xl. The pictures' `sizes` follow it, which also mends the grid's: it asked for the listing's 240 px where a card is 344 px wide.
+- **The editor's panel asks only for what the Hero's layout draws:** the phone image in the overlay, the background video beside the words, and a frame list whose first entry is the layout's own frame. It said "As designed (4:3)" for the overlay, which draws 21:9. A 21:9 chosen in the split layout is shown there as the own frame and stays stored.
+- Classes only, no client code; no board draws the new values, and none was drawn: each reuses drawn parts at the design system's own steps.
+
+Rejected:
+- **A height for the Hero:** the image's frame already sets it, and a second control would contradict the first.
+- **A centred panel:** it covers the middle of the photo; "Heading alignment" centres the words themselves.
+- **An overlay strength:** there is no tint, the words stand on a solid panel (D-196).
+- **A phone image beside the words:** the phone's crop follows the focal point.
+- **Another first column on phones:** the order seen would no longer be the order the keyboard and a screen reader follow; MediaText shows its image above its text on phones for either image side.
+
+## D-242 · 2026-12-25 · Accepted · the coordinator (the option and its rules, as recommended on #332; an old anchor never stops a page from being shown), Claude (how it is built)
+
+**Any block of the home page or a CMS page can have an anchor, the `id` of its root element, unique on the page and never one of the shop's own.** Until now only headings could be linked to (D-108), so a video, an image or a notice could not.
+
+- **Shape:** a heading's anchor (`headingAnchor`), which the field makes from what is typed, so an unusable one cannot be stored there.
+- **The shop's own ids:** every id of ours or of a library on a home or CMS page has an underscore (`page_content`, React's and Base UI's), which the shape cannot hold. The hyphenated ones of other pages are a short refused list, and a unit test compares it with the code.
+- **Unique in the page's tree, and a heading goes first:** links to headings exist already, so a block never takes a heading's anchor. Of two blocks the first keeps it. The ids of rich text's headings are read from the sanitiser's own output, not worked out a second time.
+- **Refused when publishing, never when showing.** The check before a publish stops on an anchor that is taken or refused. The live page reads such an anchor as none and shows the block: the schema's value falls back to empty instead of failing, since a block that fails its schema is dropped. So a rule that gets stricter later cannot take a block off a published page.
+- **Not in a category's or product's block, the footer or the menu:** several of those can be on one page, so uniqueness could not be promised.
+
+Rejected: **a number added to a repeated anchor** (as rich text's repeated headings have): the editor would have to know which block got it; **a list of the page's anchors in the link field:** more panel for something the field already shows ready to copy.
+
+Known limits:
+- The canvas shows a repeated anchor until the publish; only then is it named.
+- The footer's rich text is a tree of its own: a heading there can have the same id as a block of the page. A link goes to the page's block, which comes first.
 
 ## D-243 · 2026-12-25 · Accepted · the coordinator (#716: yes to the 90 KB; #740: the place is held), Claude (measured, and how it is built)
 

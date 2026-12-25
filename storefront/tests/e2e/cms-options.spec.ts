@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 
-import { ACCEPTANCE } from "@/tests/fixtures/cms/acceptance-tree";
+import { ACCEPTANCE, ACCEPTANCE_TREE } from "@/tests/fixtures/cms/acceptance-tree";
+import { chosenFile } from "./support/image-file";
 
 // #331's options as the browser draws them (D-137). The defaults keep the look before them, pinned
 // here as computed styles for what no board measures (tests/e2e/pages/cms-bleed.test, the home
@@ -266,4 +267,179 @@ test.describe("the Hero's image beside taller words, at md", () => {
       expect(await tab.evaluate(() => document.documentElement.scrollWidth)).toBe(768);
     });
   }
+});
+
+// The Hero's words at either side (#332, D-241): only the side changes, never the sizes, and never
+// anything on a phone.
+test.describe("the side of the Hero's words", () => {
+  const SIDES = "/default/e2e/cms-hero-sides.test";
+  const boxes = (page: Page) =>
+    page.locator('main [data-block="hero"]').evaluateAll((heroes) =>
+      heroes.map((hero) => {
+        const rect = (node: Element) => {
+          const { x, y, width, height } = node.getBoundingClientRect();
+          const top = hero.getBoundingClientRect().y;
+          return { x, y: y - top, width, height, end: x + width };
+        };
+        const panel = hero.querySelector('[data-slot="hero-panel"]');
+        const image = hero.querySelector('[data-slot="hero-image"]')!;
+        const words = panel ?? image.parentElement!.previousElementSibling!;
+        const style = getComputedStyle(words);
+        return {
+          hero: rect(hero),
+          image: rect(image),
+          words: rect(words),
+          padding: [style.paddingLeft, style.paddingRight],
+        };
+      }),
+    );
+
+  test("changes sides from md", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(SIDES);
+    await expect(page.locator('main [data-block="hero"]')).toHaveCount(5);
+    const [start, end, bleed, over, overEnd] = await boxes(page);
+    // Beside the image: the same two columns, mirrored, 48 px between the words and the image.
+    expect(start!.words.x).toBe(start!.hero.x);
+    expect(start!.image.end).toBe(start!.hero.end);
+    expect(end!.image.x).toBe(end!.hero.x);
+    expect(end!.words.end).toBe(end!.hero.end);
+    expect(end!.words.width).toBe(start!.words.width);
+    expect(end!.image.width).toBe(start!.image.width);
+    expect(end!.hero.height).toBe(start!.hero.height);
+    expect([start!.padding, end!.padding]).toEqual([
+      ["0px", "48px"],
+      ["48px", "0px"],
+    ]);
+    // Edge to edge, the words keep the window's 32 px gutter.
+    expect(bleed!.words.end).toBe(1440);
+    expect(bleed!.padding).toEqual(["48px", "32px"]);
+    // Across: the same panel at the image's other lower corner.
+    expect(over!.words.x).toBe(over!.hero.x);
+    expect(overEnd!.words.end).toBe(overEnd!.hero.end);
+    expect(overEnd!.words).toMatchObject({
+      y: over!.words.y,
+      width: 600,
+      height: over!.words.height,
+    });
+    expect(overEnd!.image.width).toBe(over!.image.width);
+  });
+
+  test("changes nothing on a phone", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(SIDES);
+    await expect(page.locator('main [data-block="hero"]')).toHaveCount(5);
+    const [start, end, , over, overEnd] = await boxes(page);
+    expect(end).toEqual(start);
+    expect(overEnd).toEqual(over);
+  });
+});
+
+// A block's anchor (#332, D-242): on the root of every kind of block, once each, and a link lands on it.
+test("every block carries its anchor, and a link on the page goes to it", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/default/e2e/cms-anchors.test");
+  const main = page.locator("main");
+  await expect(main.getByText("refused", { exact: true })).toBeVisible();
+  const columns = ACCEPTANCE_TREE.content.find((block) => block.type === "Columns")!;
+  const first = (columns.props as unknown as { first: { props: { id: string } }[] }).first;
+  const ids = [...ACCEPTANCE_TREE.content, ...first].map(({ props }) => `at-${props.id}`);
+  expect(first.length).toBeGreaterThan(0);
+  for (const id of ids) {
+    await expect(main.locator(`[id="${id}"]`), id).toHaveCount(1);
+    await expect(main.locator(`[id="${id}"]`), id).toHaveAttribute("data-block");
+  }
+  // No id twice on the page; the two blocks whose anchor cannot stand are shown without one.
+  const all = await page.locator("[id]").evaluateAll((elements) => elements.map(({ id }) => id));
+  expect(all.filter((id, index) => all.indexOf(id) !== index)).toEqual([]);
+  for (const name of ["taken", "refused"]) {
+    const block = main.locator('[data-block="rich-text"]').filter({ hasText: name });
+    await expect(block).toBeVisible();
+    expect(await block.getAttribute("id")).toBeNull();
+  }
+  for (const [name, id] of [
+    ["The video", "at-acc-video"],
+    ["The notice", "at-acc-notice"],
+  ] as const) {
+    await main.getByRole("link", { name }).click();
+    await expect(page).toHaveURL(new RegExp(`#${id}$`));
+    await expect(main.locator(`[id="${id}"]`)).toBeInViewport();
+    await page.evaluate(() => scrollTo(0, 0));
+  }
+});
+
+// Columns' space and alignment, and the products per row (#332, D-241). The first of each kind has
+// none of the options, as a tree saved before them.
+test.describe("columns and products per row", () => {
+  const ROWS = "/default/e2e/cms-rows.test";
+  type Box = { x: number; y: number; width: number; height: number };
+
+  // A card in view prefetches its product's page, which the fixture origin may have no recording of
+  // (as in fixture-origin/templates.spec.ts); these tests only measure the page itself.
+  test.beforeEach(async ({ page }) => {
+    await page.route("**/*", (route) =>
+      route.request().headers()["next-router-prefetch"] ? route.abort() : route.fallback(),
+    );
+  });
+
+  async function open(page: Page, width: number) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(ROWS);
+    await expect(page.locator('main [data-block="columns"]')).toHaveCount(3);
+    await expect(page.locator('main [data-block^="product-"]')).toHaveCount(6);
+  }
+  const columns = (page: Page) =>
+    page.locator('main [data-block="columns"]').evaluateAll((all) =>
+      all.map((block) =>
+        [...block.children].map((child) => {
+          const { x, y, width, height } = child.getBoundingClientRect();
+          return { x, y, width, height } as Box;
+        }),
+      ),
+    );
+  /** The first card's width in each grid and each carousel. */
+  const cards = (page: Page) =>
+    page
+      .locator('main [data-block^="product-"] li:first-child [data-slot="product-card"]')
+      .evaluateAll((all) => all.map((card) => Math.round(card.getBoundingClientRect().width)));
+
+  test("on a wide screen", async ({ page }) => {
+    await open(page, 1440);
+    const [plain, small, large] = await columns(page);
+    const space = ([first, second]: Box[]) => second!.x - (first!.x + first!.width);
+    expect([plain!, small!, large!].map(space)).toEqual([32, 16, 48]);
+    expect(plain![0]!.y).toBe(plain![1]!.y);
+    const middle = (box: Box) => box.y + box.height / 2;
+    expect(large![0]!.height).toBeLessThan(large![1]!.height);
+    expect(middle(large![0]!)).toBeCloseTo(middle(large![1]!), 0);
+    // 1376 px of column: 4, 3 and 5 to the row, in the grid and in the carousel.
+    const widths = await cards(page);
+    for (const [index, width] of [344, 458, 275, 344, 458, 275].entries()) {
+      expect(Math.abs(widths[index]! - width), `block ${index}`).toBeLessThanOrEqual(1);
+    }
+  });
+
+  test("on a tablet and a phone", async ({ page }) => {
+    await open(page, 1024);
+    // 960 px of column: the grid's three; the carousel's four, or the three it was given.
+    expect(await cards(page)).toEqual([320, 320, 320, 240, 320, 240]);
+    await open(page, 390);
+    const stacked = await columns(page);
+    for (const [first, second] of stacked) {
+      expect(second!.y - (first!.y + first!.height)).toBe(32);
+    }
+    expect(new Set(await cards(page)).size).toBe(1);
+  });
+
+  test("a card's picture asks for a file at least as wide as the card", async ({ page }) => {
+    for (const width of [390, 1024, 1440]) {
+      await open(page, width);
+      const images = page.locator('main [data-block^="product-"] li:first-child picture img');
+      await expect(images).toHaveCount(6);
+      for (const image of await images.all()) {
+        const { file, box } = await chosenFile(image);
+        expect(file, `${width} px`).toBeGreaterThanOrEqual(box);
+      }
+    }
+  });
 });

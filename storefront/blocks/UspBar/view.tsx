@@ -32,6 +32,7 @@ export function UspBarView({
     <section
       data-block="usp-bar"
       data-band=""
+      id={placement?.id}
       data-width={placement?.width}
       aria-label={label}
       className={cn(placement?.className, "border-b")}

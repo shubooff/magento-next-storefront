@@ -89,7 +89,13 @@ export function ListingResults({
             )}
           </ListingEmpty>
         ) : (
-          <ProductGrid store={store} products={listing.products} t={t} preload={preload} />
+          <ProductGrid
+            store={store}
+            products={listing.products}
+            locale={locale}
+            t={t}
+            preload={preload}
+          />
         )}
         <ListingPagination
           path={path}

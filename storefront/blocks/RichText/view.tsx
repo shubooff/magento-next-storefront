@@ -21,6 +21,7 @@ export function RichTextView({
   return (
     <section
       data-block="rich-text"
+      id={placement?.id}
       data-width={placement?.width}
       data-surface={fill["data-surface"]}
       className={cn(placement?.className, fill.className, RICH_TEXT, FULL_MEASURE)}

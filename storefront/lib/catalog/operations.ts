@@ -128,6 +128,9 @@ export const PRODUCT_TILE_FRAGMENT = graphql(`
         final_price {
           value
         }
+        discount {
+          percent_off
+        }
       }
       maximum_price {
         final_price {
@@ -756,6 +759,9 @@ const PRODUCT_RAILS_DOCUMENT = graphql(`
               final_price {
                 value
               }
+              discount {
+                percent_off
+              }
             }
             maximum_price {
               final_price {
@@ -803,6 +809,9 @@ const PRODUCT_RAILS_DOCUMENT = graphql(`
               }
               final_price {
                 value
+              }
+              discount {
+                percent_off
               }
             }
             maximum_price {

@@ -403,10 +403,13 @@ export default async function PlaceholdersFixture() {
 const TILE_URL_KEYS = ["e2e-simple", "e2e-config", "e2e-bundle", "e2e-simple"];
 
 const TILES: readonly ProductTile[] = [
-  ["Linen wrap dress", { minimum: 129, maximum: 129, regular: 129 }],
-  ["Washed linen shirt with a long name that wraps", { minimum: 59, maximum: 59, regular: 79 }],
-  ["Relaxed trousers", { minimum: 89, maximum: 119, regular: 89 }],
-  ["Cotton tee", { minimum: 29, maximum: 29, regular: 29 }],
+  ["Linen wrap dress", { minimum: 129, maximum: 129, regular: 129, percentOff: null }],
+  [
+    "Washed linen shirt with a long name that wraps",
+    { minimum: 59, maximum: 59, regular: 79, percentOff: 25.32 },
+  ],
+  ["Relaxed trousers", { minimum: 89, maximum: 119, regular: 89, percentOff: null }],
+  ["Cotton tee", { minimum: 29, maximum: 29, regular: 29, percentOff: null }],
 ].map(([name, price], index) => ({
   uid: `tile-${index}`,
   sku: `TILE-${index}`,
@@ -429,7 +432,7 @@ const WISHLIST: Wishlist = {
       name,
       urlKey: TILE_URL_KEYS[index]!,
       image: null,
-      price: { minimum: 29, maximum: 29, regular: 29 },
+      price: { minimum: 29, maximum: 29, regular: 29, percentOff: null },
       attributes: [{ code: "material", label: "Material", value: "Linen" }],
       swatches: null,
     },
@@ -642,7 +645,9 @@ async function RecordedPairs({
         // card counts never count both); the price's figures are leaves in the card's foot.
         loose={["tile-price", "product-card", "product-card-placeholder"]}
         content={<ProductGridView products={TILES} money={money} t={t} preload={false} />}
-        placeholder={<ProductGridView products={TILES} money={null} t={t} preload={false} />}
+        placeholder={
+          <ProductGridView products={TILES} money={null} expected={money} t={t} preload={false} />
+        }
       />
       <Pair
         name="cart-lines"

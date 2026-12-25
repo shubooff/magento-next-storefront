@@ -74,7 +74,11 @@ export function ShopFrame({
           the header's own layer keeps it above the overlay. */}
         <div data-slot="header-layer" className="relative z-40">
           <div className="relative z-10 bg-background">
-            <AnnouncementBar store={store} block={getCmsBlock(store, SLOTS.announcement)} />
+            <AnnouncementBar
+              store={store}
+              locale={chrome.locale}
+              block={getCmsBlock(store, SLOTS.announcement)}
+            />
             <Header navigation={navigation} extras={extras} chrome={chrome} />
           </div>
         </div>

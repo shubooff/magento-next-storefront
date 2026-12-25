@@ -394,6 +394,34 @@ test("a block the code does not know stops the publish", async ({ page }) => {
   await expect(editor.published).toHaveText(en.editor.neverPublished);
 });
 
+// #332, D-242: two blocks with one anchor, as a copied block has; the shop would drop the second's.
+test("an anchor used twice stops the publish and names the block", async ({ page }) => {
+  const id = 9124;
+  const text = (block: string) => ({
+    type: "RichText",
+    props: { id: block, body: "<p>Text.</p>", anchor: "care" },
+  });
+  await saveFixtureDraft(
+    id,
+    JSON.stringify({
+      root: { props: {} },
+      content: [
+        { type: "Hero", props: { id: "hero-1", title: "Anchored", subtitle: "" } },
+        text("text-1"),
+        text("text-2"),
+      ],
+    }),
+  );
+  const editor = await open(page, id);
+  await expectEditorIdle(page, "Anchored");
+  await editor.publish.click();
+  const dialog = page.locator('[data-slot="publish-check-dialog"]');
+  await expect(dialog).toHaveAttribute("data-kind", "errors");
+  const problems = dialog.locator('[data-problem="anchorTaken"]');
+  await expect(problems).toHaveCount(1);
+  await expect(problems).toContainText('RichText (text-2): the anchor "care"');
+});
+
 // Spec 04 check 5's second half: a product Magento does not show warns, and does not block.
 test("a missing product warns before the publish and can be published over", async ({ page }) => {
   const id = 9114;

@@ -47,7 +47,7 @@ const PAGES = [
 /**
  * Requests `path` once, so a page generated on its first request (a parameter generateStaticParams
  * did not list) is judged by its own shell rather than the route's fallback, as `warm: true` does in
- * static-shell.ts. The first request for such a URL is #553's to decide and is not tested here.
+ * static-shell.ts. The first request for such a URL is fixture-origin/cold-first-request.spec.ts's.
  */
 async function warm(request: APIRequestContext, path: string) {
   expect((await request.get(path)).status()).toBe(200);

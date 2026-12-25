@@ -22,7 +22,14 @@ import { NO_ACTION } from "@/blocks/shared/action";
 import type { Placed } from "@/blocks/shared/placement.editor";
 import { backgroundOf, headingOptions } from "@/blocks/shared/options";
 import type { Background, HeadingOptions } from "@/blocks/shared/options";
-import { BACKGROUND_FIELD, HEADING_DEFAULTS, HEADING_FIELDS } from "@/blocks/shared/options.editor";
+import {
+  BACKGROUND_FIELD,
+  HEADING_DEFAULTS,
+  HEADING_FIELDS,
+  PER_ROW_FIELD,
+} from "@/blocks/shared/options.editor";
+import { perRowOf } from "@/blocks/shared/per-row";
+import type { PerRow } from "@/blocks/shared/per-row";
 import type { BlockPlacement } from "@/blocks/shared/placement";
 import { en } from "@/messages/en";
 
@@ -36,6 +43,7 @@ function CarouselPreview({
   placement,
   headingStyle,
   background,
+  perRow,
 }: {
   heading: string;
   products: readonly ProductRef[];
@@ -44,6 +52,7 @@ function CarouselPreview({
   placement?: BlockPlacement;
   headingStyle: HeadingOptions;
   background: Background;
+  perRow: PerRow;
 }) {
   const { items: tiles, missing } = usePreviewProducts(products);
   const names = missingNames(
@@ -66,6 +75,7 @@ function CarouselPreview({
           t={editorTranslate()}
           headingStyle={headingStyle}
           background={background}
+          perRow={perRow}
         />
       )}
     </EditorMissing>
@@ -79,6 +89,7 @@ export const productCarouselEditor: ComponentConfig<Placed<Omit<ProductCarouselP
     ...HEADING_FIELDS,
     products: productPickerField({ label: en.blocks.fields.products }),
     viewAll: actionField(m.viewAll),
+    perRow: PER_ROW_FIELD,
     background: BACKGROUND_FIELD,
   },
   defaultProps: {
@@ -86,6 +97,7 @@ export const productCarouselEditor: ComponentConfig<Placed<Omit<ProductCarouselP
     products: [],
     viewAll: NO_ACTION,
     ...HEADING_DEFAULTS,
+    perRow: 4,
     background: "default",
   },
   render: ({ puck, heading, products, viewAll, placement, ...props }) => (
@@ -97,6 +109,7 @@ export const productCarouselEditor: ComponentConfig<Placed<Omit<ProductCarouselP
       placement={placement}
       headingStyle={headingOptions(props)}
       background={backgroundOf(props)}
+      perRow={perRowOf(props)}
     />
   ),
 };

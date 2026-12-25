@@ -5,6 +5,7 @@ import { en } from "@/messages/en";
 import { ACCEPTANCE } from "@/tests/fixtures/cms/acceptance-tree";
 import { timeLeft } from "@/tests/e2e/support/time-left";
 import { failOnCspViolations } from "./support/csp";
+import { chosenFile } from "./support/image-file";
 
 failOnCspViolations(test);
 
@@ -24,6 +25,16 @@ for (const [where, PAGE] of [
   ["the test page", "/default/e2e/cms-acceptance.test"],
 ] as const) {
   test.describe(where, () => {
+    test("a Promo's image asks for a file at least as wide as its box (#721)", async ({ page }) => {
+      for (const width of [390, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(PAGE);
+        const image = page.locator('[data-block="promo"] img');
+        const { file, box } = await chosenFile(image);
+        expect(file, `${width} px`).toBeGreaterThanOrEqual(box);
+      }
+    });
+
     test("each block renders its acceptance example with Magento's data", async ({ page }) => {
       const response = await page.goto(PAGE);
       expect(response?.status()).toBe(200);
