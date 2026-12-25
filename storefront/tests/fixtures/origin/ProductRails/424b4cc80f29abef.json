@@ -5,7 +5,7 @@
   "variables": {
     "sku": "M-SHT-05"
   },
-  "documentHash": "2e98a98debd65717",
+  "documentHash": "7726ff10e4a02a39",
   "response": {
     "data": {
       "products": {
@@ -42,6 +42,9 @@
                     },
                     "final_price": {
                       "value": 99
+                    },
+                    "discount": {
+                      "percent_off": 0
                     }
                   },
                   "maximum_price": {
@@ -143,6 +146,9 @@
                     },
                     "final_price": {
                       "value": 85
+                    },
+                    "discount": {
+                      "percent_off": 0
                     }
                   },
                   "maximum_price": {
@@ -244,6 +250,9 @@
                     },
                     "final_price": {
                       "value": 52
+                    },
+                    "discount": {
+                      "percent_off": 20
                     }
                   },
                   "maximum_price": {
@@ -347,6 +356,9 @@
                     },
                     "final_price": {
                       "value": 69
+                    },
+                    "discount": {
+                      "percent_off": 0
                     }
                   },
                   "maximum_price": {

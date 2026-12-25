@@ -374,7 +374,7 @@ describe("a carousel right under the BrandStrip (the demo home page's order)", (
     name: "A",
     urlKey: "a",
     image: null,
-    price: { minimum: 1, maximum: 1, regular: 1 },
+    price: { minimum: 1, maximum: 1, regular: 1, percentOff: null },
     attributes: [],
     swatches: null,
   };

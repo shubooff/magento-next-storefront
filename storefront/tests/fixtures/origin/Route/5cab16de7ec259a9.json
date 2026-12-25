@@ -1,0 +1,22 @@
+{
+  "operationName": "Route",
+  "store": "default",
+  "currency": "USD",
+  "variables": {
+    "url": "women/clothing/knitwear"
+  },
+  "documentHash": "e384ce56649fc59c",
+  "response": {
+    "data": {
+      "route": {
+        "__typename": "CategoryTree",
+        "type": "CATEGORY",
+        "relative_url": "women/clothing/knitwear",
+        "redirect_code": 0,
+        "uid": "Nw==",
+        "url_key": "knitwear",
+        "url_path": "women/clothing/knitwear"
+      }
+    }
+  }
+}

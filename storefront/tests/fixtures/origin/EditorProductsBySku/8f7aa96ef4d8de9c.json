@@ -6,7 +6,7 @@
     "skus": ["E2E-SIMPLE", "E2E-CONFIG", "E2E-NO-SUCH-SKU", "E2E-BUNDLE"],
     "pageSize": 4
   },
-  "documentHash": "4a7ef874acb15202",
+  "documentHash": "a8af2125c6118c65",
   "response": {
     "data": {
       "products": {
@@ -28,6 +28,9 @@
                 },
                 "final_price": {
                   "value": 10
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -60,6 +63,9 @@
                 },
                 "final_price": {
                   "value": 50
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -134,6 +140,9 @@
                 },
                 "final_price": {
                   "value": 25
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {

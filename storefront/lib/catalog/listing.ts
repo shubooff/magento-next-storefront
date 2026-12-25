@@ -232,6 +232,7 @@ export function toProductTile(item: ProductTileFragment): ProductTile | null {
             minimum,
             maximum: item.price_range.maximum_price?.final_price.value ?? minimum,
             regular: item.price_range.minimum_price.regular_price.value ?? minimum,
+            percentOff: item.price_range.minimum_price.discount?.percent_off || null,
           },
     attributes: (item.listing_attributes ?? []).flatMap((attribute) =>
       attribute?.code && attribute.value.trim()

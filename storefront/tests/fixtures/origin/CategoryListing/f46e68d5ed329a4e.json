@@ -6,7 +6,7 @@
     "uid": "Mjc=",
     "pageSize": 24
   },
-  "documentHash": "bbe1adf062b5bab1",
+  "documentHash": "f1a7c8c11c5254f1",
   "response": {
     "data": {
       "categories": {
@@ -144,6 +144,9 @@
                 },
                 "final_price": {
                   "value": 90
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -170,6 +173,9 @@
                 },
                 "final_price": {
                   "value": 35
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -196,6 +202,9 @@
                 },
                 "final_price": {
                   "value": 0
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -222,6 +231,9 @@
                 },
                 "final_price": {
                   "value": 18
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
