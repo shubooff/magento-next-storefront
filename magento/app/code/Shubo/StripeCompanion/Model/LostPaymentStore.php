@@ -83,19 +83,33 @@ class LostPaymentStore implements LostPaymentStoreInterface
         $this->write($cart, ['outcome' => $outcome, 'seen_at' => $cart->touchedAt]);
     }
 
-    public function retryAt(CartWithoutOrder $cart, int $attempts, int $at, int $failedSearches = 0): void
+    public function looked(CartWithoutOrder $cart, int $failedSearches): void
     {
         $this->write($cart, [
-            'attempts' => $attempts,
             'failed_searches' => $failedSearches,
-            'next_attempt_at' => $at,
+            // Read as 0 when the cart was touched since they were counted, and so written.
+            'attempts' => $cart->attempts,
             'counted_at' => $cart->touchedAt,
         ]);
     }
 
+    public function retryAt(CartWithoutOrder $cart, int $attempts, int $at): void
+    {
+        $this->write($cart, ['attempts' => $attempts, 'next_attempt_at' => $at]);
+    }
+
+    public function goneSince(CartWithoutOrder $cart, string $goneKey, int $now): ?int
+    {
+        if ($cart->goneKey === $goneKey) {
+            return $goneKey === '' ? null : $cart->goneAt;
+        }
+        $this->write($cart, ['gone_key' => $goneKey, 'gone_at' => $goneKey === '' ? 0 : $now]);
+        return $goneKey === '' ? null : $now;
+    }
+
     public function lookAgain(CartWithoutOrder $cart): void
     {
-        $this->write($cart, ['seen_at' => 0, 'attempts' => 0, 'failed_searches' => 0, 'next_attempt_at' => 0]);
+        $this->write($cart, ['seen_at' => 0, 'attempts' => 0, 'next_attempt_at' => 0]);
     }
 
     public function outageSaid(int $storeId): bool
@@ -169,7 +183,7 @@ class LostPaymentStore implements LostPaymentStoreInterface
             ->joinLeft(
                 ['l' => $table(self::TABLE)],
                 'l.quote_id = q.entity_id',
-                ['attempts', 'payment_id', 'shop_told_at', 'outcome', 'failed_searches', 'counted_at', 'seen_at']
+                ['attempts', 'payment_id', 'shop_told_at', 'outcome', 'failed_searches', 'counted_at', 'seen_at', 'gone_key', 'gone_at']
             )
             ->where('p.method = ?', CancellationStore::METHOD)
             // Kept on the cart before the charge, also when the process dies after it (run 51363845595).
@@ -183,8 +197,7 @@ class LostPaymentStore implements LostPaymentStoreInterface
     {
         $touchedAt = (int) strtotime((string) $row['updated_at'] . ' UTC');
         // Looks from before the cart was last touched say nothing of what was tried from it since.
-        $counts = ($row['outcome'] ?? null) === null || (int) $row['seen_at'] < $touchedAt;
-        $counts = $counts && (int) ($row['counted_at'] ?? 0) === $touchedAt;
+        $counts = (int) ($row['counted_at'] ?? 0) === $touchedAt;
         return new CartWithoutOrder(
             (int) $row['entity_id'],
             (string) $row['reserved_order_id'],
@@ -200,7 +213,8 @@ class LostPaymentStore implements LostPaymentStoreInterface
             $counts ? (int) $row['failed_searches'] : 0,
             ($row['outcome'] ?? null) === 'gone',
             ($row['outcome'] ?? null) !== null && (int) $row['seen_at'] >= $touchedAt,
-            (int) ($row['shop_told_at'] ?? 0)
+            (string) ($row['gone_key'] ?? ''),
+            (int) ($row['gone_at'] ?? 0)
         );
     }
 

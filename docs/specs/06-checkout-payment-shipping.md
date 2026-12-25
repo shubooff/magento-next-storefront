@@ -200,7 +200,7 @@ What the module does was measured by P6-14. Stripe's script is loaded only when 
 | 3 | One is in work | any | `UNKNOWN` | `UNKNOWN` |
 | 4 | None of that | finds one taken or held, not old | `TAKEN_WITHOUT_ORDER`, `HELD_WITHOUT_ORDER` | the same |
 | 5 | None of that | finds one in work | `UNKNOWN` | `UNKNOWN` |
-| 6 | One is gone, for 7 days (D-237 says from when) | finds none | `UNKNOWN` | `UNKNOWN` |
+| 6 | One is gone, for 7 days from the first look that found it so | finds none | `UNKNOWN` | `UNKNOWN` |
 | 7 | Each is unpaid, given back, old, or gone for longer, or there is no row | finds none | `NO_PAYMENT` | `NOTHING_TAKEN` |
 | 8 | Each is unpaid, given back, old, or gone for longer, and there is a row | fails, and failed the job's last 3 looks since the cart was touched | `NO_PAYMENT` | `UNKNOWN` |
 | 9 | The same | fails, with fewer looks | `UNKNOWN` | `UNKNOWN` |

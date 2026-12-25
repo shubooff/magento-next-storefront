@@ -149,7 +149,8 @@ class LostPaymentTest extends TestCase
         $id = $this->cart('shubo-it-retried', active: true);
         $cart = $this->store->find($id);
         $this->assertNotNull($cart);
-        $this->store->retryAt($cart, 9, $this->now + 3600, 5);
+        $this->store->looked($cart, 5);
+        $this->store->retryAt($cart, 9, $this->now + 3600);
         $again = $this->store->find($id);
         $this->assertSame([9, 5, true], [$again?->attempts, $again?->failedSearches, $again?->searchKeepsFailing()]);
         $this->assertSame([], $this->due());
@@ -162,6 +163,34 @@ class LostPaymentTest extends TestCase
         $this->assertSame([0, 0], [$again?->attempts, $again?->failedSearches]);
         // Nor does the wait.
         $this->assertSame(['shubo-it-retried'], $this->due());
+        // The next look counts from 0, and does not bring the old attempts back.
+        $this->assertNotNull($again);
+        $this->store->looked($again, 1);
+        $again = $this->store->find($id);
+        $this->assertSame([0, 1], [$again?->attempts, $again?->failedSearches]);
+    }
+
+    public function testAGonePaymentCountsFromTheFirstLookThatFoundItGone(): void
+    {
+        $id = $this->cart('shubo-it-keys', active: true);
+        $since = function (string $key, int $later) use ($id): ?int {
+            $cart = $this->store->find($id);
+            $this->assertNotNull($cart);
+            $at = $this->store->goneSince($cart, $key, $this->now + $later);
+            return $at === null ? null : $at - $this->now;
+        };
+        $this->assertNull($since('', 0));
+        $this->assertSame(10, $since('one', 10));
+        $this->resource->getConnection()->update(
+            $this->resource->getTableName('quote'),
+            ['updated_at' => gmdate('Y-m-d H:i:s', $this->now)],
+            ['entity_id = ?' => $id]
+        );
+        $this->assertSame(10, $since('one', 500));
+        // Another one, and one that was there again meanwhile, count anew.
+        $this->assertSame(600, $since('one and two', 600));
+        $this->assertNull($since('', 700));
+        $this->assertSame(800, $since('one and two', 800));
     }
 
     public function testASettledCartCanBeLookedAtAgainAndKeepsWhatWasTold(): void
@@ -214,8 +243,8 @@ class LostPaymentTest extends TestCase
         $answers = true;
         $stripe->method('ofCart')->willReturnCallback(static function () use (&$answers): CartMoney {
             return $answers
-                ? new CartMoney(null, searchAnswered: true)
-                : new CartMoney(null, searchError: new \RuntimeException('down'), knownFree: true);
+                ? new CartMoney(searchAnswered: true)
+                : new CartMoney(hasRow: true, searchError: new \RuntimeException('down'));
         });
         $module = $this->createStub(PaymentsInterface::class);
         $module->method('available')->willReturn(true);

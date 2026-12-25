@@ -31,10 +31,15 @@ interface LostPaymentStoreInterface
     public function close(CartWithoutOrder $cart, string $outcome): void;
 
     /**
-     * The next look, with the failed ones and the failed searches in a row up to now: both count only until the cart is
-     * touched again.
+     * A look at the cart, and how many in a row up to it had a failed search. The one place that is written; it counts, as
+     * the failed attempts do, only until the cart is touched again.
      */
-    public function retryAt(CartWithoutOrder $cart, int $attempts, int $at, int $failedSearches = 0): void;
+    public function looked(CartWithoutOrder $cart, int $failedSearches): void;
+
+    public function retryAt(CartWithoutOrder $cart, int $attempts, int $at): void;
+
+    /** Since which look these payments of the cart are gone (CartMoney::goneKey): `$now` at the first. Null when none is. */
+    public function goneSince(CartWithoutOrder $cart, string $goneKey, int $now): ?int;
 
     /** Has the job look at a settled cart again, though nobody touched it. What was told of it is kept. */
     public function lookAgain(CartWithoutOrder $cart): void;

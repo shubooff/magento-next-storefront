@@ -69,7 +69,7 @@ class OrderPaymentTest extends TestCase
         $carts->method('hasOrder')->willReturn($ordered);
         $payments = $this->createStub(LostPaymentsInterface::class);
         $payments->method('ofCart')->willReturnCallback(
-            static fn () => $lost instanceof \Throwable ? throw $lost : ($lost instanceof CartMoney ? $lost : new CartMoney($lost))
+            static fn () => $lost instanceof \Throwable ? throw $lost : ($lost instanceof CartMoney ? $lost : new CartMoney($lost, hasRow: true, searchAnswered: true))
         );
         return new OrderPayment($stripe, new NullLogger(), $carts, $payments);
     }
@@ -142,30 +142,6 @@ class OrderPaymentTest extends TestCase
     }
 
     /**
-     * @return array<string, array{bool, int, string}>
-     */
-    public static function gonePayments(): array
-    {
-        return [
-            'an open cart' => [true, 7 * 86400, 'UNKNOWN'],
-            'a closed cart' => [false, 7 * 86400, 'UNKNOWN'],
-            'an open cart, longer ago than a charge would block' => [true, 7 * 86400 + 1, 'NO_PAYMENT'],
-            'a closed cart, longer ago' => [false, 7 * 86400 + 1, 'NOTHING_TAKEN'],
-        ];
-    }
-
-    #[DataProvider('gonePayments')]
-    public function testAPaymentOfOtherKeysMayHaveBeenCharged(bool $open, int $age, string $status): void
-    {
-        $now = 1_800_000_000;
-        $stripe = $this->createStub(PaymentsInterface::class);
-        $stripe->method('available')->willReturn(true);
-        $cart = new CartWithoutOrder(12, '000000042', 1, touchedAt: $now - 5000, open: $open);
-        $answer = $this->reader($stripe, $cart, new CartMoney(null, goneAt: $now - $age))->readWithoutOrder(12, $now);
-        $this->assertSame($status, $answer['status']);
-    }
-
-    /**
      * @return array<string, array{bool, bool, int, string}>
      */
     public static function failedSearches(): array
@@ -173,7 +149,7 @@ class OrderPaymentTest extends TestCase
         return [
             'open, all known unpaid, the job failed three times too' => [true, true, 3, 'NO_PAYMENT'],
             'the search may answer in a moment' => [true, true, 2, 'UNKNOWN'],
-            'a payment nobody knows to be unpaid' => [true, false, 9, 'UNKNOWN'],
+            'the module has no row' => [true, false, 9, 'UNKNOWN'],
             // Stripe's module closes a cart when Magento fails after the charge.
             'a closed cart' => [false, true, 9, 'UNKNOWN'],
         ];
@@ -186,7 +162,7 @@ class OrderPaymentTest extends TestCase
         $stripe = $this->createStub(PaymentsInterface::class);
         $stripe->method('available')->willReturn(true);
         $cart = new CartWithoutOrder(12, '000000042', 1, touchedAt: $now - 5000, open: $open, failedSearches: $times);
-        $money = new CartMoney(null, searchError: new \RuntimeException('down'), knownFree: $unpaid);
+        $money = new CartMoney(hasRow: $unpaid, searchError: new \RuntimeException('down'));
         $this->assertSame($status, $this->reader($stripe, $cart, $money)->readWithoutOrder(12, $now)['status']);
     }
 
@@ -196,7 +172,7 @@ class OrderPaymentTest extends TestCase
         $stripe = $this->createStub(PaymentsInterface::class);
         $stripe->method('available')->willReturn(true);
         $lost = $this->createStub(LostPaymentsInterface::class);
-        $lost->method('ofCart')->willReturn(new CartMoney(null, searchError: new \RuntimeException('down'), knownFree: true));
+        $lost->method('ofCart')->willReturn(new CartMoney(hasRow: true, searchError: new \RuntimeException('down')));
         foreach ([[true, true, 1], [true, false, 0], [false, true, 0]] as [$open, $settled, $times]) {
             $carts = $this->createMock(LostPaymentStoreInterface::class);
             $carts->method('find')->willReturn(new CartWithoutOrder(12, '000000042', 1, touchedAt: $now, open: $open, settled: $settled));
@@ -212,7 +188,7 @@ class OrderPaymentTest extends TestCase
         $stripe = $this->createStub(PaymentsInterface::class);
         $stripe->method('available')->willReturn(true);
         $old = new LostPayment('pi', false, 6000, 'USD', $now - 8 * 86400, false);
-        $money = new CartMoney($old, searchError: new \RuntimeException('down'), knownFree: true);
+        $money = new CartMoney($old, hasRow: true, searchError: new \RuntimeException('down'));
         foreach ([3 => 'NO_PAYMENT', 2 => 'UNKNOWN'] as $times => $status) {
             $cart = new CartWithoutOrder(12, '000000042', 1, touchedAt: $now, open: true, failedSearches: $times);
             $this->assertSame($status, $this->reader($stripe, $cart, $money)->readWithoutOrder(12, $now)['status']);

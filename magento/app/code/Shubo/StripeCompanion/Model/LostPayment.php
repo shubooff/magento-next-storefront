@@ -32,7 +32,6 @@ final class LostPayment
      *
      * @param list<object> $intents Stripe's payment intents, `latest_charge` expanded
      * @param int $since money charged before it is left out
-     * @throws \RuntimeException when there is none yet, but Stripe is still working on one
      */
     public static function among(array $intents, int $since = 0): ?self
     {
@@ -58,11 +57,6 @@ final class LostPayment
             // By the charge, from which the quiet time and the block are counted, not by the payment's creation.
             usort($found, static fn (self $one, self $other): int => $other->createdAt <=> $one->createdAt);
             return $found[0];
-        }
-        foreach ($intents as $intent) {
-            if ($intent->status === 'processing') {
-                throw new \RuntimeException('Stripe is still working on the payment');
-            }
         }
         return null;
     }

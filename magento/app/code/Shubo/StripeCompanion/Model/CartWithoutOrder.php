@@ -34,8 +34,9 @@ final class CartWithoutOrder
         public readonly bool $goneSaid = false,
         /** The job is done with the cart as it is now, and looks at it no more. */
         public readonly bool $settled = false,
-        /** When the shop was told of `$paymentId`, which was charged before that; 0 when it was not. */
-        public readonly int $shopToldAt = 0
+        /** Of the last look: which payments were gone (CartMoney::goneKey), and since which look; '' and 0 when none was. */
+        public readonly string $goneKey = '',
+        public readonly int $goneAt = 0
     ) {
     }
 
