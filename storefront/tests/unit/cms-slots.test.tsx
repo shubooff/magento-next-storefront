@@ -191,6 +191,23 @@ describe("the slot blocks", () => {
     );
   });
 
+  it("draws a Promo on a page's canvas in the shop's box, in the menu's block at its column's width", () => {
+    const render = (slot: boolean) =>
+      html(
+        editorConfig.components.Promo.render({
+          image: null,
+          label: "Sale",
+          link: { kind: "url", url: "/sale" },
+          category: [],
+          placement: { width: "contained", className: "top:page-column" },
+          puck: { metadata: { slot } },
+        } as never),
+      );
+    expect(render(false)).toMatch(/^<div data-block="promo" data-width="contained"/);
+    expect(render(false)).not.toContain("max-w-xs");
+    expect(render(true)).toContain("max-w-xs");
+  });
+
   it("show a placeholder on the canvas while empty", () => {
     const empty = (type: "Notice" | "LinkList" | "Promo") => {
       const component = editorConfig.components[type];

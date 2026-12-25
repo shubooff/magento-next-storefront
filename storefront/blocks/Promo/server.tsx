@@ -1,5 +1,5 @@
 import type { PromoProps } from "@/blocks/Promo/schema";
-import { PromoView } from "@/blocks/Promo/view";
+import { PAGE_PROMO_SIZES, PromoView } from "@/blocks/Promo/view";
 import type { ResolvedPromo } from "@/blocks/Promo/view";
 import { resolveAction } from "@/blocks/shared/link.server";
 import { blockImage } from "@/blocks/shared/media";
@@ -30,7 +30,7 @@ export async function PromoServer({
       placement={placement}
       image={promo.image}
       action={promo.action}
-      sizes="(min-width: 768px) 33vw, 100vw"
+      sizes={PAGE_PROMO_SIZES}
     />
   ) : null;
 }

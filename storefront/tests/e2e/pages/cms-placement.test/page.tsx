@@ -22,28 +22,16 @@ const PLACEMENTS: Readonly<Record<string, Record<string, string>>> = {
   "acc-spec-table": { width: "full", spaceAbove: "l" },
   // A full-width Columns keeps its blocks in their columns (#403's review).
   "acc-columns": { width: "full" },
-};
-
-/** A Notice with space above: the space is outside its border. */
-const NOTICE = {
-  type: "Notice",
-  props: {
-    id: "placement-notice",
-    text: "Orders ship in two days.",
-    action: { label: "", link: null },
-    spaceAbove: "l",
-  },
+  // The space is outside the box's border.
+  "acc-notice": { spaceAbove: "l" },
 };
 
 const tree = {
   ...ACCEPTANCE_TREE,
-  content: [
-    ...ACCEPTANCE_TREE.content.map((block) => ({
-      ...block,
-      props: { ...block.props, ...PLACEMENTS[block.props.id] },
-    })),
-    NOTICE,
-  ],
+  content: ACCEPTANCE_TREE.content.map((block) => ({
+    ...block,
+    props: { ...block.props, ...PLACEMENTS[block.props.id] },
+  })),
 };
 
 const PAGE: PublishedCmsPage = {
