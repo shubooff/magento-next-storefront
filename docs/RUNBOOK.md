@@ -252,10 +252,11 @@ Who: the owner, in Sentry. The shop tells Sentry when something needs a person (
 ### Setting it up, once
 
 1. **The address in Vercel.** `SENTRY_DSN` in the project's environment variables, for Preview, and for Production once there is one. It counts from the next deployment. The server's first log line then says `{"event":"alerts","state":"on"}`.
-2. **The e-mails** need no setting: the rule Sentry makes with the project, "Send a notification for high priority issues", writes for each new issue, and the shop makes a new issue for each kind of problem and day (UTC). So a problem that lasts writes once a day, and one that comes back after weeks writes again. If the e-mails stop, look whether that rule is still there and turned on: Sentry, **Monitors & Alerts**, **Alerts**.
-3. **The uptime check.** Sentry, **Monitors**, **Create Monitor**, **Uptime** (names as in Sentry's documentation of 2026-12).
-   - *URL:* the shop's home page. *Method:* `GET`. *Interval:* 5 minutes. *Timeout:* 10 seconds. *Project:* `storefront`.
-   - The free plan has one. Until production exists it may watch staging; then change its URL to the shop's.
+2. **The e-mails.** Look whether Sentry made the rule "Send a notification for high priority issues" with the project, and whether it is on: Sentry, **Monitors & Alerts**, **Alerts**. It needs no change: it writes for each new issue, and the shop makes a new issue for each kind of problem and day (UTC). So a problem that lasts writes once a day, and one that comes back after weeks writes again. If the e-mails stop, look there first. A project made without that rule needs one: **Create Alert**, the project `storefront`, *When* "A new issue is created" and "A resolved issue regresses", *Then* an e-mail to yourself.
+3. **The uptime check** (names as in Sentry's documentation of 2026-12).
+   - Sentry, **Monitors**, **Create Monitor**, **Uptime**. *URL:* the shop's home page. *Method:* `GET`. *Interval:* 5 minutes. *Timeout:* 10 seconds. *Project:* `storefront`.
+   - Then open the rule of step 2, edit it, and add under *When*: "A resolved issue regresses". Sentry keeps one issue for the check, resolves it when the shop is up again and reopens it the next time, so without this a second outage may write to nobody.
+   - The free plan has one check. Until production exists it may watch staging; then change its URL to the shop's.
 
 ### Trying it
 
