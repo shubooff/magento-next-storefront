@@ -31,6 +31,8 @@ class TellLostPaymentsTest extends TestCase
     private array $logged = [];
     /** @var list<int> what each look wrote as the failed searches in a row */
     private array $failedSearches = [];
+    /** @var list<array{string, int}> what each look wrote as gone, and when */
+    private array $gone = [];
 
     /**
      * @param array<string, \Throwable> $failures by step
@@ -68,6 +70,11 @@ class TellLostPaymentsTest extends TestCase
         $store->method('outageIsSaid')->willReturnCallback(static fn () => $step('outage said'));
         $store->method('outageIsOver')->willReturnCallback(static fn () => $step('outage over'));
         $notice = $this->createStub(ShopNoticeInterface::class);
+        $store->method('goneSince')->willReturnCallback(function ($cart, string $key, int $now): ?int {
+            $this->gone[] = [$key, $now];
+            return $key === '' ? null : $now;
+        });
+        $store->method('goneIsSaid')->willReturnCallback(static fn ($cart, string $key) => $step("gone said: $key"));
         $notice->method('paymentGone')->willReturnCallback(static fn () => $step('notice: gone'));
         $notice->method('searchKeepsFailing')->willReturnCallback(static fn () => $step('notice: search'));
         $payments = $this->createStub(LostPaymentsInterface::class);
@@ -201,30 +208,34 @@ class TellLostPaymentsTest extends TestCase
         $this->assertSame(['again: 21, 3600 s'], $this->steps);
     }
 
-    public function testAPaymentOfChangedKeysIsSaidOnceWithTheCartsLastLook(): void
+    public function testAPaymentOfChangedKeysIsSaidAtTheFirstLookWhateverTheSearchSays(): void
     {
-        $gone = new CartMoney(gone: ['pi_secretive'], searchAnswered: true);
-        // Stripe's search can still be behind: not yet settled, so nothing is said yet.
-        $this->runWith(new CartWithoutOrder(12, '000000042', 1, touchedAt: self::NOW - 1000), $gone);
-        $this->assertSame(['again: 0, 900 s'], $this->steps);
-        $this->steps = [];
+        $key = md5('pi_secretive');
+        $said = ['notice: gone', "gone said: $key"];
+        $gone = new CartMoney(gone: ['pi_secretive'], hasRow: true, searchAnswered: true);
         $this->runWith($this->cart(), $gone);
-        $this->assertSame(['notice: gone', 'closed: gone'], $this->steps);
+        $this->assertSame([...$said, 'closed: gone'], $this->steps);
+        // From here its seven days run.
+        $this->assertSame([[$key, self::NOW]], $this->gone);
         // Found under the old keys, and the e-mail was not out yet: the money was not given back.
         $this->steps = [];
         $this->runWith($this->cart(1, 'pi_secretive'), $gone);
-        $this->assertSame(['notice: gone', 'closed: gone'], $this->steps);
+        $this->assertSame([...$said, 'closed: gone'], $this->steps);
+        $this->steps = [];
+        $this->runWith($this->cart(), new CartMoney(gone: ['pi_secretive'], hasRow: true, searchError: new \RuntimeException('down')));
+        $this->assertSame([...$said, 'again: 1, 60 s'], $this->steps);
     }
 
-    public function testAGonePaymentIsNotSaidAgainWhenItsCartIsTouched(): void
+    public function testAGonePaymentIsNotSaidAgainButAnotherOneIs(): void
     {
-        $this->runWith(new CartWithoutOrder(12, '000000042', 1, open: true, goneSaid: true, goneKey: md5('pi_secretive')), new CartMoney(gone: ['pi_secretive'], searchAnswered: true));
+        $gone = new CartMoney(gone: ['pi_secretive'], hasRow: true, searchAnswered: true);
+        $this->runWith(new CartWithoutOrder(12, '000000042', 1, open: true, goneSaid: md5('pi_secretive')), $gone);
         $this->assertSame(['closed: gone'], $this->steps);
         $this->assertSame([], $this->logged);
         // Another payment, after another change of keys.
         $this->steps = [];
-        $this->runWith(new CartWithoutOrder(12, '000000042', 1, goneSaid: true, goneKey: md5('pi_before')), new CartMoney(gone: ['pi_secretive'], searchAnswered: true));
-        $this->assertSame(['notice: gone', 'closed: gone'], $this->steps);
+        $this->runWith(new CartWithoutOrder(12, '000000042', 1, goneSaid: md5('pi_before')), $gone);
+        $this->assertSame(['notice: gone', 'gone said: ' . md5('pi_secretive'), 'closed: gone'], $this->steps);
     }
 
     public function testASearchThatKeepsFailingIsSaidOnceForTheShop(): void

@@ -19,6 +19,7 @@
         <column xsi:type="int" name="counted_at" unsigned="true" nullable="false" default="0" comment="Unix seconds: the cart's last touch when the failed looks and searches were counted"/>
         <column xsi:type="varchar" name="gone_key" length="32" nullable="false" default="" comment="Which known payments no longer exist at Stripe"/>
         <column xsi:type="int" name="gone_at" unsigned="true" nullable="false" default="0" comment="Unix seconds: the first look that found them gone"/>
+        <column xsi:type="varchar" name="gone_said" length="32" nullable="false" default="" comment="Of which of them the shop was told"/>
         <column xsi:type="int" name="attempts" unsigned="true" nullable="false" default="0" comment="Failed attempts"/>
         <column xsi:type="int" name="next_attempt_at" unsigned="true" nullable="false" default="0" comment="Unix seconds"/>
         <constraint xsi:type="primary" referenceId="PRIMARY">

@@ -36,10 +36,14 @@ interface LostPaymentStoreInterface
      */
     public function looked(CartWithoutOrder $cart, int $failedSearches): void;
 
+    /** The next look, which holds only after `looked()`, and until the cart is touched. */
     public function retryAt(CartWithoutOrder $cart, int $attempts, int $at): void;
 
     /** Since which look these payments of the cart are gone (CartMoney::goneKey): `$now` at the first. Null when none is. */
     public function goneSince(CartWithoutOrder $cart, string $goneKey, int $now): ?int;
+
+    /** The shop was told that these payments are gone. */
+    public function goneIsSaid(CartWithoutOrder $cart, string $goneKey): void;
 
     /** Has the job look at a settled cart again, though nobody touched it. What was told of it is kept. */
     public function lookAgain(CartWithoutOrder $cart): void;

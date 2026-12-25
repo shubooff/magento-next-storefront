@@ -20,6 +20,7 @@
             "counted_at": true,
             "gone_key": true,
             "gone_at": true,
+            "gone_said": true,
             "attempts": true,
             "next_attempt_at": true,
             "seen_at": true

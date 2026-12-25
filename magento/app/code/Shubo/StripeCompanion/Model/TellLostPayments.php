@@ -73,7 +73,13 @@ class TellLostPayments
             $this->store->looked($cart, $failed);
         }
         $this->outage($cart, $money, $failed);
-        $this->store->goneSince($cart, $money->goneKey(), $now);
+        $goneKey = $money->goneKey();
+        $this->store->goneSince($cart, $goneKey, $now);
+        // Whatever the search says, and whatever else the cart has: this one can be looked for only under the old keys.
+        if ($goneKey !== '' && $goneKey !== $cart->goneSaid) {
+            $this->notice->paymentGone($cart);
+            $this->store->goneIsSaid($cart, $goneKey);
+        }
         $this->settle($cart, $money, $now);
     }
 
@@ -95,9 +101,6 @@ class TellLostPayments
                 return;
             }
             if ($money->gone !== []) {
-                if (!$cart->goneSaid || $cart->goneKey !== $money->goneKey()) {
-                    $this->notice->paymentGone($cart);
-                }
                 $this->store->close($cart, 'gone');
                 return;
             }

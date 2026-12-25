@@ -103,6 +103,7 @@ class LostPaymentTest extends TestCase
         $cart = $this->store->find($id);
         $this->assertNotNull($cart);
         $this->store->found($cart, new LostPayment('pi_1', false, 100, 'USD', $this->now, false));
+        $this->store->looked($cart, 0);
         $this->store->retryAt($cart, 1, $this->now + 60);
         $this->assertSame([], $this->due());
         $this->assertSame(['shubo-it-told'], $this->due(60));
@@ -133,7 +134,8 @@ class LostPaymentTest extends TestCase
         $id = $this->cart('shubo-it-gone', active: true);
         $cart = $this->store->find($id);
         $this->assertNotNull($cart);
-        $this->assertFalse($cart->goneSaid);
+        $this->assertSame('', $cart->goneSaid);
+        $this->store->goneIsSaid($cart, 'one');
         $this->store->close($cart, 'gone');
         $this->resource->getConnection()->update(
             $this->resource->getTableName('quote'),
@@ -141,7 +143,7 @@ class LostPaymentTest extends TestCase
             ['entity_id = ?' => $id]
         );
         $this->assertSame(['shubo-it-gone'], $this->due());
-        $this->assertTrue($this->store->find($id)?->goneSaid);
+        $this->assertSame('one', $this->store->find($id)?->goneSaid);
     }
 
     public function testWhatFailedBeforeTheCartWasTouchedDoesNotCount(): void
