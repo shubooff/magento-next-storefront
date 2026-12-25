@@ -88,7 +88,7 @@ export function TrackingFallback({ t }: { t: Translate }) {
           <Placeholder chars={40} />
         </span>
       </p>
-      <div className={BOX}>
+      <div data-slot="tracking-shipment" className={BOX}>
         <p className="m-0">
           <Placeholder chars={28} />
         </p>
