@@ -13,6 +13,7 @@ import {
   writeGuestOrder,
   writeSession,
   clearPaymentCookie,
+  readEarlierOrder,
   readPaymentCookie,
   writePaymentCookie,
 } from "@/lib/session/cookies";
@@ -223,6 +224,7 @@ describe("payload schemas", () => {
     sf_cart: readCartCookie,
     sf_guest_order: readGuestOrder,
     sf_payment: readPaymentCookie,
+    sf_earlier_order: readEarlierOrder,
     sf_editor: readEditorSession,
   } as const;
   const valid = {
@@ -230,6 +232,7 @@ describe("payload schemas", () => {
     sf_cart: { ...cart, writtenAt: nowSeconds },
     sf_guest_order: { number: "000000123", token: "guest-token" },
     sf_payment: payment,
+    sf_earlier_order: { cartId: "masked", store: "default", customerId: 42 },
     sf_editor: {
       token: "e".repeat(64),
       expiresAt: nowSeconds + 60,
@@ -297,6 +300,8 @@ describe("payload schemas", () => {
       ["sf_payment", { ...payment, number: "" }],
       ["sf_payment", { ...payment, customerId: 0 }],
       ["sf_payment", { ...payment, reported: "yes" }],
+      ["sf_earlier_order", { ...valid.sf_earlier_order, customerId: null }],
+      ["sf_earlier_order", { ...valid.sf_earlier_order, cartId: "" }],
       ["sf_editor", { ...valid.sf_editor, permissions: "cms-page:edit" }],
       ["sf_editor", { ...valid.sf_editor, permissions: [""] }],
       ["sf_editor", { ...valid.sf_editor, permissions: Array(65).fill("cms-page:edit") }],

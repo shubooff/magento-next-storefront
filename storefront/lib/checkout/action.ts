@@ -26,7 +26,7 @@ import { ORDER_NUMBER } from "@/lib/customer/limits";
 import { getAddressForm, getStoreConfig } from "@/lib/store/server";
 
 import { readCardPayment } from "./card";
-import { confirmationPath, keepOrder, placementDeps, settle } from "./keep-order";
+import { confirmationPath, heardOf, keepOrder, placementDeps, settle } from "./keep-order";
 import {
   fetchCheckoutCart,
   fetchLostPayment,
@@ -375,6 +375,7 @@ async function settledElsewhere(visitor: CheckoutAccess): Promise<PlacementResul
 /** A placed order: the cart cookie goes (Magento has closed the quote) and the page leaves. */
 async function leaveFor(order: PlacedOrder, visitor: CheckoutAccess): Promise<PlacementResult> {
   const next = await keepOrder(order, visitor, true);
+  await heardOf(visitor.cartId);
   await clearCartCookie();
   return { ok: true, next };
 }
