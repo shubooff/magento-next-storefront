@@ -48,7 +48,7 @@ vi.mock("@/lib/catalog/server", () => ({
       name: `Name of ${sku}`,
       urlKey: sku.toLowerCase(),
       image: null,
-      price: { minimum: 25, maximum: 25, regular: 25 },
+      price: { minimum: 25, maximum: 25, regular: 25, percentOff: null },
       attributes: [],
       swatches: null,
     })),

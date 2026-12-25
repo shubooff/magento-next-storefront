@@ -36,9 +36,16 @@ const text = (html: string) =>
     .trim();
 
 describe("TilePrice", () => {
-  const render = (minimum: number, maximum: number, regular: number) =>
+  const render = (
+    minimum: number,
+    maximum: number,
+    regular: number,
+    percentOff: number | null = null,
+  ) =>
     text(
-      renderToStaticMarkup(<TilePrice price={{ minimum, maximum, regular }} money={money} t={t} />),
+      renderToStaticMarkup(
+        <TilePrice price={{ minimum, maximum, regular, percentOff }} money={money} t={t} />,
+      ),
     );
 
   it("shows Magento's price as it is", () => {
@@ -51,7 +58,11 @@ describe("TilePrice", () => {
 
   it("strikes nothing through on a From price: the regular price may be another variant's", () => {
     const html = renderToStaticMarkup(
-      <TilePrice price={{ minimum: 40, maximum: 50, regular: 50 }} money={money} t={t} />,
+      <TilePrice
+        price={{ minimum: 40, maximum: 50, regular: 50, percentOff: 20 }}
+        money={money}
+        t={t}
+      />,
     );
     expect(html).not.toMatch(/<s[ >]/);
     expect(text(html)).toBe(`${en.product.priceFrom} $40.00`);
@@ -59,10 +70,34 @@ describe("TilePrice", () => {
 
   it("strikes the regular price through when the price is reduced", () => {
     const html = renderToStaticMarkup(
-      <TilePrice price={{ minimum: 47.4, maximum: 47.4, regular: 79 }} money={money} t={t} />,
+      <TilePrice
+        price={{ minimum: 47.4, maximum: 47.4, regular: 79, percentOff: 40 }}
+        money={money}
+        t={t}
+      />,
     );
     expect(html).toMatch(/<s[^>]*>.*\$79\.00<\/s>/);
-    expect(text(html)).toBe(`$47.40 ${en.product.regularPrice} $79.00`);
+    expect(text(html)).toBe(`$47.40 ${en.product.regularPrice} $79.00 −40 %`);
+  });
+
+  it("shows Magento's discount as a whole number, and no badge without one", () => {
+    const reduced = `${en.product.regularPrice} $12.97`;
+    expect(render(10.38, 10.38, 12.97, 19.97)).toBe(`$10.38 ${reduced} −20 %`);
+    expect(render(12.94, 12.94, 12.97, 0.23)).toBe(`$12.94 ${reduced}`);
+    expect(render(10.38, 10.38, 12.97)).toBe(`$10.38 ${reduced}`);
+    // Never beside a price that is not struck through.
+    expect(render(25, 25, 25, 20)).toBe("$25.00");
+  });
+
+  it("holds the badge's place while the money's format is read", () => {
+    const html = renderToStaticMarkup(
+      <TilePrice
+        price={{ minimum: 47.4, maximum: 47.4, regular: 79, percentOff: 40 }}
+        money={null}
+        t={t}
+      />,
+    );
+    expect(text(html)).toContain("−40 %");
   });
 });
 
@@ -76,7 +111,7 @@ describe("ProductCard", () => {
       url: "http://api.shop.test:8180/media/catalog/product/a.png",
       label: "E2E Configurable",
     },
-    price: { minimum: 50, maximum: 55, regular: 50 },
+    price: { minimum: 50, maximum: 55, regular: 50, percentOff: null },
     attributes: [
       { code: "material", label: "Material", value: "Linen" },
       { code: "fit", label: "Fit", value: "Relaxed" },
@@ -120,7 +155,7 @@ describe("ProductCard's attributes", () => {
     name: "E2E Simple",
     urlKey: "e2e-simple",
     image: null,
-    price: { minimum: 25, maximum: 25, regular: 25 },
+    price: { minimum: 25, maximum: 25, regular: 25, percentOff: null },
     attributes: [],
     swatches: null,
   };

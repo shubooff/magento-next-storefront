@@ -128,7 +128,7 @@ function tile(sku: string, id: number): ProductTile {
     name: `Name of ${sku}`,
     urlKey: sku.toLowerCase(),
     image: null,
-    price: { minimum: 25, maximum: 25, regular: 25 },
+    price: { minimum: 25, maximum: 25, regular: 25, percentOff: null },
     attributes: [],
     swatches: null,
   };
@@ -804,7 +804,7 @@ describe("MediaText", () => {
       {
         ...tile("STU-SRV-02", 16),
         name: "Styling",
-        price: { minimum: 90, maximum: 120, regular: 90 },
+        price: { minimum: 90, maximum: 120, regular: 90, percentOff: null },
       },
     ];
     catalog.getProductsBySku.mockResolvedValue(services);

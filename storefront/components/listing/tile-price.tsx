@@ -1,5 +1,6 @@
 import { cn } from "cn";
 
+import { badgeVariants } from "@/components/ui/badge-variants";
 import { Placeholder } from "@/components/ui/placeholder";
 import type { TilePrice as TilePriceValue } from "@/lib/catalog/types";
 import { formatMoney } from "@/lib/format/money";
@@ -14,6 +15,7 @@ const FIGURE_CHARS = 7;
  * price, and otherwise the regular price struck through when the price is reduced. A "From" price
  * strikes nothing through: for a configurable product Magento's `minimum_price.regular_price` is
  * the lowest regular price of any variant, not that of the variant selling at the lowest price.
+ * After a struck price comes Magento's discount as a badge ("−40 %"), its decimals not shown.
  * Drawn as the design system's Price at its `md` size (`nl-price--md`): figures in the mono face on
  * an 18 px line, the "From" in the sans face, 8 px apart. Without `money` (the store config not
  * read yet) the figures are placeholders and the rest is drawn from Magento's values (D-113).
@@ -31,6 +33,7 @@ export function TilePrice({
 }) {
   const range = price.maximum > price.minimum;
   const reduced = !range && price.regular > price.minimum;
+  const percent = reduced ? Math.round(price.percentOff ?? 0) : 0;
   return (
     <p
       className={cn("figure flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm", className)}
@@ -50,6 +53,7 @@ export function TilePrice({
           {money ? formatMoney(price.regular, money) : <Placeholder chars={FIGURE_CHARS} block />}
         </s>
       )}
+      {percent > 0 && <span className={badgeVariants()}>{t("product.discount", { percent })}</span>}
     </p>
   );
 }
