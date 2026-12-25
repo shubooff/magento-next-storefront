@@ -263,7 +263,7 @@ function namedBy(parts, routes) {
   );
 }
 
-const PATH_CONSTANT = /\bexport\s+const\s+(\w+)\s*=\s*(["'`]\/[^"'`\n]*["'`])/g;
+const PATH_CONSTANT = /\bexport\s+const\s+(\w+)\s*(?::[^=]+)?=\s*(["'`]\/[^"'`\n]*["'`])/g;
 
 /** The files that import `namer` and use a constant it exports for the handler's path. */
 function constantUsers(graph, namer, named) {
@@ -542,6 +542,7 @@ export function designTargets(
     const callers = handlers.flatMap((handler) =>
       handler.files.has(file) ? [...handler.namers, ...handler.users] : [],
     );
+    if (!callers.length) return;
     for (const source of new Set([file, ...callers])) {
       const entries = holding(source);
       if (reachesEveryPage(entries)) continue;

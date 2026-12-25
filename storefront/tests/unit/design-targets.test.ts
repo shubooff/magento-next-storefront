@@ -502,6 +502,29 @@ describe("design targets", () => {
       expect(own(file), file).toEqual([]);
   });
 
+  it("marks no own board for a change no route handler imports (#587)", () => {
+    const targets = designTargets(["storefront/components/category/category-header.tsx"], {
+      manifest,
+      manifestDiff: undefined,
+      graph,
+    });
+    expect(targets.boards.length).toBeGreaterThan(0);
+    expect(targets.boards.filter((b: { own: boolean }) => b.own)).toEqual([]);
+  });
+
+  it("finds a handler's callers through a path constant with a type too (#587)", () => {
+    const typed = { ...graph, text: new Map(graph.text) };
+    const file = "lib/downloads/request.ts";
+    typed.text.set(
+      file,
+      typed.text.get(file)!.replace("PURCHASED_FILE_PREFIX =", "PURCHASED_FILE_PREFIX: string ="),
+    );
+    const handler = routeHandlers(typed).find((h: { file: string }) =>
+      h.file.includes("account/downloads/file/"),
+    )!;
+    expect(handler.users).toContain("lib/downloads/input.ts");
+  });
+
   it("has an active main board for every page with a runnable board", () => {
     const pages = new Set(runnable(manifest.BOARDS).map((entry: Board) => entry.page));
     const mains = mainBoards(manifest.BOARDS);

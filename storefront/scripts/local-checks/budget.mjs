@@ -201,7 +201,14 @@ export function candidates({
           ms: estimate(timings, `design:${entry.board}:${scheme}`),
         };
         if (selection.own)
-          items.push({ ...item, arg: `${entry.board}@${scheme}`, distance, last: true });
+          items.push({
+            ...item,
+            arg: `${entry.board}@${scheme}`,
+            distance,
+            last: true,
+            // Never the dark scheme alone.
+            needs: `${entry.board}@${smokeScheme}`,
+          });
         else deferred.push({ ...item, reason });
       }
     } else {
@@ -280,7 +287,8 @@ export function fit(items, { budgetMs, fixedMs, overheads, started = [] }) {
   for (const item of ordered) {
     if (item.required) continue;
     const marginal = item.ms + (running.has(item.step) ? 0 : (overheads[item.step] ?? 0));
-    if (total + marginal <= budgetMs) take(item);
+    const alone = item.needs && !taken.some((other) => other.id === item.needs);
+    if (!alone && total + marginal <= budgetMs) take(item);
     else deferred.push({ ...item, reason: "over the time budget" });
   }
   return { taken, deferred, totalMs: total };

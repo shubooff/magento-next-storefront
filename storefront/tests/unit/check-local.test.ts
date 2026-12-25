@@ -405,6 +405,15 @@ describe("check:local levels", () => {
     expect(taken.length).toBeGreaterThan(0);
     expect(mains).toEqual(expect.arrayContaining(taken));
     expect(small.deferred).toEqual(expect.arrayContaining(own));
+    // An own main board's dark scheme runs only beside its light one, however small the budget.
+    const search = ["storefront/lib/search/operations.ts"];
+    expect(boardsOf(ci(search).args as string[])).toContain("Search.dc.html@dark");
+    const item = { step: "design", distance: 0 };
+    const light = { ...item, id: "X@light", ms: 100 };
+    const dark = { ...item, id: "X@dark", ms: 10, last: true, needs: "X@light" };
+    const options = { budgetMs: 50, fixedMs: 0, overheads: {} };
+    expect(fit([light, dark], options).taken).toEqual([]);
+    expect(fit([light, dark], { ...options, budgetMs: 110 }).taken).toEqual([light, dark]);
   });
 
   it("files in the repository origin points at", () => {
