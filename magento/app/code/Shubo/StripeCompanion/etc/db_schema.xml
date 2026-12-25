@@ -16,6 +16,8 @@
         <column xsi:type="int" name="seen_at" unsigned="true" nullable="false" default="0" comment="Unix seconds: the cart as it was when the outcome was written"/>
         <column xsi:type="int" name="shop_told_at" unsigned="true" nullable="true" comment="Unix seconds: the shop's e-mail is out"/>
         <column xsi:type="int" name="failed_searches" unsigned="true" nullable="false" default="0" comment="How often in a row Stripe's search gave no answer"/>
+        <column xsi:type="int" name="failed_touched_at" unsigned="true" nullable="false" default="0" comment="Unix seconds: the cart's last touch, since when the searches are counted"/>
+        <column xsi:type="int" name="search_told_at" unsigned="true" nullable="true" comment="Unix seconds: the shop heard by this cart that the search keeps failing"/>
         <column xsi:type="int" name="attempts" unsigned="true" nullable="false" default="0" comment="Failed attempts"/>
         <column xsi:type="int" name="next_attempt_at" unsigned="true" nullable="false" default="0" comment="Unix seconds"/>
         <constraint xsi:type="primary" referenceId="PRIMARY">

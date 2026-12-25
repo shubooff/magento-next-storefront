@@ -121,6 +121,37 @@ class LostPaymentTest extends TestCase
         $this->assertSame(['shubo-it-again'], $this->due());
     }
 
+    public function testAGonePaymentIsRememberedWhenItsCartIsTouched(): void
+    {
+        $id = $this->cart('shubo-it-gone', active: true);
+        $cart = $this->store->find($id);
+        $this->assertNotNull($cart);
+        $this->assertFalse($cart->goneSaid);
+        $this->store->close($cart, 'gone');
+        $this->resource->getConnection()->update(
+            $this->resource->getTableName('quote'),
+            ['updated_at' => gmdate('Y-m-d H:i:s', $this->now - 950)],
+            ['entity_id = ?' => $id]
+        );
+        $this->assertSame(['shubo-it-gone'], $this->due());
+        $this->assertTrue($this->store->find($id)?->goneSaid);
+    }
+
+    public function testFailedSearchesFromBeforeTheCartWasTouchedDoNotCount(): void
+    {
+        $id = $this->cart('shubo-it-retried', active: true);
+        $cart = $this->store->find($id);
+        $this->assertNotNull($cart);
+        $this->store->searchesFailed($cart, 5);
+        $this->assertTrue($this->store->find($id)?->searchKeepsFailing());
+        $this->resource->getConnection()->update(
+            $this->resource->getTableName('quote'),
+            ['updated_at' => gmdate('Y-m-d H:i:s', $this->now)],
+            ['entity_id = ?' => $id]
+        );
+        $this->assertSame(0, $this->store->find($id)?->failedSearches);
+    }
+
     public function testAnOldCartNeverSettledIsGivenUpOnce(): void
     {
         $id = $this->cart('shubo-it-old', age: 40 * 86400);
@@ -137,22 +168,22 @@ class LostPaymentTest extends TestCase
         [$one, $two] = [$this->store->find($first), $this->store->find($second)];
         $this->assertNotNull($one);
         $this->assertNotNull($two);
-        $this->store->searchesFailed($one, 2);
-        $this->assertFalse($this->store->searchKeepsFailing());
         $this->store->searchesFailed($one, 3);
-        $this->store->searchesFailed($two, 3);
         $this->assertTrue($this->store->find($first)?->searchKeepsFailing());
-        $this->assertTrue($this->store->searchKeepsFailing());
+        $this->assertFalse($this->store->shopKnowsOfSearch($this->now));
+        $this->store->searchTold($one, $this->now);
+        $this->store->searchTold($two, $this->now);
+        $this->assertTrue($this->store->shopKnowsOfSearch($this->now));
 
-        // One is settled; the other was ordered from, which nothing but closeOrdered() sees.
+        // One is settled; the other was ordered from, by its number alone, which nothing but closeOrdered() sees.
         $this->store->close($one, 'none');
-        $this->assertTrue($this->store->searchKeepsFailing());
+        $this->assertTrue($this->store->shopKnowsOfSearch($this->now));
         $this->resource->getConnection()->insert(
             $this->resource->getTableName('sales_order'),
-            ['quote_id' => $second, 'increment_id' => 'shubo-it-second', 'store_id' => 1]
+            ['increment_id' => 'shubo-it-second', 'store_id' => 1]
         );
         $this->store->closeOrdered();
-        $this->assertFalse($this->store->searchKeepsFailing());
+        $this->assertFalse($this->store->shopKnowsOfSearch($this->now));
         $this->assertSame(0, $this->store->find($first)?->failedSearches);
         $this->assertNotContains($second, $this->store->giveUp($this->now + 40 * 86400, 500));
     }

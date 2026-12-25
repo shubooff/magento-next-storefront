@@ -16,6 +16,8 @@ class LostPaymentStore implements LostPaymentStoreInterface
     /** Older ones are left: a shop that installs this is not told of its past. */
     private const MAX_AGE_SECONDS = 30 * 86400;
     private const TABLE = 'shubo_stripe_lost_payment';
+    /** Nothing is known any more of a search that failed. */
+    private const SEARCH_ANSWERED = ['failed_searches' => 0, 'failed_touched_at' => 0, 'search_told_at' => null];
 
     public function __construct(private readonly ResourceConnection $resource)
     {
@@ -75,7 +77,7 @@ class LostPaymentStore implements LostPaymentStoreInterface
 
     public function close(CartWithoutOrder $cart, string $outcome): void
     {
-        $this->write($cart, ['outcome' => $outcome, 'seen_at' => $cart->touchedAt, 'failed_searches' => 0]);
+        $this->write($cart, ['outcome' => $outcome, 'seen_at' => $cart->touchedAt] + self::SEARCH_ANSWERED);
     }
 
     public function retryAt(CartWithoutOrder $cart, int $attempts, int $at): void
@@ -85,17 +87,22 @@ class LostPaymentStore implements LostPaymentStoreInterface
 
     public function searchesFailed(CartWithoutOrder $cart, int $times): void
     {
-        $this->write($cart, ['failed_searches' => $times]);
+        $this->write($cart, $times === 0 ? self::SEARCH_ANSWERED : ['failed_searches' => $times, 'failed_touched_at' => $cart->touchedAt]);
     }
 
-    public function searchKeepsFailing(): bool
+    public function searchTold(CartWithoutOrder $cart, int $at): void
+    {
+        $this->write($cart, ['search_told_at' => $at]);
+    }
+
+    public function shopKnowsOfSearch(int $now): bool
     {
         $connection = $this->resource->getConnection();
         return $connection->fetchOne(
             $connection->select()
                 ->from($this->resource->getTableName(self::TABLE), ['quote_id'])
-                ->where('outcome IS NULL')
-                ->where('failed_searches >= ?', CartWithoutOrder::KEEPS_FAILING)
+                // With an end, for a row that nothing settles any more (its cart now has another method).
+                ->where('search_told_at > ?', $now - self::MAX_AGE_SECONDS)
                 ->limit(1)
         ) !== false;
     }
@@ -104,15 +111,20 @@ class LostPaymentStore implements LostPaymentStoreInterface
     {
         $connection = $this->resource->getConnection();
         $table = $this->resource->getTableName(self::TABLE);
+        $orders = $this->resource->getTableName('sales_order');
+        // By the cart or by the number, as carts() leaves them out.
         $ids = $connection->fetchCol(
             $connection->select()
                 ->distinct()
                 ->from(['l' => $table], ['quote_id'])
-                ->join(['o' => $this->resource->getTableName('sales_order')], 'o.quote_id = l.quote_id', [])
+                ->joinLeft(['q' => $this->resource->getTableName('quote')], 'q.entity_id = l.quote_id', [])
+                ->joinLeft(['o' => $orders], 'o.quote_id = l.quote_id', [])
+                ->joinLeft(['n' => $orders], 'n.increment_id = q.reserved_order_id', [])
                 ->where('l.outcome IS NULL')
+                ->where('o.entity_id IS NOT NULL OR n.entity_id IS NOT NULL')
         );
         if ($ids !== []) {
-            $connection->update($table, ['outcome' => 'ordered', 'failed_searches' => 0], ['quote_id IN (?)' => $ids]);
+            $connection->update($table, ['outcome' => 'ordered'] + self::SEARCH_ANSWERED, ['quote_id IN (?)' => $ids]);
         }
     }
 
@@ -132,7 +144,7 @@ class LostPaymentStore implements LostPaymentStoreInterface
                 ->limit($limit)
         ));
         if ($ids !== []) {
-            $connection->update($table, ['outcome' => 'given_up', 'seen_at' => $now], ['quote_id IN (?)' => $ids]);
+            $connection->update($table, ['outcome' => 'given_up', 'seen_at' => $now] + self::SEARCH_ANSWERED, ['quote_id IN (?)' => $ids]);
         }
         return $ids;
     }
@@ -149,7 +161,7 @@ class LostPaymentStore implements LostPaymentStoreInterface
             ->joinLeft(
                 ['l' => $table(self::TABLE)],
                 'l.quote_id = q.entity_id',
-                ['attempts', 'payment_id', 'shop_told_at', 'outcome', 'failed_searches']
+                ['attempts', 'payment_id', 'shop_told_at', 'outcome', 'failed_searches', 'failed_touched_at']
             )
             ->where('p.method = ?', CancellationStore::METHOD)
             // Kept on the cart before the charge, also when the process dies after it (run 51363845595).
@@ -161,6 +173,7 @@ class LostPaymentStore implements LostPaymentStoreInterface
     /** @param array<string, mixed> $row */
     private function cart(array $row): CartWithoutOrder
     {
+        $touchedAt = (int) strtotime((string) $row['updated_at'] . ' UTC');
         return new CartWithoutOrder(
             (int) $row['entity_id'],
             (string) $row['reserved_order_id'],
@@ -170,10 +183,12 @@ class LostPaymentStore implements LostPaymentStoreInterface
             ($row['shop_told_at'] ?? null) !== null,
             // Magento's connection runs in UTC.
             (int) strtotime((string) $row['created_at'] . ' UTC'),
-            (int) strtotime((string) $row['updated_at'] . ' UTC'),
+            $touchedAt,
             (bool) $row['is_active'],
             ($row['outcome'] ?? null) === 'told',
-            (int) ($row['failed_searches'] ?? 0)
+            // Looks from before the cart was last touched say nothing of what was tried from it since.
+            (int) ($row['failed_touched_at'] ?? 0) === $touchedAt ? (int) $row['failed_searches'] : 0,
+            ($row['outcome'] ?? null) === 'gone'
         );
     }
 

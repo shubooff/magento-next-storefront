@@ -59,7 +59,8 @@ class TellLostPaymentsTest extends TestCase
         );
         $store->method('giveUp')->willReturn($givenUp);
         $store->method('searchesFailed')->willReturnCallback(static fn ($cart, int $times) => $step("searches failed: $times"));
-        $store->method('searchKeepsFailing')->willReturn($known);
+        $store->method('shopKnowsOfSearch')->willReturn($known);
+        $store->method('searchTold')->willReturnCallback(static fn () => $step('search told'));
         $notice = $this->createStub(ShopNoticeInterface::class);
         $notice->method('paymentGone')->willReturnCallback(static fn () => $step('notice: gone'));
         $notice->method('searchKeepsFailing')->willReturnCallback(static fn () => $step('notice: search'));
@@ -209,6 +210,13 @@ class TellLostPaymentsTest extends TestCase
         $this->assertSame(['notice: gone', 'closed: gone'], $this->steps);
     }
 
+    public function testAGonePaymentIsNotSaidAgainWhenItsCartIsTouched(): void
+    {
+        $this->runWith(new CartWithoutOrder(12, '000000042', 1, open: true, goneSaid: true), new CartMoney(null, gone: true));
+        $this->assertSame(['closed: gone'], $this->steps);
+        $this->assertSame([], $this->logged);
+    }
+
     public function testASearchThatKeepsFailingIsSaidOnceForTheShop(): void
     {
         $failed = new CartMoney(null, searchError: new \RuntimeException('search of acct_secretive is off'), knownUnpaid: true);
@@ -216,9 +224,9 @@ class TellLostPaymentsTest extends TestCase
         foreach ([
             [0, false, ['searches failed: 1', 'again: 1, 60 s']],
             [1, false, ['searches failed: 2', 'again: 2, 120 s']],
-            [2, false, ['searches failed: 3', 'notice: search', 'again: 3, 240 s']],
+            [2, false, ['searches failed: 3', 'notice: search', 'search told', 'again: 3, 240 s']],
             [2, true, ['searches failed: 3', 'again: 3, 240 s']],
-            [3, false, ['searches failed: 4', 'again: 4, 480 s']],
+            [3, true, ['searches failed: 4', 'again: 4, 480 s']],
         ] as [$times, $known, $steps]) {
             $this->steps = [];
             $this->runWith($cart($times), $failed, known: $known);

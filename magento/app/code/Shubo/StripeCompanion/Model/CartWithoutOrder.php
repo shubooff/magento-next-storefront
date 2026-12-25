@@ -27,8 +27,10 @@ final class CartWithoutOrder
         public readonly bool $open = false,
         /** Everyone was told of the payment `$paymentId`. */
         public readonly bool $told = false,
-        /** How often in a row Stripe's search gave the cron job no answer about this cart. */
-        public readonly int $failedSearches = 0
+        /** How often in a row Stripe's search gave the cron job no answer since this cart was last touched. */
+        public readonly int $failedSearches = 0,
+        /** The shop was told that a payment of this cart is gone; a cart touched again does not say it again. */
+        public readonly bool $goneSaid = false
     ) {
     }
 

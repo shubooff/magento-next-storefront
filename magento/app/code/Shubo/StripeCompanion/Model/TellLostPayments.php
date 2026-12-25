@@ -59,7 +59,7 @@ class TellLostPayments
         $money = $this->payments->ofCart($cart);
         $payment = $money->payment;
         if ($money->searchError !== null) {
-            $this->searchFailed($cart);
+            $this->searchFailed($cart, $now);
             throw new SearchFailed('Stripe\'s search did not answer', 0, $money->searchError);
         }
         if ($payment === null) {
@@ -72,7 +72,9 @@ class TellLostPayments
                 return;
             }
             if ($money->gone) {
-                $this->notice->paymentGone($cart);
+                if (!$cart->goneSaid) {
+                    $this->notice->paymentGone($cart);
+                }
                 $this->store->close($cart, 'gone');
                 return;
             }
@@ -109,13 +111,13 @@ class TellLostPayments
     }
 
     /** The shop hears once that the search keeps failing, not once for each cart, until no cart waits for it. */
-    private function searchFailed(CartWithoutOrder $cart): void
+    private function searchFailed(CartWithoutOrder $cart, int $now): void
     {
         $times = $cart->failedSearches + 1;
-        $tell = $times === CartWithoutOrder::KEEPS_FAILING && !$this->store->searchKeepsFailing();
         $this->store->searchesFailed($cart, $times);
-        if ($tell) {
+        if ($times >= CartWithoutOrder::KEEPS_FAILING && !$this->store->shopKnowsOfSearch($now)) {
             $this->notice->searchKeepsFailing($cart);
+            $this->store->searchTold($cart, $now);
         }
     }
 

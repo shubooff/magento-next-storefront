@@ -32,11 +32,14 @@ interface LostPaymentStoreInterface
 
     public function retryAt(CartWithoutOrder $cart, int $attempts, int $at): void;
 
-    /** How often in a row Stripe's search gave no answer about the cart; 0 once it answers. */
+    /** How often in a row Stripe's search gave no answer about the cart, as it was last touched; 0 once it answers. */
     public function searchesFailed(CartWithoutOrder $cart, int $times): void;
 
-    /** Whether the search keeps failing for another cart that is still looked at: then the shop has heard of it. */
-    public function searchKeepsFailing(): bool;
+    /** The shop heard, by this cart, that the search keeps failing. */
+    public function searchTold(CartWithoutOrder $cart, int $at): void;
+
+    /** Whether the shop has heard of it by a cart that still waits for the search. */
+    public function shopKnowsOfSearch(int $now): bool;
 
     /** Ends the looking at carts that were ordered from meanwhile: they are due no more, and nothing else closes them. */
     public function closeOrdered(): void;
