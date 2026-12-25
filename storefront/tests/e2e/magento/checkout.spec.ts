@@ -7,6 +7,7 @@ import { register, uniqueEmail } from "../support/account";
 import { BOARD_ADDRESS, contactForm, fillAddress, fillGuestStep } from "../support/checkout";
 import { hydrated } from "../support/hydration";
 import { fixtures, NO_DELIVERY_TTL_MS, withNoDelivery } from "../support/magento";
+import { choose, confirmed, deliveryToPayment, placeButton } from "../support/placement";
 
 // Step 1 against local Magento (P6-13's and P6-5's done-when, spec 06 sections 2 and 3): a guest
 // enters an e-mail address and an address and goes on; the step shows done, and a reload keeps it,
@@ -173,11 +174,18 @@ test("a new address saved in the address book is stored once, however often the 
   await continueButton.click();
   await expect(done).toContainText(street);
 
+  // Magento saves it with the order, not with the step (#714: after the step alone there was none).
+  await deliveryToPayment(page);
+  await choose(page, "Cash on delivery");
+  await placeButton(page).click();
+  await confirmed(page);
+
   await page.goto("/account/addresses");
+  // The loaded list, never its placeholder: a count read before the answer is 0 (#714).
   const cards = page
-    .locator('[data-slot="addresses"]:visible [data-slot="address-card"]')
+    .locator('[data-slot="addresses"]:not([aria-busy]):visible [data-slot="address-card"]')
     .filter({ hasText: street });
-  expect(await cards.count()).toBeLessThanOrEqual(1);
+  await expect(cards).toHaveCount(1);
   await context.close();
 });
 

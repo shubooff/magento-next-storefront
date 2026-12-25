@@ -83,7 +83,8 @@
 //                                                  or a revoked role would
 //   POST /__fixtures/editor-touch                  body {"type", "id"}: raises the document's lock
 //                                                  version, as another editor's save would
-//   POST /__fixtures/editor-draft                  body {"type", "id", "json", "schemaVersion"?}:
+//   POST /__fixtures/editor-draft                  body {"type", "id", "json", "schemaVersion"?,
+//                                                  "heading"?, "description"?} (a page's, as set in Magento):
 //                                                  saves `json` (a tree) as the document's draft, as an
 //                                                  editor's save would (schema version 1 by default)
 //
@@ -521,6 +522,8 @@ function editorDocument(type, id) {
       id,
       title: `E2E ${type === "cms-page" ? "page" : "block"} ${id}`,
       identifier: `e2e-${type}-${id}`,
+      heading: null,
+      description: null,
       draft: null,
       draftSchema: 1,
       draftUpdatedAt: null,
@@ -550,6 +553,8 @@ function documentAnswer(doc) {
     has_unpublished_changes: doc.draft !== null,
   };
   // Magento leaves null fields out of its answers.
+  if (doc.heading) answer.content_heading = doc.heading;
+  if (doc.description) answer.meta_description = doc.description;
   if (doc.draftUpdatedAt) answer.draft_updated_at = doc.draftUpdatedAt;
   if (doc.publishedRevision !== null) answer.published_revision = doc.publishedRevision;
   if (doc.publishedAt) answer.published_at = doc.publishedAt;
@@ -811,9 +816,9 @@ async function editorRest(request, response, url) {
 /** The entity of an editor control request's body (and its `json`), or null when it names none. */
 function editorEntity(body) {
   try {
-    const { type, id, json, schemaVersion } = JSON.parse(body);
+    const { type, id, json, schemaVersion, heading, description } = JSON.parse(body);
     if ((type === "cms-page" || type === "cms-block") && Number.isSafeInteger(id) && id > 0) {
-      return { type, id, json, schemaVersion };
+      return { type, id, json, schemaVersion, heading, description };
     }
   } catch {
     // Answered below.
@@ -931,7 +936,20 @@ async function control(request, response, url) {
         send(response, 400, { error: "json must be a tree, schemaVersion an integer" });
         return;
       }
-      writeDraft(editorDocument(entity.type, entity.id), entity.json, schema);
+      const words = [entity.heading, entity.description].filter((word) => word !== undefined);
+      if (words.length > 0 && entity.type !== "cms-page") {
+        send(response, 400, { error: "only a cms-page has a heading and a description" });
+        return;
+      }
+      if (!words.every((word) => typeof word === "string")) {
+        send(response, 400, { error: "heading and description must be strings" });
+        return;
+      }
+      const doc = editorDocument(entity.type, entity.id);
+      // Left out, they are none: a document keeps nothing of an earlier test's.
+      doc.heading = entity.heading ?? null;
+      doc.description = entity.description ?? null;
+      writeDraft(doc, entity.json, schema);
       send(response, 200, { ok: true });
     } else {
       editorDocument(entity.type, entity.id).lock += 1;
