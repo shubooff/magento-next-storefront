@@ -4,8 +4,8 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { PaymentFormHandle, PaymentFormProps } from "@/lib/checkout/payment/types";
 
 import { CardFormFailed, CardFormLoading } from "./form";
-import { fontFiles, loadStripe, minorUnits, outcomeOf, unquoted } from "./stripe";
-import type { StripeClient, StripeElements } from "./stripe";
+import { loadStripe, minorUnits, openGroup, outcomeOf, unquoted } from "./stripe";
+import type { Look, StripeClient, StripeElements } from "./stripe";
 
 // Stripe's Payment Element, for a card alone, in Stripe's own frames (spec 06 section 5.4). It is
 // drawn in the shop's colours, from the shop's total and billing address, and hands the page a
@@ -56,26 +56,23 @@ function hex(colour: string): string | undefined {
   return `#${channels.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
 }
 
-/** Stripe's look for the fields, read from the page as it is drawn (light or dark), and its font. */
-function look(node: HTMLElement): Record<string, unknown> {
+/** Stripe's look for the fields, read from the page as it is drawn (light or dark). */
+function appearance(node: HTMLElement): Look {
   const style = getComputedStyle(node);
-  const family = unquoted(style.fontFamily);
-  const fonts = fontFiles(family, document);
   const token = (name: string) => hex(style.getPropertyValue(name).trim());
-  const appearance = {
+  return {
     theme: "stripe",
     variables: {
       colorPrimary: hex(style.color),
       colorText: hex(style.color),
       colorBackground: token("--card"),
       colorDanger: token("--destructive"),
-      fontFamily: `${fonts.length > 0 ? `"${family}", ` : ""}system-ui, sans-serif`,
+      fontFamily: "system-ui, sans-serif",
       // Below 16 px iOS zooms in on the field that takes the focus.
       fontSizeBase: "16px",
       borderRadius: style.getPropertyValue("--radius").trim() || "4px",
     },
   };
-  return { appearance, ...(fonts.length > 0 && { fonts }) };
 }
 
 function handleOf(stripe: StripeClient, elements: StripeElements): PaymentFormHandle {
@@ -143,7 +140,7 @@ function DrawnForm({
       currency,
       paymentMethodCreation: "manual",
       paymentMethodTypes: ["card"],
-      ...look(node),
+      appearance: appearance(node),
     },
     element: {
       layout: "tabs",
@@ -182,7 +179,9 @@ function DrawnForm({
       const stripe = await loadStripe(publishableKey, locale);
       if (stopped) return;
       const { group, element: elementOptions } = options(node);
-      const elements = stripe.elements(group);
+      const elements = openGroup(stripe, group, unquoted(getComputedStyle(node).fontFamily));
+      // From here on, so that a total that changes before the form is shown reaches it.
+      drawn.current = elements;
       const element = elements.create("payment", elementOptions);
       remove = () => element.destroy();
       element.on("loaderror", fail);
@@ -191,7 +190,6 @@ function DrawnForm({
         window.clearTimeout(timer);
         // Shown at its own height, in the place that was held for it (#740).
         unwatch = whenSettled(node, () => {
-          drawn.current = elements;
           setState("ready");
           ready(handleOf(stripe, elements));
         });

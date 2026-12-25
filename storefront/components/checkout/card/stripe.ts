@@ -192,3 +192,40 @@ export function fontFiles(
 export function unquoted(families: string): string {
   return (families.split(",")[0] ?? "").trim().replace(/^(["'])(.*)\1$/, "$2");
 }
+
+/** Stripe's Appearance, as far as the shop sets it (https://docs.stripe.com/elements/appearance-api). */
+export type Look = {
+  readonly theme: string;
+  readonly variables: Readonly<Record<string, string | undefined>> & {
+    readonly fontFamily: string;
+  };
+};
+
+/**
+ * The form's group, with the page's font when Stripe can have it. A font is only looks: whatever is
+ * wrong with it, the form is made without it, so that a card can be paid with all the same.
+ */
+export function openGroup(
+  stripe: Pick<StripeClient, "elements">,
+  group: Readonly<Record<string, unknown>> & { readonly appearance: Look },
+  family: string,
+  page: Pick<Document, "styleSheets" | "baseURI"> = document,
+): StripeElements {
+  try {
+    const fonts = fontFiles(family, page);
+    if (fonts.length > 0) {
+      const { variables } = group.appearance;
+      const fontFamily = `"${family}", ${variables.fontFamily}`;
+      return stripe.elements({
+        ...group,
+        fonts,
+        appearance: { ...group.appearance, variables: { ...variables, fontFamily } },
+      });
+    }
+  } catch (error) {
+    console.error("checkout: Stripe's form is drawn without the shop's font", {
+      error: String(error),
+    });
+  }
+  return stripe.elements(group);
+}
