@@ -57,6 +57,7 @@ window.Stripe = (key, options) => {
                 setTimeout(() => { frame.style.height = height + "px"; }, 30);
               }
               setTimeout(() => listeners.ready?.(), 20);
+              if (window.__stripeFailsLate) setTimeout(() => listeners.loaderror?.(), 60);
             },
             destroy() { frame?.remove(); },
           };

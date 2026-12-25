@@ -166,9 +166,13 @@ function DrawnForm({
     let remove = () => {};
     let unwatch = () => {};
     let timer = 0;
+    // Failed is the last word of this form: a "ready" before or after it shows nothing.
+    let failed = false;
     const fail = () => {
       if (stopped) return;
+      failed = true;
       window.clearTimeout(timer);
+      unwatch();
       setState("failed");
       ready(null);
     };
@@ -183,7 +187,7 @@ function DrawnForm({
       remove = () => element.destroy();
       element.on("loaderror", fail);
       element.on("ready", () => {
-        if (stopped) return;
+        if (stopped || failed) return;
         window.clearTimeout(timer);
         // Shown at its own height, in the place that was held for it (#740).
         unwatch = whenSettled(node, () => {

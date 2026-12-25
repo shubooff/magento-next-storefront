@@ -148,7 +148,7 @@ export type StripeFont = {
 /**
  * The files of `family` as the page's own stylesheets name them, for Stripe's frames (#716, D-243): the
  * build's own addresses, so nothing has to follow them, and no second copy for the page. A frame loads
- * only the files whose characters it draws. None unless every address is https, which Stripe asks for:
+ * only the files whose characters it draws. Only addresses on https, which Stripe asks for:
  * on a developer's machine the fields keep the system's font.
  */
 export function fontFiles(
@@ -174,7 +174,7 @@ export function fontFiles(
         safe &&= file.protocol === "https:";
         return `url("${file.href}")`;
       });
-      if (!safe || !src.includes("url(")) return [];
+      if (!safe || !src.includes("url(")) continue;
       const [weight, unicodeRange] = [value("font-weight"), value("unicode-range")];
       fonts.push({
         family,

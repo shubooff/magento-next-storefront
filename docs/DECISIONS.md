@@ -3441,6 +3441,7 @@ Unchanged from D-175: the shop draws the design system's heart, and no board dra
 
 - **The address is read from the page's stylesheet** when the form is drawn. It is the build's own, so nothing has to follow it, the page loads no second copy, and no host is added to the security policy: the request comes from Stripe's frame, under Stripe's policy.
 - **What it costs:** 90 KB for a shopper who chooses a card, since a frame's cache is apart from the page's. The form is ready as fast as before, and its height is the same in both fonts.
+- **Our side must let Stripe's frame read the file.** Vercel sends `access-control-allow-origin: *` with every file of the build by itself (read on staging on 2026-12-25); the shop sets no header for it.
 - **Only over https,** which Stripe asks for. Where Stripe's frame may not read the file (a preview behind Vercel's login, expected and not tested), the fields keep the system's font.
 - **The place held (#740)** follows the form's width: five rows of 77.5 px below 288 px, four below 442, three below 592, then two, less the 8 px by which Stripe's frame stands out of its place. The form is shown when its height has stood still for 150 ms, since Stripe says "ready" about 0.4 s before. The bars in that place are the board's, unchanged.
 

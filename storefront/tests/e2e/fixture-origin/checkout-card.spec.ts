@@ -211,6 +211,25 @@ for (const [index, width] of [390, 430, 700, 1440].entries()) {
   });
 }
 
+test("a form that fails right after it was ready is shown as failed, and cannot pay (#747)", async ({
+  page,
+  context,
+}) => {
+  await readyToPay(context, "000000846");
+  await page.addInitScript(() => Object.assign(window, { __stripeFailsLate: true }));
+  await standInForStripe(context, () => undefined);
+  await page.goto("/checkout");
+  await hydrated(placeButton(page));
+  await cardRadio(page).check({ force: true });
+  const failure = step(page).locator('[data-slot="card-form-failed"]');
+  await expect(failure).toContainText(en.checkout.cardFormFailed);
+  // Past the time in which the form's height would have settled.
+  await page.waitForTimeout(500);
+  await expect(failure).toBeVisible();
+  await expect(step(page).locator('[data-slot="card-form"]')).toHaveCount(0);
+  await expect(placeButton(page)).toBeDisabled();
+});
+
 test("Stripe's script loads only once a card is chosen, on a document whose policy admits it", async ({
   page,
   context,

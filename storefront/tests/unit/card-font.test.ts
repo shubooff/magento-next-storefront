@@ -62,6 +62,17 @@ describe("fontFiles", () => {
     expect(fontFiles("Archivo", page())).toEqual([]);
   });
 
+  it("leaves out one face it cannot give, and keeps the others", () => {
+    const cssRules = [
+      face("Archivo", 'local("Archivo")'),
+      face("Archivo", 'url("http://elsewhere.example/a.woff2")'),
+      face("Archivo", 'url("b.woff2")'),
+    ];
+    expect(fontFiles("Archivo", page({ href: SHEET, cssRules })).map((font) => font.src)).toEqual([
+      'url("https://shop.example/_next/static/css/b.woff2")',
+    ]);
+  });
+
   it("reads the first family of a list, with or without quotes", () => {
     expect(unquoted('Archivo, "Archivo Fallback", sans-serif')).toBe("Archivo");
     expect(unquoted('"JetBrains Mono", monospace')).toBe("JetBrains Mono");
