@@ -8,18 +8,15 @@ import type { MoneyFormat } from "@/lib/format/money";
 import { formatNumber } from "@/lib/format/number";
 import type { Translate } from "@/lib/i18n/messages";
 
-/**
- * The width of a price's placeholder: its digits, two decimals and a sign ("$59.00" is 6). Never one
- * width for all: on a phone a bar wider than its price sends the discount badge to a second line,
- * which the price then takes back.
- */
-function figureChars(amount: number): number {
-  return amount.toFixed(2).length + 1;
-}
+/** A placeholder's width when nobody says how the shop writes prices ("$129.00"). */
+const FIGURE_CHARS = 7;
 
-/** Magento's percentage as the nearest whole number; 100 only for a product that is free. */
-function wholePercent(percent: number): number {
-  return percent < 100 ? Math.min(99, Math.round(percent)) : 100;
+/**
+ * Magento's percentage as the nearest whole number; 100 only for a product that is free: Magento
+ * rounds to two decimals, so $0.01 instead of $250.00 is "100" too.
+ */
+function wholePercent({ minimum, percentOff }: TilePriceValue): number {
+  return minimum > 0 ? Math.min(99, Math.round(percentOff ?? 0)) : Math.round(percentOff ?? 0);
 }
 
 /**
@@ -30,22 +27,34 @@ function wholePercent(percent: number): number {
  * After a struck price comes Magento's discount as a badge ("−40 %"), its decimals not shown.
  * Drawn as the design system's Price at its `md` size (`nl-price--md`): figures in the mono face on
  * an 18 px line, the "From" in the sans face, 8 px apart. Without `money` (the store config not
- * read yet) the figures are placeholders and the rest is drawn from Magento's values (D-113).
+ * read yet) the figures are placeholders and the rest is drawn from Magento's values (D-113), each
+ * as wide as its price in the `expected` format: a wider bar would send the badge to a second line
+ * on a phone, which the price then takes back.
  */
 export function TilePrice({
   price,
   money,
+  expected,
   t,
   className,
 }: {
   price: TilePriceValue;
   money: MoneyFormat | null;
+  /** While `money` is null: the format the page expects, from the locale and currency it knows. */
+  expected?: MoneyFormat;
   t: Translate;
   className?: string;
 }) {
   const range = price.maximum > price.minimum;
   const reduced = !range && price.regular > price.minimum;
-  const percent = reduced ? wholePercent(price.percentOff ?? 0) : 0;
+  const percent = reduced ? wholePercent(price) : 0;
+  const format = money ?? expected;
+  const figure = (amount: number) =>
+    money ? (
+      formatMoney(amount, money)
+    ) : (
+      <Placeholder chars={expected ? formatMoney(amount, expected).length : FIGURE_CHARS} block />
+    );
   return (
     <p
       className={cn("figure flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm", className)}
@@ -57,26 +66,18 @@ export function TilePrice({
         </span>
       )}
       <data value={price.minimum} className="leading-[18px] font-medium text-foreground">
-        {money ? (
-          formatMoney(price.minimum, money)
-        ) : (
-          <Placeholder chars={figureChars(price.minimum)} block />
-        )}
+        {figure(price.minimum)}
       </data>
       {reduced && (
         <s className="text-xs leading-[14px] text-muted-foreground decoration-1">
           <span className="sr-only">{t("product.regularPrice")} </span>
-          {money ? (
-            formatMoney(price.regular, money)
-          ) : (
-            <Placeholder chars={figureChars(price.regular)} block />
-          )}
+          {figure(price.regular)}
         </s>
       )}
       {percent > 0 && (
         <span className={badgeVariants()}>
           {t("product.discount", {
-            percent: money ? formatNumber(percent, money.locale) : percent,
+            percent: format ? formatNumber(percent, format.locale) : percent,
           })}
         </span>
       )}

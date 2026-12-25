@@ -645,7 +645,9 @@ async function RecordedPairs({
         // card counts never count both); the price's figures are leaves in the card's foot.
         loose={["tile-price", "product-card", "product-card-placeholder"]}
         content={<ProductGridView products={TILES} money={money} t={t} preload={false} />}
-        placeholder={<ProductGridView products={TILES} money={null} t={t} preload={false} />}
+        placeholder={
+          <ProductGridView products={TILES} money={null} expected={money} t={t} preload={false} />
+        }
       />
       <Pair
         name="cart-lines"

@@ -2505,7 +2505,9 @@ const PRODUCT: Partial<Board> = {
  * Left to the "Product · desktop" board, because this board's words are not Magento's: the price
  * ("$179.00"; the XL costs $189.00, so the shop says "From"), the description and the table's rows.
  * Left to the cart line's edit boards: a sold-out colour's button, which says "Sold out" beside its
- * name (spec 03 section 4), where this earlier board draws a plain one.
+ * name (spec 03 section 4), where this earlier board draws a plain one. Left to "Product · desktop"
+ * too, as this board draws them no differently: the announcement, the header, the footer, the
+ * gallery with its thumbnails, and the related products.
  */
 const PRODUCT_SOLD_OUT: Partial<Board> = {
   status: "active",

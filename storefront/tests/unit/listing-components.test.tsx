@@ -88,6 +88,8 @@ describe("TilePrice", () => {
     // "−100 %" only when it is free.
     expect(render(0.01, 0.01, 12.97, 99.92)).toBe(`$0.01 ${reduced} −99 %`);
     expect(render(0, 0, 12.97, 100)).toBe(`$0.00 ${reduced} −100 %`);
+    // Magento rounds 99.996 to 100.
+    expect(render(0.01, 0.01, 250, 100)).toContain("−99 %");
     // Never beside a price that is not struck through.
     expect(render(25, 25, 25, 20)).toBe("$25.00");
   });
@@ -101,6 +103,24 @@ describe("TilePrice", () => {
       />,
     );
     expect(text(html)).toContain("−٤٠ %");
+  });
+
+  it.each([
+    [{ locale: "en-US", currency: "USD" }, ["$1,299.00", "$1,999.00"]],
+    [{ locale: "de-DE", currency: "EUR" }, ["1.299,00 €", "1.999,00 €"]],
+    [{ locale: "ja-JP", currency: "JPY" }, ["¥1,299", "¥1,999"]],
+  ])("sizes a price's placeholder as the shop will write it: %j", (expected, written) => {
+    const html = renderToStaticMarkup(
+      <TilePrice
+        price={{ minimum: 1299, maximum: 1299, regular: 1999, percentOff: 35 }}
+        money={null}
+        expected={expected}
+        t={t}
+      />,
+    );
+    expect([...html.matchAll(/width:(\d+)ch/g)].map(([, chars]) => Number(chars))).toEqual(
+      written.map((figure) => figure.length),
+    );
   });
 
   it("holds the badge's place while the money's format is read", () => {
