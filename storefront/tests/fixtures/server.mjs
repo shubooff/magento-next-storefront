@@ -955,9 +955,7 @@ async function control(request, response, url) {
       doc.heading = entity.heading ?? null;
       doc.description = entity.description ?? null;
       doc.usedOn = entity.usedOn ?? [];
-      if (entity.type === "cms-block" && typeof entity.identifier === "string") {
-        doc.identifier = entity.identifier;
-      }
+      doc.identifier = entity.identifier ?? `e2e-${entity.type}-${entity.id}`;
       writeDraft(doc, entity.json, schema);
       send(response, 200, { ok: true });
     } else {

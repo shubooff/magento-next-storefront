@@ -82,7 +82,7 @@ export function CanvasFrame({ puck }: { children?: ReactNode; puck: PuckContext 
 
   if (frame.kind === "area") {
     return (
-      <ShopArea area={frame.area}>
+      <ShopArea area={frame.area} t={editorTranslate()}>
         <Zone zone={ZONE} className={AREA_BLOCKS[frame.area]} />
       </ShopArea>
     );

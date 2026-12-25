@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, unstable_rethrow } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import type { ReactNode } from "react";
@@ -177,11 +177,17 @@ async function slotContent(
     case "navExtra": {
       const [extras, categories] = await Promise.all([
         menuExtras(store, block),
-        getNavigation(store),
+        // Only for the headings: a failed read leaves them "All …".
+        getNavigation(store).catch((error: unknown) => {
+          unstable_rethrow(error);
+          return null;
+        }),
       ]);
       // A category that is not in the menu has no panel, so its extras show nowhere.
-      const names = new Map(categories.map(({ uid, name }) => [uid, name]));
-      const shown = extras.filter(({ category }) => category === null || names.has(category));
+      const names = new Map(categories?.map(({ uid, name }) => [uid, name]));
+      const shown = extras.filter(
+        ({ category }) => category === null || categories === null || names.has(category),
+      );
       if (shown.length === 0) return null;
       return shown.map((extra, index) => {
         if (extra.kind === "promo") {
@@ -248,7 +254,7 @@ function PreviewContent({
   const area = slotOf(document.identifier);
   if (area) {
     return (
-      <ShopArea area={area}>
+      <ShopArea area={area} t={t}>
         <SlotPreview area={area} document={document} store={store} t={t} empty={empty} />
       </ShopArea>
     );

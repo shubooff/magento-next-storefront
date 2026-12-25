@@ -16,7 +16,7 @@ import {
 } from "@/components/shell/slot-layout";
 import { Placeholder, placeholderWidth } from "@/components/ui/placeholder";
 import type { SlotName } from "@/lib/cms/slots";
-import { en } from "@/messages/en";
+import type { Translate } from "@/lib/i18n/translate";
 
 // A global slot's block in its place on the shop (#354; spec 04, section 6), drawn alike by the editor
 // canvas and the full-page preview: the place's own box, the rest of the page as outlines.
@@ -62,8 +62,19 @@ function HeaderOutline() {
   );
 }
 
-/** `children`: one element with the class `AREA_BLOCKS` gives, holding the blocks. */
-export function ShopArea({ area, children }: { area: SlotName; children: ReactNode }) {
+/**
+ * `children`: one element with the class `AREA_BLOCKS` gives, holding the blocks. `t`: the shop's own
+ * words around them, in the store's language in the preview.
+ */
+export function ShopArea({
+  area,
+  t,
+  children,
+}: {
+  area: SlotName;
+  t: Translate;
+  children: ReactNode;
+}) {
   switch (area) {
     case "announcement":
       return (
@@ -86,7 +97,7 @@ export function ShopArea({ area, children }: { area: SlotName; children: ReactNo
             <div className="grid">
               <div className={`${FOOTER_COLUMNS} [grid-area:1/1]`}>
                 <SetInMagento className="h-44">
-                  <p className="mb-3 heading text-base">{en.footer.categories}</p>
+                  <p className="mb-3 heading text-base">{t("footer.categories")}</p>
                   <Lines count={5} />
                 </SetInMagento>
               </div>
@@ -117,12 +128,12 @@ export function ShopArea({ area, children }: { area: SlotName; children: ReactNo
           <div className={CONTACT_ROW}>
             <SetInMagento className={CONTACT_COLUMN}>
               <div className="flex flex-col gap-4">
-                <p className={PAGE_HEADING}>{en.contactPage.title}</p>
+                <p className={PAGE_HEADING}>{t("contactPage.title")}</p>
                 <Lines count={10} />
               </div>
             </SetInMagento>
             <div data-slot="contact-details" className={CONTACT_DETAILS}>
-              <h2 className={CONTACT_DETAILS_TITLE}>{en.contactPage.detailsTitle}</h2>
+              <h2 className={CONTACT_DETAILS_TITLE}>{t("contactPage.detailsTitle")}</h2>
               {children}
             </div>
           </div>
