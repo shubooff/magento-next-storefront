@@ -1,5 +1,6 @@
 import { Link } from "@/components/ui/link";
 import { NavigationMenuLink } from "@/components/ui/navigation-menu";
+import { textLinkVariants } from "@/components/ui/text-link-variants";
 import type { ResolvedPromo } from "@/blocks/Promo/view";
 import { IMAGE_WIDTHS, imageUrl } from "@/lib/image/url";
 
@@ -40,7 +41,7 @@ export function MegaPromo({ promo }: { promo: ResolvedPromo }) {
       <NavigationMenuLink
         closeOnClick
         render={<Link href={action.href} prefetch="hover" />}
-        className="underline underline-offset-2 outline-none focus-visible:focus-ring"
+        className={textLinkVariants()}
       >
         {action.label}
       </NavigationMenuLink>

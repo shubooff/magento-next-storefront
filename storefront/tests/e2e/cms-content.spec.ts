@@ -22,10 +22,12 @@ test("the mega menu shows the extra links and the promotion of storefront-nav-ex
   await expect(first.getByRole("link", { name: "New In" })).toHaveAttribute("href", "/new-in");
   await expect(first.getByRole("link", { name: "Sale" })).toHaveAttribute("href", "/sale");
   const promo = panel.locator('[data-slot="mega-promo"]');
-  await expect(promo.getByRole("link", { name: "The Linen Edit" })).toHaveAttribute(
-    "href",
-    "/collections/the-linen-edit",
-  );
+  const link = promo.getByRole("link", { name: "The Linen Edit" });
+  await expect(link).toHaveAttribute("href", "/collections/the-linen-edit");
+  // The text link, as the Header board draws it, with the hover every text link has (#537, #600).
+  await expect(link).toHaveCSS("text-underline-offset", "3px");
+  await link.hover();
+  await expect(link).toHaveCSS("text-decoration-thickness", "2px");
   // Rendered on the server (no client JS): the resizer's URLs, loaded with the panel. The demo's copy
   // of the catalogue slot cms-home-2, named after its current file (Shubo_DemoContent, #291).
   const image = promo.locator("img");
