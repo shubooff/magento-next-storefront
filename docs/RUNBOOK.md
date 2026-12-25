@@ -251,20 +251,11 @@ Who: the owner, in Sentry. The shop tells Sentry when something needs a person (
 
 ### Setting it up, once
 
-Names as in Sentry's documentation of 2026-12; the page may word one differently.
-
-1. **The e-mail rule.** Sentry, **Monitors & Alerts**, **Alerts**, **Create Alert**.
-   - *Source:* "Alert on all issues in selected projects", project `storefront`.
-   - *When:* "An event or issue activity is captured". Remove any other trigger.
-   - *If:* nothing.
-   - *Then:* send an e-mail to yourself.
-   - *Throttling:* 12 hours. A problem that lasts then writes twice a day, not for every visitor.
-   - Name it "Shop alerts" and save. If Sentry made a rule of its own with the project ("high priority issues"), delete that one, or some e-mails come twice.
-2. **The uptime check.** **Monitors**, **Create Monitor**, **Uptime**.
-   - *URL:* the shop's home page. *Method:* `GET`. *Interval:* 5 minutes. *Timeout:* 10 seconds.
+1. **The address in Vercel.** `SENTRY_DSN` in the project's environment variables, for Preview, and for Production once there is one. It counts from the next deployment. The server's first log line then says `{"event":"alerts","state":"on"}`.
+2. **The e-mails** need no setting: the rule Sentry makes with the project, "Send a notification for high priority issues", writes for each new issue, and the shop makes a new issue for each kind of problem and day (UTC). So a problem that lasts writes once a day, and one that comes back after weeks writes again. If the e-mails stop, look whether that rule is still there and turned on: Sentry, **Monitors & Alerts**, **Alerts**.
+3. **The uptime check.** Sentry, **Monitors**, **Create Monitor**, **Uptime** (names as in Sentry's documentation of 2026-12).
+   - *URL:* the shop's home page. *Method:* `GET`. *Interval:* 5 minutes. *Timeout:* 10 seconds. *Project:* `storefront`.
    - The free plan has one. Until production exists it may watch staging; then change its URL to the shop's.
-   - The rule of step 1 covers it, as long as the check belongs to the project `storefront`.
-3. **The address in Vercel.** `SENTRY_DSN` in the project's environment variables, for Preview, and for Production once there is one. It counts from the next deployment. The server's first log line then says `{"event":"alerts","state":"on"}`.
 
 ### Trying it
 

@@ -94,7 +94,7 @@ describe("what is sent", () => {
       logger: "webhook.refused",
       environment: "local",
       message: "A cache update from Magento was refused: signature invalid",
-      fingerprint: ["local", "webhook.refused", "signature invalid"],
+      fingerprint: ["local", "webhook.refused", "signature invalid", "2026-12-24"],
       tags: { reason: "signature invalid" },
       extra: { more_since_the_last_alert: 0 },
     });
@@ -143,7 +143,7 @@ describe("what is sent", () => {
     expect(sent.map(event)).toMatchObject([
       {
         message: "Magento failed (SetGuestEmail)",
-        fingerprint: ["local", "magento.error", "MagentoGraphQLError"],
+        fingerprint: ["local", "magento.error", "MagentoGraphQLError", "2026-12-24"],
         tags: {
           type: "MagentoGraphQLError",
           operation: "SetGuestEmail",
@@ -227,6 +227,28 @@ describe("how many are sent", () => {
     await delivered();
     expect(sent).toHaveLength(2);
     expect(event(sent[1]!).extra).toEqual({ more_since_the_last_alert: 499 });
+  });
+
+  it("makes a new group each day, so the same problem writes again on another day", async () => {
+    const groups = () => sent.map((each) => (event(each).fingerprint as string[]).join(" "));
+    vi.setSystemTime(new Date("2026-12-24T22:30:00Z"));
+    down("Cart");
+    await delivered();
+    vi.setSystemTime(new Date("2026-12-24T23:59:00Z"));
+    down("Cart");
+    await delivered();
+    // Just after midnight: held back, the last one left two minutes ago.
+    vi.setSystemTime(new Date("2026-12-25T00:01:00Z"));
+    down("Cart");
+    await delivered();
+    vi.setSystemTime(new Date("2027-01-15T10:00:00Z"));
+    down("Cart");
+    await delivered();
+    expect(groups()).toEqual([
+      "local magento.error MagentoUnavailable 2026-12-24",
+      "local magento.error MagentoUnavailable 2026-12-24",
+      "local magento.error MagentoUnavailable 2027-01-15",
+    ]);
   });
 
   it("sends one alert for an outage, whatever was asked of Magento", async () => {
