@@ -921,9 +921,19 @@ async function control(request, response, url) {
         send(response, 400, { error: "json must be a tree, schemaVersion an integer" });
         return;
       }
+      const words = [entity.heading, entity.description].filter((word) => word !== undefined);
+      if (words.length > 0 && entity.type !== "cms-page") {
+        send(response, 400, { error: "only a cms-page has a heading and a description" });
+        return;
+      }
+      if (!words.every((word) => typeof word === "string")) {
+        send(response, 400, { error: "heading and description must be strings" });
+        return;
+      }
       const doc = editorDocument(entity.type, entity.id);
-      if (entity.heading !== undefined) doc.heading = entity.heading;
-      if (entity.description !== undefined) doc.description = entity.description;
+      // Left out, they are none: a document keeps nothing of an earlier test's.
+      doc.heading = entity.heading ?? null;
+      doc.description = entity.description ?? null;
       writeDraft(doc, entity.json, schema);
       send(response, 200, { ok: true });
     } else {
