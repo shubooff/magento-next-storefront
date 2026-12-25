@@ -8448,6 +8448,13 @@ type Query {
     """A `url_key` appended by the `url_suffix, if one exists."""
     url: String!
   ): RoutableInterface
+  """
+  The shipments behind a tracking link of Magento's e-mails (/shipping/tracking/popup?hash=...): an order's, one shipment, or one track. Any hash that is not a valid link of this website gets one graphql-no-such-entity error. Read-only.
+  """
+  shipmentTrackingByHash(
+    """The hash of the link, as Magento built it."""
+    hash: String!
+  ): ShipmentTrackingByHashOutput! @cache(cacheable: false)
   """Return details about the store's configuration."""
   storeConfig: StoreConfig
   """
@@ -9035,6 +9042,20 @@ type ShipmentTracking {
   number: String
   """The shipment tracking title."""
   title: String!
+}
+
+"""
+The shipments of a tracking link. Nothing else of the order is answered.
+"""
+type ShipmentTrackingByHashOutput {
+  """In the order they were made; never empty."""
+  shipments: [ShipmentTrackingByHashShipment!]!
+}
+
+"""One shipment of a tracking link."""
+type ShipmentTrackingByHashShipment {
+  """Its tracks; empty for a shipment without one."""
+  tracking: [ShipmentTracking!]!
 }
 
 """Defines a single shipping address."""
