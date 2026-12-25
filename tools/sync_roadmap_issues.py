@@ -7,12 +7,12 @@ ends with). A closed issue is a done task's record and is never rewritten. It ne
 reopens or deletes an issue: task status lives only in the issue state.
 
 A new issue is also added to the GitHub Project "M2 Storefront" (D-046) with its Kind, Area
-and Status set: Todo when its phase number is the current one (the lowest phase number with
-open issues), Backlog otherwise.
-Existing issues and their project fields are left alone.
+and Status set: Todo when its milestone is one of the current stage (WORKED below), Backlog otherwise.
+Existing issues, their milestones and their project fields are left alone.
 
-Milestones are the roadmap's "## Phase N — …" and "## Unscheduled — …" headings, word for word,
-so their titles sort in reading order in the project's "By phase" view.
+A new task's milestone follows from its section in the roadmap (milestone_for, D-229): a phase that is
+still being finished keeps its own milestone, "## Phase 7 — …" goes to "Production", a "## Unscheduled — …"
+pack to "Unscheduled", and everything else to "Bug fixes and improvements".
 
 Usage:  python3 tools/sync_roadmap_issues.py          # apply
         python3 tools/sync_roadmap_issues.py --dry    # show what would change
@@ -24,6 +24,12 @@ REPO = "shubooff/magento-next-storefront"
 BASE = f"https://github.com/{REPO}/blob/main/"
 PROJECT_OWNER, PROJECT_NUMBER = "shubooff", 3  # https://github.com/users/shubooff/projects/3
 DRY = "--dry" in sys.argv
+
+# The milestones since 2026-12-25 (D-229). WORKED is the current stage: its open issues are Todo.
+CURRENT = "Bug fixes and improvements"
+FINISHING = ("Phase 3 — CMS", "Phase 4 — Design")  # worked on until they are empty, then closed
+WORKED = (CURRENT, *FINISHING)
+PRODUCTION, UNSCHEDULED = "Production", "Unscheduled"  # not worked on now
 
 
 def gh(*args, stdin=None):
@@ -37,7 +43,7 @@ def tasks():
     specs = {os.path.basename(f)[:2]: os.path.basename(f) for f in glob.glob(f"{ROOT}/docs/specs/*.md")}
     phase, phase_spec, out = None, None, []
     for line in open(f"{ROOT}/docs/ROADMAP.md").read().split("\n"):
-        # Phases and the unscheduled packs (D-036) are milestones.
+        # Phases and the unscheduled packs (D-036); milestone_for says which milestone each one means.
         m = re.match(r"^## ((?:Phase \d+|Unscheduled) — .+)$", line)
         if m:
             phase, phase_spec = m.group(1).strip(), None
@@ -214,42 +220,46 @@ def task_issues(existing):
     return by_id
 
 
-def phase_number(title):
-    m = re.match(r"Phase (\d+) ", title or "")
-    return int(m.group(1)) if m else None
-
-
-def current_phase(existing):
-    """The lowest phase number among the "Phase N — …" milestones that still have an open issue."""
-    titles = {(i.get("milestone") or {}).get("title", "") for i in existing if i["state"] == "OPEN"}
-    numbers = [n for t in titles if (n := phase_number(t)) is not None]
-    return min(numbers) if numbers else None
+def milestone_for(phase, open_milestones):
+    """The milestone of a new task in the roadmap's section `phase` (D-229)."""
+    if phase.startswith("Unscheduled"):
+        return UNSCHEDULED
+    if phase.startswith("Phase 7 "):
+        return PRODUCTION
+    return phase if phase in FINISHING and phase in open_milestones else CURRENT
 
 
 def main():
-    existing = json.loads(gh("issue", "list", "--repo", REPO, "--state", "all", "--limit", str(ISSUE_LIMIT),
-                             "--json", "number,title,body,state,milestone") or "[]")
+    raw = gh("issue", "list", "--repo", REPO, "--state", "all", "--limit", str(ISSUE_LIMIT),
+             "--json", "number,title,body,state")
+    existing = json.loads(raw or "[]")
+    if not existing:  # read as "no issue exists", it would create every task again
+        sys.exit("The issues could not be read (the reason is printed above). Nothing was changed.")
     if len(existing) >= ISSUE_LIMIT:
         sys.exit(f"{len(existing)} issues read, the limit: raise ISSUE_LIMIT, or a task's issue may be missed")
     by_id = task_issues(existing)
-    milestones = {m["title"] for m in json.loads(gh("api", f"repos/{REPO}/milestones?state=all") or "[]")}
+    milestones = {m["title"] for m in json.loads(gh("api", f"repos/{REPO}/milestones?state=open&per_page=100") or "[]")}
+    todo = tasks()
+    # Before anything is written, and in a dry run too: every new task's milestone must be open.
+    where = {t["id"]: milestone_for(t["phase"], milestones) for t in todo if t["id"] not in by_id}
+    missing = sorted(set(where.values()) - milestones)
+    if missing:
+        sys.exit(f"Not open on GitHub, or the milestones could not be read: {', '.join(missing)}. Nothing was changed: "
+                 "open the milestone, or change milestone_for (D-229).")
     proj = project()
-    now = current_phase(existing)
     created = updated = 0
-    for t in tasks():
+    for t in todo:
         cur = by_id.get(t["id"])
         if cur is None:
-            values = {"Status": "Todo" if phase_number(t["phase"]) == now else "Backlog", "Kind": t["kind"], "Area": t["area"]}
-            print("create", t["title"], "·", ", ".join(f"{k}={'/'.join(v) if isinstance(v, list) else v}"
+            milestone = where[t["id"]]
+            values = {"Status": "Todo" if milestone in WORKED else "Backlog", "Kind": t["kind"], "Area": t["area"]}
+            print("create", t["title"], "·", milestone, "·", ", ".join(f"{k}={'/'.join(v) if isinstance(v, list) else v}"
                                                       for k, v in values.items()))
             created += 1
             if DRY:
                 continue
-            if t["phase"] not in milestones:
-                gh("api", f"repos/{REPO}/milestones", "-f", f"title={t['phase']}")
-                milestones.add(t["phase"])
             args = ["issue", "create", "--repo", REPO, "--title", t["title"], "--body-file", "-",
-                    "--milestone", t["phase"]]
+                    "--milestone", milestone]
             for label in t["labels"]:
                 args += ["--label", label]
             url = gh(*args, stdin=t["body"]).strip()
@@ -272,4 +282,6 @@ def main():
 
 
 if __name__ == "__main__":
+    if unknown := [a for a in sys.argv[1:] if a != "--dry"]:
+        sys.exit(f"Unknown: {' '.join(unknown)}. Only --dry is known; without it the tool writes to GitHub.")
     main()
