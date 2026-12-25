@@ -27,9 +27,10 @@ export const IMAGE_SIZES = {
   mediaText: "(min-width: 1440px) 704px, (min-width: 768px) 50vw, 100vw",
   content: "(min-width: 1024px) 66vw, 100vw",
   /**
-   * The Image block, and the Promo on a page (#721): the width of a CMS page's or block's column (`CMS_PAGE_MAIN`, 1376 px inside
-   * the 1440 px container from 1440 px), the window below it; narrower inside a Columns block, where
-   * this asks for a larger file than needed rather than a blurred one.
+   * The Image block, and the Promo on a page (#721): the width of a CMS page's or block's column
+   * (`CMS_PAGE_MAIN`, 1376 px inside the 1440 px container from 1440 px), the window below it;
+   * narrower inside a Columns block, where this asks for a larger file than needed rather than a
+   * blurred one.
    */
   block: "(min-width: 1440px) 1376px, 100vw",
 } as const;
