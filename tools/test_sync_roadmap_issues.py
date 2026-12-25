@@ -3,7 +3,7 @@
 
 Run:  python3 -m unittest discover -s tools -p 'test_*.py'
 """
-import io, json, os, sys, unittest
+import io, json, os, subprocess, sys, unittest
 from contextlib import redirect_stdout
 from unittest import mock
 
@@ -35,21 +35,25 @@ class MilestoneFor(unittest.TestCase):
 class Create(unittest.TestCase):
     """main() with GitHub stubbed: what a task without an issue is created with."""
 
-    def run_main(self, phase, open_milestones=OPEN):
-        calls = []
+    def run_main(self, phase, open_milestones=OPEN, first=None, dry=False,
+                 issues='[{"number": 1, "title": "Other", "body": "", "state": "OPEN"}]'):
+        calls = self.calls = []
 
         def gh(*args, stdin=None):
             calls.append(args)
             if args[:2] == ("issue", "list"):
-                return "[]"
+                return issues
             if args[0] == "api":
                 return json.dumps([{"title": t} for t in open_milestones])
             return "https://github.com/shubooff/magento-next-storefront/issues/9\n"
 
-        task = {"id": "P9-9", "title": "P9-9 New", "phase": phase, "body": "b", "labels": [], "kind": "Task", "area": []}
+        def task(tid, phase):
+            return {"id": tid, "title": f"{tid} New", "phase": phase, "body": "b", "labels": [], "kind": "Task", "area": []}
+
+        found = ([task("P9-8", first)] if first else []) + [task("P9-9", phase)]
         add = mock.Mock(return_value=True)
-        with mock.patch.multiple(sync, gh=gh, tasks=mock.Mock(return_value=[task]), add_to_project=add,
-                                 project=mock.Mock(return_value=("P", {})), time=mock.Mock(), DRY=False):
+        with mock.patch.multiple(sync, gh=gh, tasks=mock.Mock(return_value=found), add_to_project=add,
+                                 project=mock.Mock(return_value=("P", {})), time=mock.Mock(), DRY=dry):
             with redirect_stdout(io.StringIO()):
                 sync.main()
         created = [c for c in calls if c[:2] == ("issue", "create")]
@@ -61,9 +65,27 @@ class Create(unittest.TestCase):
         self.assertEqual(self.run_main("Phase 7 — Hardening and launch"), ("Production", "Backlog"))
         self.assertEqual(self.run_main("Unscheduled — Analytics pack"), ("Unscheduled", "Backlog"))
 
-    def test_a_missing_milestone_stops_it(self):
+    def test_a_missing_milestone_stops_it_before_anything_is_written(self):
+        for dry in (False, True):
+            with self.assertRaises(SystemExit) as stop:
+                self.run_main("Unscheduled — Analytics pack", OPEN - {"Unscheduled"}, first="Phase 4 — Design", dry=dry)
+            self.assertIn("Unscheduled", str(stop.exception.code))
+            self.assertEqual([c for c in self.calls if c[0] == "issue" and c[1] != "list"], [], dry)
+
+    def test_an_unreadable_issue_list_stops_it(self):
         with self.assertRaises(SystemExit):
-            self.run_main("Unscheduled — Analytics pack", OPEN - {"Unscheduled"})
+            self.run_main("Phase 4 — Design", issues="")
+        self.assertEqual(len(self.calls), 1)
+
+    def test_an_unknown_flag_stops_before_any_call(self):
+        tool = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sync_roadmap_issues.py")
+        run = subprocess.run([sys.executable, tool, "--help"], capture_output=True, text=True, env={"PATH": ""})
+        self.assertEqual((run.returncode, run.stdout), (1, ""))
+        self.assertIn("Unknown: --help", run.stderr)
+
+    def test_unreadable_milestones_stop_it(self):
+        with self.assertRaises(SystemExit):
+            self.run_main("Phase 4 — Design", set(), dry=True)
 
 
 if __name__ == "__main__":

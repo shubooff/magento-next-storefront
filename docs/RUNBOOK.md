@@ -163,7 +163,7 @@ Which half broke? Page layout, scripts or the storefront's errors: the storefron
 | The admin's password and two-factor secret | The owner, `.env` | Nothing |
 | The encryption key | `app/etc/env.php` | Admins and customers are signed out |
 | The SMTP password | The provider, `.env` | Mail fails between the two steps |
-| Stripe's secret key | Stripe, `.env`, Magento | Nothing, while the old key still works at Stripe |
+| Stripe's secret key | Stripe, `.env`, Magento; for the test keys also GitHub, the environment `magento-record` | Nothing, while the old key still works at Stripe |
 | The secret of Stripe's webhook | Stripe, Magento | Orders paid with a bank's check can stay "Pending Payment" (section 6) |
 
 **The commands for Vercel** below are staging's. `cli/staging/vercel-env` writes staging's variables only; production's are set as P7-2 (#76) sets them, by the owner in the project's settings. After any change in Vercel the storefront must be **redeployed**: a deployment keeps the values it was made with. For staging: `npx --yes vercel@65.16.0 redeploy <the staging deployment's URL>`.
@@ -218,19 +218,23 @@ Make a second password or key at the provider, put it in `SMTP_PASSWORD` in the 
 
 Stripe's menus are named here as in its documentation (read on 2026-12-25 through a documentation service, not in the dashboard).
 
-**The secret key** (`sk_…`), the only one that is secret:
+**After a leak of the server or its database,** replace the secret key and then the webhook's secret: Magento holds both, and whoever has the second can sign events that Magento takes for Stripe's.
 
-1. In Stripe, **API keys**, the menu (⋯) of the secret key, **Rotate key**. *Expiration:* a day is enough; both keys work until then, so nobody notices. Stripe allows at most 7 days. **After a leak choose "Now":** the old key ends at once, and cards fail until step 3 is done. Copy the new key; a live one is shown only once.
+**The secret key** (`sk_…`):
+
+1. In Stripe, **API keys**, the menu (⋯) of the secret key, **Rotate key**. *Expiration:* a day is enough; both keys work until then, so nobody notices. Stripe allows at most 7 days. **After a leak choose "Now":** the old key ends at once, and cards fail until step 4 is done. Copy the new key; a live one is shown only once.
 2. On the server, in `magento/`: `cli/stripe-keys` (staging, from the Mac: `ssh -t <staging-ssh> 'magento-next-storefront/magento/cli/stripe-keys'`). It asks for both keys and shows neither. Give the publishable key as it is and the new secret key. A wrong kind of key changes nothing.
-3. `cli/setup` gives them to Magento. It takes Magento into maintenance for some minutes, so close the checkout first (section 3).
-4. Check:
+3. **For the test keys,** GitHub's copy, before the old key ends: `gh secret set STRIPE_TEST_SECRET_KEY --env magento-record --repo shubooff/magento-next-storefront` on the Mac asks for the value and shows nothing. Without it the payment provider's check fails, or goes on using the old key.
+4. `cli/setup` gives them to Magento. It takes Magento into maintenance for some minutes, so close the checkout first (section 3), and **open it again** when `cli/setup` has ended: it stays closed until someone does.
+5. Check:
    - its output says "Stripe's webhook: at the storefront's address", and it does not end with "Stripe's keys or webhook are not set up";
    - a card order becomes "Processing". In test mode use a test card that asks for the bank's check, so that the webhook is tried too;
    - in Stripe, the old key's request log stays empty from now on. Then expire it, if its time is not over.
 
 Payments that are open meanwhile go on: Stripe ties a payment to the account, not to the key (from how the module and our companion find them, by the payment's ID and by search; not tried with a rotated key). The webhook and its secret stay as they are, because `cli/setup` finds the endpoint by the **publishable** key.
 
-**The publishable key** (`pk_…`) is in every checkout page and is no secret, so it needs no rotation after a leak. If it has to change, the steps are the same, and two things differ:
+**The publishable key** (`pk_…`) is in every checkout page and is no secret, so it needs no rotation after a leak. If it has to change, the steps are the same, and three things differ:
+- GitHub's copy is `STRIPE_TEST_PUBLISHABLE_KEY`, set the same way.
 - `cli/setup` finds no endpoint for the new key. Stripe's module makes a new one with a new secret, and the old one is deleted. Events on their way to the old one are lost: afterwards look for orders that stay "Pending Payment" (section 6).
 - A checkout that was open keeps the old key until it is loaded again. If a new page still has no card form after some minutes, flush the storefront (section 1, step 2).
 

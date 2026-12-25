@@ -8,8 +8,8 @@ For every issue of the repository (pull requests are skipped):
   (b) an open issue's Status becomes In review when an open pull request closes it, otherwise
       Todo when it belongs to the current stage and Backlog when it does not. The stage is the
       milestones "Bug fixes and improvements", "Phase 3 — CMS" and "Phase 4 — Design" (WORKED in
-      tools/sync_roadmap_issues.py), and a "Batch check: …" or "Release check: …" issue, which the
-      checks file with no milestone and which is a bug of `main`. Only an empty, Backlog or
+      tools/sync_roadmap_issues.py), and a "Batch check: …" or "Release check: …" issue with no
+      milestone, as the checks file it: a bug of `main`. Only an empty, Backlog or
       Todo Status is rewritten: In progress and In review are a session's or the owner's call and
       are kept (an In review with no open pull request closing it is listed). Done is never set:
       the project's own workflow sets it when an issue closes, and setting it by hand closes it;
@@ -48,7 +48,7 @@ def wanted_status(issue, closing):
         return None
     if issue["number"] in closing:
         return "In review"
-    in_stage = issue["milestone"] in WORKED or issue["title"].startswith(CHECK_BUGS)
+    in_stage = issue["milestone"] in WORKED or (issue["milestone"] is None and issue["title"].startswith(CHECK_BUGS))
     return "Todo" if in_stage else "Backlog"
 
 

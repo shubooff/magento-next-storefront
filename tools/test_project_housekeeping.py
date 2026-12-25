@@ -97,6 +97,9 @@ class Plan(unittest.TestCase):
             self.assertEqual(wanted_status(issue(title=t), set()), "Todo", t)
             self.assertEqual(plan(issue(title=t, labels=["bug"]), item("Todo", kind="Bug"), set(), ROADMAP)["set"], {})
 
+    def test_a_check_bug_put_into_production_is_backlog(self):
+        self.assertEqual(wanted_status(issue(title="Release check: board X", milestone="Production"), set()), "Backlog")
+
     def test_done_is_never_set(self):
         for st in ("open", "closed"):
             for status in (None, "Backlog", "Todo", "In progress", "In review", "Done"):

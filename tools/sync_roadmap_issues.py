@@ -230,26 +230,34 @@ def milestone_for(phase, open_milestones):
 
 
 def main():
-    existing = json.loads(gh("issue", "list", "--repo", REPO, "--state", "all", "--limit", str(ISSUE_LIMIT),
-                             "--json", "number,title,body,state") or "[]")
+    raw = gh("issue", "list", "--repo", REPO, "--state", "all", "--limit", str(ISSUE_LIMIT),
+             "--json", "number,title,body,state")
+    existing = json.loads(raw or "[]")
+    if not existing:  # read as "no issue exists", it would create every task again
+        sys.exit("The issues could not be read (the reason is printed above). Nothing was changed.")
     if len(existing) >= ISSUE_LIMIT:
         sys.exit(f"{len(existing)} issues read, the limit: raise ISSUE_LIMIT, or a task's issue may be missed")
     by_id = task_issues(existing)
     milestones = {m["title"] for m in json.loads(gh("api", f"repos/{REPO}/milestones?state=open&per_page=100") or "[]")}
+    todo = tasks()
+    # Before anything is written, and in a dry run too: every new task's milestone must be open.
+    where = {t["id"]: milestone_for(t["phase"], milestones) for t in todo if t["id"] not in by_id}
+    missing = sorted(set(where.values()) - milestones)
+    if missing:
+        sys.exit(f"Not open on GitHub, or the milestones could not be read: {', '.join(missing)}. Nothing was changed: "
+                 "open the milestone, or change milestone_for (D-229).")
     proj = project()
     created = updated = 0
-    for t in tasks():
+    for t in todo:
         cur = by_id.get(t["id"])
         if cur is None:
-            milestone = milestone_for(t["phase"], milestones)
+            milestone = where[t["id"]]
             values = {"Status": "Todo" if milestone in WORKED else "Backlog", "Kind": t["kind"], "Area": t["area"]}
             print("create", t["title"], "·", milestone, "·", ", ".join(f"{k}={'/'.join(v) if isinstance(v, list) else v}"
                                                       for k, v in values.items()))
             created += 1
             if DRY:
                 continue
-            if milestone not in milestones:
-                sys.exit(f'The milestone "{milestone}" is not open on GitHub: open it, or change milestone_for (D-229).')
             args = ["issue", "create", "--repo", REPO, "--title", t["title"], "--body-file", "-",
                     "--milestone", milestone]
             for label in t["labels"]:
@@ -274,4 +282,6 @@ def main():
 
 
 if __name__ == "__main__":
+    if unknown := [a for a in sys.argv[1:] if a != "--dry"]:
+        sys.exit(f"Unknown: {' '.join(unknown)}. Only --dry is known; without it the tool writes to GitHub.")
     main()

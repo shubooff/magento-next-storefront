@@ -3318,14 +3318,14 @@ Rejected: **`@vercel/otel` with an OpenTelemetry backend** (traces, from which e
 
 **The owner's word:**
 - The milestones, and that bugs come before improvements. The approved plan names the first improvements: #73, #332 and #322. It has CMS and Design worked beside the bugs, so more than one area at once is his too.
-- The coordinator goes on deciding design and wording questions, as recommended, in this stage (his approval of the plan). Still his: Magento 2 core behaviour (D-185), budgets, money, accounts, secrets, repository settings, DNS, production and refunds.
+- The coordinator goes on deciding design and wording questions, as recommended, in this stage. The words are the coordinator's and the approval is his: the plan had, under "What your approval also covers", the point "**Design:** I choose the recommended option myself, as in v1. For #300 and #512, the shop stays as it is and the drawings are corrected. I still ask you before changing how Magento itself behaves." The coordinator then asked "Do you approve the plan", with a short list that did not repeat this point, and quote 5 is his answer ([both messages, on #704](https://github.com/shubooff/magento-next-storefront/issues/704#issuecomment-8069603392)). After the stage his own approval of a design is needed again (D-185, D-187). Still his: Magento 2 core behaviour (D-185), budgets, money, accounts, secrets, repository settings, DNS, production and refunds.
 - "Production" and "Unscheduled" were made at his word, so moving an issue into or out of them is his. A session proposes it to the coordinator.
 
 **The coordinator's reading, his to change:**
 - **No fixed number of open pull requests or sessions in this stage:** one session per area whose files don't overlap, one Magento lane, merges one at a time, every merge condition unchanged. His words on numbers (D-217) were said about v1. After the stage, the limit of four open pull requests holds again (D-217).
-- **Other sessions under `magento/`** go on as in D-217, only in files that the brief names and no other session has. `Shubo_E2eFixtures`, `Shubo_HeadlessGraphQl` and `storefront/schema.graphql` stay with the lane, and one open pull request at a time changes the recordings, in its turn. The Magento check stays needed.
-- **Research and routine dependency updates stay paused until the bugs are done,** and the three-one-one share does not apply in this stage. Security updates never wait.
-- **A bug gets an issue** in the stage's milestone; a gap or an idea goes under "Later" and becomes an issue when he or the coordinator chooses it.
+- **Other sessions under `magento/`** go on as in D-217, only in files that the brief names and no other session has. `Shubo_E2eFixtures`, `Shubo_HeadlessGraphQl` and `storefront/schema.graphql` stay with the lane, and one open pull request at a time changes the recordings, in its turn. The Magento check stays needed. After the stage the lane holds all of `magento/` again (D-217).
+- **Research and routine dependency updates (levels 5 and 6) stay paused until the stage's bugs are done,** then go on beside the improvements, and the three-one-one share does not apply in this stage. Security updates never wait.
+- **A bug gets an issue** in the stage's milestone; a gap or an idea goes under "Later" and becomes an issue when he or the coordinator chooses it. The coordinator corrects the milestone of a newly filed bug.
 
 **What stays from v1,** because it is good in itself: close first; no scope beyond the brief; what a task must meet (its "done when") is not loosened by a session or the coordinator; a flaky test gets its issue; a security problem or a broken `main` or staging is always filed and told at once.
 
