@@ -14,13 +14,16 @@ export const CATEGORY_BLOCK = "e2e-category-block";
 export const CATEGORY_BLOCK_HEADING = "E2E category block";
 
 /** The ID of the category `e2e`'s block. */
-export async function categoryBlockId(): Promise<number> {
+export const categoryBlockId = () => cmsBlockId(CATEGORY_BLOCK);
+
+/** The ID of the fixtures' block with this identifier. */
+export async function cmsBlockId(identifier: string): Promise<number> {
   const { cmsBlocks } = await graphqlGet<{ cmsBlocks: { items: { block_id: number }[] } }>(
     "query ($id: String!) { cmsBlocks(identifiers: [$id]) { items { block_id } } }",
-    { id: CATEGORY_BLOCK },
+    { id: identifier },
   );
   const id = cmsBlocks.items[0]?.block_id;
-  if (!id) throw new Error(`No block ${CATEGORY_BLOCK}; run shubo:e2e-fixtures:install`);
+  if (!id) throw new Error(`No block ${identifier}; run shubo:e2e-fixtures:install`);
   return id;
 }
 

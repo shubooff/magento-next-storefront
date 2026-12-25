@@ -9044,18 +9044,18 @@ type ShipmentTracking {
   title: String!
 }
 
-"""One shipment of a tracking link."""
-type ShipmentTrackingByHashShipment {
-  """Its tracks; empty for a shipment without one."""
-  tracking: [ShipmentTracking!]!
-}
-
 """
 The shipments of a tracking link. Nothing else of the order is answered.
 """
 type ShipmentTrackingByHashOutput {
   """In the order they were made; never empty."""
   shipments: [ShipmentTrackingByHashShipment!]!
+}
+
+"""One shipment of a tracking link."""
+type ShipmentTrackingByHashShipment {
+  """Its tracks; empty for a shipment without one."""
+  tracking: [ShipmentTracking!]!
 }
 
 """Defines a single shipping address."""

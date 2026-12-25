@@ -3,18 +3,18 @@ import type { ReactNode } from "react";
 
 import { CategoryBlock } from "@/components/category/category-block";
 import { CategoryHeader } from "@/components/category/category-header";
+import { CATEGORY_MAIN } from "@/components/category/layout";
 import { FilterDrawer } from "@/components/listing/filter-drawer";
-import { FilterPanel } from "@/components/listing/filter-panel";
 // Not rendered here: imported so that this layout's browser modules are the same set as the views'
 // (the grid's placeholder holds it), and Turbopack builds the listing's controls into one chunk.
 // Without it the category routes got their own copy of them, apart from search's: measured, a cold
 // load of a category page, or of a page that fully prefetches one, downloaded about 6.3 KB more
 // script (#553, D-193). `check:bundles` names the split; the pages' byte budgets catch its cost.
 import "@/components/listing/filters-space";
+import { ListingFilters } from "@/components/listing/listing-filters";
 import { ListingCountAnnouncer, ListingStoreProvider } from "@/components/listing/listing-store";
 import { SortControl } from "@/components/listing/sort-control";
 import { JsonLd } from "@/components/seo/json-ld";
-import { Hole } from "@/components/shell/hole";
 import { orNotFound } from "@/components/shell/static-params";
 import { CATEGORY_DEFAULT_SORT, defaultListingState } from "@/lib/catalog/listing";
 import { categoryUid } from "@/lib/catalog/request";
@@ -25,9 +25,7 @@ import { translator } from "@/lib/i18n/messages";
 import { pageMetadata } from "@/lib/seo/metadata";
 import { metadataOrNone, siteSeo } from "@/lib/seo/site";
 import { breadcrumbJsonLd } from "@/lib/seo/structured-data";
-import type { StoreContext } from "@/lib/store/request";
-import { storeFromRootParams, storeLocale } from "@/lib/store/root";
-import { getStoreConfig } from "@/lib/store/server";
+import { storeChrome, storeFromRootParams } from "@/lib/store/root";
 
 // The frame (trail, header, CMS block, toolbar) is written in place in the static shell, with no
 // Suspense boundary around it: React writes a completed boundary over 500 bytes out of place, and
@@ -67,21 +65,6 @@ export async function generateMetadata({
   });
 }
 
-async function CategoryFilters({ store, path }: { store: StoreContext; path: string }) {
-  return <FilterPanel money={await getStoreConfig(store)} path={path} />;
-}
-
-async function CategoryDrawerPanel({ store, path }: { store: StoreContext; path: string }) {
-  return (
-    <FilterPanel
-      money={await getStoreConfig(store)}
-      path={path}
-      variant="drawer"
-      className="border-t-0"
-    />
-  );
-}
-
 async function CategoryFrame({
   params,
   count,
@@ -93,9 +76,9 @@ async function CategoryFrame({
 }) {
   const uid = categoryUid((await params).uid);
   const store = await storeFromRootParams();
-  const [category, locale] = await Promise.all([
+  const [category, { locale, money }] = await Promise.all([
     orNotFound(uid, () => getCategoryListing(store, uid)),
-    storeLocale(store),
+    storeChrome(store),
   ]);
   const t = translator(locale);
   // With the category, so it arrives with the header; a failed read is no block (D-123).
@@ -119,18 +102,13 @@ async function CategoryFrame({
         className="flex flex-wrap items-center gap-x-3 gap-y-2 border-y py-2"
       >
         <FilterDrawer path={category.path} className="lg:hidden">
-          <Hole
-            fallback={
-              <FilterPanel
-                money={null}
-                path={category.path}
-                variant="drawer"
-                className="border-t-0"
-              />
-            }
-          >
-            <CategoryDrawerPanel store={store} path={category.path} />
-          </Hole>
+          <ListingFilters
+            store={store}
+            money={money}
+            path={category.path}
+            variant="drawer"
+            className="border-t-0"
+          />
         </FilterDrawer>
         {count}
         <ListingCountAnnouncer />
@@ -146,10 +124,7 @@ async function CategoryFrame({
       </div>
       <div className="grid items-start gap-8 lg:grid-cols-[16.5rem_minmax(0,1fr)]">
         <aside aria-label={t("listing.filters")} className="hidden lg:block">
-          {/* Price ranges are formatted with the store config: its failure degrades the panel. */}
-          <Hole fallback={<FilterPanel money={null} path={category.path} />}>
-            <CategoryFilters store={store} path={category.path} />
-          </Hole>
+          <ListingFilters store={store} money={money} path={category.path} />
         </aside>
         <div className="flex min-w-0 flex-col">
           {/* The cards' names are h3: without it they skip a level, or fall under the last facet. */}
@@ -161,20 +136,13 @@ async function CategoryFrame({
   );
 }
 
-/**
- * The page's column as the Category boards draw it: 1440 px at most, a 32 px gutter (16 px on
- * phones), 20 px above and 64 px below, its parts 20 px apart.
- */
 export default function CategoryLayout({
   params,
   count,
   children,
 }: LayoutProps<"/[store]/x-category/[uid]">) {
   return (
-    <main
-      data-template="category"
-      className="mx-auto flex w-full max-w-360 flex-col gap-5 px-4 pt-5 pb-16 md:px-8"
-    >
+    <main data-template="category" className={CATEGORY_MAIN}>
       <CategoryFrame params={params} count={count}>
         {children}
       </CategoryFrame>

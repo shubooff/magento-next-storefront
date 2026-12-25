@@ -23,6 +23,7 @@ export default function LongNameFixture() {
     locale: "en",
     name: NAME,
     seo: { defaultTitle: null, titlePrefix: null, titleSuffix: null, defaultDescription: null },
+    money: null,
   };
   return (
     <div data-testid="long-name">

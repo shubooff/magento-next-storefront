@@ -3484,6 +3484,20 @@ Known limits:
 - The canvas shows a repeated anchor until the publish; only then is it named.
 - The footer's rich text is a tree of its own: a heading there can have the same id as a block of the page. A link goes to the page's block, which comes first.
 
+## D-243 · 2026-12-25 · Accepted · the coordinator (#716: yes to the 90 KB; #740: the place is held), Claude (measured, and how it is built)
+
+**Stripe's card fields are in the shop's font, from the file the page already uses, and nothing under the form moves when it is ready.**
+
+- **The address is read from the page's stylesheet** when the form is drawn. It is the build's own, so nothing has to follow it, the page loads no second copy, and no host is added to the security policy: the request comes from Stripe's frame, under Stripe's policy.
+- **What it costs:** 90 KB for a shopper who chooses a card, since a frame's cache is apart from the page's. The form is ready as fast as before, and its height is the same in both fonts.
+- **Our side must let Stripe's frame read the file.** Vercel sends `access-control-allow-origin: *` with every file of the build by itself (read on staging on 2026-12-25); the shop sets no header for it.
+- **Only over https,** which Stripe asks for. Where Stripe's frame may not read the file (a preview behind Vercel's login, expected and not tested), the fields keep the system's font.
+- **The place held (#740)** follows the form's width: five rows of 77.5 px below 288 px, four below 442, three below 592, then two, less the 8 px by which Stripe's frame stands out of its place. The form is shown when its height has stood still for 150 ms, since Stripe says "ready" about 0.4 s before. The bars in that place are the board's, unchanged.
+
+Known limits: the first step follows the width of Stripe's labels. At a form 286 px wide (a window of 422 px) Stripe took five rows in one load and four in another, and what is below then moves up by a row, 77.5 px; not at 390, 412, 414 or 430 px. The rows were measured in English: in another language that step can lie elsewhere. Stripe can change its form; the browser test uses a stand-in that copies these heights and would not notice.
+
+Rejected: **the font without its width axis** (35 KB instead of 90, for a second file and a second declaration of the same font to keep apart).
+
 ## D-245 · 2026-12-25 · Accepted · the coordinator (as recommended on #73: the order boards corrected, the tracking page's boards and words, no carrier links), Claude (how it is built)
 
 **A shipment shows its carrier and number, on the order page and on the page the shipment e-mail opens; no progress bar and no link to a carrier until a shipping adapter supplies them.** Supersedes D-214 where the shipment e-mail's button opened the order page.

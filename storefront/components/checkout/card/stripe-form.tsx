@@ -4,8 +4,8 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { PaymentFormHandle, PaymentFormProps } from "@/lib/checkout/payment/types";
 
 import { CardFormFailed, CardFormLoading } from "./form";
-import { loadStripe, minorUnits, outcomeOf } from "./stripe";
-import type { StripeClient, StripeElements } from "./stripe";
+import { loadStripe, minorUnits, openGroup, outcomeOf, unquoted } from "./stripe";
+import type { Look, StripeClient, StripeElements } from "./stripe";
 
 // Stripe's Payment Element, for a card alone, in Stripe's own frames (spec 06 section 5.4). It is
 // drawn in the shop's colours, from the shop's total and billing address, and hands the page a
@@ -13,6 +13,31 @@ import type { StripeClient, StripeElements } from "./stripe";
 
 /** A form that has not said it is ready by then has failed. */
 const READY_TIMEOUT_MS = 20_000;
+
+/** Stripe's form goes on growing to its height for some 0.4 s after it says that it is ready. */
+const SETTLED_MS = 150;
+const SETTLE_LIMIT_MS = 2_000;
+
+/** Calls `done` once the height of `node` has stood still, and no later than the limit. */
+function whenSettled(node: HTMLElement, done: () => void): () => void {
+  let quiet = 0;
+  const stop = () => {
+    window.clearTimeout(quiet);
+    window.clearTimeout(limit);
+    observer.disconnect();
+  };
+  const finish = () => {
+    stop();
+    done();
+  };
+  const observer = new ResizeObserver(() => {
+    window.clearTimeout(quiet);
+    quiet = window.setTimeout(finish, SETTLED_MS);
+  });
+  const limit = window.setTimeout(finish, SETTLE_LIMIT_MS);
+  observer.observe(node);
+  return stop;
+}
 
 /** A colour of the page in hex, as Stripe takes it: its own frames know no variable or OKLCH. */
 function hex(colour: string): string | undefined {
@@ -32,7 +57,7 @@ function hex(colour: string): string | undefined {
 }
 
 /** Stripe's look for the fields, read from the page as it is drawn (light or dark). */
-function appearance(node: HTMLElement): Record<string, unknown> {
+function appearance(node: HTMLElement): Look {
   const style = getComputedStyle(node);
   const token = (name: string) => hex(style.getPropertyValue(name).trim());
   return {
@@ -136,10 +161,15 @@ function DrawnForm({
     if (!node) return;
     let stopped = false;
     let remove = () => {};
+    let unwatch = () => {};
     let timer = 0;
+    // Failed is the last word of this form: a "ready" before or after it shows nothing.
+    let failed = false;
     const fail = () => {
       if (stopped) return;
+      failed = true;
       window.clearTimeout(timer);
+      unwatch();
       setState("failed");
       ready(null);
     };
@@ -149,16 +179,20 @@ function DrawnForm({
       const stripe = await loadStripe(publishableKey, locale);
       if (stopped) return;
       const { group, element: elementOptions } = options(node);
-      const elements = stripe.elements(group);
+      const elements = openGroup(stripe, group, unquoted(getComputedStyle(node).fontFamily));
+      // From here on, so that a total that changes before the form is shown reaches it.
+      drawn.current = elements;
       const element = elements.create("payment", elementOptions);
       remove = () => element.destroy();
       element.on("loaderror", fail);
       element.on("ready", () => {
-        if (stopped) return;
+        if (stopped || failed) return;
         window.clearTimeout(timer);
-        drawn.current = elements;
-        setState("ready");
-        ready(handleOf(stripe, elements));
+        // Shown at its own height, in the place that was held for it (#740).
+        unwatch = whenSettled(node, () => {
+          setState("ready");
+          ready(handleOf(stripe, elements));
+        });
       });
       element.mount(node);
     };
@@ -166,6 +200,7 @@ function DrawnForm({
     return () => {
       stopped = true;
       window.clearTimeout(timer);
+      unwatch();
       drawn.current = null;
       remove();
       ready(null);
@@ -183,7 +218,10 @@ function DrawnForm({
   return (
     <div data-slot="card-form" aria-busy={state === "loading" || undefined} className="relative">
       {state === "loading" && <CardFormLoading />}
-      <div ref={place} className={state === "loading" ? "absolute inset-0 opacity-0" : undefined} />
+      <div
+        ref={place}
+        className={state === "loading" ? "absolute inset-x-0 top-0 opacity-0" : undefined}
+      />
     </div>
   );
 }

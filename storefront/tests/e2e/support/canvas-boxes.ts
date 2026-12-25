@@ -4,6 +4,13 @@ import type { Browser, FrameLocator, Page } from "@playwright/test";
 // The editor canvas against the live page, block by block (#329): what the local-Magento specs
 // editor-canvas.spec.ts and editor-preview.spec.ts compare.
 
+/** Puck's viewports, by the label of their button. */
+export const VIEWPORTS = [
+  ["Small", 360],
+  ["Medium", 768],
+  ["Large", 1280],
+] as const;
+
 type Box = { readonly left: number; readonly width: number; readonly inner: number | null };
 
 /** The first top-level block of each type in `root`: its box and its first heading's left edge. */
@@ -92,11 +99,7 @@ export async function expectLivePage(
   path: string,
   atLeast?: number,
 ) {
-  for (const [label, width] of [
-    ["Small", 360],
-    ["Medium", 768],
-    ["Large", 1280],
-  ] as const) {
+  for (const [label, width] of VIEWPORTS) {
     await viewport(page, canvas, label, width);
     const onCanvas = await canvasBoxes(canvas, "page");
     const offset = await canvas.locator('[data-frame="page"]').evaluate((element) => {
