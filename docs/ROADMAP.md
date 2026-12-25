@@ -2,7 +2,7 @@
 
 The order of work. Every task names the spec that defines it and a **done when** check. A task is finished only when its check passes and its GitHub issue says how it was checked.
 
-Since 2026-12-14 the work is bounded by v1 (D-191, `docs/V1.md`). A task here that is not in v1 is on the later list, and it is not worked on until v1 is closed.
+Since 2026-12-25 work is chosen by milestone, not by phase (D-229; `docs/WORKFLOW.md` section 9). The current stage is "Bug fixes and improvements", with what is left of Phase 3 and Phase 4. Most of its work is issues that are no roadmap task: a bug's or an improvement's definition is its issue. This file defines the tasks with an ID, and stays the record of the phases.
 
 ## Overview
 
@@ -16,21 +16,21 @@ On 2026-11-22 every phase got its own number: Design became Phase 4, and Cart an
 | Phase 3 — CMS | Editors build pages themselves | P3-1 to P3-13 merged; exit met 2026-11-24 (#356 open) | An editor builds, publishes and rolls back a page; spec 04's checks pass; released to staging | Phase 3 — CMS |
 | Phase 4 — Design | The approved design built exactly, within performance budgets (D-092); runs alongside Phase 3 — CMS | DS-1 to DS-12 merged; the exit run is the first release check (#379) | The built pages' boards and lab budgets pass in one `pnpm test:design` run | Phase 4 — Design |
 | Phase 5 — Cart and account | Shoppers collect items and manage an account | Done (P5-1 to P5-10 merged; milestone closed 2026-12-17) | Carts survive sign-in, sign-out, expiry and deletion; the cart and account boards pass | Phase 5 — Cart and account |
-| Phase 6 — Checkout, payment and delivery | Shoppers check out and pay | v1's part done 2026-12-24; P6-8 and P6-11 later | Test-mode and offline orders complete in every case; the checkout boards pass | Phase 6 — Checkout, payment and delivery |
-| Phase 7 — Hardening and launch | Production, security and operations | P7-4, P7-5, P7-7 and P7-8 done; the rest of v1's part waits for the owner; P7-6 and P7-10 later | Spec 10's launch checklist passes; every board in one run; budgets on production | Phase 7 — Hardening and launch |
-| Unscheduled packs | Analytics, Georgia, Vercel Pro | Not scheduled | Each pack's own tasks | "Unscheduled — …", one per pack |
+| Phase 6 — Checkout, payment and delivery | Shoppers check out and pay | Done but for P6-11 (current stage) and P6-8 (unscheduled) | Test-mode and offline orders complete in every case; the checkout boards pass | Closed (its issues: "v1") |
+| Phase 7 — Hardening and launch | Production, security and operations | P7-4, P7-5, P7-7 and P7-8 done; P7-6 in the current stage; the rest waits | Spec 10's launch checklist passes; every board in one run; budgets on production | "Production"; #80 in "Bug fixes and improvements" |
+| Unscheduled packs | Analytics, Georgia, Vercel Pro | Not scheduled | Each pack's own tasks | "Unscheduled" |
 
 **How to read this.** Each section below has the same layout: goal, exit, the tasks in working order, then what runs alongside. Task status lives in the issues, never here. Which tasks run at the same time is in `STATUS.md`, "Now", "Next".
 
 ## Working rules
 
-**Status is not tracked in this file.** Each task has a GitHub issue in `shubooff/magento-next-storefront` whose title starts with the task ID; an open issue is unfinished work, a closed one is done. Phases are milestones, except that every v1 issue is in the milestone "v1" (D-200), so a phase's "Also in this milestone" line can name an issue that now sits in "v1". The issues are organised in the GitHub Project "M2 Storefront" (D-046). This file is the definition of the tasks; if a task is added or changed here, create or update its issue in the same change (D-028).
+**Status is not tracked in this file.** Each task has a GitHub issue in `shubooff/magento-next-storefront` whose title starts with the task ID; an open issue is unfinished work, a closed one is done. A task's milestone says when it is worked on, not its phase (D-229), so a phase's "Also in this milestone" line can name an issue that now sits in another milestone. The issues are organised in the GitHub Project "M2 Storefront" (D-046). This file is the definition of the tasks; if a task is added or changed here, create or update its issue in the same change (D-028).
 
 - **How to work a task:** [specs/00-conventions.md](specs/00-conventions.md), section 6.
-- **Work top to bottom.** Task IDs are stable labels, not an order: several were moved after review, so the list order is what counts. New tasks get new IDs; finished tasks are never renumbered.
+- **Inside a phase, top to bottom.** Which work comes first is `STATUS.md` "Next" (D-229). Task IDs are stable labels, not an order: several were moved after review, so the list order is what counts. New tasks get new IDs; finished tasks are never renumbered.
 - **Phases run in order.** Phase 4 — Design runs alongside Phase 3 — CMS, and DS-1 to DS-4 never block a phase.
 - **Owner tasks** need the project owner (a decision, an account, a review). Raise them early; do not guess. If a task is waiting on the owner, say so in `STATUS.md` and continue with the next task that does not depend on it.
-- **Screens follow the wireframe canvas.** DS-2's canvas (spec 07 section 9.1, D-087) is the approved design of every shop screen, and since D-092 the target its tests check (spec 11): once DS-5 has built the harness, a task that builds a screen is done when its boards pass their tests. A task that finishes before DS-5 is checked against its boards by reading them, as before, and its boards stay `expected-fail` in the manifest with that task's follow-up issue; the design work never holds up a phase. A task that builds or changes a screen names its canvas pages after "*Canvas:*": open those boards before building (spec 00 section 6, step 1), and where the build has to differ, say so in the pull request and in the spec. Boards that no task built are tasks of their own (P5-9, P6-16) or issues in their phase's milestone, except the two features of #226, which are not scheduled ("Later") and have no milestone; spec 07 section 9.1 lists who builds each page.
+- **Screens follow the wireframe canvas.** DS-2's canvas (spec 07 section 9.1, D-087) is the approved design of every shop screen, and since D-092 the target its tests check (spec 11): once DS-5 has built the harness, a task that builds a screen is done when its boards pass their tests. A task that finishes before DS-5 is checked against its boards by reading them, as before, and its boards stay `expected-fail` in the manifest with that task's follow-up issue; the design work never holds up a phase. A task that builds or changes a screen names its canvas pages after "*Canvas:*": open those boards before building (spec 00 section 6, step 1), and where the build has to differ, say so in the pull request and in the spec. Boards that no task built are tasks of their own (P5-9, P6-16) or issues, except the two features of #226, which are not scheduled ("Later"); spec 07 section 9.1 lists who builds each page.
 - "Spec 02 check 3" means acceptance check 3 in that spec's "Acceptance checks" section (in spec 04 that is section 11; in spec 06 the checks are section 9 and the edge cases section 8).
 
 ---
@@ -223,13 +223,36 @@ Market-neutral (D-036): Magento's built-in payment and shipping methods behind t
 - **P7-10 Load test.** Cold deploy and import burst; deploy during use. Spec 10 section 8 item 4 and section 4 item 4. *Done when:* both pass on staging.
 - **P7-11 Runbook.** Flush caches, read the bridge status, maintenance, rollback, secret rotation. *Done when:* each procedure has been executed once on staging by following the runbook.
 
-Also in this milestone: #128 (field monitoring and the bypass rule's reach on Hobby; before P7-9 and P7-3), #161 (the `img` resizer on the production server; with P7-1, now in v1), #176 (unlimited nested product lists in GraphQL), #322 (the external audit with outside tools, on staging), #459 (Magento Analytics' integration on staging). #175 (closed in v1), #234, #258, #308 and #317 are closed.
+Beside these tasks, in "Production": #128 (field monitoring and the bypass rule's reach on Hobby; before P7-9 and P7-3), #161 (the `img` resizer on the production server; with P7-1), #176 (unlimited nested product lists in GraphQL), #379 (the first release check). In "Bug fixes and improvements": #322 (the external audit with outside tools, on staging) and #459 (Magento Analytics' integration on staging). #175, #234, #258, #308 and #317 are closed.
 
 ---
 
 ## Later (not scheduled)
 
 More locales, each through a store view and a message catalogue · multi-tenant hosting (D-036) · scheduled publishing and approval steps in the CMS · a blog · a dedicated search engine with rating and best-seller sorts · readable filter values in URLs · product comparison with the spec difference view · reviews · back-in-stock alerts and an account offer after a guest order (#226) · social login and passkeys · returns · Vercel OIDC for Magento access · converting Page Builder content if any is ever imported.
+
+### Ideas without an issue
+
+Findings of the sessions that are no bug, from the "Later" of their pull requests. The coordinator keeps the list (D-229); one becomes an issue when he or the owner chooses it.
+
+- **Listings:** #552's unanswered filter proposals: facets with no products left, a chosen value with a count of 0, narrower price ranges, the downloadable's price bucket. They stay as built.
+- **Checkout and orders:**
+  - an adapter's `methodFields` fragment is not composed into the checkout's documents, because no adapter has one; a shipping adapter with slow rates would pay for two rate rounds per choice (#633);
+  - the purchase order method's PO number field, left out until it is designed (#69, point 11);
+  - a charged cart left open could be offered "place the order with the payment you made", or be closed by our job; the second changes a Magento cart, so the owner's approval first (#687);
+  - the two lost-payment e-mails cannot be chosen or edited per store in the admin, as Magento's own can (#687);
+  - an order Magento gives to the account with the guest's e-mail address, shown whole to the browser that placed it: it needs a read of our own around core's refusal, so the owner's approval (#689, #691).
+- **When the shop is closed or fails** (#640; each needs a board first): a message of its own for planned maintenance; Add to cart disabled before it is pressed while sales pause; the error boundaries' unavailable view drawn as the error page is.
+- **E-mails:** the reset link's exact lifetime in its e-mail (#642).
+- **Alerts:** send one short failure of Magento only after several in a row, if it writes too often (#701).
+- **Set-up and hosting:**
+  - a workflow that runs `cli/production/rehearse` after a change it covers; database backups beyond the provider's snapshots (#639);
+  - Stripe's module as an option per shop, once there is a second shop (#679);
+  - a Stripe test account of their own for the runners, the owner's to open: they share staging's, which hears of every payment they make (#685).
+- **Tests:**
+  - the leak test does not open `/checkout?payment=<number>` with a cookie, because the browser tests' Magento has no Stripe module (#692);
+  - a config save's cache tags, because no control route saves a setting (#695);
+  - one run of the recordings' suite asked for an `AccountOrders` read with no recording; cause unknown, not seen again (#702).
 
 ---
 

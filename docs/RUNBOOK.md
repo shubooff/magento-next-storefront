@@ -163,6 +163,8 @@ Which half broke? Page layout, scripts or the storefront's errors: the storefron
 | The admin's password and two-factor secret | The owner, `.env` | Nothing |
 | The encryption key | `app/etc/env.php` | Admins and customers are signed out |
 | The SMTP password | The provider, `.env` | Mail fails between the two steps |
+| Stripe's secret key | Stripe, `.env`, Magento | Nothing, while the old key still works at Stripe |
+| The secret of Stripe's webhook | Stripe, Magento | Orders paid with a bank's check can stay "Pending Payment" (section 6) |
 
 **The commands for Vercel** below are staging's. `cli/staging/vercel-env` writes staging's variables only; production's are set as P7-2 (#76) sets them, by the owner in the project's settings. After any change in Vercel the storefront must be **redeployed**: a deployment keeps the values it was made with. For staging: `npx --yes vercel@65.16.0 redeploy <the staging deployment's URL>`.
 
@@ -209,6 +211,37 @@ The old key stays in `env.php` to read old values. Save the new `env.php` wherev
 ### The SMTP password (production)
 
 Make a second password or key at the provider, put it in `SMTP_PASSWORD` in the server's `.env` with an editor, run `cli/setup`, request a password-reset e-mail and see it arrive, then delete the old one at the provider.
+
+### Stripe's keys
+
+**Who:** the owner. He types the keys himself: never in a chat, a file of the repository or a command line. **Only within the same Stripe account.** With another account's keys Magento no longer finds the payments made before: refund and finish those first (a payment that is lost among them is passed over in silence, #713).
+
+Stripe's menus are named here as in its documentation (read on 2026-12-25 through a documentation service, not in the dashboard).
+
+**The secret key** (`sk_…`), the only one that is secret:
+
+1. In Stripe, **API keys**, the menu (⋯) of the secret key, **Rotate key**. *Expiration:* a day is enough; both keys work until then, so nobody notices. Stripe allows at most 7 days. **After a leak choose "Now":** the old key ends at once, and cards fail until step 3 is done. Copy the new key; a live one is shown only once.
+2. On the server, in `magento/`: `cli/stripe-keys` (staging, from the Mac: `ssh -t <staging-ssh> 'magento-next-storefront/magento/cli/stripe-keys'`). It asks for both keys and shows neither. Give the publishable key as it is and the new secret key. A wrong kind of key changes nothing.
+3. `cli/setup` gives them to Magento. It takes Magento into maintenance for some minutes, so close the checkout first (section 3).
+4. Check:
+   - its output says "Stripe's webhook: at the storefront's address", and it does not end with "Stripe's keys or webhook are not set up";
+   - a card order becomes "Processing". In test mode use a test card that asks for the bank's check, so that the webhook is tried too;
+   - in Stripe, the old key's request log stays empty from now on. Then expire it, if its time is not over.
+
+Payments that are open meanwhile go on: Stripe ties a payment to the account, not to the key (from how the module and our companion find them, by the payment's ID and by search; not tried with a rotated key). The webhook and its secret stay as they are, because `cli/setup` finds the endpoint by the **publishable** key.
+
+**The publishable key** (`pk_…`) is in every checkout page and is no secret, so it needs no rotation after a leak. If it has to change, the steps are the same, and two things differ:
+- `cli/setup` finds no endpoint for the new key. Stripe's module makes a new one with a new secret, and the old one is deleted. Events on their way to the old one are lost: afterwards look for orders that stay "Pending Payment" (section 6).
+- A checkout that was open keeps the old key until it is loaded again. If a new page still has no card form after some minutes, flush the storefront (section 1, step 2).
+
+**The webhook's secret** (`whsec_…`): Magento's module learns it only when it makes the endpoint, so **do not press "Roll secret" in Stripe:** Magento would refuse every event after it. Instead:
+
+1. Close the checkout (section 3) and wait until no order of the last minutes is "Pending Payment".
+2. In Stripe, **Webhooks**, delete the endpoint at the storefront's address (`…/stripe/webhooks/`).
+3. `cli/setup` makes a new one with a new secret and moves it to the storefront's address: "Stripe's webhook: moved to the storefront's address".
+4. Open the checkout, place a test order as above, and look in Stripe at the new endpoint's deliveries: the last one answered 200 or 202. Stripe sent nothing between steps 2 and 3, so check section 6 for an order paid in that time.
+
+Never change the keys in Magento's admin: the webhook would not follow.
 
 ### Everything else
 
@@ -291,5 +324,6 @@ Fill in a row when the procedure has been run by following this file. Fix the fi
 | 5 The bridge's and editor's secrets (*rotation*) | With the origin secret's, in one `cli/setup` | | |
 | 5 The session secret and ops token (*rotation*) | `--rotate-generated` | | |
 | 5 The admin's sign-in, the encryption key (*rotation*) | | | |
+| 5 Stripe's keys (*rotation*) | The secret key with an expiry of a day, then the webhook's secret; a test card with a bank's check after each | | |
 | 6 A paid card order | The endpoint disabled, an order paid with 3-D Secure, the endpoint enabled, its `charge.succeeded` resent | | |
 | 7 The alerts | "Trying it": both e-mails arrive | 2026-12-24 the webhook, 2026-12-25 the Magento error | Both arrived (#79). The uptime check is not set up |
