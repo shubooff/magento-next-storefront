@@ -1,9 +1,12 @@
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { crc32, deflateSync } from "node:zlib";
 
 import { expect } from "@playwright/test";
 import type { FrameLocator, Page } from "@playwright/test";
 
 import { en } from "@/messages/en";
+import type { BlockUse } from "@/lib/cms/types";
 import { ACCEPTANCE_TREE } from "@/tests/fixtures/cms/acceptance-tree";
 
 import { controlRequest, graphqlGet } from "./magento";
@@ -148,14 +151,41 @@ export async function saveFixtureDraft(
   await fixtureControl("editor-draft", "cms-page", id, { json, schemaVersion, ...page });
 }
 
+/** The published tree of a CMS block in the fixture origin's recordings. */
+function recordedTree(identifier: string): { json: string; schemaVersion: number } {
+  const directory = path.join(process.cwd(), "tests/fixtures/origin/CmsBlock");
+  for (const file of readdirSync(directory)) {
+    const { response } = JSON.parse(readFileSync(path.join(directory, file), "utf8")) as {
+      response: {
+        data: {
+          cmsBlocks: {
+            items: { identifier: string; blocks_json: string; blocks_version: number }[];
+          };
+        };
+      };
+    };
+    const block = response.data.cmsBlocks?.items?.find((item) => item?.identifier === identifier);
+    if (block) return { json: block.blocks_json, schemaVersion: block.blocks_version };
+  }
+  throw new Error(`No recording of the CMS block ${identifier}`);
+}
+
 /** Fixture origin only: a CMS block's entry code and draft (the full-page preview, P3-10). */
 export const fixtureBlock = {
   code: async (id: number): Promise<string> => {
     const response = await fixtureControl("editor-code", "cms-block", id);
     return ((await response.json()) as { code: string }).code;
   },
-  draft: async (id: number, json: string): Promise<void> => {
-    await fixtureControl("editor-draft", "cms-block", id, { json });
+  /** `usedOn`: the categories and products that select it, as Magento answers them. */
+  draft: async (id: number, json: string, usedOn: readonly BlockUse[] = []): Promise<void> => {
+    await fixtureControl("editor-draft", "cms-block", id, { json, usedOn });
+  },
+  /** Saves as `id`'s draft the tree the live page shows for a global slot, under the slot's identifier. */
+  slotDraft: async (id: number, identifier: string): Promise<void> => {
+    await fixtureControl("editor-draft", "cms-block", id, {
+      ...recordedTree(identifier),
+      identifier,
+    });
   },
 };
 

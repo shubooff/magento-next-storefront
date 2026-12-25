@@ -39,6 +39,22 @@ class CmsBlocksPageTest extends TestCase
         $this->assertStringContainsString('"sku":"E2E-NO-SUCH-SKU"', $json);
     }
 
+    public function testItHoldsAnExampleOfEachBlockOption(): void
+    {
+        $props = [];
+        foreach ($this->blocks(CmsBlocksPage::template()['content']) as $block) {
+            $props[$block['props']['id']] = $block['props'];
+        }
+        $this->assertSame('end', $props['acc-hero']['wordsSide']);
+        $this->assertSame(5, $props['acc-carousel']['perRow']);
+        $this->assertSame(3, $props['acc-grid-category']['perRow']);
+        $this->assertSame(['l', 'center'], [$props['acc-columns']['gap'], $props['acc-columns']['align']]);
+        $this->assertSame(
+            ['acc-video' => 'linen-film', 'acc-column-start' => 'left-column'],
+            array_filter(array_map(fn (array $block): ?string => $block['anchor'] ?? null, $props))
+        );
+    }
+
     /**
      * @param list<array<string, mixed>> $content
      * @return list<array<string, mixed>>

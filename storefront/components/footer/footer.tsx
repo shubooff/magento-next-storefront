@@ -1,5 +1,6 @@
 import { LinkListView } from "@/blocks/LinkList/view";
 import { Hole } from "@/components/shell/hole";
+import { FOOTER_COLUMNS, FOOTER_FRAME } from "@/components/shell/slot-layout";
 import { Wordmark } from "@/components/shell/wordmark";
 import { Link } from "@/components/ui/link";
 import { Placeholder, placeholderWidth } from "@/components/ui/placeholder";
@@ -77,11 +78,8 @@ export async function Footer({
   const known = await categories;
   return (
     <footer className="mt-auto border-t bg-background" data-slot="footer">
-      <div className="mx-auto flex max-w-360 flex-col gap-8 px-4 pt-12 pb-8 md:px-8">
-        <div
-          className="grid grid-cols-2 gap-x-6 gap-y-8 *:min-w-0 md:grid-cols-4"
-          data-slot="footer-columns"
-        >
+      <div className={FOOTER_FRAME}>
+        <div className={FOOTER_COLUMNS} data-slot="footer-columns">
           <nav aria-label={t("footer.categories")} className="flex flex-col gap-3">
             <h2 className="heading text-base">{t("footer.categories")}</h2>
             {/* In place, so the shell paints the list it settles on (#571); after a failed read, the

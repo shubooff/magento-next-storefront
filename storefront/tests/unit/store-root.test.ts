@@ -62,7 +62,7 @@ const seo = {
 };
 
 describe("storeChrome", () => {
-  it("is the store config's locale, name and title defaults", async () => {
+  it("is the store config's locale, name, title defaults and money format", async () => {
     getChromeConfig.mockResolvedValue({
       locale: "de-DE",
       currency: "EUR",
@@ -70,15 +70,21 @@ describe("storeChrome", () => {
       name: "Acme",
       seo,
     });
-    await expect(storeChrome(store)).resolves.toEqual({ locale: "de-DE", name: "Acme", seo });
+    await expect(storeChrome(store)).resolves.toEqual({
+      locale: "de-DE",
+      name: "Acme",
+      seo,
+      money: { locale: "de-DE", currency: "EUR" },
+    });
   });
 
-  it("falls back to English and no name when Magento is unavailable", async () => {
+  it("falls back to English, no name and no currency when Magento is unavailable", async () => {
     getChromeConfig.mockRejectedValue(new MagentoUnavailable("down", { operation: "StoreConfig" }));
     await expect(storeChrome(store)).resolves.toEqual({
       locale: "en",
       name: null,
       seo: { defaultTitle: null, titlePrefix: null, titleSuffix: null, defaultDescription: null },
+      money: null,
     });
   });
 });

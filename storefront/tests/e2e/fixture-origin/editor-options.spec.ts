@@ -150,14 +150,15 @@ test("the products per row redraw the grid and are kept (#332)", async ({ page }
   const grid = canvas.locator('[data-block="product-grid"]').first();
   await grid.getByRole("heading").first().click();
   await expect.poll(() => labels(page, o.perRow)).toEqual(["4", "3", "5"]);
-  await select(page, o.perRow).selectOption({ label: "3" });
+  // The example has 3; the choice is another, so a lost change shows.
   await expect(grid.locator("ul").first()).not.toHaveClass(/xl:grid-cols/);
+  await select(page, o.perRow).selectOption({ label: "5" });
+  await expect(grid.locator("ul").first()).toHaveClass(/xl:grid-cols-5/);
   await expect(editorControls(page).saveState).toHaveText(en.editor.allSaved, { timeout: 10_000 });
   await page.reload();
   const again = page.frameLocator('[data-slot="editor-canvas"] iframe');
   const kept = again.locator('[data-block="product-grid"]').first().locator("ul").first();
-  await expect(kept).toHaveClass(/md:grid-cols-3/);
-  await expect(kept).not.toHaveClass(/xl:grid-cols/);
+  await expect(kept).toHaveClass(/xl:grid-cols-5/);
 });
 
 test("the carousel's products per row, and the Columns' space and alignment, are kept (#332)", async ({
@@ -167,8 +168,11 @@ test("the carousel's products per row, and the Columns' space and alignment, are
   const c = en.blocks.columns;
   const carousel = canvas.locator('[data-block="product-carousel"]').first();
   await carousel.getByRole("heading").first().click();
-  await select(page, o.perRow).selectOption({ label: "5" });
-  await expect(carousel.locator('[data-slot="carousel-list"]')).toHaveClass(/xl:auto-cols-\[20%\]/);
+  // The example has 5, a large space and centred columns; each choice is another.
+  const list = carousel.locator('[data-slot="carousel-list"]');
+  await expect(list).toHaveClass(/xl:auto-cols-\[20%\]/);
+  await select(page, o.perRow).selectOption({ label: "3" });
+  await expect(list).toHaveClass(/md:auto-cols-\[calc\(100%\/3\)\]/);
 
   // Between its two columns, so the click is on the Columns block itself.
   const columns = canvas.locator('[data-block="columns"]');
@@ -176,17 +180,19 @@ test("the carousel's products per row, and the Columns' space and alignment, are
   const p = en.blocks.placement;
   await expect.poll(() => labels(page, c.gap)).toEqual([p.m, p.s, p.l]);
   await expect.poll(() => labels(page, c.align)).toEqual([c.aligns.start, c.aligns.center]);
-  await select(page, c.gap).selectOption({ label: p.l });
-  await select(page, c.align).selectOption({ label: c.aligns.center });
-  await expect(columns).toHaveClass(/md:gap-12/);
-  await expect(columns).toHaveClass(/md:items-center/);
+  await expect(columns).toHaveClass(/md:gap-12.*md:items-center/);
+  await select(page, c.gap).selectOption({ label: p.s });
+  await select(page, c.align).selectOption({ label: c.aligns.start });
+  await expect(columns).toHaveClass(/md:gap-4/);
+  await expect(columns).not.toHaveClass(/md:items-center/);
 
   await expect(editorControls(page).saveState).toHaveText(en.editor.allSaved, { timeout: 10_000 });
   await page.reload();
   const again = page.frameLocator('[data-slot="editor-canvas"] iframe');
-  await expect(again.locator('[data-block="columns"]')).toHaveClass(/md:gap-12.*md:items-center/);
+  await expect(again.locator('[data-block="columns"]')).toHaveClass(/md:gap-4/);
+  await expect(again.locator('[data-block="columns"]')).not.toHaveClass(/md:items-center/);
   await expect(again.locator('[data-slot="carousel-list"]').first()).toHaveClass(
-    /xl:auto-cols-\[20%\]/,
+    /md:auto-cols-\[calc\(100%\/3\)\]/,
   );
 });
 
@@ -205,8 +211,12 @@ test("the Hero's layout decides its fields, and its words change sides", async (
   await expect(field(m.video)).toHaveCount(1);
   await expect(field(m.phoneImage)).toHaveCount(0);
   await select(page, o.frame).selectOption({ label: "21:9" });
-  await choose(m.sides.end);
+  // The example's words are at the end: to the start, and back.
   const row = hero.locator('[data-slot="hero-image"]').locator("xpath=../..");
+  await expect(row).toHaveCSS("flex-direction", "row-reverse");
+  await choose(m.sides.start);
+  await expect(row).toHaveCSS("flex-direction", "row");
+  await choose(m.sides.end);
   await expect(row).toHaveCSS("flex-direction", "row-reverse");
 
   await choose(m.layouts.overlay);

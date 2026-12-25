@@ -1,6 +1,7 @@
 import { CmsBody } from "@/components/cms/cms-body";
 import { imageMorphName } from "@/components/listing/image-morph";
 import { DeliveryNote } from "@/components/product/delivery-note";
+import { PRODUCT_COLUMNS, PRODUCT_HEADING, PRODUCT_SUMMARY } from "@/components/product/layout";
 import { ProductBreadcrumb } from "@/components/product/product-breadcrumb";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { priceDisplay, ProductPrice } from "@/components/product/product-price";
@@ -54,7 +55,7 @@ export function ProductView({
       >
         <WishlistProduct sku={product.sku}>
           <ProductSelectionProvider options={product.options}>
-            <div className="grid items-start gap-x-12 gap-y-6 md:grid-cols-2">
+            <div className={PRODUCT_COLUMNS}>
               <ProductGallery
                 images={product.gallery}
                 label={t("product.images")}
@@ -64,7 +65,7 @@ export function ProductView({
               <section
                 aria-label={t("product.buy")}
                 data-slot="product-summary"
-                className="flex min-w-0 flex-col gap-5"
+                className={PRODUCT_SUMMARY}
               >
                 <ProductBreadcrumb product={product} t={t} />
                 <header className="flex flex-col gap-1.5">
@@ -76,9 +77,7 @@ export function ProductView({
                       {brand}
                     </p>
                   )}
-                  <h1 className="heading text-[32px] leading-[38px] wrap-anywhere md:text-[44px] md:leading-[48px]">
-                    {product.name}
-                  </h1>
+                  <h1 className={PRODUCT_HEADING}>{product.name}</h1>
                   <p className="text-xs text-muted-foreground">
                     {t("product.sku")} <span className="figure break-all">{product.sku}</span>
                   </p>

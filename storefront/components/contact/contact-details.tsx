@@ -1,5 +1,6 @@
 import { unstable_rethrow } from "next/navigation";
 
+import { CONTACT_DETAILS, CONTACT_DETAILS_TITLE } from "@/components/shell/slot-layout";
 import { getSlotBlock } from "@/lib/cms/server";
 import { contactDetails, SLOTS } from "@/lib/cms/slots";
 import type { SafeHtml } from "@/lib/html/sanitize";
@@ -32,20 +33,21 @@ export async function readContactDetails(store: StoreContext): Promise<SafeHtml[
 export function ContactDetails({ details, title }: { details: SafeHtml[]; title: string }) {
   if (details.length === 0) return null;
   return (
-    <aside
-      data-slot="contact-details"
-      aria-label={title}
-      className="flex min-w-0 flex-[0_1_320px] flex-col gap-3 border bg-card p-5"
-    >
-      <h2 className="m-0 text-base font-semibold">{title}</h2>
-      {details.map((html, index) => (
-        <SanitizedHtml
-          key={index}
-          html={html}
-          paragraph
-          className="text-muted-foreground [&_a]:underline [&_a]:underline-offset-3 [&_a]:focus-visible:focus-ring [&_p]:m-0"
-        />
-      ))}
+    <aside data-slot="contact-details" aria-label={title} className={CONTACT_DETAILS}>
+      <h2 className={CONTACT_DETAILS_TITLE}>{title}</h2>
+      <ContactDetailsText details={details} />
     </aside>
   );
+}
+
+/** The details themselves, which the editor's preview shows in the same box (#354). */
+export function ContactDetailsText({ details }: { details: SafeHtml[] }) {
+  return details.map((html, index) => (
+    <SanitizedHtml
+      key={index}
+      html={html}
+      paragraph
+      className="text-muted-foreground [&_a]:underline [&_a]:underline-offset-3 [&_a]:focus-visible:focus-ring [&_p]:m-0"
+    />
+  ));
 }
