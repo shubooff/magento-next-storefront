@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDownIcon } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 import { cn } from "cn";
@@ -119,6 +119,8 @@ export function MegaMenu({
 }) {
   const t = useTranslator();
   const root = useRef<HTMLElement>(null);
+  // The category whose panel was opened last; kept while the panel fades out.
+  const [opened, setOpened] = useState<string>();
   // The shop frame's header layer (shop-frame.tsx), above the page; the body elsewhere.
   const layer = useRef<HTMLElement | null>(null);
   useEffect(() => {
@@ -150,13 +152,17 @@ export function MegaMenu({
       ref={root}
       anchor={() => root.current?.closest("header") ?? null}
       container={layer}
+      panelLabel={categories.find((category) => category.uid === opened)?.name}
+      onValueChange={(uid: string | null) => {
+        if (uid !== null) setOpened(uid);
+      }}
       aria-label={t("header.navigation")}
       data-slot="mega-menu"
       className={className}
     >
       <NavigationMenuList className="flex flex-wrap items-center gap-x-1">
         {categories.map((category) => (
-          <NavigationMenuItem key={category.uid}>
+          <NavigationMenuItem key={category.uid} value={category.uid}>
             {category.children.length > 0 ? (
               <>
                 <NavigationMenuTrigger className={buttonVariants({ variant: "ghost", size: "sm" })}>

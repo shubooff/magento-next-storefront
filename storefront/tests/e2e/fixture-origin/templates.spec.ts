@@ -36,6 +36,8 @@ type Template = {
   steps?: (page: Page) => Promise<void>;
   /** A test page of a board's panels, which is no page of its own: no `h1` to ask for. */
   panels?: true;
+  /** Shown only from `lg`: checked at the desktop width alone. */
+  desktop?: true;
 };
 
 const account = (state: string) => (context: BrowserContext) => ACCOUNT_STATES[state]!(context);
@@ -64,6 +66,7 @@ async function downloads(context: BrowserContext) {
 
 const TEMPLATES: Template[] = [
   { name: "home", route: "/" },
+  { name: "open mega menu", route: "/", setup: ["open-mega-menu"], desktop: true },
   { name: "category", route: "/women/clothing", ready: '[data-slot="product-card"]' },
   { name: "refined category", route: "/women/clothing?color=4" },
   { name: "category, nothing matches", route: "/women/clothing?category_uid=OQ%3D%3D&color=22" },
@@ -252,13 +255,18 @@ async function open(context: BrowserContext, template: Template): Promise<Page> 
   return page;
 }
 
-/** The panels of a test page are no page's outline, so its heading order is not asked for. */
+/**
+ * The panels of a test page are no page's outline, so neither its heading order nor its landmarks
+ * (content outside them, #711; two of a kind with one name) are asked for.
+ */
 async function axeFailures(page: Page, outline: boolean): Promise<string[]> {
   const { violations } = await new AxeBuilder({ page }).analyze();
   return violations
     .filter(
       ({ id, impact }) =>
-        impact === "serious" || impact === "critical" || (outline && id === "heading-order"),
+        impact === "serious" ||
+        impact === "critical" ||
+        (outline && (id === "heading-order" || id === "region" || id.startsWith("landmark-"))),
     )
     .flatMap(({ id, nodes }) => nodes.map((node) => `${id}: ${node.target.join(" ")}`));
 }
@@ -297,7 +305,8 @@ for (const template of [...TEMPLATES, ...CHECKOUT_TEMPLATES]) {
       await expect(page.locator("main")).toHaveCount(1);
       await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
     }
-    for (const width of WIDTHS) {
+    const widths = WIDTHS.filter((width) => !template.desktop || width >= 1024);
+    for (const width of widths) {
       await page.setViewportSize({ width, height: 900 });
       for (const colorScheme of ["light", "dark"] as const) {
         await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
@@ -308,7 +317,7 @@ for (const template of [...TEMPLATES, ...CHECKOUT_TEMPLATES]) {
       expect.soft(await sideways(page), `sideways scroll, ${width} px`).toEqual([]);
     }
     await lengthen(page);
-    for (const width of WIDTHS) {
+    for (const width of widths) {
       await page.setViewportSize({ width, height: 900 });
       expect.soft(await sideways(page), `longer text, ${width} px`).toEqual([]);
     }
