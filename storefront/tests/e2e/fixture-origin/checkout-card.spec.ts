@@ -783,6 +783,48 @@ test("a form that cannot load says so, can be tried again, and leaves the other 
   expect(await orders(cartId)).toBe(0);
 });
 
+test("two unfinished orders in one browser are both paid, the older one first (#709)", async ({
+  page,
+  context,
+}) => {
+  const orderNumbers = ["000000833", "000000834"] as const;
+  let approve: (() => Promise<void>) | null = null;
+  await standInForStripe(context, async (call) => {
+    if (call.name === "retrievePaymentIntent") return { status: "requires_action" };
+    if (call.name !== "handleNextAction") return undefined;
+    if (!approve) return { error: "closed", status: "requires_payment_method" };
+    await approve();
+    return { status: "succeeded" };
+  });
+  const carts: string[] = [];
+  for (const number of orderNumbers) {
+    // The bank's check is left each time, and the shopper goes on to a new cart. The page before is
+    // left first: it may still be asking, and would do so for the next cart.
+    await page.goto("about:blank");
+    const cartId = await readyToPay(context, number);
+    carts.push(cartId);
+    await paymentIs(cartId, number, "UNPAID");
+    await chooseCard(page);
+    await placeButton(page).click();
+    await page.waitForURL((url) => url.search === `?payment=${number}`);
+    await expect(note(page)).toHaveAttribute("data-state", "refused");
+  }
+  for (const [index, number] of orderNumbers.entries()) {
+    approve = () => paymentIs(carts[index]!, number, "PAID");
+    await page.goto(`/checkout?payment=${number}`);
+    await expect(finishCard(page)).toContainText(number);
+    await hydrated(finishButton(page));
+    await finishButton(page).click();
+    await page.waitForURL(new RegExp(`/checkout/confirmation/${number}$`));
+  }
+  // Paid, neither asks for money again: its address leads to its confirmation.
+  for (const [index, number] of orderNumbers.entries()) {
+    await page.goto(`/checkout?payment=${number}`);
+    await page.waitForURL(new RegExp(`/checkout/confirmation/${number}$`));
+    expect(await orders(carts[index]!)).toBe(1);
+  }
+});
+
 test("Back to cart leads to an empty cart, and the way back to the payment still works", async ({
   page,
   context,
@@ -827,7 +869,7 @@ test("Back to cart leads to an empty cart, and the way back to the payment still
   expect(await orders(cartId)).toBe(1);
 });
 
-test("only the order this browser placed last can be finished; any other number is one answer", async ({
+test("only the orders this browser placed can be finished; any other number is one answer", async ({
   page,
   context,
 }) => {
@@ -849,13 +891,16 @@ test("only the order this browser placed last can be finished; any other number 
     await page.waitForURL((url) => url.search === `?payment=${number}`);
     await expect(note(page)).toHaveAttribute("data-state", "refused");
   }
-  // The older order, one that does not exist, and none at all.
-  for (const address of [`?payment=${first}`, "?payment=000000999", "?payment=", "?payment=../x"]) {
+  // One that does not exist here, and none at all.
+  for (const address of ["?payment=000000999", "?payment=", "?payment=../x"]) {
     await page.goto(`/checkout${address}`);
     await expect(page).toHaveURL(/\/cart$/);
   }
-  await page.goto(`/checkout?payment=${second}`);
-  await expect(finishCard(page)).toContainText(second);
+  // Both of its own are still there to be paid (D-234).
+  for (const number of [first, second]) {
+    await page.goto(`/checkout?payment=${number}`);
+    await expect(finishCard(page)).toContainText(number);
+  }
 });
 
 // The policy belongs to the document (#78, D-212): a client navigation into the checkout would keep the

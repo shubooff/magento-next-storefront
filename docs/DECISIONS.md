@@ -3295,3 +3295,16 @@ Known limits:
 - The bridge's lag, and Stripe's messages not arriving, raise no alert here: both are known only on the Magento server and at Stripe.
 
 Rejected: **`@vercel/otel` with an OpenTelemetry backend** (traces, from which every alert is a query to write; Next.js's own spans hold addresses with their query, D-211).
+
+## D-234 · 2026-12-25 · Accepted · the coordinator (#709: both orders can be finished; 30 minutes; a finished one goes first), Claude (the recommendation and how it is built)
+
+**Each card order has a sealed cookie of its own, `sf_payment_<order number>`, so two unfinished ones in one browser can both be paid.** Changes D-223's known limit that the cookie holds one order.
+
+- **One cookie each, not a list in one.** The cookie's path is `/checkout`. The cart's actions, which note an order found by an add, run on other paths and cannot read it, so they would overwrite a list with one order. A name of its own needs no reading first, and each cookie stays as small as it was.
+- **The number becomes a name only when it passes `ORDER_NUMBER`** (letters, digits and hyphens, at most 32). The name is part of the seal, so one order's cookie does not open under another's.
+- **At most eight.** A paid or canceled one goes before an unfinished one, whatever its age, then the oldest.
+- **Half an hour once nothing is left to pay,** not removed at once: Back, a reload and a second tab of the page that finishes a payment lead to the confirmation by it, and a canceled order's page says so by it.
+- **Signing out clears none.** It never did, and cannot see them on its path. The protection is the refusal: a customer's order opens only with that customer's session, whoever has the cookie.
+- **Nothing that is sent changes.** Magento is asked before and after every attempt, and each order has its one payment at Stripe. The old name is read for its own order for the day such a cookie lives.
+
+Rejected: **holding the second order back until the first is paid or canceled.** A guest cannot cancel a card order (D-223), so a shopper who gave up at the bank's check could not buy until Magento cancels it; and the refusal would sit in the placement itself.

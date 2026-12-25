@@ -13,6 +13,7 @@ import {
   EDITOR_COOKIE,
   GUEST_ORDER_COOKIE,
   PAYMENT_COOKIE,
+  paymentCookieName,
   SESSION_COOKIE,
 } from "./request";
 
@@ -46,7 +47,8 @@ export type GuestOrderCookie = {
 };
 
 /**
- * `sf_payment`: the card order this browser placed last (spec 06 section 5.4, D-223). It finds the
+ * `sf_payment_<number>`: a card order this browser placed (spec 06 section 5.4, D-223), a cookie for
+ * each, so that two unfinished ones can both be paid (D-234). It finds the
  * order's payment through its cart, a guest cart's masked ID or, with `customerId`, that customer's
  * cart, and holds no client secret. `reported`: Stripe said the payment went through, a hint for
  * the words the shopper reads and never proof for anything.
@@ -57,6 +59,8 @@ export type PaymentCookie = {
   readonly store: string;
   readonly customerId: number | null;
   readonly reported: boolean;
+  /** Nothing is left to pay: paid, or canceled. Kept a while for Back, a reload and a second tab. */
+  readonly finished?: boolean;
 };
 
 /**
@@ -81,6 +85,13 @@ const CART_LIFETIME = 30 * DAY;
 const GUEST_ORDER_LIFETIME = 30 * 60;
 /** As long as a placement's state is kept, and a guest's order is found by its cart. */
 const PAYMENT_LIFETIME = DAY;
+/** Once nothing is left to pay: as long as a guest's confirmation can be read. */
+const FINISHED_PAYMENT_LIFETIME = GUEST_ORDER_LIFETIME;
+/**
+ * How many card orders are kept at most, each some 450 bytes on the checkout's requests; far more
+ * than a shopper leaves unfinished in a day.
+ */
+const PAYMENTS_KEPT = 8;
 const EDITOR_LIFETIME = 8 * 60 * 60;
 // Browsers drop a cookie whose name, value and attributes exceed 4096 bytes.
 const MAX_VALUE_LENGTH = 3800;
@@ -128,6 +139,7 @@ const PaymentPayload = z.object({
   store: StoreCode,
   customerId: z.number().int().positive().nullable(),
   reported: z.boolean(),
+  finished: z.boolean().optional(),
 }) satisfies z.ZodType<PaymentCookie>;
 
 const EditorPayload = z.object({
@@ -158,12 +170,13 @@ const GUEST_ORDER: Spec<GuestOrderCookie> = {
   parse: parser(GuestOrderPayload),
 };
 
-// The checkout and its confirmation alone read it.
-const PAYMENT: Spec<PaymentCookie> = {
-  name: PAYMENT_COOKIE,
+// The checkout and its confirmation alone read them. The name is part of the seal, so one order's
+// cookie does not open under another's name.
+const paymentSpec = (name: string): Spec<PaymentCookie> => ({
+  name,
   path: "/checkout",
   parse: parser(PaymentPayload),
-};
+});
 
 const EDITOR: Spec<EditorSession> = {
   name: EDITOR_COOKIE,
@@ -271,16 +284,45 @@ export function clearGuestOrder(): Promise<void> {
   return clear(GUEST_ORDER);
 }
 
-export function readPaymentCookie(): Promise<PaymentCookie | null> {
-  return read(PAYMENT);
+/** The card order with that number this browser placed; null when it holds none. */
+export async function readPaymentCookie(number: string): Promise<PaymentCookie | null> {
+  const name = paymentCookieName(number);
+  if (name === null) return null;
+  // The bare name: a cookie written before D-234, for the day it lives.
+  const payment = (await read(paymentSpec(name))) ?? (await read(paymentSpec(PAYMENT_COOKIE)));
+  return payment?.number === number ? payment : null;
 }
 
-export function writePaymentCookie(payment: PaymentCookie): Promise<void> {
-  return write(PAYMENT, payment, fromNow(PAYMENT_LIFETIME));
-}
-
-export function clearPaymentCookie(): Promise<void> {
-  return clear(PAYMENT);
+/**
+ * Keeps the way to a card order's payment, beside the others': a day, or half an hour once nothing
+ * is left to pay. Written on a page outside the checkout (the cart's actions), it does not see the
+ * others, which the browser sends to the checkout alone; the next write there brings them back to
+ * `PAYMENTS_KEPT`. A finished one, or one that no longer unseals, goes before an unfinished one,
+ * then the oldest (a browser sends a path's cookies in the order it made them).
+ */
+export async function writePaymentCookie(payment: PaymentCookie): Promise<void> {
+  const name = paymentCookieName(payment.number);
+  if (name === null) throw new TypeError(`${PAYMENT_COOKIE}: invalid order number`);
+  const others = (await cookies())
+    .getAll()
+    .filter(
+      ({ name: other, value }) => other.startsWith(`${PAYMENT_COOKIE}_`) && other !== name && value,
+    )
+    .map((other) => other.name);
+  await write(
+    paymentSpec(name),
+    payment,
+    fromNow(payment.finished ? FINISHED_PAYMENT_LIFETIME : PAYMENT_LIFETIME),
+  );
+  const over = others.length + 1 - PAYMENTS_KEPT;
+  if (over <= 0) return;
+  const kept = await Promise.all(others.map((other) => read(paymentSpec(other))));
+  const open = (index: number) => kept[index] !== null && kept[index]?.finished !== true;
+  const leaving = [
+    ...others.filter((_, index) => !open(index)),
+    ...others.filter((_, index) => open(index)),
+  ].slice(0, over);
+  await Promise.all(leaving.map((other) => clear(paymentSpec(other))));
 }
 
 export function readEditorSession(): Promise<EditorSession | null> {

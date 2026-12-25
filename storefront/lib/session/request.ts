@@ -1,12 +1,18 @@
 import type { NextRequest } from "next/server";
 
+import { ORDER_NUMBER } from "@/lib/customer/limits";
+
 // Cookie names and presence checks for proxy.ts (spec 00 section 3; spec 02 section 5). The proxy
 // never unseals a cookie: an expired or tampered one is handled by the page that reads it.
 
 export const SESSION_COOKIE = "sf_session";
 export const CART_COOKIE = "sf_cart";
 export const GUEST_ORDER_COOKIE = "sf_guest_order";
-/** `sf_payment`: the visitor's card order whose payment may not be settled yet (D-223). */
+/**
+ * `sf_payment_<order number>`: a card order of this browser whose payment may not be settled yet,
+ * one cookie for each (D-223, D-234). The bare name is the one cookie of before D-234, read for the
+ * day it lives.
+ */
 export const PAYMENT_COOKIE = "sf_payment";
 export const EDITOR_COOKIE = "sf_editor";
 /**
@@ -30,8 +36,14 @@ export function hasCartCookie(request: WithCookies): boolean {
   return present(request, CART_COOKIE);
 }
 
-export function hasPaymentCookie(request: WithCookies): boolean {
-  return present(request, PAYMENT_COOKIE);
+/** The name of an order's payment cookie; null for a number Magento could not have issued. */
+export function paymentCookieName(number: string): string | null {
+  return ORDER_NUMBER.test(number) ? `${PAYMENT_COOKIE}_${number}` : null;
+}
+
+export function hasPaymentCookie(request: WithCookies, number: string): boolean {
+  const name = paymentCookieName(number);
+  return name !== null && (present(request, name) || present(request, PAYMENT_COOKIE));
 }
 
 export function hasEditorCookie(request: WithCookies): boolean {

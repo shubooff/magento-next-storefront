@@ -1,0 +1,7 @@
+### 2026-12-25 — #709 Two unfinished card orders in one browser can both be paid
+
+Done: the way to finish a card payment is a sealed cookie for each order, `sf_payment_<number>`, in place of one for the last order (D-234). The page that finishes a payment, the confirmation and `finishCardPayment` already asked by the order's number and now read that order's cookie; the proxy lets the address through only with it. Paid or canceled, a cookie is kept for 30 minutes instead of a day. At most eight are kept, a finished one going first. A cookie written before the release is still read. Specs 02, 05 (section 2) and 06 (section 5.4) follow.
+
+What goes to Magento and to Stripe is unchanged, so no run of the payment provider check was made (the coordinator, on #709).
+
+**Verified:** unit tests: two open orders with the older finished first, each by its own payment; the ninth order; a finished one leaving before older unfinished ones; the half hour, not renewed; a number that cannot be a name; the old cookie; a customer's two orders refused after a sign-out and to another account; the proxy. `checkout-card.spec.ts` against the fixture origin with the stand-in for Stripe.js: two orders placed, both bank checks left, the older paid, then the newer, one order for each cart; on `main` the older one leads to the cart. Run in a cloud session with its Chromium 1243, not Playwright's pinned one; CI runs the pinned one. Not run against a real Magento or Stripe.

@@ -24,6 +24,7 @@ vi.mock("next/headers", () => ({
       const entry = jar.get(name);
       return entry ? { name, value: entry.value } : undefined;
     },
+    getAll: () => [...jar].map(([name, { value }]) => ({ name, value })),
     set: (name: string, value: string, options?: Options) => jar.set(name, { value, options }),
   }),
   headers: async () =>
@@ -775,7 +776,7 @@ describe("a cart that is gone because its order was placed", () => {
   });
   const kept = async () => ({
     guest: (await readGuestOrder())?.number ?? null,
-    payment: (await readPaymentCookie())?.number ?? null,
+    payment: (await readPaymentCookie("000000101"))?.number ?? null,
     cart: (await readCartCookie())?.cartId ?? null,
   });
 
