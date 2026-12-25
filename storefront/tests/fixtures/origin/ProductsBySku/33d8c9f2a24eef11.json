@@ -6,7 +6,7 @@
     "skus": ["E2E-VIRTUAL", "E2E-DOWNLOAD"],
     "pageSize": 48
   },
-  "documentHash": "18f5fd675c873fb6",
+  "documentHash": "00dad83f8e5d35ca",
   "response": {
     "data": {
       "products": {
@@ -28,6 +28,9 @@
                 },
                 "final_price": {
                   "value": 15
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -54,6 +57,9 @@
                 },
                 "final_price": {
                   "value": 40
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {

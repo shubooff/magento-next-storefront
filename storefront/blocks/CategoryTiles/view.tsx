@@ -39,6 +39,7 @@ export function CategoryTilesView({
     <section
       data-block="category-tiles"
       data-band=""
+      id={placement?.id}
       data-width={placement?.width}
       data-surface={fill["data-surface"]}
       aria-label={heading || undefined}

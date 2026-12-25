@@ -277,6 +277,7 @@ const WISHLIST: WishlistProduct[] = [
     urlKey: "mini-crossbody-bag",
     price: 59.4,
     regular: 99,
+    percentOff: 40,
     onlyLeft: 3,
   },
 ];

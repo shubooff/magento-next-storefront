@@ -1,6 +1,8 @@
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import type { ReactNode, Ref } from "react";
 
+import { cn } from "cn";
+
 import { buttonVariants } from "@/components/ui/button-variants";
 
 /** Whether the list is at its start or end; null while every card fits (or before it is measured). */
@@ -10,13 +12,15 @@ export type CarouselProps = {
   label: string;
   previous: string;
   next: string;
+  /** How wide a card is from md (`CAROUSEL_ROWS`, from the server). */
+  className: string;
   children: ReactNode;
 };
 
 /**
  * The carousel's cards and its arrows (spec 07, section 6; spec 11, section 1.1): the design
- * system's card grid as one row that scrolls sideways natively, four cards to the view from md and
- * two on phones, each snapping to its start, and two buttons under it that scroll it by a view (where
+ * system's card grid as one row that scrolls sideways natively, four cards to the view from md (or
+ * the number the block chooses) and two on phones, each snapping to its start, and two buttons under it that scroll it by a view (where
  * the Home boards write their note on the carousel). It never moves by itself. The buttons are
  * invisible, keeping their place, while every card fits (no shift when they appear), and each is off
  * at its end.
@@ -25,6 +29,7 @@ export function CarouselFrame({
   label,
   previous,
   next,
+  className,
   children,
   ends = null,
   list,
@@ -41,7 +46,10 @@ export function CarouselFrame({
         ref={list}
         aria-label={label}
         data-slot="carousel-list"
-        className="grid snap-x snap-mandatory auto-cols-[50%] grid-flow-col overflow-x-auto border-t border-l [scrollbar-width:none] *:min-w-0 *:snap-start md:auto-cols-[25%]"
+        className={cn(
+          "grid snap-x snap-mandatory auto-cols-[50%] grid-flow-col overflow-x-auto border-t border-l [scrollbar-width:none] *:min-w-0 *:snap-start",
+          className,
+        )}
       >
         {children}
       </ul>

@@ -66,6 +66,7 @@ export function LinkListView({
   return (
     <nav
       data-block="link-list"
+      id={placement?.id}
       data-width={placement?.width}
       aria-label={heading || undefined}
       className={cn(placement?.className, "flex min-w-0 flex-col gap-3")}

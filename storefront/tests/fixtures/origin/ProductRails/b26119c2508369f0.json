@@ -5,7 +5,7 @@
   "variables": {
     "sku": "W-TOP-02"
   },
-  "documentHash": "2e98a98debd65717",
+  "documentHash": "7726ff10e4a02a39",
   "response": {
     "data": {
       "products": {
@@ -42,6 +42,9 @@
                     },
                     "final_price": {
                       "value": 95
+                    },
+                    "discount": {
+                      "percent_off": 0
                     }
                   },
                   "maximum_price": {
@@ -144,6 +147,9 @@
                     },
                     "final_price": {
                       "value": 89
+                    },
+                    "discount": {
+                      "percent_off": 0
                     }
                   },
                   "maximum_price": {
@@ -246,6 +252,9 @@
                     },
                     "final_price": {
                       "value": 25
+                    },
+                    "discount": {
+                      "percent_off": 0
                     }
                   },
                   "maximum_price": {

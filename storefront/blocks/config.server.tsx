@@ -8,7 +8,7 @@ import type { BrandStripProps } from "@/blocks/BrandStrip/schema";
 import { BrandStripServer } from "@/blocks/BrandStrip/server";
 import type { CategoryTilesProps } from "@/blocks/CategoryTiles/schema";
 import { CategoryTilesServer } from "@/blocks/CategoryTiles/server";
-import type { ColumnsLayout } from "@/blocks/Columns/schema";
+import type { ColumnsProps as ColumnsOptions } from "@/blocks/Columns/schema";
 import { COLUMN_STACK, ColumnsView } from "@/blocks/Columns/view";
 import type { FaqProps } from "@/blocks/Faq/schema";
 import { FaqView } from "@/blocks/Faq/view";
@@ -147,7 +147,7 @@ type ServerBlocks = {
   Columns: ColumnsProps;
 };
 
-type ColumnsProps = { layout: ColumnsLayout; first: Slot; second: Slot; third: Slot };
+type ColumnsProps = Omit<ColumnsOptions, "id"> & { first: Slot; second: Slot; third: Slot };
 
 // Only the slot fields: `<Render>` needs them to render a slot's blocks; the layout is a plain prop.
 const COLUMN_FIELDS = {
@@ -187,8 +187,8 @@ export const serverConfig: Config<ServerBlocks> = {
       fields: COLUMN_FIELDS as Fields<ColumnsProps>,
       render: guarded(
         "Columns",
-        ({ layout, placement, first: First, second: Second, third: Third }) => (
-          <ColumnsView layout={layout} placement={placement}>
+        ({ layout, gap, align, placement, first: First, second: Second, third: Third }) => (
+          <ColumnsView layout={layout} gap={gap} align={align} placement={placement}>
             {[
               <First key="first" className={COLUMN_STACK} />,
               <Second key="second" className={COLUMN_STACK} />,

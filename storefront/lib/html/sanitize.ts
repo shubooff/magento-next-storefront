@@ -4,7 +4,7 @@ import sanitizeHtml from "sanitize-html";
 
 import { ANCHOR, headingAnchor } from "@/lib/html/anchor";
 import type { ImageSize } from "@/lib/html/image-size";
-import { responsiveImage, type HtmlImages } from "@/lib/html/images";
+import { MAGENTO_HTML_IMAGES, responsiveImage, type HtmlImages } from "@/lib/html/images";
 
 declare const safeHtml: unique symbol;
 
@@ -272,6 +272,19 @@ function withAnchors(html: string): string {
     used.add(id);
     return `<${tag} id="${id}">${inner}</${tag}>`;
   });
+}
+
+/**
+ * The ids the headings of `html` have once it is sanitised, read from the sanitiser's own output, so
+ * they are the ones on the page. The hosts and images of the options play no part in them.
+ */
+export function headingIds(html: string): string[] {
+  const safe = sanitizeMagentoHtml(html, {
+    mediaOrigin: "https://media.invalid",
+    siteOrigins: [],
+    images: MAGENTO_HTML_IMAGES,
+  });
+  return [...safe.matchAll(/<h[23] id="([^"]+)">/g)].map((match) => match[1]!);
 }
 
 function resolveDirectives(html: string, mediaBase: URL): string {

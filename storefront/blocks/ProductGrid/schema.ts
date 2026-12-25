@@ -3,6 +3,7 @@ import { z } from "zod";
 import { categoryRefsSchema, productRefsSchema } from "@/blocks/fields/schema";
 import { BLOCK_PRODUCTS_MAX } from "@/lib/catalog/types";
 import { backgroundShape, headingShape } from "@/blocks/shared/options";
+import { perRowShape } from "@/blocks/shared/per-row";
 
 /**
  * A grid of products (spec 04, section 4.4): the chosen products (at most 48), or a category's first
@@ -19,6 +20,7 @@ export const productGridSchema = z.strictObject({
   count: z.number().int().min(1).max(BLOCK_PRODUCTS_MAX),
   ...headingShape,
   ...backgroundShape,
+  ...perRowShape,
 });
 
 export type ProductGridProps = z.infer<typeof productGridSchema>;
