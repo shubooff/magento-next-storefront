@@ -8,10 +8,17 @@ import { translator } from "@/lib/i18n/messages";
 import type { StoreContext } from "@/lib/store/request";
 import { getStoreConfig } from "@/lib/store/server";
 import { backgroundOf, headingOptions } from "@/blocks/shared/options";
+import { perRowOf } from "@/blocks/shared/per-row";
 
 async function tilesOf(
   store: StoreContext,
-  { source, products, category, sort, count }: Omit<ProductGridProps, "id" | "heading">,
+  {
+    source,
+    products,
+    category,
+    sort,
+    count,
+  }: Pick<ProductGridProps, "source" | "products" | "category" | "sort" | "count">,
 ): Promise<ProductTile[]> {
   if (source === "category") {
     const [first] = category;
@@ -41,6 +48,7 @@ export async function ProductGridServer({
       t={translator(config.locale)}
       headingStyle={headingOptions(props)}
       background={backgroundOf(props)}
+      perRow={perRowOf(props)}
     />
   );
 }

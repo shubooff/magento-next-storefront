@@ -144,3 +144,18 @@ test("an image's frame and focal point redraw the crop and are kept", async ({ p
   await page.getByRole("button", { name: o.focusCentre }).filter({ visible: true }).click();
   await expect(kept.locator("img")).toHaveCSS("object-position", "50% 50%");
 });
+
+test("the products per row redraw the grid and are kept (#332)", async ({ page }) => {
+  const canvas = await openAcceptance(page, 9223);
+  const grid = canvas.locator('[data-block="product-grid"]').first();
+  await grid.getByRole("heading").first().click();
+  await expect.poll(() => labels(page, o.perRow)).toEqual(["4", "3", "5"]);
+  await select(page, o.perRow).selectOption({ label: "3" });
+  await expect(grid.locator("ul").first()).not.toHaveClass(/xl:grid-cols/);
+  await expect(editorControls(page).saveState).toHaveText(en.editor.allSaved, { timeout: 10_000 });
+  await page.reload();
+  const again = page.frameLocator('[data-slot="editor-canvas"] iframe');
+  const kept = again.locator('[data-block="product-grid"]').first().locator("ul").first();
+  await expect(kept).toHaveClass(/md:grid-cols-3/);
+  await expect(kept).not.toHaveClass(/xl:grid-cols/);
+});
