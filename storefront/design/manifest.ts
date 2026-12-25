@@ -1340,10 +1340,9 @@ function accountWishlistBoard(empty: boolean): Partial<Board> {
 
 /**
  * The wishlist's cards, one region each (#497): the board does not stretch a card to its row, so
- * each card's buttons follow its own content. The fourth card is the reduced price, whose board
- * draws a discount badge the shop's tiles do not draw yet (#285): the badge widens the
- * price and wraps the stock badge onto a second row, 26 px the shop's card cannot match, so that
- * card is expected-fail on #285. Each card masks its image (DS-4's), as every card region does.
+ * each card's buttons follow its own content. The fourth card is the reduced price with its discount
+ * badge, which wraps the stock badge onto a second row. Each card masks its image (DS-4's), as every
+ * card region does.
  */
 function wishlistCards(): Region[] {
   const card = (index: number, extra: Partial<Region> = {}): Region => ({
@@ -1356,14 +1355,6 @@ function wishlistCards(): Region[] {
       board: [".nl-img"],
       page: ['[data-slot="product-card-image"]'],
       reason: "the image is DS-4's",
-    },
-    // A card is as tall as its row, and the board's row is card 4's: its discount badge wraps the
-    // stock badge onto a second row (#285), 4 px taller than the shop's tallest card. The cards are
-    // compared above that, without their last 5 px rows: the bottom edge, so the card's bottom
-    // hairline (`border-b` on `wishlist-item`) is compared by nothing on this board until #285.
-    crop: {
-      height: 479,
-      reason: "the row's height is card 4's, whose board draws the discount badge (#285)",
     },
     ...extra,
   });
@@ -1388,24 +1379,7 @@ function wishlistCards(): Region[] {
         },
       ],
     }),
-    card(4, {
-      crop: undefined,
-      status: "expected-fail",
-      issue: 285,
-      mask: {
-        board: [".nl-img", ".nl-price"],
-        page: ['[data-slot="product-card-image"]', '[data-slot="tile-price"]'],
-        reason:
-          "the image is DS-4's; the reduced price: the shop's tiles draw no discount badge yet (#285), the board's '−40 %'",
-      },
-      waived: [
-        {
-          element: 'status "−40 %"',
-          reason: "the tiles draw no discount badge: the regular price struck through says it",
-          decision: "#285: the tiles' discount badge is not built yet",
-        },
-      ],
-    }),
+    card(4),
   ];
 }
 
@@ -1717,9 +1691,18 @@ const CATEGORY: Partial<Board> = {
       status: "enforced",
       mask: CARD_MASK,
       extra: GRID_EXTRA,
-      // Rows after the first carry the boards' made-up data (cards without attributes, a sale's
-      // badge the tile cannot show yet, #285): the first row is the card's design.
+      // Rows after the first carry the boards' made-up data (cards without attributes): the first
+      // row is the card's design, and the reduced card has a region of its own.
       crop: { height: 457, reason: "the first row of cards; later rows draw illustrative data" },
+    },
+    {
+      // The Cargo Trousers, the seventh card on both sides: $47.40, $79.00 struck through, −40 %.
+      name: "card-reduced",
+      board: `${BOARD_MAIN} .nl-cards > :nth-child(7) .nl-card`,
+      page: `${PAGE_MAIN} [data-slot="product-grid"] > li:nth-child(7) > [data-slot="product-card"]`,
+      owner: DS7,
+      status: "enforced",
+      mask: CARD_MASK,
     },
     {
       name: "pagination",
@@ -2542,6 +2525,54 @@ const PRODUCT: Partial<Board> = {
     ...shellRegions({ header: false, footer: true }),
   ],
   interactions: PRODUCT_INTERACTIONS,
+};
+
+/**
+ * "Product · desktop · sold out": the Mohair-blend Cardigan in Blush, every variant sold out. What
+ * the board draws only here is compared: "Blush, sold out", the five sold-out sizes, and the buy box.
+ * Left to the "Product · desktop" board, because this board's words are not Magento's: the price
+ * ("$179.00"; the XL costs $189.00, so the shop says "From"), the description and the table's rows.
+ * Left to the cart line's edit boards: a sold-out colour's button, which says "Sold out" beside its
+ * name (spec 03 section 4), where this earlier board draws a plain one.
+ */
+const PRODUCT_SOLD_OUT: Partial<Board> = {
+  status: "active",
+  route: "/mohair-blend-cardigan?color=21",
+  origin: "fixtures",
+  regions: [
+    PRODUCT_BREADCRUMB,
+    PRODUCT_HEADING,
+    PRODUCT_SHORT,
+    {
+      name: "colour-chosen",
+      board: `${BOARD_BUY} > fieldset:first-of-type > legend`,
+      page: `${PAGE_BUY} [data-option="color"] > legend`,
+      owner: DS8,
+      status: "enforced",
+    },
+    {
+      ...PRODUCT_SIZES,
+      pairs: ["XS", "S", "M", "L", "XL"].map((size) => ({
+        board: `button "Size ${size}, sold out"`,
+        page: `button "Size ${size} Sold out"`,
+        reason: "the name holds the visible note (WCAG 2.5.3, label in name)",
+      })),
+    },
+    {
+      ...PRODUCT_BUY_BOX,
+      crop: {
+        height: 121,
+        reason:
+          "the stock badge, the button and the note; the board's delivery note below them is P3-9's block, after the box in the shop",
+      },
+      mask: {
+        board: ["p.wf-muted"],
+        page: ['[data-slot="stock-note"]'],
+        reason:
+          'the board names the options ("Every colour and size"), which Magento\'s labels cannot be turned into in every language: the shop says "Every option"',
+      },
+    },
+  ],
 };
 
 /**
@@ -4924,10 +4955,7 @@ export const BOARDS: Board[] = [
     3200,
     "light",
     true,
-    {
-      reason:
-        "Later work (#378): the Mohair-blend Cardigan (W-KNT-07, every variant sold out) has no Route, ProductStock or ProductPrices recording yet; it needs `pnpm fixtures:record` in a Magento window (DS-8, #250). The sold-out button and note are built and unit-tested",
-    },
+    PRODUCT_SOLD_OUT,
   ),
   board(
     "Product-wishlist-error-mobile.dc.html",

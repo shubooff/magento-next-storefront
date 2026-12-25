@@ -141,3 +141,20 @@ test("a sold-out variant shows its label and disables the buy button", async ({ 
   await expect(option(page, "size", "31")).toHaveCSS("background-color", ink);
   await expect(option(page, "size", "32")).not.toHaveCSS("background-color", ink);
 });
+
+// The demo catalogue's Mohair-blend Cardigan (W-KNT-07): Magento reports the product itself sold out
+// (the board "Product · desktop · sold out", which reads the recordings of this test).
+test("a product whose every variant is sold out says so before a size is chosen", async ({
+  page,
+}) => {
+  await page.goto("/mohair-blend-cardigan?color=21");
+  const box = page.locator('[data-slot="buy-box"]:visible');
+  await expect(box).toHaveAttribute("data-stock", "sold-out");
+  await expect(page.getByText("Colour: Blush, sold out")).toBeVisible();
+  const sizes = page.locator('[data-option="size"]:visible [data-slot="option-value"]');
+  await expect(sizes).toHaveCount(5);
+  for (const size of await sizes.all())
+    await expect(size).toHaveAttribute("data-state", "sold-out");
+  await expect(box.locator('[data-slot="stock-note"]')).toHaveText(en.product.allSoldOut);
+  await expect(box.locator('[data-slot="add-to-cart"]')).toBeDisabled();
+});
