@@ -223,7 +223,7 @@ Market-neutral (D-036): Magento's built-in payment and shipping methods behind t
 - **P7-10 Load test.** Cold deploy and import burst; deploy during use. Spec 10 section 8 item 4 and section 4 item 4. *Done when:* both pass on staging.
 - **P7-11 Runbook.** Flush caches, read the bridge status, maintenance, rollback, secret rotation. *Done when:* each procedure has been executed once on staging by following the runbook.
 
-Also in this milestone: #128 (field monitoring and the bypass rule's reach on Hobby; before P7-9 and P7-3), #161 (the `img` resizer on the production server; with P7-1), #176 (unlimited nested product lists in GraphQL), #322 (the external audit with outside tools, on staging). #175, #234, #258, #308 and #317 are closed.
+Also in this milestone: #128 (field monitoring and the bypass rule's reach on Hobby; before P7-9 and P7-3), #161 (the `img` resizer on the production server; with P7-1, now in v1), #176 (unlimited nested product lists in GraphQL), #322 (the external audit with outside tools, on staging), #459 (Magento Analytics' integration on staging). #175 (closed in v1), #234, #258, #308 and #317 are closed.
 
 ---
 
