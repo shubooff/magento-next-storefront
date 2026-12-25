@@ -3361,6 +3361,36 @@ Known limits: a customer who adds nothing within a day is not told by the shop's
 
 Rejected: **telling it on any page,** which no board draws; **merging it into the account's orders,** which is Magento's to do.
 
+## D-236 · 2026-12-25 · Accepted · Claude, the coordinator (its conditions; #706)
+
+**The servers warm Magento's GraphQL caches themselves, every 15 seconds, so that no visitor waits for them.** The cause of #706 was measured before anything was built.
+
+- **The cause:** Magento writes its cache entries for two hours (`DEFAULT_LIFETIME`, 7200 s) from when they are written, however often they are used. The first request after that builds the configuration, the GraphQL schema and the attributes again. Varnish's probe calls `health_check.php` every 2 seconds and rebuilds only what that needs, so a server that looks busy is still cold for an address.
+- **The numbers** (a runner's Magento in production mode, runs 51803663153 and 51812135244; a warm lookup takes 0.04 to 0.08 s):
+
+  | Before the first `route` lookup | It took |
+  |---|---|
+  | Cache entries expired | 0.87 to 1.09 s |
+  | The same, PHP held to 0.3 CPUs | 2.89 to 2.91 s |
+  | The same, four visitors at once | 10.4 to 10.5 s each |
+  | OPcache empty · file cache dropped · database restarted · new PHP workers | 0.46 s · 0.16 to 0.25 s · 0.07 to 0.21 s · 0.08 s |
+  | Expired, then the warm-up, PHP held to 0.3 CPUs | 0.09 s |
+
+  On staging, after an hour without requests of ours: 2.47 s, and 0.34 s when asked again (2026-12-25, 16:09 UTC). So one visitor alone can come close to the proxy's 3 seconds, and two at once pass it.
+- **What runs:** `magento/docker/php/warm-up.php`, run by `docker/php/cron.sh`, the `cron` container's main process, where `WARM_UP_SECONDS` is set: `compose.staging.yaml` and `compose.production.yaml`. A stop ends it at once. For each store view of the default website it asks for one product's and one category's address with the proxy's own `route` query. It asks `web` directly, by POST, past Varnish. One run at a time, 60 seconds at most for a request, and a line in `var/log/warm-up.log` only when Magento does not answer, once in an outage.
+- **Not on a local stack or a runner:** they have no quiet nights, and it would only add load beside their tests.
+- **The 3 seconds stay** (spec 02, section 6), and so do Magento's two hours. A real outage shows as fast as before.
+
+Known limits:
+- A visitor in the seconds between an expiry and the next run still waits: at most about 20 of every 7200 seconds.
+- A flush of the cache or a release empties it at any time; the next run fills it again.
+- The cost, when all is warm: 0.24 s for a run on the runner, 0.5 s at 0.3 CPUs. On staging it was not measured.
+- Memory swapped out was not measured.
+- A second website's store views are not warmed (`availableStores` lists one website's). Staging has one store view.
+- Addresses are asked for without a URL suffix, as the storefront's own are; with one, the log would say that they are not answered.
+
+Rejected: **a longer limit for the first lookup, or a retry** (both make a real outage slower to show, and the first visitor still waits); **a longer lifetime of Magento's cache** (it changes how Magento behaves, and only makes the wait rarer); **a request a minute through Varnish** (Varnish answers it from its own copy).
+
 ## D-237 · 2026-12-25 · Accepted · the coordinator (how the shop hears of it, and when a cart is free), Claude (#713)
 
 **An open cart no longer waits for ever for a Stripe search that keeps failing, and a payment that is gone after a change of keys is said once.** Adds to D-225; still nothing of ours moves money.
