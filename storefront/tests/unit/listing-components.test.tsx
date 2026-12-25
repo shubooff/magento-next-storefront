@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { renderToStaticMarkup } from "../support/render";
 import { describe, expect, it, vi } from "vitest";
 
@@ -7,6 +9,7 @@ import { TilePrice } from "@/components/listing/tile-price";
 import { DEFAULT_LISTING_PARAMS } from "@/lib/catalog/listing";
 import type { ListingSort, ProductTile } from "@/lib/catalog/types";
 import { translator } from "@/lib/i18n/messages";
+import { storeFromCode } from "@/lib/store/request";
 import { en } from "@/messages/en";
 
 vi.mock("next/link", () => ({
@@ -14,12 +17,17 @@ vi.mock("next/link", () => ({
   default: ({ prefetch: _prefetch, ...props }: Record<string, unknown>) => <a {...props} />,
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("@/lib/store/server", () => ({ getStoreConfig: () => new Promise(() => {}) }));
+vi.mock("@/components/shell/hole", () => ({
+  Hole: ({ fallback }: { fallback: ReactNode }) => <div data-hole="">{fallback}</div>,
+}));
 vi.mock("@/components/ui/image", () => ({
   Image: ({ alt, src }: { alt: string; src: string }) => <span data-image={src} data-alt={alt} />,
 }));
 
 const { ProductCard } = await import("@/components/listing/product-card");
 const { FilterPanel } = await import("@/components/listing/filter-panel");
+const { ListingFilters } = await import("@/components/listing/listing-filters");
 const { ListingCount } = await import("@/components/listing/listing-store");
 const { SortControl } = await import("@/components/listing/sort-control");
 const { ActiveFilters } = await import("@/components/listing/active-filters");
@@ -299,6 +307,19 @@ describe("filter panel links", () => {
     expect(closed).toMatch(/<details data-slot="facet-more"(?![^>]* open)[^>]*>/);
     expect(closed.match(/data-slot="filter-option"/g)).toHaveLength(11);
     expect(panel({ color: ["9"] })).toMatch(/<details data-slot="facet-more"[^>]* open/);
+  });
+
+  // #748: a stand-in that the real panel replaces loses the facets the shopper has opened in it.
+  it("are the panel itself, in no hole, unless the store config could not be read", () => {
+    const filters = (format: typeof money | null) =>
+      renderToStaticMarkup(
+        <ListingStoreProvider initial={{ params: DEFAULT_LISTING_PARAMS, totalCount: 3, facets }}>
+          <ListingFilters store={storeFromCode("default")} money={format} path="/women" />
+        </ListingStoreProvider>,
+      );
+    expect(filters(money)).toBe(render({}));
+    const failed = filters(null);
+    expect(failed).toMatch(/^<div data-hole=""><div data-slot="filter-panel" aria-busy="true"/);
   });
 
   it("are labels without a path", () => {
