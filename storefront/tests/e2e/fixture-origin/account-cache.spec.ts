@@ -61,27 +61,7 @@ async function answerReads(times = 6) {
     { customer: { orders: { items: [] } } },
     times,
   );
-  await injectData(
-    "AddressForm",
-    {},
-    {
-      storeConfig: {
-        default_country: "US",
-        locale: "en_US",
-        countries_with_required_region: "",
-        optional_zip_countries: "",
-        storefront_address_fields: { company: "OPTIONAL", vat_id: "HIDDEN" },
-      },
-      countries: [{ id: "US", full_name_locale: "United States", available_regions: [] }],
-      customAttributeMetadataV2: {
-        items: [
-          { code: "street", is_required: true, multiline_count: 2 },
-          { code: "telephone", is_required: true, multiline_count: 0 },
-        ],
-      },
-    },
-    times,
-  );
+  // Not the address form's settings: they are the store's, cached for every spec, and recorded.
 }
 
 test("every account route is private and never stored", async ({ page, baseURL }) => {
