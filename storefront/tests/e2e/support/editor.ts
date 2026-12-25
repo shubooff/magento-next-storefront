@@ -195,10 +195,17 @@ export async function deleteUploadedImage(path: string): Promise<void> {
     throw new Error(`uploaded-image/delete: ${response.status} ${await response.text()}`);
 }
 
-/** Opens the acceptance tree in the editor: page `id` on the fixture origin, e2e-cms-blocks on Magento. */
-export async function openAcceptance(page: Page, id: number): Promise<FrameLocator> {
+/**
+ * Opens the acceptance tree in the editor: page `id` on the fixture origin (or `tree`, there only),
+ * e2e-cms-blocks on Magento.
+ */
+export async function openAcceptance(
+  page: Page,
+  id: number,
+  tree: object = ACCEPTANCE_TREE,
+): Promise<FrameLocator> {
   if (process.env.E2E_ORIGIN === "fixtures") {
-    await saveFixtureDraft(id, JSON.stringify(ACCEPTANCE_TREE));
+    await saveFixtureDraft(id, JSON.stringify(tree));
   }
   const { code } = await editorEntryCode(id, E2E_CMS_BLOCKS_PAGE);
   await page.goto(`/editor/enter?code=${code}`);

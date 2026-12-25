@@ -3,6 +3,7 @@ import { z } from "zod";
 import { productRefsSchema } from "@/blocks/fields/schema";
 import { actionSchema } from "@/blocks/shared/action";
 import { backgroundShape, headingShape } from "@/blocks/shared/options";
+import { perRowShape } from "@/blocks/shared/per-row";
 
 /** A row of products that scrolls sideways (spec 04, section 4.4): at most 48 references. */
 export const productCarouselSchema = z.strictObject({
@@ -12,6 +13,7 @@ export const productCarouselSchema = z.strictObject({
   viewAll: actionSchema,
   ...headingShape,
   ...backgroundShape,
+  ...perRowShape,
 });
 
 export type ProductCarouselProps = z.infer<typeof productCarouselSchema>;

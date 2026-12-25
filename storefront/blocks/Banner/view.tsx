@@ -61,6 +61,7 @@ export function BannerView({
       data-band=""
       data-tone={tone}
       data-size={size === "large" ? size : undefined}
+      id={placement?.id}
       data-width={placement?.width}
       aria-label={heading || undefined}
       className={cn(placement?.className, "border-y", TONES[tone])}

@@ -3450,3 +3450,36 @@ Rejected: **a third e-mail** (a new board, for something without hurry); **a sig
 - **The text link's hover has its words in the design system's "States" (#601):** the underline thickens to 2 px, as built since #596. No board draws a hover.
 
 Unchanged from D-175: the shop draws the design system's heart, and no board draws its filled state (it has a test of its own, #513).
+
+## D-241 · 2026-12-25 · Accepted · the coordinator (the options, their values and labels, and what is left out, as recommended on #332), Claude (how they are built)
+
+**Four more block options, each a choice from the design system whose stored default is the look before it: the side of the Hero's words, the space between Columns and their alignment, and the products per row of the grid and the carousel.** They land in two pull requests: the Hero (#742), then the rest (#743). An anchor for a block is #332's third part, with its own decision (D-242, the number the coordinator assigned).
+
+- **Hero, `wordsSide`** (`start`, `end`): from md, the words' column beside the image, or the panel over it, at the other side. One option for both layouts. The panel always covered the photo's lower start corner, also where its subject stands. The HTML keeps its order (words, then image), and phones do not change.
+- **Columns, `gap` and `align`:** from md 32 px between the columns, or 16 or 48 (the scale of a block's own space), and a shorter column at the top or in the middle. Stacked on phones they keep 32 px, as the blocks in one column do.
+- **ProductGrid and ProductCarousel, `perRow`:** 4 products side by side on wide screens, or 3 or 5: the grid from xl (three from md), the carousel three from md and five from xl. The pictures' `sizes` follow it, which also mends the grid's: it asked for the listing's 240 px where a card is 344 px wide.
+- **The editor's panel asks only for what the Hero's layout draws:** the phone image in the overlay, the background video beside the words, and a frame list whose first entry is the layout's own frame. It said "As designed (4:3)" for the overlay, which draws 21:9. A 21:9 chosen in the split layout is shown there as the own frame and stays stored.
+- Classes only, no client code; no board draws the new values, and none was drawn: each reuses drawn parts at the design system's own steps.
+
+Rejected:
+- **A height for the Hero:** the image's frame already sets it, and a second control would contradict the first.
+- **A centred panel:** it covers the middle of the photo; "Heading alignment" centres the words themselves.
+- **An overlay strength:** there is no tint, the words stand on a solid panel (D-196).
+- **A phone image beside the words:** the phone's crop follows the focal point.
+- **Another first column on phones:** the order seen would no longer be the order the keyboard and a screen reader follow; MediaText shows its image above its text on phones for either image side.
+
+## D-242 · 2026-12-25 · Accepted · the coordinator (the option and its rules, as recommended on #332; an old anchor never stops a page from being shown), Claude (how it is built)
+
+**Any block of the home page or a CMS page can have an anchor, the `id` of its root element, unique on the page and never one of the shop's own.** Until now only headings could be linked to (D-108), so a video, an image or a notice could not.
+
+- **Shape:** a heading's anchor (`headingAnchor`), which the field makes from what is typed, so an unusable one cannot be stored there.
+- **The shop's own ids:** every id of ours or of a library on a home or CMS page has an underscore (`page_content`, React's and Base UI's), which the shape cannot hold. The hyphenated ones of other pages are a short refused list, and a unit test compares it with the code.
+- **Unique in the page's tree, and a heading goes first:** links to headings exist already, so a block never takes a heading's anchor. Of two blocks the first keeps it. The ids of rich text's headings are read from the sanitiser's own output, not worked out a second time.
+- **Refused when publishing, never when showing.** The check before a publish stops on an anchor that is taken or refused. The live page reads such an anchor as none and shows the block: the schema's value falls back to empty instead of failing, since a block that fails its schema is dropped. So a rule that gets stricter later cannot take a block off a published page.
+- **Not in a category's or product's block, the footer or the menu:** several of those can be on one page, so uniqueness could not be promised.
+
+Rejected: **a number added to a repeated anchor** (as rich text's repeated headings have): the editor would have to know which block got it; **a list of the page's anchors in the link field:** more panel for something the field already shows ready to copy.
+
+Known limits:
+- The canvas shows a repeated anchor until the publish; only then is it named.
+- The footer's rich text is a tree of its own: a heading there can have the same id as a block of the page. A link goes to the page's block, which comes first.

@@ -4,6 +4,7 @@ import type { BlockPlacement } from "@/blocks/shared/placement";
 
 /** The attributes of a block's root: its name, its width as drawn and its placement's classes. */
 export type BlockRoot = {
+  readonly id?: string | undefined;
   readonly "data-block"?: string;
   readonly "data-width"?: string;
   readonly className?: string;
@@ -26,13 +27,19 @@ export function boxPlacement(
     (placement.width === "full" || placement.above !== "none" || placement.below !== "none");
   if (!outer) {
     return render({
+      id: placement?.id,
       "data-block": block,
       "data-width": placement?.width,
       className: placement?.className,
     });
   }
   return (
-    <div data-block={block} data-width={placement.width} className={placement.className}>
+    <div
+      id={placement.id}
+      data-block={block}
+      data-width={placement.width}
+      className={placement.className}
+    >
       {render({})}
     </div>
   );

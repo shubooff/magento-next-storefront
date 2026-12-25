@@ -32,6 +32,7 @@ export function FaqView({
   return (
     <section
       data-block="faq"
+      id={placement?.id}
       data-width={placement?.width}
       data-surface={fill["data-surface"]}
       className={cn(

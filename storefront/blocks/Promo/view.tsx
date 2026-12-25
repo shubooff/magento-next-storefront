@@ -41,6 +41,7 @@ export function PromoView({
   return (
     <div
       data-block="promo"
+      id={placement?.id}
       data-width={placement?.width}
       className={cn(placement?.className, "flex min-w-0 flex-col gap-2", className)}
     >

@@ -5,6 +5,7 @@ import type { Config } from "@puckeditor/core";
 import { serverConfig } from "@/blocks/config.server";
 import { BLOCKS } from "@/blocks/registry";
 import type { BlockDefinition } from "@/blocks/registry";
+import { anchorProblems } from "@/lib/cms/anchors";
 import { isRecord } from "@/lib/is-record";
 import type { StoreContext } from "@/lib/store/request";
 
@@ -75,7 +76,9 @@ export function checkTree(
   const migrated = migratedTree(json, schemaVersion, config);
   if (!migrated.ok) return { errors: [{ kind: "unreadable" }], products, categories };
 
-  const visit = (items: readonly unknown[]) => {
+  const read: { type: string; props: Record<string, unknown> }[] = [];
+  // `shown`: inside a block the renderer keeps; the blocks of a dropped one are not on the page.
+  const visit = (items: readonly unknown[], shown = true) => {
     for (const item of items) {
       if (!isRecord(item) || typeof item.type !== "string" || !isRecord(item.props)) {
         errors.push({ kind: "invalid", block: null, type: "" });
@@ -92,18 +95,29 @@ export function checkTree(
       const own: Record<string, unknown> = {};
       for (const [name, value] of Object.entries(props))
         if (!slots.includes(name)) own[name] = value;
-      if (block === null || !definition.schema.safeParse(own).success) {
+      const valid = block !== null && definition.schema.safeParse(own).success;
+      if (!valid) {
         errors.push({ kind: "invalid", block, type });
       } else {
+        if (shown) read.push({ type, props });
         collectReferences(own, { block, type }, products, categories);
       }
       for (const slot of slots) {
         const value = props[slot];
-        if (Array.isArray(value)) visit(value);
+        if (Array.isArray(value)) visit(value, shown && valid);
       }
     }
   };
   visit(migrated.tree.content);
+  // The shop would show these blocks without their anchor, so links to it would lead nowhere (D-242).
+  for (const { block, kind } of anchorProblems(read).problems) {
+    errors.push({
+      kind: kind === "taken" ? "anchorTaken" : "anchorInvalid",
+      block: String(block.props.id),
+      type: block.type,
+      anchor: String(block.props.anchor),
+    });
+  }
   return { errors, products, categories };
 }
 

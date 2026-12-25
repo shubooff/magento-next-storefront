@@ -1,6 +1,8 @@
 import type { Field } from "@puckeditor/core";
 
 import type { Background, HeadingAlign, HeadingLevel } from "@/blocks/shared/options";
+import { PER_ROW } from "@/blocks/shared/per-row";
+import type { PerRow } from "@/blocks/shared/per-row";
 import { en } from "@/messages/en";
 
 // The editor's fields for a block's heading level and alignment and its background (#331, D-137).
@@ -42,4 +44,11 @@ export const BACKGROUND_FIELD: Field<Background> = {
     { label: m.backgroundMuted, value: "muted" },
     { label: m.backgroundInverse, value: "inverse" },
   ],
+};
+
+/** The products side by side on wide screens (#332, D-241). */
+export const PER_ROW_FIELD: Field<PerRow> = {
+  type: "select",
+  label: m.perRow,
+  options: PER_ROW.map((value) => ({ label: String(value), value })),
 };
