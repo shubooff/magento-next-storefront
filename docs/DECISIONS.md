@@ -3335,3 +3335,14 @@ Rejected: **`@vercel/otel` with an OpenTelemetry backend** (traces, from which e
 Rejected: **moving v1's closed issues back to their phases:** the closed milestone shows what v1 was. **A milestone for each pack:** the owner wants one.
 
 Known limits: nothing on GitHub holds any of this; the coordinator, the sessions and the reviews do. The issues' bodies still name their phase ("Phase 7 — …"), which says where the roadmap defines the task, not its milestone.
+
+## D-232 · 2026-12-25 · Accepted · the coordinator (the panel's width, the bar's fill), Claude (how it is built; #707, #573, #578)
+
+**In the page editor, the field panel keeps the light tokens and has its width from the first paint, and a placeholder line on the preview's `muted` bar is filled with `background`.**
+
+- **The scheme (#707).** Puck's interface has one scheme, light. Our tokens follow the system's, so in a dark setting our fields were black on Puck's white panel. Puck's `fields` override wraps the fields in one element with `data-theme="light"`, without a box and with Puck's text colour, so every field of ours, a later one included, takes the light tokens there, and a light setting looks as before.
+- **Not wider than the panel.** The canvas is an iframe that copies the attributes of `<html>` and `<body>`, so a scheme set there would reach the shop's page in it; the canvas shows the shop in the theme it would have. The editor's header, its dialogs and the revision preview still follow the system, as before.
+- **The width (#573).** Puck applies `rightSideBarWidth` in an effect, after it has laid the panel out at its own 290 px. The canvas's wrapper now sets `--puck-user-sidebar-right-width` to the same 256 px, which Puck's layout inherits until it sets the variable itself; a panel the editor resizes keeps working.
+- **The fill (#578).** `background` on `muted` is the normal placeholder's pair reversed: equally quiet in light and dark, and no new token. It is for that bar only (`Placeholder`'s `onMuted`).
+
+Rejected: **light tokens in each field** (the next field would be forgotten), **a scheme on the whole editor page** (it changes the header and the revision preview, which nobody asked for), and **`border` as the fill** (stronger in light, nearly invisible in dark).

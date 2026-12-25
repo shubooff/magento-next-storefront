@@ -79,9 +79,9 @@ function PreviewSkeleton() {
     <div data-slot="preview-skeleton" aria-busy="true">
       <span className="sr-only">{en.editor.loading}</span>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b bg-muted px-4 py-2 text-sm">
-        <Placeholder chars={28} />
+        <Placeholder chars={28} onMuted />
         <span className="ml-auto">
-          <Placeholder chars={14} />
+          <Placeholder chars={14} onMuted />
         </span>
       </div>
       <div className={CMS_PAGE_MAIN}>

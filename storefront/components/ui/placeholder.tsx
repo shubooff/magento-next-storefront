@@ -8,7 +8,9 @@ import { cn } from "cn";
  * text would be, so it reads as a line of text (D-192). `block` keeps the earlier bar, the type's
  * full size (`1em`) with 2 px corners, for the product card's placeholder, which the owner kept as
  * it is (#580). The line box around the bar is what counts for layout. `lines` draws a paragraph:
- * that many full lines, the last one `chars` wide. The bars pulse after 300 ms and stand still
+ * that many full lines, the last one `chars` wide. `onMuted` is for text on a `muted` surface, where the
+ * `muted` bar cannot be seen: it takes `background` there, the same pair reversed (#578, D-232); only
+ * the editor preview's bar has it. The bars pulse after 300 ms and stand still
  * under reduced motion. Hidden from assistive technology: the region
  * that waits says so (`aria-busy` on it, never on a bar).
  */
@@ -16,6 +18,7 @@ function Placeholder({
   chars,
   lines = 1,
   block = false,
+  onMuted = false,
   className,
 }: {
   /** The width of the (last) line in characters of the element's font. */
@@ -24,6 +27,8 @@ function Placeholder({
   lines?: number;
   /** The earlier bar: the type's full size (`1em`) with 2 px corners. */
   block?: boolean;
+  /** The text stands on a `muted` surface: the bar is filled with `background`. */
+  onMuted?: boolean;
   className?: string;
 }) {
   return (
@@ -35,7 +40,10 @@ function Placeholder({
       {Array.from({ length: lines }, (_, index) => (
         <span
           key={index}
-          className={block ? BLOCK_BAR : BAR}
+          className={cn(
+            block ? BLOCK_BAR : BAR,
+            onMuted ? "before:bg-background" : "before:bg-muted",
+          )}
           style={{ width: index === lines - 1 ? `${chars}ch` : "100%" }}
         />
       ))}
@@ -45,7 +53,7 @@ function Placeholder({
 
 // `align-top`, so the bar adds no descender space under the baseline and the line stays 1lh.
 const LINE =
-  "relative inline-block h-lh max-w-full align-top animate-placeholder motion-reduce:animate-none before:absolute before:inset-x-0 before:top-1/2 before:-translate-y-1/2 before:bg-muted";
+  "relative inline-block h-lh max-w-full align-top animate-placeholder motion-reduce:animate-none before:absolute before:inset-x-0 before:top-1/2 before:-translate-y-1/2";
 const BAR = `${LINE} before:h-[0.6em] before:rounded-[9999px]`;
 const BLOCK_BAR = `${LINE} before:h-[1em] before:rounded-sm`;
 
