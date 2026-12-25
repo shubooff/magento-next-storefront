@@ -27,6 +27,7 @@
 #    It is checked and decrypted in a step that runs nothing of the checkout's, then unpacked and
 #    imported by one without the keys (in a recording run, compose.yaml is the branch's); a file the
 #    checkout tracks keeps the checkout's copy.
+#    Magento's own keys (app/etc/env.php) are masked before anything else runs, and again after step 4.
 # 4. cli/setup, with COMPOSER_AUTH in its environment (the check of step 1 sees it too). In a
 #    recording run that is the branch's own cli/setup: COMPOSER_AUTH holds read-only keys only.
 # 5. When the snapshot was not the exact one (a miss, an older one, or one refused), the new one is
@@ -207,6 +208,13 @@ runs:
         echo "state=$STATE" >> "$GITHUB_OUTPUT"
         echo "Snapshot loaded in ${SECONDS}s."
 
+    # Magento's encryption keys and GraphQL cache salt, in the job's public log. Here for a snapshot's,
+    # before anything else runs, and again after cli/setup, which makes them on a cold install.
+    - name: Mask Magento's own keys
+      if: ${{ steps.snapshot.outputs.state != 'none' }}
+      shell: bash
+      run: python3 "$GITHUB_ACTION_PATH/env_php.py" .
+
     - name: cli/setup
       shell: bash
       working-directory: magento
@@ -216,6 +224,11 @@ runs:
         SECONDS=0
         cli/setup
         echo "cli/setup: ${SECONDS}s" >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Mask Magento's own keys, as installed
+      if: ${{ !cancelled() }}
+      shell: bash
+      run: python3 "$GITHUB_ACTION_PATH/env_php.py" .
 
     # Varnish answers 503 until its health probe has seen web healthy, a few seconds after cli/setup
     # ends; check:local would then report the Magento steps as not run.

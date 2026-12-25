@@ -10,4 +10,6 @@
 
 **Not verified:** no cold install ran for this change. The action is taken from `main`, so a branch cannot try it, and a cloud session has no keys. The next batch check is the first.
 
-**Later:** mask the two values of `app/etc/env.php` in the runners' logs and remove them from the step logs, as is done for `magento/.env`'s secrets. The run that printed them was a measurement on a branch that never merges, not a step of `main`'s.
+**Also: Magento's own keys are masked now.** `.github/actions/magento-stack/env_php.py` reads the encryption keys (each line of a rotated one) and the GraphQL cache salt from `app/etc/env.php` and has GitHub mask them in the job's log: right after a snapshot is loaded, and again after `cli/setup`, which makes them on a cold install. `step_logs.py` removes the same values from the public artifact. A file without an encryption key stops the run; one without a salt is a warning. During a cold `cli/setup` itself nothing can be masked yet.
+
+**Verified:** `tools/test_env_php.py` on a made-up `env.php` and `tools/test_step_logs.py`. Not run on a runner, so the layout of a real `env.php` there is not checked.
