@@ -6,4 +6,6 @@ Reproduced first: `account-placeholders.spec.ts` compares where each field, butt
 
 **Verified:** `account-placeholders.spec.ts` (whole file) and `placeholders.spec.ts` against the fixture origin, in a cloud session with its Chromium 1243, not Playwright's pinned one; CI runs the pinned one and the design boards. Not run against a real Magento.
 
+`account-cache.spec.ts` no longer injects a one-country answer for the store's address settings (`AddressForm`, which is recorded): the answer went into the cache every spec shares, and CI's first run built the address page's placeholder from it.
+
 **Known limits:** two rarer cases still move what is under them, because hiding for them would blank most of the form for everyone: a store that allows a single country and an old address in another one (the country field appears), and an address with more street lines than the store takes now.
