@@ -3391,3 +3391,19 @@ Rejected: **a third e-mail** (a new board, for something without hurry); **a sig
 - **The text link's hover has its words in the design system's "States" (#601):** the underline thickens to 2 px, as built since #596. No board draws a hover.
 
 Unchanged from D-175: the shop draws the design system's heart, and no board draws its filled state (it has a test of its own, #513).
+
+## D-241 · 2026-12-25 · Accepted · the coordinator (the options, their values and labels, and what is left out, as recommended on #332), Claude (how they are built)
+
+**Four more block options, each a choice from the design system whose stored default is the look before it: the side of the Hero's words, the space between Columns and their alignment, and the products per row of the grid and the carousel.** They land in two pull requests: the Hero, then the rest. The anchor of a block is D-242.
+
+- **Hero, `wordsSide`** (`start`, `end`): from md, the words' column beside the image, or the panel over it, at the other side. One option for both layouts. The panel always covered the photo's lower start corner, also where its subject stands. The HTML keeps its order (words, then image), and phones do not change.
+- **Columns, the space between and the alignment, and products per row** (3, 4, 5 on wide screens): in the second pull request.
+- **The editor's panel asks only for what the Hero's layout draws:** the phone image in the overlay, the background video beside the words, and a frame list whose first entry is the layout's own frame. It said "As designed (4:3)" for the overlay, which draws 21:9. A 21:9 chosen in the split layout is shown there as the own frame and stays stored.
+- Classes only, no client code; no board draws the new values, and none was drawn: each reuses drawn parts at the design system's own steps.
+
+Rejected:
+- **A height for the Hero:** the image's frame already sets it, and a second control would contradict the first.
+- **A centred panel:** it covers the middle of the photo; "Heading alignment" centres the words themselves.
+- **An overlay strength:** there is no tint, the words stand on a solid panel (D-196).
+- **A phone image beside the words:** the phone's crop follows the focal point.
+- **Another first column on phones:** the order seen would no longer be the order the keyboard and a screen reader follow; MediaText shows its image above its text on phones for either image side.

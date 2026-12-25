@@ -267,3 +267,69 @@ test.describe("the Hero's image beside taller words, at md", () => {
     });
   }
 });
+
+// The Hero's words at either side (#332, D-241): only the side changes, never the sizes, and never
+// anything on a phone.
+test.describe("the side of the Hero's words", () => {
+  const SIDES = "/default/e2e/cms-hero-sides.test";
+  const boxes = (page: Page) =>
+    page.locator('main [data-block="hero"]').evaluateAll((heroes) =>
+      heroes.map((hero) => {
+        const rect = (node: Element) => {
+          const { x, y, width, height } = node.getBoundingClientRect();
+          const top = hero.getBoundingClientRect().y;
+          return { x, y: y - top, width, height, end: x + width };
+        };
+        const panel = hero.querySelector('[data-slot="hero-panel"]');
+        const image = hero.querySelector('[data-slot="hero-image"]')!;
+        const words = panel ?? image.parentElement!.previousElementSibling!;
+        const style = getComputedStyle(words);
+        return {
+          hero: rect(hero),
+          image: rect(image),
+          words: rect(words),
+          padding: [style.paddingLeft, style.paddingRight],
+        };
+      }),
+    );
+
+  test("changes sides from md", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(SIDES);
+    await expect(page.locator('main [data-block="hero"]')).toHaveCount(5);
+    const [start, end, bleed, over, overEnd] = await boxes(page);
+    // Beside the image: the same two columns, mirrored, 48 px between the words and the image.
+    expect(start!.words.x).toBe(start!.hero.x);
+    expect(start!.image.end).toBe(start!.hero.end);
+    expect(end!.image.x).toBe(end!.hero.x);
+    expect(end!.words.end).toBe(end!.hero.end);
+    expect(end!.words.width).toBe(start!.words.width);
+    expect(end!.image.width).toBe(start!.image.width);
+    expect(end!.hero.height).toBe(start!.hero.height);
+    expect([start!.padding, end!.padding]).toEqual([
+      ["0px", "48px"],
+      ["48px", "0px"],
+    ]);
+    // Edge to edge, the words keep the window's 32 px gutter.
+    expect(bleed!.words.end).toBe(1440);
+    expect(bleed!.padding).toEqual(["48px", "32px"]);
+    // Across: the same panel at the image's other lower corner.
+    expect(over!.words.x).toBe(over!.hero.x);
+    expect(overEnd!.words.end).toBe(overEnd!.hero.end);
+    expect(overEnd!.words).toMatchObject({
+      y: over!.words.y,
+      width: 600,
+      height: over!.words.height,
+    });
+    expect(overEnd!.image.width).toBe(over!.image.width);
+  });
+
+  test("changes nothing on a phone", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(SIDES);
+    await expect(page.locator('main [data-block="hero"]')).toHaveCount(5);
+    const [start, end, , over, overEnd] = await boxes(page);
+    expect(end).toEqual(start);
+    expect(overEnd).toEqual(over);
+  });
+});

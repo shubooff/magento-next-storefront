@@ -117,6 +117,8 @@ export function imageField<V extends CmsImage | null = CmsImage | null>({
   return {
     type: "custom",
     label,
+    // Puck keeps a custom field's first render until its key changes: another frame, another field.
+    ...(frame ? { key: frame } : {}),
     render: ({ value, onChange, readOnly }) => (
       <ImageField
         label={label}
