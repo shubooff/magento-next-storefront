@@ -5,4 +5,4 @@
 - The canvas and the full-page preview draw it as the line under the content heading, as the shop does, in the "Set in Magento" part. Before, every block on such a page sat higher on the canvas than on the shop.
 - `Shubo_E2eFixtures`' `editor-page` route takes a `description`; the fixture origin's editor document can carry a heading and a description.
 
-**Verified.** Unit test for the document; `check:local --commit`; browser tests on the fixture origin for the canvas and the preview, also without a heading. Against Magento: `editor-canvas.spec.ts` publishes a page with both and compares its block's box with the live page's at three widths, and `DocumentServiceTest` and `EditorAccessTest`; they run in the Magento check linked in the pull request.
+**Verified.** Unit test for the document; `check:local --commit`; browser tests on the fixture origin for the canvas and the preview, also without a heading. Against Magento: `editor-preview.spec.ts` publishes a page with both and compares its block's box with the live page's at three widths, and `DocumentServiceTest` and `EditorAccessTest`; they run in the Magento check linked in the pull request.
