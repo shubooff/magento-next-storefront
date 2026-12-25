@@ -8,8 +8,14 @@ import type { MoneyFormat } from "@/lib/format/money";
 import { formatNumber } from "@/lib/format/number";
 import type { Translate } from "@/lib/i18n/messages";
 
-/** The width of a tile's formatted price, for its placeholder ("$129.00"). */
-const FIGURE_CHARS = 7;
+/**
+ * The width of a price's placeholder: its digits, two decimals and a sign ("$59.00" is 6). Never one
+ * width for all: on a phone a bar wider than its price sends the discount badge to a second line,
+ * which the price then takes back.
+ */
+function figureChars(amount: number): number {
+  return amount.toFixed(2).length + 1;
+}
 
 /** Magento's percentage as the nearest whole number; 100 only for a product that is free. */
 function wholePercent(percent: number): number {
@@ -51,12 +57,20 @@ export function TilePrice({
         </span>
       )}
       <data value={price.minimum} className="leading-[18px] font-medium text-foreground">
-        {money ? formatMoney(price.minimum, money) : <Placeholder chars={FIGURE_CHARS} block />}
+        {money ? (
+          formatMoney(price.minimum, money)
+        ) : (
+          <Placeholder chars={figureChars(price.minimum)} block />
+        )}
       </data>
       {reduced && (
         <s className="text-xs leading-[14px] text-muted-foreground decoration-1">
           <span className="sr-only">{t("product.regularPrice")} </span>
-          {money ? formatMoney(price.regular, money) : <Placeholder chars={FIGURE_CHARS} block />}
+          {money ? (
+            formatMoney(price.regular, money)
+          ) : (
+            <Placeholder chars={figureChars(price.regular)} block />
+          )}
         </s>
       )}
       {percent > 0 && (
