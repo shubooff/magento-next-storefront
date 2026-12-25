@@ -52,6 +52,7 @@ Format: ID · date · status · who.
 | D-060 (pull-request previews build against staging Magento on every push), D-157 (pull-request previews and `main` build on Vercel) | D-179 |
 | D-123 (the browser writes `sf_cart_lines` for every new count, a first 0 included) | D-181 |
 | D-134 (the gallery's image while its own file loads, after the morph) | D-190 |
+| D-134 (the morph's 100 ms cutoff, and the tree alone counting as an answered prefetch), D-190 (the prefetch ahead left open) | D-235 |
 | D-185 and spec 11 section 8 step 1 (the owner edits the artifact) | D-187 |
 | D-061 (content written out of place is as instant as the rest, with JavaScript), D-062 (its fallback without JavaScript accepted, for the category frame and the product section), D-123 (an unrendered category's frame and product page as placeholders) | D-193 |
 | D-087 (the drawer's optimistic line), D-112 (the badge's read) | D-194 |
@@ -3373,6 +3374,21 @@ Rejected: **telling it on any page,** which no board draws; **merging it into th
 - **Nothing that is sent changes.** Magento is asked before and after every attempt, and each order has its one payment at Stripe. The old name is read for its own order for the day such a cookie lives.
 
 Rejected: **holding the second order back until the first is paid or canceled.** A guest cannot cancel a card order (D-223), so a shopper who gave up at the bank's check could not buy until Magento cancels it; and the refusal would sit in the placement itself.
+
+## D-235 · 2026-12-25 · Accepted · the coordinator (the cutoff, its price known), Claude (the measurements; #593)
+
+**The product page's image joins the card's morph when the page renders within 250 ms of the click, not 100; the click arms the morph only once the page itself has answered, not its route's tree alone; and the listing's cards are not prefetched one screen ahead.** Amends D-134 (the cutoff, and what counts as an answered prefetch) and settles what D-190 left open. The owner asked on #544 for the animation to run more often. The coordinator told him about the 90 ms below on 2026-12-25; he judges it on staging, and if he says no the number goes back.
+
+- **Why:** on a slow phone the cutoff was what stopped the morph. A page the browser already held rendered 62 to 201 ms after the tap, and one it had to fetch after 700 ms or more, so 250 ms still tells the two apart.
+- **Measured** (fixture-origin build, cloud container's Chromium, Lighthouse's mobile profile, a listing card tapped 0.9 s after the scroll): the morph ran in 12 of 12 taps, 2 of 12 before. No request or byte is added. On a fast phone a held page renders within about 40 ms, so nothing changes.
+- **The price:** where the morph now runs, the product page is in place about 90 ms later on that slow phone (485 ms against 394, medians), because the browser takes its snapshots first. The tap's own response is the same (96 ms against 92).
+- **What counts as answered:** with 100 ms, a page fetched after the click came too late by itself. With 250 it can come in time on a fast connection, and the picture would move late, for a page that was not prefetched (the review of #735; a browser test showed it in 5 of 5 runs). So the Link wrapper now waits for two successful responses with different `_rsc` values: the router asks for the tree first, and the value is Next.js's hash of the request's headers, which name the part asked for. With this the morph still ran in 12 of 12 taps on the slow phone.
+- **Unchanged:** nothing runs under reduced motion.
+
+Known limit: it rests on Next.js's request shape, as D-134's guard does. If that changes, the morph stops running, and nothing runs in its place.
+
+Rejected:
+- **Prefetching the cards one screen ahead.** On the slow phone, tapped 0.5 s after the scroll, the morph ran in 0 of 10 taps with the full page ahead and 1 of 10 with the route's tree ahead, against 5 of 10 without: the neighbouring cards' requests go out before the tapped card's own. The failure D-190 records for a fast connection (1 to 2 of 18) no longer happens, on today's code or on that day's; what caused it was not found.
 
 ## D-236 · 2026-12-25 · Accepted · Claude, the coordinator (its conditions; #706)
 
