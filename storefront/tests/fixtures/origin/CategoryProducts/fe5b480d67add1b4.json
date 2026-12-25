@@ -17,7 +17,7 @@
     "pageSize": 24,
     "currentPage": 1
   },
-  "documentHash": "ccce7a0e1572e6e4",
+  "documentHash": "edc37e339b92f1d1",
   "response": {
     "data": {
       "products": {
@@ -622,6 +622,9 @@
                 },
                 "final_price": {
                   "value": 89
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -739,6 +742,9 @@
                 },
                 "final_price": {
                   "value": 49
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -848,6 +854,9 @@
                 },
                 "final_price": {
                   "value": 89
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -957,6 +966,9 @@
                 },
                 "final_price": {
                   "value": 89
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -1081,6 +1093,9 @@
                 },
                 "final_price": {
                   "value": 159.2
+                },
+                "discount": {
+                  "percent_off": 20
                 }
               },
               "maximum_price": {
@@ -1198,6 +1213,9 @@
                 },
                 "final_price": {
                   "value": 79.2
+                },
+                "discount": {
+                  "percent_off": 20
                 }
               },
               "maximum_price": {
@@ -1307,6 +1325,9 @@
                 },
                 "final_price": {
                   "value": 207.2
+                },
+                "discount": {
+                  "percent_off": 20
                 }
               },
               "maximum_price": {
@@ -1416,6 +1437,9 @@
                 },
                 "final_price": {
                   "value": 109
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -1525,6 +1549,9 @@
                 },
                 "final_price": {
                   "value": 39
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -1634,6 +1661,9 @@
                 },
                 "final_price": {
                   "value": 25
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -1751,6 +1781,9 @@
                 },
                 "final_price": {
                   "value": 79
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -1868,6 +1901,9 @@
                 },
                 "final_price": {
                   "value": 29
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -1985,6 +2021,9 @@
                 },
                 "final_price": {
                   "value": 49
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -2102,6 +2141,9 @@
                 },
                 "final_price": {
                   "value": 85
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -2211,6 +2253,9 @@
                 },
                 "final_price": {
                   "value": 149
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -2320,6 +2365,9 @@
                 },
                 "final_price": {
                   "value": 129
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {

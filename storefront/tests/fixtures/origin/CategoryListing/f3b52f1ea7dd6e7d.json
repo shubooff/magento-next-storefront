@@ -6,7 +6,7 @@
     "uid": "Mzc=",
     "pageSize": 24
   },
-  "documentHash": "bbe1adf062b5bab1",
+  "documentHash": "f1a7c8c11c5254f1",
   "response": {
     "data": {
       "categories": {
@@ -237,6 +237,9 @@
                 },
                 "final_price": {
                   "value": 10
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -263,6 +266,9 @@
                 },
                 "final_price": {
                   "value": 10
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -295,6 +301,9 @@
                 },
                 "final_price": {
                   "value": 50
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -369,6 +378,9 @@
                 },
                 "final_price": {
                   "value": 15
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -395,6 +407,9 @@
                 },
                 "final_price": {
                   "value": 40
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -421,6 +436,9 @@
                 },
                 "final_price": {
                   "value": 30
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -447,6 +465,9 @@
                 },
                 "final_price": {
                   "value": 25
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {

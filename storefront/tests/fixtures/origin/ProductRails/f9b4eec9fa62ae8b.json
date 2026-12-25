@@ -5,7 +5,7 @@
   "variables": {
     "sku": "W-OUT-07"
   },
-  "documentHash": "2e98a98debd65717",
+  "documentHash": "7726ff10e4a02a39",
   "response": {
     "data": {
       "products": {
@@ -42,6 +42,9 @@
                     },
                     "final_price": {
                       "value": 103.2
+                    },
+                    "discount": {
+                      "percent_off": 20
                     }
                   },
                   "maximum_price": {
@@ -151,6 +154,9 @@
                     },
                     "final_price": {
                       "value": 191.2
+                    },
+                    "discount": {
+                      "percent_off": 20
                     }
                   },
                   "maximum_price": {
@@ -253,6 +259,9 @@
                     },
                     "final_price": {
                       "value": 207.2
+                    },
+                    "discount": {
+                      "percent_off": 20
                     }
                   },
                   "maximum_price": {
@@ -364,6 +373,9 @@
                     },
                     "final_price": {
                       "value": 279.2
+                    },
+                    "discount": {
+                      "percent_off": 20
                     }
                   },
                   "maximum_price": {

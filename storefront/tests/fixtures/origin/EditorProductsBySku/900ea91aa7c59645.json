@@ -6,7 +6,7 @@
     "skus": ["E2E-SIMPLE", "E2E-PART-A", "E2E-CONFIG"],
     "pageSize": 3
   },
-  "documentHash": "4a7ef874acb15202",
+  "documentHash": "a8af2125c6118c65",
   "response": {
     "data": {
       "products": {
@@ -34,6 +34,9 @@
                 },
                 "final_price": {
                   "value": 50
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -108,6 +111,9 @@
                 },
                 "final_price": {
                   "value": 25
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
