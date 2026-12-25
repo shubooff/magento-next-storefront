@@ -35,6 +35,18 @@ const PAGES = [
 /** Long enough for a fallback shell to have been sent; the pages render in under 0.3 s. */
 const HELD_MS = 1_500;
 
+/** The page is stored beside the first answer, in well under a second. */
+const STORED_MS = 3_000;
+
+/** Whether the server has `url`'s page stored, as it tells the router's prefetch of it. */
+async function storedState(url: string): Promise<string | null> {
+  const response = await fetch(url, {
+    headers: { rsc: "1", "next-router-prefetch": "1", "next-router-segment-prefetch": "/_tree" },
+  });
+  expect(response.status).toBe(200);
+  return response.headers.get("x-nextjs-cache");
+}
+
 /** Requests `url`; `onByte` runs at the page's first byte (its headers come before the render ends). */
 async function requestPage(url: string, onByte = () => {}): Promise<string> {
   const response = await fetch(url, { signal: AbortSignal.timeout(20_000) });
@@ -86,7 +98,11 @@ for (const target of PAGES) {
     }
     const documents = [await first];
 
-    // The same read held again: the stored page needs none.
+    // Asked once: a page that was not stored answers MISS here, and only then HIT.
+    await new Promise((resolve) => setTimeout(resolve, STORED_MS));
+    expect(await storedState(url), "the first request stored the page").toBe("HIT");
+
+    // The same read held again: the next visitor waits for none.
     release = forwarder!.hold(target.read);
     try {
       documents.push(await requestPage(url));
