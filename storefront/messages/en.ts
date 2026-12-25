@@ -107,6 +107,8 @@ export const en = {
     sku: "SKU",
     priceFrom: "From",
     regularPrice: "Regular price",
+    /** A tile's discount badge (the Category boards); `percent` is a whole number. */
+    discount: "−{percent} %",
     tierPrice: "Buy {quantity} or more for {price} each",
     tierSaving: "save {percent}%",
     images: "Product images",

@@ -12,9 +12,13 @@ import type { ProductListingFragment, ProductTileFragment } from "@/lib/graphql/
 
 const image = "http://api.shop.test:8180/media/catalog/product/cache/abc/p/front.png";
 
-function price(minimum: number, regular = minimum, maximum = minimum) {
+function price(minimum: number, regular = minimum, maximum = minimum, percentOff = 0) {
   return {
-    minimum_price: { regular_price: { value: regular }, final_price: { value: minimum } },
+    minimum_price: {
+      regular_price: { value: regular },
+      final_price: { value: minimum },
+      discount: { percent_off: percentOff },
+    },
     maximum_price: { final_price: { value: maximum } },
   };
 }
@@ -35,7 +39,7 @@ function configurable(
   return {
     ...simple,
     sku: "E2E-CONFIG",
-    price_range: price(30, 40, 35),
+    price_range: price(30, 40, 35, 25),
     configurable_options: options,
   };
 }
@@ -59,7 +63,7 @@ describe("toProductTile", () => {
       name: "E2E Simple",
       urlKey: "e2e-simple",
       image: { url: image, label: "E2E Simple" },
-      price: { minimum: 25, maximum: 25, regular: 25 },
+      price: { minimum: 25, maximum: 25, regular: 25, percentOff: null },
       attributes: [],
       swatches: null,
     });
@@ -67,6 +71,7 @@ describe("toProductTile", () => {
       minimum: 30,
       maximum: 35,
       regular: 40,
+      percentOff: 25,
     });
   });
 
@@ -75,7 +80,11 @@ describe("toProductTile", () => {
       ...simple,
       price_range: {
         ...price(1),
-        minimum_price: { regular_price: { value: null }, final_price: { value: null } },
+        minimum_price: {
+          regular_price: { value: null },
+          final_price: { value: null },
+          discount: null,
+        },
       },
     };
     expect(toProductTile(noPrice)?.price).toBeNull();

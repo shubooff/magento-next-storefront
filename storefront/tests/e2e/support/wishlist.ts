@@ -15,6 +15,8 @@ export type WishlistProduct = {
   readonly price: number;
   readonly maximum?: number;
   readonly regular?: number;
+  /** Magento's discount against `regular`, in percent. */
+  readonly percentOff?: number;
   readonly attributes?: readonly (readonly [code: string, label: string, value: string])[];
   readonly soldOut?: boolean;
   readonly onlyLeft?: number;
@@ -43,6 +45,7 @@ function item(product: WishlistProduct) {
         minimum_price: {
           regular_price: { value: product.regular ?? product.price },
           final_price: { value: product.price },
+          discount: { percent_off: product.percentOff ?? 0 },
         },
         maximum_price: { final_price: { value: product.maximum ?? product.price } },
       },

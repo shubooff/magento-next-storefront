@@ -27,16 +27,29 @@ const GRID = `grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 ${PRODUCT_CARDS}`;
 export function ProductGrid({
   store,
   products,
+  locale,
   t,
   preload = false,
 }: {
   store: StoreContext;
   products: readonly ProductTile[];
+  /** The store's, which `t` speaks: with the store's currency, how its prices will be written. */
+  locale: string;
   t: Translate;
   preload?: boolean;
 }) {
   return (
-    <Hole fallback={<ProductGridView products={products} money={null} t={t} preload={preload} />}>
+    <Hole
+      fallback={
+        <ProductGridView
+          products={products}
+          money={null}
+          expected={{ locale, currency: store.currency }}
+          t={t}
+          preload={preload}
+        />
+      }
+    >
       <ProductGridCards store={store} products={products} t={t} preload={preload} />
     </Hole>
   );
@@ -65,11 +78,14 @@ async function ProductGridCards({
 export function ProductGridView({
   products,
   money,
+  expected,
   t,
   preload,
 }: {
   products: readonly ProductTile[];
   money: MoneyFormat | null;
+  /** While `money` is null: the format that sizes the figures' placeholders. */
+  expected?: MoneyFormat;
   t: Translate;
   preload: boolean;
 }) {
@@ -85,6 +101,7 @@ export function ProductGridView({
           <ProductCard
             product={product}
             money={money}
+            expected={expected}
             t={t}
             image={
               !money

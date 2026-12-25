@@ -17,7 +17,7 @@
     "pageSize": 24,
     "currentPage": 1
   },
-  "documentHash": "ccce7a0e1572e6e4",
+  "documentHash": "edc37e339b92f1d1",
   "response": {
     "data": {
       "products": {
@@ -325,6 +325,9 @@
                 },
                 "final_price": {
                   "value": 179
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -434,6 +437,9 @@
                 },
                 "final_price": {
                   "value": 47.2
+                },
+                "discount": {
+                  "percent_off": 20
                 }
               },
               "maximum_price": {

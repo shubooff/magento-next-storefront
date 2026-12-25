@@ -5,7 +5,7 @@
   "variables": {
     "sku": "W-KNT-04"
   },
-  "documentHash": "2e98a98debd65717",
+  "documentHash": "7726ff10e4a02a39",
   "response": {
     "data": {
       "products": {
@@ -42,6 +42,9 @@
                     },
                     "final_price": {
                       "value": 139
+                    },
+                    "discount": {
+                      "percent_off": 0
                     }
                   },
                   "maximum_price": {
@@ -151,6 +154,9 @@
                     },
                     "final_price": {
                       "value": 109
+                    },
+                    "discount": {
+                      "percent_off": 0
                     }
                   },
                   "maximum_price": {
@@ -260,6 +266,9 @@
                     },
                     "final_price": {
                       "value": 149
+                    },
+                    "discount": {
+                      "percent_off": 0
                     }
                   },
                   "maximum_price": {
@@ -371,6 +380,9 @@
                     },
                     "final_price": {
                       "value": 229
+                    },
+                    "discount": {
+                      "percent_off": 0
                     }
                   },
                   "maximum_price": {

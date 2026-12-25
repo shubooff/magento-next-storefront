@@ -6,7 +6,7 @@
     "uid": "OA==",
     "pageSize": 24
   },
-  "documentHash": "bbe1adf062b5bab1",
+  "documentHash": "f1a7c8c11c5254f1",
   "response": {
     "data": {
       "categories": {
@@ -455,6 +455,9 @@
                 },
                 "final_price": {
                   "value": 111.2
+                },
+                "discount": {
+                  "percent_off": 20
                 }
               },
               "maximum_price": {
@@ -564,6 +567,9 @@
                 },
                 "final_price": {
                   "value": 159.2
+                },
+                "discount": {
+                  "percent_off": 20
                 }
               },
               "maximum_price": {
@@ -681,6 +687,9 @@
                 },
                 "final_price": {
                   "value": 191.2
+                },
+                "discount": {
+                  "percent_off": 20
                 }
               },
               "maximum_price": {
@@ -783,6 +792,9 @@
                 },
                 "final_price": {
                   "value": 79.2
+                },
+                "discount": {
+                  "percent_off": 20
                 }
               },
               "maximum_price": {
@@ -892,6 +904,9 @@
                 },
                 "final_price": {
                   "value": 103.2
+                },
+                "discount": {
+                  "percent_off": 20
                 }
               },
               "maximum_price": {
@@ -1001,6 +1016,9 @@
                 },
                 "final_price": {
                   "value": 207.2
+                },
+                "discount": {
+                  "percent_off": 20
                 }
               },
               "maximum_price": {
@@ -1110,6 +1128,9 @@
                 },
                 "final_price": {
                   "value": 279.2
+                },
+                "discount": {
+                  "percent_off": 20
                 }
               },
               "maximum_price": {

@@ -6,7 +6,7 @@
     "uid": "MTk=",
     "pageSize": 24
   },
-  "documentHash": "bbe1adf062b5bab1",
+  "documentHash": "f1a7c8c11c5254f1",
   "response": {
     "data": {
       "categories": {
@@ -291,6 +291,9 @@
                 },
                 "final_price": {
                   "value": 89
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -411,6 +414,9 @@
                 },
                 "final_price": {
                   "value": 149
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -531,6 +537,9 @@
                 },
                 "final_price": {
                   "value": 189
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
