@@ -13,9 +13,9 @@ import { ACCEPTANCE_TREE } from "@/tests/fixtures/cms/acceptance-tree";
 // `__snapshots__/cms-unchanged.html`, which was written by this same test on `main` before #331's
 // options (D-137): a stored tree renders exactly as it did. One change since, on purpose: the Hero's
 // image box takes its column's width (`w-full`, #414, D-155), so words taller than its frame no
-// longer widen it past its column and the page. And the product blocks' "View all" and the "On this
-// page" box's links are the text link primitive, with its 2 px hover line and pointer (#537). And
-// the BrandStrip is a still grid of the brands under its heading, with its section's space, no
+// longer widen it past its column and the page. And the product blocks' "View all", the "On this
+// page" box's links (#537) and the Promo's link (#600) are the text link primitive, with its 2 px
+// hover line and pointer. And the BrandStrip is a still grid of the brands under its heading, with its section's space, no
 // longer the loop (D-196).
 
 vi.mock("next/link", () => ({
