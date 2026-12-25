@@ -85,6 +85,9 @@ describe("TilePrice", () => {
     expect(render(10.38, 10.38, 12.97, 19.97)).toBe(`$10.38 ${reduced} −20 %`);
     expect(render(12.94, 12.94, 12.97, 0.23)).toBe(`$12.94 ${reduced}`);
     expect(render(10.38, 10.38, 12.97)).toBe(`$10.38 ${reduced}`);
+    // "−100 %" only when it is free.
+    expect(render(0.01, 0.01, 12.97, 99.92)).toBe(`$0.01 ${reduced} −99 %`);
+    expect(render(0, 0, 12.97, 100)).toBe(`$0.00 ${reduced} −100 %`);
     // Never beside a price that is not struck through.
     expect(render(25, 25, 25, 20)).toBe("$25.00");
   });

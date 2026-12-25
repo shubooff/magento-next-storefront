@@ -10,6 +10,11 @@ import type { Translate } from "@/lib/i18n/messages";
 /** The width of a tile's formatted price, for its placeholder ("$129.00"). */
 const FIGURE_CHARS = 7;
 
+/** Magento's percentage as the nearest whole number; 100 only for a product that is free. */
+function wholePercent(percent: number): number {
+  return percent < 100 ? Math.min(99, Math.round(percent)) : 100;
+}
+
 /**
  * A tile's guest price, Magento's values as they are: "From" when variants or options differ in
  * price, and otherwise the regular price struck through when the price is reduced. A "From" price
@@ -33,7 +38,7 @@ export function TilePrice({
 }) {
   const range = price.maximum > price.minimum;
   const reduced = !range && price.regular > price.minimum;
-  const percent = reduced ? Math.round(price.percentOff ?? 0) : 0;
+  const percent = reduced ? wholePercent(price.percentOff ?? 0) : 0;
   return (
     <p
       className={cn("figure flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm", className)}
