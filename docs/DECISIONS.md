@@ -3347,6 +3347,20 @@ Known limits: nothing on GitHub holds any of this; the coordinator, the sessions
 
 Rejected: **light tokens in each field** (the next field would be forgotten), **a scheme on the whole editor page** (it changes the header and the revision preview, which nobody asked for), and **`border` as the fill** (stronger in light, nearly invisible in dark).
 
+## D-233 · 2026-12-25 · Accepted · the coordinator (#708: the words and to whom, as recommended), Claude (how it is built)
+
+**A guest's order that was still open at sign-in is told to the first customer who signed in, once, by their next add to the cart, and never to another account.** Completes #74's way to an order whose answer was lost.
+
+- **A sealed cookie of its own, `sf_earlier_order`,** holds the guest cart's ID, the store view's code and the account's ID, and no more: not even the order's number. The order can be found by the sign-in, by the page's check of the cart or by an add, and only an add opens the drawer; the note carries it there. In `sf_cart` every writer of that cookie would have to carry it along, and placing an order clears it.
+- **It is asked for again when it is told:** the order's number, its token and whether it is paid come from Magento at that moment, so a payment made meanwhile is not called open, and the order's own cookies are fresh for the link.
+- **Kept through a sign-out.** Cleared there, the next account to sign in while the order is still open would be the first one, and would be told. The customer's ID in it is the guard. For another account the guest's cart is only not merged: neither `sf_guest_order` nor `sf_payment` is written.
+- **The words** leave out "This is a new cart.": after a sign-in the cart is the account's own. No new board, only a sentence goes.
+- **Told once:** the note goes with the add that told it, and when the shopper hears of the order another way (an add after signing out; the checkout's page, also one still open from before the sign-in).
+
+Known limits: a customer who adds nothing within a day is not told by the shop's pages; Magento's e-mail is their word of it. With two such orders in a day, the last is told. The guest and the first account to sign in are taken for the same person: nothing in the browser can tell them apart.
+
+Rejected: **telling it on any page,** which no board draws; **merging it into the account's orders,** which is Magento's to do.
+
 ## D-237 · 2026-12-25 · Accepted · the coordinator (how the shop hears of it, and when a cart is free), Claude (#713)
 
 **An open cart no longer waits for ever for a Stripe search that keeps failing, and a payment that is gone after a change of keys is said once.** Adds to D-225; still nothing of ours moves money.

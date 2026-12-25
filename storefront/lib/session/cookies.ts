@@ -10,6 +10,7 @@ import { seal, unseal } from "./seal";
 import {
   CART_COOKIE,
   CART_LINES_COOKIE,
+  EARLIER_ORDER_COOKIE,
   EDITOR_COOKIE,
   GUEST_ORDER_COOKIE,
   PAYMENT_COOKIE,
@@ -60,6 +61,17 @@ export type PaymentCookie = {
 };
 
 /**
+ * `sf_earlier_order`: the guest cart whose order was open, or had just been found, when a customer
+ * signed in, and that customer's ID (D-233). The cart drawer tells of the order once, and only to
+ * that customer; it holds nothing of the order itself.
+ */
+export type EarlierOrderCookie = {
+  readonly cartId: string;
+  readonly store: string;
+  readonly customerId: number;
+};
+
+/**
  * `sf_editor`: the CMS editor session (spec 04 section 5) for one admin and one store view; the token's
  * expiry (Unix seconds) and what Magento allowed at the exchange (`<type>:<action>`).
  */
@@ -81,6 +93,8 @@ const CART_LIFETIME = 30 * DAY;
 const GUEST_ORDER_LIFETIME = 30 * 60;
 /** As long as a placement's state is kept, and a guest's order is found by its cart. */
 const PAYMENT_LIFETIME = DAY;
+/** As long as a placement's state is kept: without it the order is no longer found by its cart. */
+const EARLIER_ORDER_LIFETIME = DAY;
 const EDITOR_LIFETIME = 8 * 60 * 60;
 // Browsers drop a cookie whose name, value and attributes exceed 4096 bytes.
 const MAX_VALUE_LENGTH = 3800;
@@ -130,6 +144,12 @@ const PaymentPayload = z.object({
   reported: z.boolean(),
 }) satisfies z.ZodType<PaymentCookie>;
 
+const EarlierOrderPayload = z.object({
+  cartId: Text(255),
+  store: StoreCode,
+  customerId: z.number().int().positive(),
+}) satisfies z.ZodType<EarlierOrderCookie>;
+
 const EditorPayload = z.object({
   token: Text(255),
   expiresAt: Seconds,
@@ -163,6 +183,12 @@ const PAYMENT: Spec<PaymentCookie> = {
   name: PAYMENT_COOKIE,
   path: "/checkout",
   parse: parser(PaymentPayload),
+};
+
+const EARLIER_ORDER: Spec<EarlierOrderCookie> = {
+  name: EARLIER_ORDER_COOKIE,
+  path: "/",
+  parse: parser(EarlierOrderPayload),
 };
 
 const EDITOR: Spec<EditorSession> = {
@@ -281,6 +307,18 @@ export function writePaymentCookie(payment: PaymentCookie): Promise<void> {
 
 export function clearPaymentCookie(): Promise<void> {
   return clear(PAYMENT);
+}
+
+export function readEarlierOrder(): Promise<EarlierOrderCookie | null> {
+  return read(EARLIER_ORDER);
+}
+
+export function writeEarlierOrder(earlier: EarlierOrderCookie): Promise<void> {
+  return write(EARLIER_ORDER, earlier, fromNow(EARLIER_ORDER_LIFETIME));
+}
+
+export function clearEarlierOrder(): Promise<void> {
+  return clear(EARLIER_ORDER);
 }
 
 export function readEditorSession(): Promise<EditorSession | null> {

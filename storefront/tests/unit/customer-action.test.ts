@@ -507,6 +507,22 @@ describe("the cart at sign-in (P5-3, spec 05 section 4.3)", () => {
     expect(console.error).toHaveBeenCalled();
   });
 
+  it("keeps a guest cart whose order may exist when the lock is held throughout (#708)", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    withLock.mockResolvedValue({ acquired: false });
+    placements.set(
+      "checkout:placement:default:guest-cart",
+      JSON.stringify({ state: "unknown", at: 1, since: 1 }),
+    );
+    await guestCart();
+    await expect(signIn(credentials)).resolves.toMatchObject({ ok: true });
+    await expect(readCartCookie()).resolves.toMatchObject({ cartId: "guest-cart" });
+    placements.clear();
+    // Without an order it is left unmerged, as before.
+    await signIn(credentials);
+    await expect(readCartCookie()).resolves.toMatchObject({ cartId: "customer-cart" });
+  });
+
   it("takes a guest cart Magento no longer has (merged by another tab) quietly", async () => {
     await guestCart();
     answers.MergeCarts = () => ({
