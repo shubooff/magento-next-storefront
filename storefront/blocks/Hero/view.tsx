@@ -181,7 +181,7 @@ export function HeroView({
           {words}
         </div>
         {image ? (
-          <div className={cn("min-w-0 flex-[1_1_640px]", atEnd ? "md:border-r" : "md:border-l")}>
+          <div className={cn("min-w-0 flex-[1_1_640px]", atEnd ? "md:border-e" : "md:border-l")}>
             <div
               data-slot="hero-image"
               className={cn(
