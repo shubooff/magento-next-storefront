@@ -191,8 +191,9 @@ export function AddressFieldset<Values extends FieldValues>({
   /** Whether the form sends this address now; its fields are not checked otherwise. */
   when?: (values: Values) => boolean;
   /**
-   * An address not read yet: its country may have a region field more or fewer than this one, so
-   * what stands after the locality keeps its boxes and is not painted (D-209, #712).
+   * An address not read yet: its country may order the city, postcode and region otherwise, and
+   * have a region field more or fewer, so from there on the fields keep their boxes and are not
+   * painted (D-209, #712).
    */
   waiting?: boolean;
   className?: string;
@@ -266,7 +267,11 @@ export function AddressFieldset<Values extends FieldValues>({
       render={({ field: control, fieldState }) => (
         <Field
           data-invalid={fieldState.error ? true : undefined}
-          className={span ? "max-w-90 md:col-span-2" : "max-w-90"}
+          className={cn(
+            "max-w-90",
+            span && "md:col-span-2",
+            field === "regionId" && waiting && "invisible",
+          )}
         >
           <FieldLabel htmlFor={`${id}-${field}`}>{label}</FieldLabel>
           <NativeSelect
@@ -335,14 +340,20 @@ export function AddressFieldset<Values extends FieldValues>({
 
   const locality = (field: LocalityField) => {
     if (field === "city")
-      return text("city", "city", t("address.city"), { autoComplete: "address-level2" });
+      return text("city", "city", t("address.city"), {
+        autoComplete: "address-level2",
+        unpainted: waiting,
+      });
     if (field === "postcode") {
       const label = us
         ? t("address.zip")
         : country && !country.postcodeRequired
           ? t("address.postcodeOptional")
           : t("address.postcode");
-      return text("postcode", "postcode", label, { autoComplete: "postal-code" });
+      return text("postcode", "postcode", label, {
+        autoComplete: "postal-code",
+        unpainted: waiting,
+      });
     }
     if (!regionShown) return null;
     if (regions.length > 0) {
@@ -360,7 +371,10 @@ export function AddressFieldset<Values extends FieldValues>({
         false,
       );
     }
-    return text("region", "region", t("address.region"), { autoComplete: "address-level1" });
+    return text("region", "region", t("address.region"), {
+      autoComplete: "address-level1",
+      unpainted: waiting,
+    });
   };
 
   return (

@@ -404,18 +404,24 @@ test("the address form's placeholder has the fields of the store's form", async 
   await live.close();
 });
 
-/** The address form's labels, buttons and links in order: where each stands, and whether it is painted. */
+/** The address form's fields (each by what it asks for), buttons and links: where, and whether painted. */
 const formParts = (page: Page) =>
   page.locator('[data-slot="address-form"]').evaluate((form) =>
-    [...form.querySelectorAll("label, button, a")].map((part) => ({
-      text: part.textContent,
-      top: part.getBoundingClientRect().top + scrollY,
-      painted: getComputedStyle(part).visibility === "visible",
-    })),
+    [...form.querySelectorAll("label, button, a")].map((part) => {
+      const { top, left } = part.getBoundingClientRect();
+      return {
+        // A field's label can change with the country (ZIP code, Postcode); what it asks for does not.
+        id: (part as HTMLLabelElement).control?.getAttribute("autocomplete") ?? part.textContent,
+        text: part.textContent,
+        top: top + scrollY,
+        left,
+        painted: getComputedStyle(part).visibility === "visible",
+      };
+    }),
   );
 
-// The footer is not all that stands under a field the placeholder has and the country's form lacks:
-// the phone number, the two defaults and the buttons do too (#712).
+// The footer is not all that a country moves: the city, the postcode and the region have another order
+// or are fewer, and the phone number, the two defaults and the buttons stand under them (#712).
 for (const [device, viewport] of Object.entries(VIEWPORTS)) {
   for (const name of ["address-edit", "address-edit-no-region", "address-new-no-region"]) {
     test(`what ${name} paints before the address is read stays where it is (${device})`, async ({
@@ -439,14 +445,20 @@ for (const [device, viewport] of Object.entries(VIEWPORTS)) {
         name === "address-edit",
       );
       expect(form.every((part) => part.painted)).toBe(true);
-      const moved = drawn.flatMap((part, index) => {
-        const to = form[index]?.top ?? Number.NaN;
-        return part.painted && !(Math.abs(to - part.top) <= TOLERANCE)
-          ? [`${part.text}: ${Math.round(part.top)} px → ${Math.round(to)} px`]
-          : [];
-      });
+      const moved = drawn
+        .filter((part) => part.painted)
+        .flatMap((part) => {
+          const to = form.find((other) => other.id === part.id);
+          if (!to) return [`${part.text}: gone`];
+          if (to.text !== part.text) return [`${part.text}: now ${to.text}`];
+          return Math.abs(to.top - part.top) > TOLERANCE ||
+            Math.abs(to.left - part.left) > TOLERANCE
+            ? [`${part.text}: ${part.left},${part.top} px → ${to.left},${to.top} px`]
+            : [];
+        });
       expect(moved).toEqual([]);
-      expect(drawn.filter((part) => part.painted).length).toBeGreaterThanOrEqual(9);
+      // The names, the company, the country and the street's two lines.
+      expect(drawn.filter((part) => part.painted).length).toBe(6);
     });
   }
 }

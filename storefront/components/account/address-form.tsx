@@ -79,8 +79,8 @@ export function AddressForm({
   country: string;
   /**
    * The hole's placeholder: the form itself, empty and inert, while the address is read. Its country
-   * is not known, so what stands under the locality's fields, the footer included, is not painted
-   * until the answer (D-209, #712).
+   * is not known, so what stands under the street, the footer included, is not painted until the
+   * answer (D-209, #712).
    */
   waiting?: boolean;
 }) {
