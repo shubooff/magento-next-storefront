@@ -104,12 +104,14 @@ describe("a reference older than its board (#755)", () => {
       const write = (name: string, text: string) => writeFileSync(path.join(dir, name), text);
       write("runtime.js", "1");
       write("fonts/a.woff2", "1");
+      write("fonts/fonts.json", '[{ "file": "a.woff2" }]');
       write("canvas/tokens.css", "1");
       write("canvas/Part.dc.html", "part");
       write("canvas/Alone.dc.html", "alone");
       write(
         "canvas/Whole.dc.html",
-        '<link href="tokens.css"><script src="./support.js"></script><dc-import name="Part" x>',
+        '<link href="tokens.css"><script src="./support.js"></script><dc-import data-name="No" name="Part" x>' +
+          '<link href="tokens.css?v=2"><link href="//cdn.test/a.css"><link href="data:text/css,a">',
       );
       const boards = [
         { board: "Whole.dc.html", page: "a" },
@@ -133,6 +135,15 @@ describe("a reference older than its board (#755)", () => {
         write(file, `${readFileSync(path.join(dir, file), "utf8")} changed`);
         expect(stale(index), file).toEqual(expected);
       }
+      // A file no one named, such as Finder's, is no source.
+      const index = exported();
+      write("fonts/.DS_Store", "1");
+      expect(stale(index)).toEqual([]);
+      // A source that is not there is one more problem named, not the end of the check.
+      write("canvas/Alone.dc.html", '<dc-import name="Gone">');
+      expect(staleReferences(boards, index, hashOf)).toEqual([
+        "Alone.dc.html: Gone.dc.html is missing",
+      ]);
       expect(staleReferences(boards, {}, hashOf)[0]).toBe(
         "the reference of a/Whole.dc.html is not exported; run pnpm design:export --page a",
       );

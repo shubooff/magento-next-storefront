@@ -124,7 +124,11 @@ export function compareManifest(boards, canvas, propsOf) {
 export function staleReferences(boards, indexBoards, hashOf) {
   return boards.flatMap(({ board, page }) => {
     const exported = indexBoards[board]?.source;
-    if (exported === hashOf(board)) return [];
+    try {
+      if (exported === hashOf(board)) return [];
+    } catch (error) {
+      return [error.message];
+    }
     const what = exported ? "is older than its board or a source it shares" : "is not exported";
     return [`the reference of ${page}/${board} ${what}; run pnpm design:export --page ${page}`];
   });

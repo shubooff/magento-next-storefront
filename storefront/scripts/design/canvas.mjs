@@ -1,7 +1,7 @@
 // Rendering canvas boards offline (spec 11, section 3.2): a static server for the pinned canvas,
 // fonts from design/fonts/ in place of Google's, and the board's props (notes hidden, theme).
 
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -51,16 +51,21 @@ export function withDefaults(html, overrides) {
   });
 }
 
-const IMPORTED_BOARD = /<dc-import\b[^>]*?\bname=["']([^"'{]+)["']/g;
-const LINKED = /<(?:link|script)\b[^>]*?\b(?:href|src)=["'](?!https?:|#)([^"'{]+)["']/g;
+const IMPORTED_BOARD = /<dc-import\b[^>]*?\sname=["']([^"'{]+)["']/g;
+// A file of the canvas's own: no address with a scheme or a host, and its path without query or hash.
+const LINKED =
+  /<(?:link|script)\b[^>]*?\s(?:href|src)=["'](?![a-z][a-z\d+.-]*:|\/\/)([^"'{?#]+)[^"'{]*["']/gi;
 
 /**
  * What a board is drawn from (#755): its own file, the boards it imports and theirs, the stylesheets and
- * scripts they link (the design system's bundle, the canvas's tokens), the runtime and the fonts. As
- * sorted absolute paths; throws on one that is not in the pinned source.
+ * scripts they link (the design system's bundle, the canvas's tokens), the runtime and the fonts that
+ * fonts.json names (not the folder's listing: a stray `.DS_Store` would change every board's hash on
+ * one machine only). As sorted absolute paths; throws on one that is not in the pinned source.
  */
 export function sourcesOf(board, { canvas = CANVAS, runtime = RUNTIME, fonts = FONTS } = {}) {
-  const found = new Set([runtime, ...readdirSync(fonts).map((name) => path.join(fonts, name))]);
+  const named = path.join(fonts, "fonts.json");
+  const faces = JSON.parse(readFileSync(named, "utf8"));
+  const found = new Set([runtime, named, ...faces.map(({ file }) => path.join(fonts, file))]);
   const queue = [path.join(canvas, board)];
   for (let file = queue.pop(); file; file = queue.pop()) {
     if (found.has(file)) continue;
