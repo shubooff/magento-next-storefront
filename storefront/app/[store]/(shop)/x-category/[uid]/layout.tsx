@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { CategoryBlock } from "@/components/category/category-block";
 import { CategoryHeader } from "@/components/category/category-header";
+import { CATEGORY_MAIN } from "@/components/category/layout";
 import { FilterDrawer } from "@/components/listing/filter-drawer";
 // Not rendered here: imported so that this layout's browser modules are the same set as the views'
 // (the grid's placeholder holds it), and Turbopack builds the listing's controls into one chunk.
@@ -135,20 +136,13 @@ async function CategoryFrame({
   );
 }
 
-/**
- * The page's column as the Category boards draw it: 1440 px at most, a 32 px gutter (16 px on
- * phones), 20 px above and 64 px below, its parts 20 px apart.
- */
 export default function CategoryLayout({
   params,
   count,
   children,
 }: LayoutProps<"/[store]/x-category/[uid]">) {
   return (
-    <main
-      data-template="category"
-      className="mx-auto flex w-full max-w-360 flex-col gap-5 px-4 pt-5 pb-16 md:px-8"
-    >
+    <main data-template="category" className={CATEGORY_MAIN}>
       <CategoryFrame params={params} count={count}>
         {children}
       </CategoryFrame>

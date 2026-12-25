@@ -14,7 +14,7 @@ import type { PaymentFormProps } from "@/lib/checkout/payment/types";
 const StripeForm = lazy(() => import("./stripe-form"));
 
 /** The form's place while Stripe draws it: its three rows of fields. */
-export function CardFormLoading() {
+export function CardFormBars() {
   return (
     <div data-slot="card-form-loading" aria-hidden="true" className="flex flex-col gap-2">
       {/* placeholder-exception: stands for fields in the provider's own frame, whose text the shop never draws */}
@@ -23,6 +23,24 @@ export function CardFormLoading() {
       <Skeleton className="h-9 w-full" />
       {/* placeholder-exception: stands for fields in the provider's own frame, whose text the shop never draws */}
       <Skeleton className="h-9 w-full" />
+    </div>
+  );
+}
+
+/**
+ * The place of Stripe's form while it loads, so that nothing under it moves when it is shown (#740).
+ * The form has rows of 77.5 px, and how many depends on its width, not on the country: five below
+ * 288 px (most phones), four below 442, three below 592, then two. Its frame stands 4 px out of its
+ * place above and below. Measured in the checkout with Stripe's script and the shop's font on
+ * 2026-12-25, in English;
+ * close to the first step Stripe can take a row more or fewer from one load to the next.
+ */
+export function CardFormLoading() {
+  return (
+    <div className="@container">
+      <div className="min-h-[375.4px] @min-[288px]:min-h-[297.9px] @min-[442px]:min-h-[220.5px] @min-[592px]:min-h-[143px]">
+        <CardFormBars />
+      </div>
     </div>
   );
 }

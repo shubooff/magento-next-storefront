@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { cn } from "cn";
 
 import { useTranslator } from "@/components/shell/locale-provider";
+import { MENU_PANEL } from "@/components/header/menu-panel";
 import { MENU_PLACEHOLDERS } from "@/components/header/menu-placeholders";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Placeholder, placeholderWidth } from "@/components/ui/placeholder";
@@ -50,7 +51,7 @@ function Panel({
 }) {
   const t = useTranslator();
   return (
-    <div className="mx-auto grid w-full max-w-360 grid-cols-4 gap-6 px-8 pt-6 pb-8">
+    <div className={MENU_PANEL}>
       <Column>
         <NavigationMenuLink
           closeOnClick

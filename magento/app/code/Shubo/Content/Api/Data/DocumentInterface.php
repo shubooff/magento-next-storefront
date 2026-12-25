@@ -54,6 +54,14 @@ interface DocumentInterface
     public function getMetaDescription(): ?string;
 
     /**
+     * Where a block is used: the categories, then the products, that select it; empty for a block no one selects
+     * and for a page.
+     *
+     * @return \Shubo\Content\Api\Data\BlockUseInterface[]
+     */
+    public function getUsedOn(): array;
+
+    /**
      * The tree as a JSON string.
      *
      * @return string
