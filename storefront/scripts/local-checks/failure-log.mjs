@@ -67,12 +67,12 @@ export function errorExcerpt(log, { max = MAX_LINES, tail = TAIL_LINES } = {}) {
 
 /** The lines printed for a failed step: `failures` is failuresOf()'s result for it. */
 export function failureReport(failures, log, { max = MAX_LINES } = {}) {
-  const tests = failures.filter((failure) => failure.test && failure.error);
-  if (!tests.length) return errorExcerpt(log, { max });
+  const tests = failures.filter((failure) => failure.test);
+  if (!tests.some((failure) => failure.error)) return errorExcerpt(log, { max });
   const out = [];
   for (const { test, error } of tests) {
     out.push(`${test.file}:${test.line} [${test.project}] ${test.titles.join(" › ")}`);
-    if (out.length >= max) continue;
+    if (!error || out.length >= max) continue;
     const text = withoutTokens(stripVTControlCharacters(error)).trimEnd().split("\n");
     out.push(...text.slice(0, TEST_LINES).map((line) => `  ${line}`));
     if (text.length > TEST_LINES) out.push(`  … ${text.length - TEST_LINES} more lines`);

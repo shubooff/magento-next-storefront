@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { failuresOf } from "../../scripts/check-local.mjs";
 import { errorExcerpt, failureReport } from "../../scripts/local-checks/failure-log.mjs";
+import { failureIssue } from "../../scripts/local-checks/release.mjs";
 
 // What check:local prints of a failing step (#714): the error itself, wherever it is in the log.
 
@@ -68,12 +69,24 @@ describe("the printed part of a failing step", () => {
       expect(printed).toContain(`  Error: expected ${index}`);
     }
     expect(printed).toContain("shell tags: /x has 130 tags");
+    // One without an error text is named beside the others.
+    const silent = [tests[0]!, { ...tests[1]!, error: "" }];
+    expect(failureReport(failuresOf(browser, silent, 1, log), log)).toContain(
+      "tests/e2e/magento/x.spec.ts:11 [magento] case 1",
+    );
     expect(printed.at(-1)).toBe("ok 299");
   });
 
-  it("prints no session, token or key, since the job's log is public", () => {
+  it("prints and files no session, token or key, since the job's log and the issue are public", () => {
     const id = "a1b2c3d4".repeat(4);
     const secrets = [`eyJhbGci.${"x1".repeat(9)}.sig`, id, "Bearer abc.def", `sk_test_${id}`];
+    for (const secret of secrets) {
+      const test = { file: "x.spec.ts", line: 1, project: "magento", titles: ["x"] };
+      const failure = { ...step, step: "e2e-magento", test, error: `Error: got ${secret}` };
+      const { body } = failureIssue(failure, { head: "h", since: "s", cause: undefined });
+      expect(body).toContain("Error: got ");
+      expect(body).not.toContain(secret);
+    }
     const printed = errorExcerpt(secrets.map((s) => `Error: got ${s}`).join("\n")).join("\n");
     expect(printed).toBe("Error: got ***\nError: got ***\nError: got Bearer ***\nError: got ***");
   });

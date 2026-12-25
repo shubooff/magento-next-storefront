@@ -34,6 +34,12 @@ async function until(done: () => boolean) {
 function start(php: string) {
   writeFileSync(at("php"), `#!/bin/sh\n${php}\n`);
   chmodSync(at("php"), 0o755);
+  // Only this test's processes: the machine may run a Magento stack, or another worktree's tests.
+  writeFileSync(
+    at("pgrep"),
+    `#!/bin/sh\nPATH='${process.env.PATH}' exec pgrep "$1" "${dir}/php $2"\n`,
+  );
+  chmodSync(at("pgrep"), 0o755);
   cron = spawn("sh", [path.join(MAGENTO, "docker/php/cron.sh")], {
     cwd: dir,
     env: { ...process.env, PATH: `${dir}:${process.env.PATH}` },
