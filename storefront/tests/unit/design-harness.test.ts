@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 
 import { PNG } from "pngjs";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   BOARDS,
@@ -37,6 +37,10 @@ import { withDefaults } from "@/scripts/design/canvas.mjs";
 // pnpm test:design.
 
 describe("connectOptions", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
   it("draws every tile whole wherever pictures are compared, and nowhere else (#746)", async () => {
     const args = (options: { headers?: Record<string, string> }) =>
       JSON.parse(options.headers?.["x-playwright-launch-options"] ?? "{}").args;
@@ -60,7 +64,6 @@ describe("connectOptions", () => {
       wsEndpoint: "ws://127.0.0.1:1/",
       exposeNetwork: "<loopback>",
     });
-    vi.unstubAllEnvs();
   });
 });
 
