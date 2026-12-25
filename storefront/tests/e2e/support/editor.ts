@@ -206,10 +206,10 @@ export async function openAcceptance(page: Page, id: number): Promise<FrameLocat
 }
 
 /**
- * Waits until Puck's canvas has its final size and zoom (#541). Puck lays out the field panel at its
- * own default width (290 px) and applies the editor's (`SIDEBAR_WIDTH`, 256 px) in an effect, as the
- * inline `--puck-user-sidebar-right-width`, which can come after the workspace is ready; the canvas's
- * frame then widens by 34 px. Puck draws the page at a viewport's width (1280 px) scaled to fit that
+ * Waits until Puck's canvas has its final size and zoom (#541). The field panel has its width
+ * (`SIDEBAR_WIDTH`, 256 px) from the first paint (#573); Puck still sets it again in an effect, as the
+ * inline `--puck-user-sidebar-right-width`, which can come after the workspace is ready and shows that
+ * Puck has mounted. Puck draws the page at a viewport's width (1280 px) scaled to fit the canvas's
  * frame and sets the scale again from a ResizeObserver, so a box read before and one read after
  * disagree (measured: 1126 px against 1133.3 px, the failure #541 saw). At rest the panel has its
  * width and the scaled canvas is as wide as its frame's content box, or unscaled when it is wider.

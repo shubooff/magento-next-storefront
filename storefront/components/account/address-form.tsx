@@ -1,5 +1,6 @@
 "use client";
 
+import { cn } from "cn";
 import { useRouter } from "next/navigation";
 
 import { signInAgain } from "@/components/account/account-actions";
@@ -76,7 +77,11 @@ export function AddressForm({
   config: AddressFormConfig;
   /** The country a new address starts with. */
   country: string;
-  /** The hole's placeholder: the form itself, empty and inert, while the address is read. */
+  /**
+   * The hole's placeholder: the form itself, empty and inert, while the address is read. Its country
+   * is not known, so what stands under the street, the footer included, is not painted until the
+   * answer (D-209, #712).
+   */
   waiting?: boolean;
 }) {
   const t = useTranslator();
@@ -144,6 +149,7 @@ export function AddressForm({
     <form
       data-slot="address-form"
       aria-busy={waiting || undefined}
+      data-footer-waits={waiting ? "" : undefined}
       inert={waiting}
       className="flex flex-col gap-6"
       {...submit}
@@ -156,9 +162,10 @@ export function AddressForm({
           config={config}
           streetLines={lines}
           optional
+          waiting={waiting}
           className="contents"
         />
-        <div className="flex flex-col gap-2 md:col-span-2">
+        <div className={cn("flex flex-col gap-2 md:col-span-2", waiting && "invisible")}>
           <CheckboxField
             control={form.control}
             name="defaultShipping"
@@ -171,7 +178,7 @@ export function AddressForm({
           />
         </div>
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className={cn("flex flex-wrap gap-2", waiting && "invisible")}>
         <button
           type="submit"
           disabled={pending}
