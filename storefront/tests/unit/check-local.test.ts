@@ -138,6 +138,18 @@ describe("check:local levels", () => {
     );
   });
 
+  it("runs the local-Magento specs that use a changed support file (#714)", () => {
+    for (const [file, spec] of [
+      ["checkout.ts", "tests/e2e/magento/checkout.spec.ts"],
+      ["mailpit.ts", "tests/e2e/magento/emails.spec.ts"],
+    ] as const) {
+      const change = `storefront/tests/e2e/support/${file}`;
+      const local = selection([change], "local", { budgetMs: 60 * 60_000 });
+      expect(local.magento?.args, change).toContain(spec);
+      expect(local.deferred, change).toEqual([]);
+    }
+  });
+
   it("selects each page's main board, light only, for a shared foundation, and defers the rest", () => {
     const result = selection(["storefront/app/styles/tokens.css"], "pr", { budgetMs: 3_600_000 });
     const args = result.design!.args as string[];

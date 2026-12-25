@@ -3,7 +3,7 @@
 **Done** (spec 11).
 - Both boards are active. No Magento product has their words, so each has a test page (`tests/e2e/pages/product-longname-board.test`, `product-unavailable-board.test`) that gives them to a fixture product in the shop's own `ProductView`. No fixture, recording or client code is added.
 - Comparing the "Not available online" box showed two differences, corrected to the board: its icon sat 2 px too low, and its link was as wide as its words instead of the box.
-- The "not available online" board shares the type boards' known heading difference (#300). Its price is a placeholder and is not compared.
+- The "not available online" board's heading is compared whole, since #719 corrected the drawings (#300). Its price is a placeholder and is not compared.
 
 The third board of the issue, "sold out", is in #285's pull request, with its recording.
 

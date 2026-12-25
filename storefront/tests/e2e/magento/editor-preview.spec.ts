@@ -4,6 +4,7 @@ import { expect, test } from "@playwright/test";
 
 import { en } from "@/messages/en";
 
+import { expectLivePage, openCanvas } from "../support/canvas-boxes";
 import { dragBlock, editorControls, editorPages } from "../support/editor";
 
 // P3-10's done-when against local Magento (spec 04, section 6): an unpublished draft of a disabled
@@ -63,6 +64,35 @@ test("an unpublished draft of a disabled page renders in the full-page preview",
     const refused = await anonymous.get(`/editor/preview/cms-page/${id}`, { maxRedirects: 0 });
     expect(refused.status()).toBe(404);
     await anonymous.dispose();
+  } finally {
+    await editorPages.remove(name);
+  }
+});
+
+// #365: the shop shows a page's meta description under its content heading, so the canvas does too:
+// without the line every block would sit higher than on the shop.
+test("under a heading and its description the blocks sit where the live page's do", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  test.setTimeout(120_000);
+  const name = `line-${randomBytes(3).toString("hex")}`;
+  const line = "Linen dresses, shirts and trousers, cut for warm days and washed soft.";
+  const id = await editorPages.create(name, { heading: "The linen page", description: line });
+  try {
+    const canvas = await openCanvas(page, await editorPages.code(id));
+    await expect(canvas.locator('[data-frame="page"] h1 + p')).toHaveText(line);
+    await dragBlock(page, "Hero");
+    await canvas.locator('[data-block="hero"] h2').first().click();
+    await page
+      .getByRole("textbox", { name: en.blocks.hero.title, exact: true })
+      .filter({ visible: true })
+      .fill("Under the line");
+    const editor = editorControls(page);
+    await editor.publish.click();
+    await expect(editor.notice).toHaveText(`${en.editor.publishedAs} 1.`);
+    await expectLivePage(page, canvas, browser, baseURL ?? "", `/e2e-editor-${name}`, 1);
   } finally {
     await editorPages.remove(name);
   }

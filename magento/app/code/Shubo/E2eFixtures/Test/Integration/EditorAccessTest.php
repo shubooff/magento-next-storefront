@@ -49,13 +49,14 @@ class EditorAccessTest extends TestCase
         self::assertFalse($this->access->deletePage('integration'));
     }
 
-    public function testADisabledPageWithAContentHeadingIsMade(): void
+    public function testADisabledPageWithAHeadingAndADescriptionIsMade(): void
     {
-        $id = $this->access->createPage('integration', false, 'Integration heading');
+        $id = $this->access->createPage('integration', false, 'Integration heading', 'Integration line');
         $page = Bootstrap::getObjectManager()->create(PageFactory::class)->create();
         Bootstrap::getObjectManager()->get(PageResource::class)->load($page, $id);
         self::assertFalse($page->isActive());
         self::assertSame('Integration heading', $page->getContentHeading());
+        self::assertSame('Integration line', $page->getMetaDescription());
         self::assertTrue($this->access->deletePage('integration'));
     }
 

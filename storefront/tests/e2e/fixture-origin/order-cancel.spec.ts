@@ -1,10 +1,12 @@
+import { randomUUID } from "node:crypto";
+
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
 import { en } from "@/messages/en";
 
 import { failOnCspViolations } from "../support/csp";
-import { injectData, injectError, removeInjection } from "../support/fixture-origin";
+import { injectData, injectErrors, removeInjection } from "../support/fixture-origin";
 import { setSessionCookie } from "../support/session";
 
 failOnCspViolations(test);
@@ -20,17 +22,22 @@ const account = en.account;
 const pages = en.accountPages;
 const REASONS = ["The order was placed by mistake", "Found a better price elsewhere", "Other"];
 const ID = "NzE=";
+/** This file's own customer: a guest's order in another spec reads the store's reasons too. */
+const TOKEN = randomUUID();
+
+/** Magento's answer to a request it could not work on. */
+const OUTAGE = [{ message: "Internal server error" }];
 
 const injected: [string, Record<string, unknown>][] = [];
 
 async function inject(operation: string, variables: Record<string, unknown>, data: unknown) {
   injected.push([operation, variables]);
-  await injectData(operation, variables, data, 5);
+  await injectData(operation, variables, data, 5, undefined, TOKEN);
 }
 
 test.afterEach(async () => {
   for (const [operation, variables] of injected.splice(0)) {
-    await removeInjection(operation, variables);
+    await removeInjection(operation, variables, TOKEN);
   }
 });
 
@@ -113,7 +120,7 @@ test("Request cancellation asks for one of the store's reasons and shows Magento
   baseURL,
 }) => {
   const number = "000000071";
-  await setSessionCookie(page.context(), baseURL);
+  await setSessionCookie(page.context(), baseURL, TOKEN);
   await cancellable(number);
   await inject(
     "CancelAccountOrder",
@@ -176,7 +183,7 @@ test("once Magento canceled the order, its page loads again with Magento's statu
   baseURL,
 }) => {
   const number = "000000072";
-  await setSessionCookie(page.context(), baseURL);
+  await setSessionCookie(page.context(), baseURL, TOKEN);
   await cancellable(number);
   await inject(
     "CancelAccountOrder",
@@ -191,8 +198,15 @@ test("once Magento canceled the order, its page loads again with Magento's statu
   await dialog.getByText(REASONS[1], { exact: true }).click();
   await expect(dialog.getByRole("radio", { name: REASONS[1] })).toBeChecked();
   // The page Magento's answer reloads reads the canceled order.
-  await removeInjection("AccountOrder", { number });
-  await injectData("AccountOrder", { number }, order(number, ["REORDER"], "canceled"), 5);
+  await removeInjection("AccountOrder", { number }, TOKEN);
+  await injectData(
+    "AccountOrder",
+    { number },
+    order(number, ["REORDER"], "canceled"),
+    5,
+    undefined,
+    TOKEN,
+  );
   await dialog.getByRole("button", { name: account.cancelOrderSend }).click();
 
   await expect(page).toHaveURL(new RegExp(`/account/orders/${number}\\?cancel=sent$`));
@@ -205,7 +219,7 @@ test("once Magento canceled the order, its page loads again with Magento's statu
 
 test("no Request cancellation where Magento does not offer it", async ({ page, baseURL }) => {
   const number = "000000073";
-  await setSessionCookie(page.context(), baseURL);
+  await setSessionCookie(page.context(), baseURL, TOKEN);
   await inject("AccountOrder", { number }, order(number, ["REORDER"]));
   await page.goto(`/account/orders/${number}`);
   await expect(
@@ -222,7 +236,7 @@ test("no Request cancellation where Magento does not offer it", async ({ page, b
 
 test("a paid order Magento refunded instead is confirmed too", async ({ page, baseURL }) => {
   const number = "000000074";
-  await setSessionCookie(page.context(), baseURL);
+  await setSessionCookie(page.context(), baseURL, TOKEN);
   await inject("AccountOrder", { number }, order(number, ["REORDER"], "refunded"));
   await page.goto(`/account/orders/${number}?cancel=sent`);
   await expect(view(page).getByRole("status")).toHaveText(pages.orderCancelDone);
@@ -234,12 +248,18 @@ test("with no answer from Magento, the order is read again and the send is not o
   baseURL,
 }) => {
   const number = "000000075";
-  await setSessionCookie(page.context(), baseURL);
+  await setSessionCookie(page.context(), baseURL, TOKEN);
   await cancellable(number);
   // Magento's answer does not come back as an answer: an outage, which the action reports as
   // `unavailable` (the outcome is unknown).
   injected.push(["CancelAccountOrder", { input: { order_id: ID, reason: "Other" } }]);
-  await injectError("CancelAccountOrder", { input: { order_id: ID, reason: "Other" } });
+  await injectErrors(
+    "CancelAccountOrder",
+    { input: { order_id: ID, reason: "Other" } },
+    OUTAGE,
+    1,
+    TOKEN,
+  );
   await page.goto(`/account/orders/${number}`);
   await view(page)
     .getByRole("button", { name: account.cancelOrderLabel.replace("{number}", number) })
@@ -255,4 +275,46 @@ test("with no answer from Magento, the order is read again and the send is not o
   await expect(
     view(page).getByRole("button", { name: account.cancelOrderLabel.replace("{number}", number) }),
   ).toBeVisible();
+});
+
+test("reasons that could not be read say so in the dialog, and only changed ones say changed", async ({
+  page,
+  baseURL,
+}) => {
+  const number = "000000076";
+  await setSessionCookie(page.context(), baseURL, TOKEN);
+  await cancellable(number);
+  await page.goto(`/account/orders/${number}`);
+  await view(page)
+    .getByRole("button", { name: account.cancelOrderLabel.replace("{number}", number) })
+    .click();
+  const dialog = page.getByRole("dialog");
+  const send = dialog.getByRole("button", { name: account.cancelOrderSend });
+  const error = dialog.locator('[data-slot="cancel-order-error"]');
+  await dialog.getByText("Other", { exact: true }).click();
+
+  // Magento does not answer: nothing was sent, so the dialog stays and the same button tries again.
+  await removeInjection("AccountOrderCancellation", { number }, TOKEN);
+  await injectErrors("AccountOrderCancellation", { number }, OUTAGE, 1, TOKEN);
+  await send.click();
+  await expect(error).toHaveText(account.unavailable);
+  await expect(send).toBeEnabled();
+  await expect(dialog.getByRole("radio", { name: "Other" })).toBeChecked();
+
+  // The next try reaches Magento, whose reasons no longer hold the chosen one.
+  await removeInjection("AccountOrderCancellation", { number }, TOKEN);
+  await injectData(
+    "AccountOrderCancellation",
+    { number },
+    {
+      storeConfig: { order_cancellation_reasons: [{ description: REASONS[0] }] },
+      customer: { orders: { items: [{ id: ID, number }] } },
+    },
+    5,
+    undefined,
+    TOKEN,
+  );
+  await send.click();
+  await expect(error).toHaveText(account.cancelOrderReasonsChanged);
+  await expect(page).toHaveURL(new RegExp(`/account/orders/${number}$`));
 });

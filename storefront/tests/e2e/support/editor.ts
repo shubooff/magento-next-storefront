@@ -90,10 +90,10 @@ export async function editorEntryCode(id = 2, identifier = E2E_CMS_PAGE): Promis
  * and an entry code for it, for the first admin who may edit pages or for the test admin `e2e-editor`.
  */
 export const editorPages = {
-  /** `active: false` makes a disabled page, `heading` its content heading (P3-10). */
+  /** `active: false` makes a disabled page, `heading` its content heading (P3-10), `description` its meta description. */
   create: async (
     name: string,
-    options: { active?: boolean; heading?: string } = {},
+    options: { active?: boolean; heading?: string; description?: string } = {},
   ): Promise<number> => {
     const response = await controlRequest("POST", "editor-page", { name, ...options });
     if (!response.ok) throw new Error(`editor-page: ${response.status} ${await response.text()}`);
@@ -138,8 +138,14 @@ export async function revokeEditorSessions(id: number): Promise<void> {
 }
 
 /** Fixture origin only: saves `json` as the page's draft, as an editor's save would. */
-export async function saveFixtureDraft(id: number, json: string, schemaVersion = 1): Promise<void> {
-  await fixtureControl("editor-draft", "cms-page", id, { json, schemaVersion });
+export async function saveFixtureDraft(
+  id: number,
+  json: string,
+  schemaVersion = 1,
+  /** The page's own heading and meta description, as set in Magento. */
+  page: { heading?: string; description?: string } = {},
+): Promise<void> {
+  await fixtureControl("editor-draft", "cms-page", id, { json, schemaVersion, ...page });
 }
 
 /** Fixture origin only: a CMS block's entry code and draft (the full-page preview, P3-10). */
@@ -206,10 +212,10 @@ export async function openAcceptance(page: Page, id: number): Promise<FrameLocat
 }
 
 /**
- * Waits until Puck's canvas has its final size and zoom (#541). Puck lays out the field panel at its
- * own default width (290 px) and applies the editor's (`SIDEBAR_WIDTH`, 256 px) in an effect, as the
- * inline `--puck-user-sidebar-right-width`, which can come after the workspace is ready; the canvas's
- * frame then widens by 34 px. Puck draws the page at a viewport's width (1280 px) scaled to fit that
+ * Waits until Puck's canvas has its final size and zoom (#541). The field panel has its width
+ * (`SIDEBAR_WIDTH`, 256 px) from the first paint (#573); Puck still sets it again in an effect, as the
+ * inline `--puck-user-sidebar-right-width`, which can come after the workspace is ready and shows that
+ * Puck has mounted. Puck draws the page at a viewport's width (1280 px) scaled to fit the canvas's
  * frame and sets the scale again from a ResizeObserver, so a box read before and one read after
  * disagree (measured: 1126 px against 1133.3 px, the failure #541 saw). At rest the panel has its
  * width and the scaled canvas is as wide as its frame's content box, or unscaled when it is wider.

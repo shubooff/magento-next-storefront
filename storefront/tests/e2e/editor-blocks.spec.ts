@@ -25,6 +25,10 @@ const LABELS = [
   en.blocks.video.label,
   en.blocks.columns.label,
   en.blocks.brandStrip.label,
+  en.blocks.image.label,
+  en.blocks.promo.label,
+  en.blocks.linkList.label,
+  en.blocks.notice.label,
 ];
 
 test("Puck's drawer offers the block set", async ({ page }) => {
@@ -87,6 +91,26 @@ test("every block's acceptance example renders on the canvas", async ({ page }) 
     "Atelier Vale",
     "Common Thread",
   ]);
+  await expect(block("image").getByRole("link", { name: "A floral scarf" })).toHaveAttribute(
+    "href",
+    "/e2e/types",
+  );
+  await expect(block("image")).toContainText(ACCEPTANCE.imageCaption);
+  // As wide as on the shop: the page's column, not the menu's.
+  const promo = block("promo");
+  await expect(promo.getByRole("link", { name: ACCEPTANCE.promoLabel })).toBeVisible();
+  const widthOf = (name: string) =>
+    block(name).evaluate((element) => element.getBoundingClientRect().width);
+  expect(await widthOf("promo")).toBe(await widthOf("image"));
+  await expect(block("link-list").getByRole("link")).toHaveText([
+    ACCEPTANCE.linkAnchor,
+    ACCEPTANCE.linkCategory,
+    ACCEPTANCE.linkPage,
+  ]);
+  await expect(block("notice")).toContainText(ACCEPTANCE.noticeText);
+  await expect(
+    block("notice").getByRole("link", { name: ACCEPTANCE.noticeAction }),
+  ).toHaveAttribute("href", "/e2e/paging");
   const columns = block("columns");
   await expect(columns).toContainText(ACCEPTANCE.columnStart);
   await expect(columns).toContainText(ACCEPTANCE.columnEnd);

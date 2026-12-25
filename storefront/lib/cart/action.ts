@@ -11,7 +11,13 @@ import type {
   ProductPrices,
   ProductStock,
 } from "@/lib/catalog/types";
-import { leadsToOrder, orderedCart, releaseCart } from "@/lib/checkout/keep-order";
+import {
+  heardOf,
+  leadsToOrder,
+  orderedCart,
+  releaseCart,
+  untoldOrder,
+} from "@/lib/checkout/keep-order";
 import { MagentoUnauthenticated } from "@/lib/magento/magento";
 import type { MagentoGraphQLError } from "@/lib/magento/magento";
 import { isHuman } from "@/lib/platform/bot-check";
@@ -247,6 +253,7 @@ async function mutate(
         return { ok: false, reason: "unavailable", cart: null, errors: [] };
       }
       earlier = release.earlier;
+      if (earlier) await heardOf(cartId);
       await clearCartCookie();
       // Once, on a new cart, whose cookie is written first: a refusal of the second try keeps it.
       cartId = await newCartId({ ...shopper, cookie: null });
@@ -267,6 +274,11 @@ async function mutate(
       }
     }
     await keepCookie(holder, cartId);
+    // The order of a guest cart left behind at sign-in, unless this add has one to tell of already.
+    if (create && !earlier && shopper.session) {
+      earlier =
+        (await untoldOrder(shopper.session, shopper.store, shopper.access.browser)) ?? undefined;
+    }
     const answered = cartId;
     const done = (result: CartActionResult): CartActionResult => told(of(answered, result));
     if (outcome.kept && outcome.cart) {

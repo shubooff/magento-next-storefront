@@ -6,7 +6,7 @@ import type { ComponentConfig } from "@puckeditor/core";
 
 import { categoryPickerField, imageField, linkField } from "@/blocks/fields/editor";
 import type { PromoProps } from "@/blocks/Promo/schema";
-import { PromoView } from "@/blocks/Promo/view";
+import { PAGE_PROMO_SIZES, PromoView } from "@/blocks/Promo/view";
 import { blockImage } from "@/blocks/shared/media";
 import { EditorEmpty, editorMetadata, previewAction } from "@/blocks/shared/preview.editor";
 import type { Placed } from "@/blocks/shared/placement.editor";
@@ -26,13 +26,15 @@ export const promoEditor: ComponentConfig<Placed<Omit<PromoProps, "id">>> = {
   render: ({ puck, image, label, link, placement }) => {
     const action = previewAction({ label, link });
     if (!action) return <EditorEmpty block={m.label} placement={placement} />;
-    return (
+    const { mediaOrigin, slot } = editorMetadata(puck);
+    const picture = blockImage(image ?? null, mediaOrigin);
+    // The menu's promotion, about as wide as its panel's column; on a page, the shop's own box.
+    return slot ? (
       <div data-width={placement?.width} className={cn(placement?.className, "max-w-xs")}>
-        <PromoView
-          image={blockImage(image ?? null, editorMetadata(puck).mediaOrigin)}
-          action={action}
-        />
+        <PromoView image={picture} action={action} />
       </div>
+    ) : (
+      <PromoView image={picture} action={action} sizes={PAGE_PROMO_SIZES} placement={placement} />
     );
   },
 };
