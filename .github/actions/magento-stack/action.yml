@@ -27,7 +27,7 @@
 #    It is checked and decrypted in a step that runs nothing of the checkout's, then unpacked and
 #    imported by one without the keys (in a recording run, compose.yaml is the branch's); a file the
 #    checkout tracks keeps the checkout's copy.
-#    Magento's own keys (app/etc/env.php) are masked before anything else runs, and again after step 4.
+#    Magento's own keys (app/etc/env.php) are masked as soon as they are unpacked, and again after step 4.
 # 4. cli/setup, with COMPOSER_AUTH in its environment (the check of step 1 sees it too). In a
 #    recording run that is the branch's own cli/setup: COMPOSER_AUTH holds read-only keys only.
 # 5. When the snapshot was not the exact one (a miss, an older one, or one refused), the new one is
@@ -198,6 +198,9 @@ runs:
           git diff --stat -- magento
           exit 1
         fi
+        # Magento's encryption keys and GraphQL cache salt, in the job's public log: masked before the
+        # checkout's compose.yaml is used, and again after cli/setup, which makes them on a cold install.
+        python3 "$GITHUB_ACTION_PATH/env_php.py" .
         cd magento
         # Left out of the snapshot; setup:config:set checks that Magento can write them.
         mkdir -p var generated
@@ -207,13 +210,6 @@ runs:
         rm -f "$DIR/files.tar.zst" "$DIR/db.sql.zst"
         echo "state=$STATE" >> "$GITHUB_OUTPUT"
         echo "Snapshot loaded in ${SECONDS}s."
-
-    # Magento's encryption keys and GraphQL cache salt, in the job's public log. Here for a snapshot's,
-    # before anything else runs, and again after cli/setup, which makes them on a cold install.
-    - name: Mask Magento's own keys
-      if: ${{ steps.snapshot.outputs.state != 'none' }}
-      shell: bash
-      run: python3 "$GITHUB_ACTION_PATH/env_php.py" .
 
     - name: cli/setup
       shell: bash
@@ -225,7 +221,7 @@ runs:
         cli/setup
         echo "cli/setup: ${SECONDS}s" >> "$GITHUB_STEP_SUMMARY"
 
-    - name: Mask Magento's own keys, as installed
+    - name: Mask Magento's own keys
       if: ${{ !cancelled() }}
       shell: bash
       run: python3 "$GITHUB_ACTION_PATH/env_php.py" .
