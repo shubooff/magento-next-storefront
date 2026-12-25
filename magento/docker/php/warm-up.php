@@ -8,7 +8,7 @@
  * compose.production.yaml), so it is this request that meets the expiry.
  *
  * It asks `web` directly, past edge and Varnish, by POST, which nothing caches. It reads, and changes nothing. It prints a
- * line only when Magento stops or starts to answer: run in a loop, once a run, its state is in a file.
+ * line only when it fails, once in an outage.
  */
 declare(strict_types=1);
 
@@ -56,7 +56,7 @@ function warm(): bool
             $route = ask(
                 'query WarmUp($url: String!) { route(url: $url) { __typename type relative_url redirect_code'
                 . ' ... on ProductInterface { uid sku url_key } ... on CategoryTree { uid url_key url_path }'
-                . ' ... on CmsPage { identifier } } }',
+                . ' ... on CmsPage { identifier page_id } } }',
                 ['url' => $path],
                 $store
             );
@@ -66,13 +66,11 @@ function warm(): bool
     return $answered;
 }
 
-$state = sys_get_temp_dir() . '/warm-up-failed';
-$failedBefore = is_file($state);
-$answered = warm();
-if ($answered && $failedBefore) {
-    unlink($state);
-    echo gmdate('c') . " warm-up: Magento answers again\n";
-} elseif (!$answered && !$failedBefore) {
-    touch($state);
+// Said once in an outage, not every 15 seconds of it.
+$failed = sys_get_temp_dir() . '/warm-up-failed';
+if (warm()) {
+    @unlink($failed);
+} elseif (!is_file($failed)) {
+    touch($failed);
     echo gmdate('c') . " warm-up: Magento does not answer GraphQL\n";
 }
