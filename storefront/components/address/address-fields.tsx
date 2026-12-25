@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { CircleAlertIcon } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { Controller, get, useWatch } from "react-hook-form";
@@ -178,6 +179,7 @@ export function AddressFieldset<Values extends FieldValues>({
   optional,
   telephoneHelp,
   when,
+  waiting = false,
   className,
 }: {
   form: UseFormReturn<Values>;
@@ -188,6 +190,11 @@ export function AddressFieldset<Values extends FieldValues>({
   telephoneHelp?: string;
   /** Whether the form sends this address now; its fields are not checked otherwise. */
   when?: (values: Values) => boolean;
+  /**
+   * An address not read yet: its country may have a region field more or fewer than this one, so
+   * what stands after the locality keeps its boxes and is not painted (D-209, #712).
+   */
+  waiting?: boolean;
   className?: string;
 }) {
   const t = useTranslator();
@@ -298,7 +305,13 @@ export function AddressFieldset<Values extends FieldValues>({
     field: AddressField,
     at: string,
     label: string,
-    props: { autoComplete: string; span?: boolean; type?: string; description?: string },
+    props: {
+      autoComplete: string;
+      span?: boolean;
+      type?: string;
+      description?: string;
+      unpainted?: boolean;
+    },
   ) => (
     <Controller
       key={at}
@@ -314,7 +327,7 @@ export function AddressFieldset<Values extends FieldValues>({
           autoComplete={props.autoComplete}
           description={props.description}
           error={fieldState.error?.message}
-          className={props.span ? "md:col-span-2" : undefined}
+          className={cn(props.span && "md:col-span-2", props.unpainted && "invisible")}
         />
       )}
     />
@@ -389,14 +402,14 @@ export function AddressFieldset<Values extends FieldValues>({
         "telephone",
         "telephone",
         config.telephoneRequired ? t("address.telephone") : t("address.telephoneOptional"),
-        { autoComplete: "tel", type: "tel", description: telephoneHelp },
+        { autoComplete: "tel", type: "tel", description: telephoneHelp, unpainted: waiting },
       )}
       {(config.vatId === "required" || (optional && config.vatId === "optional")) &&
         text(
           "vatId",
           "vatId",
           config.vatId === "required" ? t("address.vatId") : t("address.vatIdOptional"),
-          { autoComplete: "off" },
+          { autoComplete: "off", unpainted: waiting },
         )}
     </div>
   );

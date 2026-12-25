@@ -47,6 +47,15 @@ const address = (id: number, shipping: boolean, billing: boolean) => ({
   default_billing: billing,
 });
 const BOOK = [address(1, true, false), address(2, false, true), address(3, false, false)];
+/** An address outside the store's default country, in one whose form has no region field (#712). */
+const BERLIN = {
+  ...address(1, true, true),
+  street: ["Torstrasse 1"],
+  city: "Berlin",
+  region: { region_code: null, region: null, region_id: null },
+  postcode: "10119",
+  country_code: "DE",
+};
 
 const order = (index: number) => ({
   number: `0000000${40 - index}`,
@@ -119,7 +128,10 @@ const detail = (items: number, shipped: boolean) => ({
     },
   },
 });
-const customer = (addresses: ReturnType<typeof address>[], subscribed = true) => ({
+const customer = (
+  addresses: (ReturnType<typeof address> | typeof BERLIN)[],
+  subscribed = true,
+) => ({
   customer: { ...who, is_subscribed: subscribed, addresses },
 });
 const downloads = (count: number) => ({
@@ -221,6 +233,16 @@ const STATES: Record<string, State> = {
     path: "/account/addresses/1",
     shows: '[data-slot="address-form"]:not([aria-busy])',
     reads: [["AccountCustomer", {}, customer(BOOK)]],
+  },
+  "address-edit-no-region": {
+    path: "/account/addresses/1",
+    shows: '[data-slot="address-form"]:not([aria-busy])',
+    reads: [["AccountCustomer", {}, customer([BERLIN])]],
+  },
+  "address-new-no-region": {
+    path: "/account/addresses/new",
+    shows: '[data-slot="address-form"]:not([aria-busy])',
+    reads: [["AccountCustomer", {}, customer([BERLIN])]],
   },
   "address-new": {
     path: "/account/addresses/new",
@@ -382,6 +404,53 @@ test("the address form's placeholder has the fields of the store's form", async 
   await live.close();
 });
 
+/** The address form's labels, buttons and links in order: where each stands, and whether it is painted. */
+const formParts = (page: Page) =>
+  page.locator('[data-slot="address-form"]').evaluate((form) =>
+    [...form.querySelectorAll("label, button, a")].map((part) => ({
+      text: part.textContent,
+      top: part.getBoundingClientRect().top + scrollY,
+      painted: getComputedStyle(part).visibility === "visible",
+    })),
+  );
+
+// The footer is not all that stands under a field the placeholder has and the country's form lacks:
+// the phone number, the two defaults and the buttons do too (#712).
+for (const [device, viewport] of Object.entries(VIEWPORTS)) {
+  for (const name of ["address-edit", "address-edit-no-region", "address-new-no-region"]) {
+    test(`what ${name} paints before the address is read stays where it is (${device})`, async ({
+      browser,
+    }) => {
+      const state = STATES[name]!;
+      const shell = await signedIn(browser, state.reads, viewport, false);
+      const placeholder = await shell.newPage();
+      await loadStaticShell(placeholder, shell.request, state.path, { warm: true });
+      await placeholder.evaluate(() => document.fonts.ready);
+      const drawn = await formParts(placeholder);
+      await shell.close();
+      const live = await signedIn(browser, state.reads, viewport, true);
+      const page = await live.newPage();
+      await page.goto(state.path);
+      await expect(page.locator(state.shows)).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const form = await formParts(page);
+      await live.close();
+      expect(form.map((part) => part.text).includes(en.address.state)).toBe(
+        name === "address-edit",
+      );
+      expect(form.every((part) => part.painted)).toBe(true);
+      const moved = drawn.flatMap((part, index) => {
+        const to = form[index]?.top ?? Number.NaN;
+        return part.painted && !(Math.abs(to - part.top) <= TOLERANCE)
+          ? [`${part.text}: ${Math.round(part.top)} px → ${Math.round(to)} px`]
+          : [];
+      });
+      expect(moved).toEqual([]);
+      expect(drawn.filter((part) => part.painted).length).toBeGreaterThanOrEqual(9);
+    });
+  }
+}
+
 test("the newsletter's switch is neither on nor off while the choice is read", async ({
   browser,
 }) => {
@@ -434,6 +503,7 @@ test("leaving an account page while it is read leaves the next page's footer pai
   // Still in the document, or this test proves nothing.
   await expect(page.locator("main [data-footer-waits]")).toHaveCount(1);
   await expect(page.locator('[data-slot="footer"]')).toBeVisible();
-  release();
+  // Closed first: let go before, the navigation reached the origin after this test's answers were gone.
   await context.close();
+  release();
 });
