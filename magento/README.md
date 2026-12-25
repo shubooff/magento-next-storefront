@@ -35,7 +35,7 @@ Magento Open Source 2.4.9 behind the storefront, run in Docker. Design: `docs/sp
 | `edge` | `http://api.shop.test:8180` | The API host. Every path except `/media/`, `/static/` and the resizer's `/img/` needs the `X-Origin-Secret` header (`ORIGIN_SECRET` in `.env`), which it strips before Varnish. |
 | `varnish` | internal | Varnish 7.7 with Magento's VCL (`docker/varnish/default.vcl`) |
 | `web` | `http://admin.shop.test:8181/<ADMIN_FRONTNAME>` | nginx with Magento's `nginx.conf.sample`. The admin listener bypasses edge and Varnish and refuses `/graphql`, `/rest` and `/soap` (with 403, which Magento's `nginx.conf.sample` shows as its 404 page). |
-| `php`, `cron` | internal | PHP 8.5 FPM as the host user; `cron` runs `bin/magento cron:run` every minute, and on a server the warm-up `docker/php/warm-up.php` every 15 seconds (D-236; it writes to `var/log/warm-up.log` only when Magento's GraphQL does not answer it, once in an outage). Both reach the host's storefront as `shop.test`. |
+| `php`, `cron` | internal | PHP 8.5 FPM as the host user; `cron` runs `bin/magento cron:run` every minute, and on a server the warm-up `docker/php/warm-up.php` every 15 seconds (D-236; it writes to `var/log/warm-up.log` only when Magento does not answer it, once in an outage). Both reach the host's storefront as `shop.test`. |
 | `db` | internal | MariaDB 11.4: `magento`, plus `magento_integration_tests` for `cli/test` |
 | `search` | internal | OpenSearch 3, single node |
 | `cache` | internal | Valkey 8: Magento's cache and sessions |

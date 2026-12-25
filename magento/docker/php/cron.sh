@@ -16,8 +16,9 @@ trap 'stopping=1; for one in $pause $warm_up; do kill "$one" 2>/dev/null; done' 
 # ends it at once.
 if [ -n "${WARM_UP_SECONDS:-}" ]; then
   while true; do
-    php docker/php/warm-up.php >> var/log/warm-up.log 2>&1
+    # First, because the web container starts beside this one.
     sleep "$WARM_UP_SECONDS"
+    php docker/php/warm-up.php >> var/log/warm-up.log 2>&1
   done &
   warm_up=$!
 fi

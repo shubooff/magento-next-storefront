@@ -5,7 +5,7 @@
  * Magento writes its cache entries for two hours, however often they are used. The first request after that builds them
  * again, and on a small server that takes longer than the storefront waits. Varnish's probe rebuilds only what
  * health_check.php needs. The cron container of a server runs this every 15 seconds (compose.staging.yaml,
- * compose.production.yaml), so it is this request that meets the expiry.
+ * compose.production.yaml, through docker/php/cron.sh), so it is this request that meets the expiry.
  *
  * It asks `web` directly, past edge and Varnish, by POST, which nothing caches. It reads, and changes nothing. It prints a
  * line only when it fails, once in an outage.
@@ -15,7 +15,7 @@ declare(strict_types=1);
 const ENDPOINT = 'http://web:8080/graphql';
 const TIMEOUT_SECONDS = 60;
 
-/** @return array<string, mixed>|null the answer's data, null when there is none */
+/** @return array<string, mixed>|null the answer's data, null when there is none or it has errors */
 function ask(string $query, array $variables = [], string $store = ''): ?array
 {
     $request = curl_init(ENDPOINT);
@@ -30,10 +30,12 @@ function ask(string $query, array $variables = [], string $store = ''): ?array
     if (!is_string($body) || curl_getinfo($request, CURLINFO_RESPONSE_CODE) !== 200) {
         return null;
     }
-    $data = json_decode($body, true)['data'] ?? null;
-    return is_array($data) ? $data : null;
+    // A fault inside Magento is a 200 too, with `errors` beside the data.
+    $answer = json_decode($body, true);
+    return is_array($answer['data'] ?? null) && empty($answer['errors']) ? $answer['data'] : null;
 }
 
+/** The store views of the default website, each with the address of one product and one category. */
 function warm(): bool
 {
     $stores = ask('{ availableStores { store_code } }')['availableStores'] ?? null;
@@ -60,7 +62,7 @@ function warm(): bool
                 ['url' => $path],
                 $store
             );
-            $answered = $answered && $route !== null;
+            $answered = $answered && isset($route['route']);
         }
     }
     return $answered;
@@ -72,5 +74,5 @@ if (warm()) {
     @unlink($failed);
 } elseif (!is_file($failed)) {
     touch($failed);
-    echo gmdate('c') . " warm-up: Magento does not answer GraphQL\n";
+    echo gmdate('c') . " warm-up: Magento did not answer for a page's address\n";
 }

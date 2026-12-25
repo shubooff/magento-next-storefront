@@ -28,8 +28,7 @@ services:
     volumes:
       - ./docker/php/fpm-pool.production.conf:/usr/local/etc/php-fpm.d/zz-production.conf:ro
   # The warm-up in docker/php/cron.sh: Magento's cache entries end two hours after they were written, and the
-  # first request after that takes longer than the storefront waits (#706, D-236). Not on a local stack, where it
-  # would meet the browser tests' own faults.
+  # first request after that can take longer than the storefront waits (#706, D-236).
   cron:
     <<: *server
     environment:

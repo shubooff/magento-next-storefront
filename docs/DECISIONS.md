@@ -3363,8 +3363,8 @@ Rejected: **light tokens in each field** (the next field would be forgotten), **
   | Expired, then the warm-up, PHP held to 0.3 CPUs | 0.09 s |
 
   On staging, after an hour without requests of ours: 2.47 s, and 0.34 s when asked again (2026-12-25, 16:09 UTC). So one visitor alone can come close to the proxy's 3 seconds, and two at once pass it.
-- **What runs:** `magento/docker/php/warm-up.php`, run by `docker/php/cron.sh`, the `cron` container's main process, where `WARM_UP_SECONDS` is set: `compose.staging.yaml` and `compose.production.yaml`. A stop ends it at once. For each store view it asks for one product's and one category's address with the proxy's own `route` query. It asks `web` directly, by POST, past Varnish. One run at a time, 60 seconds at most for a request, and a line in `var/log/warm-up.log` only when Magento does not answer, once in an outage.
-- **Not on a local stack or a runner,** where it would meet the browser tests' own faults (one makes a single search query fail).
+- **What runs:** `magento/docker/php/warm-up.php`, run by `docker/php/cron.sh`, the `cron` container's main process, where `WARM_UP_SECONDS` is set: `compose.staging.yaml` and `compose.production.yaml`. A stop ends it at once. For each store view of the default website it asks for one product's and one category's address with the proxy's own `route` query. It asks `web` directly, by POST, past Varnish. One run at a time, 60 seconds at most for a request, and a line in `var/log/warm-up.log` only when Magento does not answer, once in an outage.
+- **Not on a local stack or a runner:** they have no quiet nights, and it would only add load beside their tests.
 - **The 3 seconds stay** (spec 02, section 6), and so do Magento's two hours. A real outage shows as fast as before.
 
 Known limits:
@@ -3372,5 +3372,7 @@ Known limits:
 - A flush of the cache or a release empties it at any time; the next run fills it again.
 - The cost, when all is warm: 0.24 s for a run on the runner, 0.5 s at 0.3 CPUs. On staging it was not measured.
 - Memory swapped out was not measured.
+- A second website's store views are not warmed (`availableStores` lists one website's). Staging has one store view.
+- Addresses are asked for without a URL suffix, as the storefront's own are; with one, the log would say that they are not answered.
 
 Rejected: **a longer limit for the first lookup, or a retry** (both make a real outage slower to show, and the first visitor still waits); **a longer lifetime of Magento's cache** (it changes how Magento behaves, and only makes the wait rarer); **a request a minute through Varnish** (Varnish answers it from its own copy).
