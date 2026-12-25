@@ -460,6 +460,7 @@ describe("the manifest", () => {
       "Product-fullscreen.dc.html",
       "Product-mobile-dark.dc.html",
       "Product-mobile.dc.html",
+      "Product-soldout.dc.html",
       "Product-wishlist-error-mobile.dc.html",
       "Product.dc.html",
       "ProductType-bundle.dc.html",
