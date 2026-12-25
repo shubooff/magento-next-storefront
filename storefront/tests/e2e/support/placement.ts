@@ -39,6 +39,11 @@ export async function toPayment(
   if (guestEmail) await fillGuestStep(page, guestEmail, address);
   else await fillAddress(contactForm(page).locator('[data-slot="checkout-address"]'), address);
   await continueButton.click();
+  await deliveryToPayment(page);
+}
+
+/** Step 2 done with the method Magento offers first, step 3 open. */
+export async function deliveryToPayment(page: Page) {
   const delivery = page.locator('[data-slot="checkout-step"][data-step="delivery"]');
   await expect(delivery.getByRole("radio", { name: /Flat rate/ })).toBeChecked();
   await delivery.getByRole("button", { name: en.checkout.continuePayment }).click();

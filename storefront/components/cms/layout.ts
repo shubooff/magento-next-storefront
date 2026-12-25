@@ -26,6 +26,7 @@ export const PAGE_ARTICLE = "flex flex-col gap-8";
 /** A CMS page's heading: 32 px on phones, 44 px from md, at most 760 px wide with its line. */
 export const PAGE_HEADER = "flex max-w-190 flex-col gap-3";
 export const PAGE_HEADING = "heading text-2xl wrap-label md:text-3xl";
+export const PAGE_LINE = "text-base";
 
 /** The page column on the full-width home page, for what is not a block (the boards' `wf-page`). */
 export const HOME_COLUMN = "mx-auto flex w-full max-w-360 flex-col gap-8 px-4 py-8 md:px-8";

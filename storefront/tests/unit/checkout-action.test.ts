@@ -14,6 +14,7 @@ vi.mock("next/headers", () => ({
       const entry = jar.get(name);
       return entry ? { name, value: entry.value } : undefined;
     },
+    getAll: () => [...jar].map(([name, { value }]) => ({ name, value })),
     set: (name: string, value: string, options?: Options) => jar.set(name, { value, options }),
   }),
   headers: async () =>

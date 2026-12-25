@@ -14,6 +14,7 @@ import {
   PAGE_HEADER,
   PAGE_HEADING,
   PAGE_INSET,
+  PAGE_LINE,
 } from "@/components/cms/layout";
 import { BreadcrumbTrail } from "@/components/ui/breadcrumb";
 import { en } from "@/messages/en";
@@ -21,9 +22,9 @@ import { en } from "@/messages/en";
 // The page around the blocks on the editor canvas (#329; spec 04, section 6): the editor config's
 // `root.render`, so a block sits where it will on the shop. A CMS page and the store's home page are
 // full width, each block by its width (`data-bleed` on the root zone, D-108, D-133), a CMS page's
-// breadcrumb and Magento's content heading in the page column; a CMS block in the full-page
+// breadcrumb and Magento's content heading, with the meta description under it, in the page column; a CMS block in the full-page
 // preview's neutral frame. The column's class names are the live pages' own (`components/cms/layout.ts`).
-// What Magento sets (the breadcrumb, the heading) is read-only here and marked so, without taking
+// What Magento sets (the breadcrumb, the heading and its line) is read-only here and marked so, without taking
 // space: the blocks keep the live page's positions. `<Render>` (the revision preview) draws the
 // same frame.
 
@@ -83,6 +84,7 @@ export function CanvasFrame({ puck }: { children?: ReactNode; puck: PuckContext 
             <SetInMagento className={PAGE_INSET}>
               <header className={PAGE_HEADER}>
                 <h1 className={PAGE_HEADING}>{frame.heading}</h1>
+                {frame.description ? <p className={PAGE_LINE}>{frame.description}</p> : null}
               </header>
             </SetInMagento>
           ) : null}

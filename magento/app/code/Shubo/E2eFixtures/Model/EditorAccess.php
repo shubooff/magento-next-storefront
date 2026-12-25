@@ -55,12 +55,17 @@ class EditorAccess
 
     /**
      * A new, empty CMS page `e2e-editor-<name>` in all store views, active unless `$active` is false, with the
-     * content heading `$heading`; one left by an earlier run is removed first, with its document and revisions.
+     * content heading `$heading` and the meta description `$description`; one left by an earlier run is removed first,
+     * with its document and revisions.
      *
      * @return int the page's ID
      */
-    public function createPage(string $name, bool $active = true, string $heading = ''): int
-    {
+    public function createPage(
+        string $name,
+        bool $active = true,
+        string $heading = '',
+        string $description = ''
+    ): int {
         $identifier = $this->identifier($name);
         $this->deletePage($name);
         $page = $this->pageFactory->create();
@@ -69,6 +74,7 @@ class EditorAccess
             'title' => 'E2E editor ' . $name,
             'page_layout' => '1column',
             'content_heading' => $heading,
+            'meta_description' => $description,
             'is_active' => $active ? 1 : 0,
             'content' => '',
             'stores' => [Store::DEFAULT_STORE_ID],

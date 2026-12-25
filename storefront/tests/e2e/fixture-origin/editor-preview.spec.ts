@@ -72,6 +72,33 @@ test("the editor opens the saved draft in a new tab between the shop's header an
   await expect(canvasHero(page)).toHaveText("Preview hero");
 });
 
+// #365: Magento's meta description is the line under the content heading, on the canvas and in the
+// preview as on the shop; the shop shows it only under a heading.
+test("a page's heading has its meta description under it on the canvas and in the preview", async ({
+  page,
+}) => {
+  const line = "Linen, cut for warm days.";
+  await saveFixtureDraft(9306, heroTree("First block"), 1, {
+    heading: "The linen page",
+    description: line,
+  });
+  await openEditor(page, 9306);
+  const frame = page
+    .frameLocator('[data-slot="editor-canvas"] iframe')
+    .locator('[data-frame="page"]');
+  await expect(frame.locator("[data-set-in-magento] h1")).toHaveText("The linen page");
+  await expect(frame.locator("[data-set-in-magento] h1 + p")).toHaveText(line);
+
+  await page.goto("/editor/preview/cms-page/9306");
+  const main = page.locator('main[data-template="editor-preview"]');
+  await expect(main.locator("article > header h1 + p")).toHaveText(line);
+
+  await saveFixtureDraft(9307, heroTree("First block"), 1, { description: line });
+  await openEditor(page, 9307);
+  await expect(canvasHero(page)).toHaveText("First block");
+  await expect(frame.getByText(line)).toHaveCount(0);
+});
+
 test("an edit not saved yet is saved before the preview opens, and shows in it", async ({
   page,
 }) => {
