@@ -214,7 +214,7 @@ Make a second password or key at the provider, put it in `SMTP_PASSWORD` in the 
 
 ### Stripe's keys
 
-**Who:** the owner. He types the keys himself: never in a chat, a file of the repository or a command line. **Only within the same Stripe account.** With another account's keys Magento no longer finds the payments made before: refund and finish those first (a payment that is lost among them is passed over in silence, #713).
+**Who:** the owner. He types the keys himself: never in a chat, a file of the repository or a command line. **Only within the same Stripe account.** With another account's keys Magento no longer finds the payments made before: refund and finish those first (a card payment without an order among them is said once in Magento's admin inbox, with its order number, and its cart stays shut for 7 days; D-237).
 
 Stripe's menus are named here as in its documentation (read on 2026-12-25 through a documentation service, not in the dashboard).
 

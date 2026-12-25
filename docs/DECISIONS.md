@@ -3346,3 +3346,24 @@ Known limits: nothing on GitHub holds any of this; the coordinator, the sessions
 - **The fill (#578).** `background` on `muted` is the normal placeholder's pair reversed: equally quiet in light and dark, and no new token. It is for that bar only (`Placeholder`'s `onMuted`).
 
 Rejected: **light tokens in each field** (the next field would be forgotten), **a scheme on the whole editor page** (it changes the header and the revision preview, which nobody asked for), and **`border` as the fill** (stronger in light, nearly invisible in dark).
+
+## D-237 · 2026-12-25 · Accepted · the coordinator (how the shop hears of it, and when a cart is free), Claude (#713)
+
+**An open cart no longer waits for ever for a Stripe search that keeps failing, and a payment that is gone after a change of keys is said once.** Adds to D-225; still nothing of ours moves money.
+
+- **When the cart is free:** Stripe's search fails now and failed the cron job's last three looks at this cart since it was last touched (so at least 18 minutes after that; a new try starts the count again), and every payment Stripe's module has a row of was read from Stripe in this very request and is unpaid, or was charged more than D-225's 7 days ago. A row that cannot be read, a payment Stripe works on, one that is gone (for its 7 days, below), and a cart Stripe's module closed keep it shut: a wrong "free" can charge a shopper twice.
+- **No row at all keeps it shut too.** The module's row was there when its process was killed right after the charge (run 51363845595), but that is one moment of one version. The search exists for the row that is missing, so without both nobody can say.
+- **A payment that is gone keeps the cart shut for D-225's 7 days,** also when the search answers: it may have been charged, and nobody can ask any more. When it was charged is not known either, so the days run from the first look, the job's or the page's, that found it gone: it cannot have been charged after that. Neither its making (a second card can be charged on it days later) nor the cart's last touch (a try need not touch the cart) is a safe start. After the 7 days it counts like a charge of that age. The cost: a shopper who comes back long after a change of keys, to a cart with a declined card, waits 7 days or starts a new cart. Before, the cart was free at once.
+- **A charge older than the 7 days hides nothing newer:** a payment Stripe works on, or one whose row is lost, is looked for all the same.
+- **A cart the job was done with** is looked at again when the page meets a failed search. Otherwise it would never get its three looks.
+- **The count is one rule in one place:** a look whose search failed adds one, whatever else goes wrong in it; any other look sets it to 0, and so does a touch of the cart. A look in which a known payment could not be read never asked the search, so it sets it to 0 too.
+- **How the shop hears:** a line in Magento's log and one message in Magento's own admin inbox (the bell; the framework's `NotifierInterface`, an addition beside core). They name the order number at most, never a payment, a key or an account.
+- **What that is not:** an alert. #713 said "one warning is logged, and so an alert (#79)", which is wrong: Sentry hears the storefront's log alone, not Magento's (D-228), and Magento's inbox is read only by someone who opens the admin.
+- **Once:** a payment that is gone at the job's first look that finds it so, whatever the search says; the failing search once in an outage, which ends when the search answers for any cart. That is kept with the store view (a flag of ours in Magento's `flag` table), since each can have its own keys, and not on a cart, which can be ordered from while the outage goes on.
+- **A cart that was ordered from after all** is closed as `ordered` by the job, unless a payment was found and the shop could not be told of it. Until now its open row stayed for 30 days and then ended as an error in the log.
+
+Known limits: a cart without a row waits as long as the search fails, and so does one untouched for 30 days, which the job no longer looks at. A payment the module lost its row of, on a cart that was freed, is not found once that cart has an order. A new try that does not touch the cart (Magento need not) does not start the count again; it matters only when that try's row is lost too.
+
+The whole decision is one table in spec 06 section 5.4, tested row by row, and over every combination of up to three payments for the one thing that must never happen: a shopper who may pay again while a payment may have been taken.
+
+Rejected: **a third e-mail** (a new board, for something without hurry); **a signed call from Magento to the storefront** so that Sentry writes it (a new route for two rare events); **freeing the cart after a time alone,** which would do so at the first short fault of the search.
