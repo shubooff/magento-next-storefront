@@ -69,6 +69,8 @@
 //                                                  Answers {"written", "refreshed", "cartReads" (the
 //                                                  board carts' reads asked again), "kept", "removed",
 //                                                  "failed"} with the files' paths.
+//                                                  Of a mutation sent more than once with the same
+//                                                  variables, a run keeps the first answer.
 //                                                  A recording with "standIn": true holds the tests'
 //                                                  own answer (StripeSettings: a made-up key, where a
 //                                                  recording Magento has none): in record mode too it
@@ -346,6 +348,12 @@ async function graphql(request, response, url) {
       operationName: parsed.operationName,
     });
     const relative = recordingPath(identity);
+    // A change sent again starts from what the first one left (a cart with one dress more), so the
+    // run keeps the first answer: that of the spec that put its cart back.
+    if (written.has(relative) && isMutation(parsed.query)) {
+      send(response, status, text);
+      return;
+    }
     if (writeRecording(relative, identity, parsed.query, status, text) === "written") {
       written.add(relative);
     } else {

@@ -16,7 +16,6 @@ import {
 } from "../support/fixture-origin";
 import { boardOrder } from "../support/guest-order";
 import { hydrated } from "../support/hydration";
-import { fixtures, recording } from "../support/magento";
 import { setPaymentCookie } from "../support/session";
 import {
   CLIENT_SECRET,
@@ -920,9 +919,6 @@ test.describe("each way into the checkout is a document of its own", () => {
 
   test("the drawer's button", async ({ page, context }) => {
     const cartId = "e2e-board-drawer";
-    // While recording, the cart is Magento's and the cart's own tests added to it: the add below is
-    // recorded from its two lines again, as other specs read it.
-    if (recording()) await fixtures.resetCarts([cartId]);
     await injectData("CheckoutCart", { cartId }, quote(TOTAL), 20, OWNER);
     await setCartCookie(context, cartId);
     await page.goto("/linen-wrap-dress?color=10&size=31");

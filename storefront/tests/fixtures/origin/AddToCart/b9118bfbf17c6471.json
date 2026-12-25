@@ -18,7 +18,7 @@
       "addProductsToCart": {
         "user_errors": [],
         "cart": {
-          "total_quantity": 5,
+          "total_quantity": 4,
           "applied_coupons": [
             {
               "code": "WELCOME10"
@@ -27,8 +27,8 @@
           "itemsV2": {
             "items": [
               {
-                "uid": "MTA4",
-                "quantity": 2,
+                "uid": "MTAy",
+                "quantity": 1,
                 "errors": null,
                 "product": {
                   "sku": "W-DRS-01",
@@ -44,7 +44,7 @@
                     "value": 129
                   },
                   "row_total_including_tax": {
-                    "value": 258
+                    "value": 129
                   }
                 },
                 "configurable_options": [
@@ -69,7 +69,7 @@
                 "customizable_options": []
               },
               {
-                "uid": "MTA2",
+                "uid": "MTAw",
                 "quantity": 1,
                 "errors": null,
                 "product": {
@@ -111,7 +111,7 @@
                 "customizable_options": []
               },
               {
-                "uid": "MTA1",
+                "uid": "OTk=",
                 "quantity": 2,
                 "errors": null,
                 "product": {
@@ -137,24 +137,18 @@
           },
           "prices": {
             "subtotal_including_tax": {
-              "value": 373
+              "value": 244
             },
             "discounts": [
               {
-                "label": "Discount",
-                "amount": {
-                  "value": 20
-                }
-              },
-              {
                 "label": "WELCOME10",
                 "amount": {
-                  "value": 35.31
+                  "value": 24.4
                 }
               }
             ],
             "grand_total": {
-              "value": 317.69
+              "value": 219.6
             }
           }
         }

@@ -14,7 +14,7 @@
         "itemsV2": {
           "items": [
             {
-              "uid": "MTE4",
+              "uid": "MTEy",
               "quantity": 1,
               "errors": null,
               "product": {
@@ -56,7 +56,7 @@
               "customizable_options": []
             },
             {
-              "uid": "MTE2",
+              "uid": "MTEw",
               "quantity": 1,
               "errors": null,
               "product": {
@@ -98,7 +98,7 @@
               "customizable_options": []
             },
             {
-              "uid": "MTE1",
+              "uid": "MTA5",
               "quantity": 2,
               "errors": [
                 {
@@ -110,7 +110,7 @@
                 "name": "E2E Low stock",
                 "url_key": "e2e-lowstock",
                 "small_image": {
-                  "url": "http://api.shop.test:8180/static/version1797973024/frontend/Shubo/north-loom/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+                  "url": "http://api.shop.test:8180/static/version1796996467/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
                   "label": "E2E Low stock"
                 }
               },

@@ -7,7 +7,8 @@
 
 **The recording run is repaired.** It had failed for every branch since the card tests came (#69, #78), and nothing had recorded since 2026-12-20:
 - The tests' Stripe key is made up, and a runner's Magento has none. The recording that holds it is now marked `"standIn": true`: the fixture origin answers with it in record mode too, and never writes it.
-- A card test added to a shared cart without resetting it, so the next recording of that add held two dresses. It resets the cart first when recording, as the cart's own tests do.
+- Tests of three specs add to a cart that `cart.spec.ts` records, and the last answer won, so the recording held two dresses. The run now keeps the first answer of a change sent more than once.
+- The first run after the fix of the key passed, yet CI failed on five cart tests for this reason. The cart recordings it wrote are not in this pull request: those files are as `main` has them.
 
 **Verified.** `check:local --commit`. In the cloud session, against the fixture origin with the container's older Chromium: the acceptance, editor, bleed, options and motion specs; all passed but the CMS route's, which needed the new recording. CI, the recording run and the Magento check are linked in the pull request.
 
