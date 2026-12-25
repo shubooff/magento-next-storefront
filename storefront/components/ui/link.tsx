@@ -27,9 +27,10 @@ export type LinkProps = Omit<ComponentProps<typeof NextLink>, "prefetch" | "ref"
   ref?: Ref<HTMLAnchorElement>;
   /**
    * Called in the click, before the navigation starts, only when a prefetch of the link's page has
-   * answered (spec 07 section 8, D-134): a successful response for the page's path (an `_rsc`
-   * request) has completed in the browser, as Resource Timing reports it. A page the router fetches at the
-   * click, or one whose prefetch is still on its way, never calls it.
+   * answered (spec 07 section 8, D-134, D-235): successful responses for two different parts of the
+   * page's path, the route's tree and then a segment of the page, have completed in the browser, as
+   * Resource Timing reports them. A page the router fetches at the click, or one whose prefetch is
+   * still on its way, never calls it.
    */
   onPrefetchedNavigate?: () => void;
   /**
@@ -163,7 +164,7 @@ function SiteLink({
   const onHover = prefetch === "hover";
   const full = !shellOnly && (prefetch === "full" || intent);
   const [anchor, setAnchor] = useState<HTMLAnchorElement | null>(null);
-  // Whether a response for the link's page has completed: read only by `onPrefetchedNavigate`.
+  // Whether the link's page has answered, not its tree alone: read only by `onPrefetchedNavigate`.
   const answered = useRef(false);
   const wantsAnswer = onPrefetchedNavigate !== undefined;
 
@@ -202,19 +203,24 @@ function SiteLink({
     };
   }, [full, shellOnly, onHover, anchor]);
 
-  // Watches for an answer to a prefetch of the link's page: a successful response for its path (the
-  // route's tree or a segment of the page, `_rsc` requests). The App Shell prefetch of a page whose
+  // Watches for an answer to a prefetch of the link's page: successful `_rsc` responses for its path
+  // with two different `_rsc` values. The router asks for the route's tree first, and the tree alone
+  // renders nothing; the value is Next.js's hash of the request's headers, which name the part asked
+  // for, so a segment of the page has another (D-235). The App Shell prefetch of a page whose
   // content is all static already holds the whole page, so a full prefetch after it sends nothing.
   const href = typeof props.href === "string" ? props.href : null;
   useEffect(() => {
     if (!wantsAnswer || !href || answered.current) return;
     const path = new URL(href, window.location.href).pathname;
+    const parts = new Set<string>();
     const observer = new PerformanceObserver((list) => {
       for (const entry of list.getEntries() as PerformanceResourceTiming[]) {
         // A refused or failed request has an entry too, without a successful status.
         if (entry.responseStatus < 200 || entry.responseStatus > 299) continue;
         const url = new URL(entry.name);
-        if (url.pathname !== path || !url.searchParams.has("_rsc")) continue;
+        const part = url.searchParams.get("_rsc");
+        if (url.pathname !== path || part === null) continue;
+        if (parts.add(part).size < 2) continue;
         answered.current = true;
         observer.disconnect();
         return;

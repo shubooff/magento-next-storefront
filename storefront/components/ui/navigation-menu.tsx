@@ -10,6 +10,7 @@ import type { ComponentPropsWithRef, RefObject } from "react";
 function NavigationMenu({
   anchor,
   container,
+  panelLabel,
   className,
   children,
   ...props
@@ -22,11 +23,16 @@ function NavigationMenu({
    * its background), and the panel sits above both (z-20).
    */
   container: RefObject<HTMLElement | null>;
+  /** Names the open panel's landmark: it renders outside the menu's own (#711). */
+  panelLabel: string | undefined;
 }) {
   return (
     <NavigationMenuPrimitive.Root data-slot="navigation-menu" className={className} {...props}>
       {children}
-      <NavigationMenuPrimitive.Portal container={container}>
+      <NavigationMenuPrimitive.Portal
+        container={container}
+        render={<nav aria-label={panelLabel} />}
+      >
         <NavigationMenuPrimitive.Backdrop
           data-slot="navigation-menu-overlay"
           className="fixed inset-0 bg-overlay transition-opacity duration-(--duration-slow) ease-standard data-ending-style:opacity-0 data-starting-style:opacity-0"
@@ -41,7 +47,7 @@ function NavigationMenu({
           className="z-20 h-(--positioner-height) w-(--anchor-width)"
         >
           <NavigationMenuPrimitive.Popup
-            // A panel inside the menu's own landmark, not a second navigation landmark.
+            // The landmark is the portal's element, around it.
             render={<div />}
             data-slot="navigation-menu-panel"
             className="relative h-(--popup-height) w-full border-b bg-popover text-popover-foreground shadow-md transition-opacity duration-(--duration-slow) ease-standard outline-none data-ending-style:opacity-0 data-starting-style:opacity-0"
