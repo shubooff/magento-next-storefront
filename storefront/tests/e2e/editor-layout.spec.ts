@@ -3,7 +3,13 @@ import type { Page } from "@playwright/test";
 
 import { en } from "@/messages/en";
 
-import { E2E_HERO_TITLE, editorEntryCode, heroTree, saveFixtureDraft } from "./support/editor";
+import {
+  canvasAtRest,
+  E2E_HERO_TITLE,
+  editorEntryCode,
+  heroTree,
+  saveFixtureDraft,
+} from "./support/editor";
 
 // The editor's layout (#328; spec 04, section 6), in both projects: one header row, the block list
 // closed on a page with blocks, the canvas taking the rest of the window, and every command of the
@@ -122,4 +128,28 @@ test("every command of the header is reachable by keyboard", async ({ page }) =>
   await expect(dialog.getByRole("region", { name: en.editor.revisions })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
+});
+
+// #573: the field panel opened at Puck's own width (290 px at this window) and narrowed to ours after
+// the page had been painted, and the canvas zoomed again.
+test("the field panel has its width from the first paint", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.addInitScript(() => {
+    const widths: string[] = [];
+    Object.assign(window, { panelWidths: widths });
+    const sample = () => {
+      const layout = document.querySelector('[class*="PuckLayout-inner"]');
+      const columns = layout ? getComputedStyle(layout).gridTemplateColumns.split(" ") : [];
+      const width = columns.at(-1);
+      if (width && widths.at(-1) !== width) widths.push(width);
+      requestAnimationFrame(sample);
+    };
+    sample();
+  });
+  await openEditor(page);
+  await canvasAtRest(page);
+  const widths = await page.evaluate(
+    () => (window as unknown as { panelWidths: string[] }).panelWidths,
+  );
+  expect(widths).toEqual(["256px"]);
 });

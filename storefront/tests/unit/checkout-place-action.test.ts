@@ -2,9 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   readCartCookie,
+  readEarlierOrder,
   readGuestOrder,
   readPaymentCookie,
   writeCartCookie,
+  writeEarlierOrder,
   writePaymentCookie,
   writeSession,
 } from "@/lib/session/cookies";
@@ -671,6 +673,27 @@ describe("a second tab, once the first has placed the order", () => {
     jar.delete("sf_guest_order");
     await expect(status()).resolves.toEqual(CONFIRMATION);
     expect(await readGuestOrder()).toBeNull();
+  });
+
+  it("leads a guest who signed in meanwhile to the order, which the drawer then does not tell (#708)", async () => {
+    await guest();
+    answers.PlaceCheckoutOrder = () => {
+      throw new TypeError("socket hang up");
+    };
+    await place(BANK);
+    await writeSession({ token: "o.t.h", expiresAt: NOW / 1000 + 86_400, customerId: 42 });
+    await writeEarlierOrder({ cartId: "mine", store: "default", customerId: 42 });
+    await expect(status()).resolves.toMatchObject({ reason: "pending" });
+    expect(await readEarlierOrder()).not.toBeNull();
+    answers.OrderByCartId = () => ({
+      data: { orderByCartId: { status: "PLACED", order: { number: "000000101", token: "tok" } } },
+    });
+    await expect(status()).resolves.toEqual(CONFIRMATION);
+    expect(await readEarlierOrder()).toBeNull();
+    // Another cart's note is not this order's.
+    await writeEarlierOrder({ cartId: "other", store: "default", customerId: 42 });
+    await status();
+    expect(await readEarlierOrder()).toMatchObject({ cartId: "other" });
   });
 
   it("never places another cart than the one the page shows", async () => {

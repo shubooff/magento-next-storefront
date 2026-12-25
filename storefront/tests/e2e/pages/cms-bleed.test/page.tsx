@@ -9,35 +9,8 @@ import { ACCEPTANCE_TREE } from "@/tests/fixtures/cms/acceptance-tree";
 // band blocks across the window, every other block in the page column, and blocks inside a Columns
 // block kept to their column (tests/e2e/cms-bleed.spec.ts).
 
-/**
- * The two box blocks no acceptance example has, which a home page may hold: their own padding is
- * the look before #330 (D-133, #403's review), pinned by cms-bleed.spec.ts.
- */
-export const BOX_BLOCKS = [
-  {
-    type: "Notice",
-    props: {
-      id: "box-notice",
-      text: "Orders ship in two days.",
-      action: { label: "", link: null },
-    },
-  },
-  {
-    type: "LinkList",
-    props: {
-      id: "box-links",
-      heading: "On this page",
-      links: [{ label: "Delivery", link: { kind: "url", url: "#delivery" } }],
-      category: [],
-    },
-  },
-];
-
 const content = {
-  json: JSON.stringify({
-    ...ACCEPTANCE_TREE,
-    content: [...ACCEPTANCE_TREE.content, ...BOX_BLOCKS],
-  }),
+  json: JSON.stringify(ACCEPTANCE_TREE),
   schemaVersion: 1,
 };
 

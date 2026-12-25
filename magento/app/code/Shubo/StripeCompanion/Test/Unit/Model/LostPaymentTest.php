@@ -58,10 +58,11 @@ class LostPaymentTest extends TestCase
         ]));
     }
 
-    public function testAPaymentStripeWorksOnIsNotDecided(): void
+    public function testMoneyFromBeforeTheGivenTimeIsLeftOut(): void
     {
-        $this->expectException(\RuntimeException::class);
-        LostPayment::among([self::intent('pi', 'processing')]);
+        $intents = [self::intent('pi', 'succeeded', created: 100, charged: 160)];
+        $this->assertSame('pi', LostPayment::among($intents, 160)?->id);
+        $this->assertNull(LostPayment::among($intents, 161));
     }
 
     /**

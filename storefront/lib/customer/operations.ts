@@ -648,14 +648,15 @@ function cancellationReasons(
 
 /**
  * What cancelling the customer's order with that number needs: Magento's ID of the order and the
- * store's reasons; null when the customer has no order with that number, or it is a card order,
- * whose cancellation is never offered (`isCardOrder`).
+ * store's reasons (null when Magento answered without the store's settings); null when the customer
+ * has no order with that number, or it is a card order, whose cancellation is never offered
+ * (`isCardOrder`).
  */
 export async function fetchOrderCancellation(
   access: CustomerAccess,
   token: string,
   number: string,
-): Promise<{ id: string; reasons: string[] } | null> {
+): Promise<{ id: string; reasons: string[] | null } | null> {
   const { data } = await magento(
     ORDER_CANCELLATION_DOCUMENT,
     { number },
@@ -663,7 +664,7 @@ export async function fetchOrderCancellation(
   );
   const order = data.customer?.orders?.items?.[0];
   return order && order.number === number && !isCardOrder(order)
-    ? { id: order.id, reasons: cancellationReasons(data.storeConfig) }
+    ? { id: order.id, reasons: data.storeConfig ? cancellationReasons(data.storeConfig) : null }
     : null;
 }
 

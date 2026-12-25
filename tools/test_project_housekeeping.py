@@ -10,7 +10,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import project_housekeeping  # noqa: E402
 from project_housekeeping import plan, told_fields, wanted_status  # noqa: E402
-from sync_roadmap_issues import tasks  # noqa: E402
+from sync_roadmap_issues import CURRENT, WORKED, tasks  # noqa: E402
 
 ROADMAP = {"P6-5": {"kind": "Task", "area": ["Storefront"], "title": "P6-5 Address form"},
            "P6-14": {"kind": "Proof", "area": ["Magento", "Storefront"], "title": "P6-14 Check: x"}}
@@ -25,38 +25,40 @@ def item(status=None, kind="Task", area=("Storefront",)):
 
 
 class WantedStatus(unittest.TestCase):
-    def test_v1_issue_is_todo(self):
-        self.assertEqual(wanted_status(issue(milestone="v1"), set()), "Todo")
+    def test_an_issue_of_the_stage_is_todo(self):
+        self.assertEqual(WORKED, ("Bug fixes and improvements", "Phase 3 — CMS", "Phase 4 — Design"))
+        for m in WORKED:
+            self.assertEqual(wanted_status(issue(milestone=m), set()), "Todo", m)
 
-    def test_phase_or_pack_or_no_milestone_is_backlog(self):
-        for m in ("Phase 7 — Hardening and launch", "Unscheduled — Georgia integration pack", None):
+    def test_production_unscheduled_closed_or_no_milestone_is_backlog(self):
+        for m in ("Production", "Unscheduled", "v1", "Phase 7 — Hardening and launch", None):
             self.assertEqual(wanted_status(issue(milestone=m), set()), "Backlog", m)
 
     def test_closed_by_an_open_pull_request_is_in_review(self):
-        self.assertEqual(wanted_status(issue(number=7, milestone="v1"), {7}), "In review")
+        self.assertEqual(wanted_status(issue(number=7, milestone=CURRENT), {7}), "In review")
         self.assertEqual(wanted_status(issue(number=7), {7}), "In review")
 
     def test_closed_issue_gets_none(self):
-        self.assertIsNone(wanted_status(issue(state="closed", milestone="v1"), set()))
+        self.assertIsNone(wanted_status(issue(state="closed", milestone=CURRENT), set()))
 
 
 class Plan(unittest.TestCase):
     def test_missing_issue_is_added_with_its_status_and_fields(self):
-        p = plan(issue(title="P6-5 Address form", milestone="v1"), None, set(), ROADMAP)
+        p = plan(issue(title="P6-5 Address form", milestone=CURRENT), None, set(), ROADMAP)
         self.assertTrue(p["add"])
         self.assertEqual(p["set"], {"Status": "Todo", "Kind": "Task", "Area": ["Storefront"]})
         self.assertEqual(p["report"], [])
 
     def test_nothing_to_do_when_in_line(self):
-        p = plan(issue(milestone="v1"), item("Todo"), set(), ROADMAP)
+        p = plan(issue(milestone=CURRENT), item("Todo"), set(), ROADMAP)
         self.assertEqual(p, {"add": False, "set": {}, "report": []})
 
-    def test_status_moves_to_backlog_outside_v1(self):
-        p = plan(issue(milestone="Phase 4 — Design"), item("Todo"), set(), ROADMAP)
+    def test_status_moves_to_backlog_outside_the_stage(self):
+        p = plan(issue(milestone="Production"), item("Todo"), set(), ROADMAP)
         self.assertEqual(p["set"], {"Status": "Backlog"})
 
     def test_in_progress_is_kept(self):
-        for m in ("v1", None):
+        for m in (CURRENT, None):
             p = plan(issue(milestone=m), item("In progress"), set(), ROADMAP)
             self.assertEqual((p["set"], p["report"]), ({}, []), m)
 
@@ -64,21 +66,21 @@ class Plan(unittest.TestCase):
         self.assertEqual(plan(issue(number=1), item("In progress"), {1}, ROADMAP)["set"], {})
 
     def test_in_review_without_a_closing_pull_request_is_listed_not_changed(self):
-        p = plan(issue(milestone="v1"), item("In review"), set(), ROADMAP)
+        p = plan(issue(milestone=CURRENT), item("In review"), set(), ROADMAP)
         self.assertEqual(p["set"], {})
         self.assertEqual(p["report"], ["In review, no open pull request closes it"])
 
     def test_todo_moves_to_in_review_when_a_pull_request_closes_it(self):
-        self.assertEqual(plan(issue(number=1, milestone="v1"), item("Todo"), {1}, ROADMAP)["set"],
+        self.assertEqual(plan(issue(number=1, milestone=CURRENT), item("Todo"), {1}, ROADMAP)["set"],
                          {"Status": "In review"})
 
     def test_open_issue_with_done_is_listed_not_changed(self):
-        p = plan(issue(milestone="v1"), item("Done"), set(), ROADMAP)
+        p = plan(issue(milestone=CURRENT), item("Done"), set(), ROADMAP)
         self.assertEqual(p["set"], {})
         self.assertEqual(p["report"], ["open, Status Done"])
 
     def test_closed_issue_not_done_is_listed_not_changed(self):
-        p = plan(issue(state="closed", milestone="v1"), item("In review"), set(), ROADMAP)
+        p = plan(issue(state="closed", milestone=CURRENT), item("In review"), set(), ROADMAP)
         self.assertEqual(p["set"], {})
         self.assertEqual(p["report"], ["closed, Status In review"])
 
@@ -90,25 +92,28 @@ class Plan(unittest.TestCase):
         p = plan(issue(state="closed", labels=["bug"]), None, set(), ROADMAP)
         self.assertEqual(p, {"add": False, "set": {}, "report": ["closed, not in the project"]})
 
-    def test_check_bugs_without_a_milestone_are_v1(self):
+    def test_check_bugs_without_a_milestone_are_in_the_stage(self):
         for t in ("Batch check: listing spec fails", "Release check: board X"):
             self.assertEqual(wanted_status(issue(title=t), set()), "Todo", t)
             self.assertEqual(plan(issue(title=t, labels=["bug"]), item("Todo", kind="Bug"), set(), ROADMAP)["set"], {})
 
+    def test_a_check_bug_put_into_production_is_backlog(self):
+        self.assertEqual(wanted_status(issue(title="Release check: board X", milestone="Production"), set()), "Backlog")
+
     def test_done_is_never_set(self):
         for st in ("open", "closed"):
             for status in (None, "Backlog", "Todo", "In progress", "In review", "Done"):
-                for m in ("v1", None):
+                for m in (CURRENT, None):
                     p = plan(issue(state=st, milestone=m), item(status), {1}, ROADMAP)
                     self.assertNotEqual(p["set"].get("Status"), "Done", (st, status, m))
 
     def test_kind_and_area_are_never_overwritten(self):
-        p = plan(issue(title="P6-14 Check: the provider", milestone="v1", labels=["bug"]),
+        p = plan(issue(title="P6-14 Check: the provider", milestone=CURRENT, labels=["bug"]),
                  item("Todo", kind="Owner", area=["Docs"]), set(), ROADMAP)
         self.assertEqual(p["set"], {})
 
     def test_empty_kind_and_area_not_told_are_listed(self):
-        p = plan(issue(milestone="v1"), item("Todo", kind=None, area=()), set(), ROADMAP)
+        p = plan(issue(milestone=CURRENT), item("Todo", kind=None, area=()), set(), ROADMAP)
         self.assertEqual(p["set"], {})
         self.assertEqual(p["report"], ["Kind empty, not told", "Area empty, not told"])
 
@@ -116,7 +121,7 @@ class Plan(unittest.TestCase):
 class Main(unittest.TestCase):
     """main() with the GitHub reads stubbed: only --apply may reach the one writing call, add_to_project."""
 
-    ISSUES = [issue(1, milestone="v1"), issue(2, title="P6-5 Address form", milestone="v1"),
+    ISSUES = [issue(1, milestone=CURRENT), issue(2, title="P6-5 Address form", milestone=CURRENT),
               issue(3, state="closed")]
 
     def run_main(self, argv):

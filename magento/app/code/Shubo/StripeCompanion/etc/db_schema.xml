@@ -12,9 +12,14 @@
     <table name="shubo_stripe_lost_payment" resource="default" engine="innodb" comment="Shubo_StripeCompanion: carts without an order, and what was found and told">
         <column xsi:type="int" name="quote_id" unsigned="true" nullable="false" comment="quote.entity_id"/>
         <column xsi:type="varchar" name="payment_id" length="255" nullable="true" comment="The payment at Stripe, once found"/>
-        <column xsi:type="varchar" name="outcome" length="16" nullable="true" comment="told, ordered, returned, none or given_up; null: to be looked at again"/>
+        <column xsi:type="varchar" name="outcome" length="16" nullable="true" comment="told, ordered, returned, none, gone or given_up; null: to be looked at again"/>
         <column xsi:type="int" name="seen_at" unsigned="true" nullable="false" default="0" comment="Unix seconds: the cart as it was when the outcome was written"/>
         <column xsi:type="int" name="shop_told_at" unsigned="true" nullable="true" comment="Unix seconds: the shop's e-mail is out"/>
+        <column xsi:type="int" name="failed_searches" unsigned="true" nullable="false" default="0" comment="How often in a row Stripe's search gave no answer"/>
+        <column xsi:type="int" name="counted_at" unsigned="true" nullable="false" default="0" comment="Unix seconds: the cart's last touch when the failed looks and searches were counted"/>
+        <column xsi:type="varchar" name="gone_key" length="32" nullable="false" default="" comment="Which known payments no longer exist at Stripe"/>
+        <column xsi:type="int" name="gone_at" unsigned="true" nullable="false" default="0" comment="Unix seconds: the first look that found them gone"/>
+        <column xsi:type="varchar" name="gone_said" length="32" nullable="false" default="" comment="Of which of them the shop was told"/>
         <column xsi:type="int" name="attempts" unsigned="true" nullable="false" default="0" comment="Failed attempts"/>
         <column xsi:type="int" name="next_attempt_at" unsigned="true" nullable="false" default="0" comment="Unix seconds"/>
         <constraint xsi:type="primary" referenceId="PRIMARY">

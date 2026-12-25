@@ -14,7 +14,8 @@ use Shubo\E2eFixtures\Model\Definition;
 class CmsBlocksPageTest extends TestCase
 {
     private const TYPES = ['Hero', 'RichText', 'MediaText', 'ProductCarousel', 'ProductGrid', 'CategoryTiles',
-        'SpecTable', 'Banner', 'UspBar', 'Faq', 'Video', 'Columns', 'BrandStrip'];
+        'SpecTable', 'Banner', 'UspBar', 'Faq', 'Video', 'Columns', 'BrandStrip',
+        'Image', 'Promo', 'LinkList', 'Notice'];
 
     public function testItHoldsEveryBlockTypeWithUniqueIds(): void
     {
@@ -32,9 +33,9 @@ class CmsBlocksPageTest extends TestCase
     public function testReferencesAreMarkersOrTheMissingProduct(): void
     {
         $json = Definition::cmsJson(CmsBlocksPage::template());
-        $this->assertSame(6, substr_count($json, '"@product"'));
-        $this->assertSame(4, substr_count($json, '"@category"'));
-        $this->assertSame(1, substr_count($json, '"@cms"'));
+        $this->assertSame(7, substr_count($json, '"@product"'));
+        $this->assertSame(6, substr_count($json, '"@category"'));
+        $this->assertSame(2, substr_count($json, '"@cms"'));
         $this->assertStringContainsString('"sku":"E2E-NO-SUCH-SKU"', $json);
     }
 
