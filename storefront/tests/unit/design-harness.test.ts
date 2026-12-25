@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 
 import { PNG } from "pngjs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   BOARDS,
@@ -12,6 +12,7 @@ import {
   budgetsFor,
 } from "@/design/manifest";
 import { colourDistance, toOklab } from "@/scripts/design/colour.mjs";
+import { connectOptions } from "@/scripts/design/common.mjs";
 import {
   compareImages,
   compareLayout,
@@ -34,6 +35,25 @@ import { withDefaults } from "@/scripts/design/canvas.mjs";
 // comparisons, the token generator, the source and manifest checks, the font reader and the summary.
 // The browser half (export, tests) runs in the Docker browser through pnpm design:export and
 // pnpm test:design.
+
+describe("connectOptions", () => {
+  it("draws every tile whole, for references and tests, overlay boards included (#746)", async () => {
+    const args = (options: { headers?: Record<string, string> }) =>
+      JSON.parse(options.headers?.["x-playwright-launch-options"] ?? "{}").args;
+    expect(args(connectOptions())).toEqual(["--disable-partial-raster"]);
+    expect(args(connectOptions({ grayscale: true }))).toEqual([
+      "--disable-partial-raster",
+      "--disable-lcd-text",
+    ]);
+    // The design project's own browser, which playwright.config.ts connects.
+    vi.stubEnv("DESIGN_WS_ENDPOINT", "ws://127.0.0.1:1/");
+    vi.resetModules();
+    const { default: config } = await import("@/playwright.config");
+    const design = config.projects!.find((project) => project.name === "design")!;
+    expect(design.use!.connectOptions).toMatchObject(connectOptions());
+    vi.unstubAllEnvs();
+  });
+});
 
 describe("toOklab", () => {
   it("reads the board's oklch() and the build's lab() of one token as the same colour", () => {

@@ -1,5 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
+import { connectOptions } from "./scripts/design/common.mjs";
+
 // Browser tests (spec 10, sections 1 and 2): run them with `pnpm test:e2e` (scripts/e2e.mjs), which
 // builds into E2E_DIST_DIR, starts the fixture origin when asked, picks the project and then runs this.
 // - "magento": against local Magento; tests/e2e/fixture-origin/ needs the fixture origin and is skipped.
@@ -54,7 +56,7 @@ export default defineConfig({
         browserName: "chromium",
         deviceScaleFactor: 1,
         ...(DESIGN_WS_ENDPOINT
-          ? { connectOptions: { wsEndpoint: DESIGN_WS_ENDPOINT, exposeNetwork: "<loopback>" } }
+          ? { connectOptions: { wsEndpoint: DESIGN_WS_ENDPOINT, ...connectOptions() } }
           : {}),
       },
     },

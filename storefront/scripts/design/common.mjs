@@ -23,12 +23,20 @@ export const EXPOSE_NETWORK = "<loopback>";
  */
 export const GRAYSCALE_ARGS = ["--disable-lcd-text"];
 
-/** The connect options for the container's browser, launched with GRAYSCALE_ARGS when asked. */
+/**
+ * The flags of every browser that renders a board or a page to compare (#746). Chromium repaints only
+ * the changed part of a tile it has drawn already, and a rounded corner on a half pixel patched that way
+ * differs by a shade from one drawn at once. Whether a late change (an import, a hover colour's
+ * transition) comes before or after the first drawing varies from run to run, so a tile is always drawn
+ * whole.
+ */
+export const STEADY_ARGS = ["--disable-partial-raster"];
+
+/** The connect options for the container's browser, launched with GRAYSCALE_ARGS too when asked. */
 export function connectOptions({ grayscale = false } = {}) {
+  const args = [...STEADY_ARGS, ...(grayscale ? GRAYSCALE_ARGS : [])];
   return {
     exposeNetwork: EXPOSE_NETWORK,
-    ...(grayscale
-      ? { headers: { "x-playwright-launch-options": JSON.stringify({ args: GRAYSCALE_ARGS }) } }
-      : {}),
+    headers: { "x-playwright-launch-options": JSON.stringify({ args }) },
   };
 }
