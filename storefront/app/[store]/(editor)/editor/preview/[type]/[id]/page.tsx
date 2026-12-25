@@ -179,8 +179,11 @@ async function slotContent(
         menuExtras(store, block),
         getNavigation(store),
       ]);
-      if (extras.length === 0) return null;
-      return extras.map((extra, index) => {
+      // A category that is not in the menu has no panel, so its extras show nowhere.
+      const names = new Map(categories.map(({ uid, name }) => [uid, name]));
+      const shown = extras.filter(({ category }) => category === null || names.has(category));
+      if (shown.length === 0) return null;
+      return shown.map((extra, index) => {
         if (extra.kind === "promo") {
           return (
             <div key={index}>
@@ -188,11 +191,12 @@ async function slotContent(
             </div>
           );
         }
-        const category = categories.find(({ uid }) => uid === extra.category);
         return (
           <LinkListView
             key={index}
-            heading={category ? t("header.allIn", { category: category.name }) : ""}
+            heading={t("header.allIn", {
+              category: (extra.category !== null && names.get(extra.category)) || "…",
+            })}
             links={extra.links}
           />
         );

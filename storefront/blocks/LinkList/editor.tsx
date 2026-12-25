@@ -50,9 +50,10 @@ export const linkListEditor: ComponentConfig<Placed<Omit<LinkListProps, "id">>> 
     // follow "All {category}"; a page's is the box (D-108).
     const { slot } = editorMetadata(puck);
     const [category] = props.category ?? [];
-    const menuHeading = category
-      ? editorTranslate()("header.allIn", { category: category.name || category.uid })
-      : "";
+    // "All …" for a list without a category, which every panel shows.
+    const menuHeading = editorTranslate()("header.allIn", {
+      category: category ? category.name || category.uid : "…",
+    });
     return (
       <LinkListView
         placement={placement}

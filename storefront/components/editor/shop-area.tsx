@@ -23,12 +23,13 @@ import { en } from "@/messages/en";
 
 /**
  * The element that holds the slot's blocks, by slot. The footer's keeps its first cell free for the
- * shop's own column, which is drawn under it; the menu's keeps a promotion in the fourth column.
+ * shop's own column, which is drawn under it; the menu's keeps the
+ * promotions in the fourth column from its first row, placed before the lists (each is another panel's).
  */
 export const AREA_BLOCKS: Record<SlotName, string> = {
   announcement: ANNOUNCEMENT_LINE,
   footer: `${FOOTER_COLUMNS} [grid-area:1/1] before:h-44 before:content-['']`,
-  navExtra: `${MENU_PANEL} grid-flow-row-dense *:min-w-0 *:has-data-[block=promo]:col-start-4`,
+  navExtra: `${MENU_PANEL} grid-flow-row-dense *:min-w-0 *:has-data-[block=promo]:-order-1 *:has-data-[block=promo]:col-start-4`,
   deliveryNote: "flex flex-col gap-5",
   contact: "flex flex-col gap-3 text-muted-foreground",
 };

@@ -4,11 +4,14 @@ declare(strict_types=1);
 namespace Shubo\Content\Model;
 
 use Magento\Catalog\Model\Category;
+use Magento\Catalog\Model\Product;
 use Magento\Catalog\Model\Product\Attribute\Source\Status;
 use Magento\Catalog\Model\Product\Visibility;
 use Magento\Catalog\Model\ResourceModel\Category\CollectionFactory as CategoryCollectionFactory;
 use Magento\Catalog\Model\ResourceModel\Product\CollectionFactory as ProductCollectionFactory;
+use Magento\Eav\Model\Config as EavConfig;
 use Magento\Eav\Model\Entity\Collection\AbstractCollection;
+use Magento\Store\Api\Data\StoreInterface;
 use Magento\Store\Model\StoreManagerInterface;
 use Shubo\Content\Model\Data\BlockUse;
 
@@ -22,7 +25,8 @@ class BlockPlaces
     public function __construct(
         private readonly StoreManagerInterface $stores,
         private readonly CategoryCollectionFactory $categories,
-        private readonly ProductCollectionFactory $products
+        private readonly ProductCollectionFactory $products,
+        private readonly EavConfig $eavConfig
     ) {
     }
 
@@ -32,8 +36,26 @@ class BlockPlaces
     public function of(int $blockId): array
     {
         $store = $this->stores->getStore();
+        $uses = [];
+        // Each only with its attribute: `content_block` is another module's (Shubo_ContentGraphQl).
+        if ($this->has(Category::ENTITY, 'landing_page')) {
+            $uses[] = $this->use('category', $this->categoriesShowing($blockId, $store));
+        }
+        if ($this->has(Product::ENTITY, 'content_block')) {
+            $uses[] = $this->use('product', $this->productsShowing($blockId, $store));
+        }
+        return array_values(array_filter($uses));
+    }
+
+    private function has(string $entityType, string $attribute): bool
+    {
+        return (bool) $this->eavConfig->getAttribute($entityType, $attribute)?->getId();
+    }
+
+    private function categoriesShowing(int $blockId, StoreInterface $store): AbstractCollection
+    {
         // "left": a value set for the store alone has no default row to join.
-        $categories = $this->categories->create()
+        return $this->categories->create()
             ->setStoreId((int) $store->getId())
             ->addAttributeToFilter('landing_page', $blockId, 'left')
             ->addAttributeToFilter('is_active', 1, 'left')
@@ -46,12 +68,15 @@ class BlockPlaces
                 'left'
             )
             ->addFieldToFilter('path', ['like' => Category::TREE_ROOT_ID . '/' . $store->getRootCategoryId() . '/%']);
-        $products = $this->products->create()
+    }
+
+    private function productsShowing(int $blockId, StoreInterface $store): AbstractCollection
+    {
+        return $this->products->create()
             ->addStoreFilter($store)
             ->addAttributeToFilter('content_block', $blockId, 'left')
             ->addAttributeToFilter('status', Status::STATUS_ENABLED, 'left')
             ->addAttributeToFilter('visibility', ['neq' => Visibility::VISIBILITY_NOT_VISIBLE], 'left');
-        return array_values(array_filter([$this->use('category', $categories), $this->use('product', $products)]));
     }
 
     private function use(string $kind, AbstractCollection $collection): ?BlockUse

@@ -9,6 +9,7 @@ use Magento\Catalog\Model\Product\Visibility;
 use Magento\Catalog\Test\Fixture\Category as CategoryFixture;
 use Magento\Catalog\Test\Fixture\Product as ProductFixture;
 use Magento\Cms\Model\ResourceModel\Page as PageResource;
+use Magento\Eav\Model\Config as EavConfig;
 use Magento\Framework\App\ResourceConnection;
 use Magento\Framework\Exception\NoSuchEntityException;
 use Magento\TestFramework\Helper\Bootstrap;
@@ -16,6 +17,7 @@ use PHPUnit\Framework\TestCase;
 use Shubo\Content\Exception\InvalidDocumentException;
 use Shubo\Content\Exception\NothingToPublishException;
 use Shubo\Content\Exception\StaleLockException;
+use Shubo\Content\Model\BlockPlaces;
 use Shubo\Content\Model\CmsEntities;
 use Shubo\Content\Model\DocumentService;
 use Shubo\Content\Model\EntityType;
@@ -123,6 +125,22 @@ class DocumentServiceTest extends TestCase
             [['category', 2, ['Linen', 'Men']], ['product', 1, ['Linen shirt']]],
             array_map(static fn ($use): array => [$use->getKind(), $use->getCount(), $use->getNames()], $uses)
         );
+    }
+
+    public function testABlocksDocumentLoadsWithoutTheProductAttribute(): void
+    {
+        $id = (int) $this->fixtures->block()->getId();
+        $om = Bootstrap::getObjectManager();
+        $om->get(CategoryFixture::class)->apply(['name' => 'Men', 'landing_page' => $id]);
+        // As in a shop without Shubo_ContentGraphQl, whose patch adds `content_block`.
+        $eav = $this->createStub(EavConfig::class);
+        $eav->method('getAttribute')->willReturnCallback(
+            static fn ($type, $code) => $code === 'content_block' ? null : $om->get(EavConfig::class)->getAttribute($type, $code)
+        );
+
+        $uses = $om->create(BlockPlaces::class, ['eavConfig' => $eav])->of($id);
+
+        $this->assertSame(['category'], array_map(static fn ($use): string => $use->getKind(), $uses));
     }
 
     public function testSavingDraftsCreatesTheDocumentAndRaisesTheLockVersion(): void
