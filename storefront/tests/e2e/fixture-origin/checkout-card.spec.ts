@@ -170,6 +170,47 @@ async function chooseCard(page: Page) {
   await expect(placeButton(page)).toBeEnabled();
 }
 
+for (const [index, width] of [390, 500, 700, 1440].entries()) {
+  test(`nothing under the card's form moves when it is ready (${width} px, #740)`, async ({
+    page,
+    context,
+  }) => {
+    await readyToPay(context, `00000084${index}`);
+    await page.setViewportSize({ width, height: 900 });
+    await page.addInitScript(() => Object.assign(window, { __stripeHeights: true }));
+    await standInForStripe(context, () => undefined);
+    await page.goto("/checkout");
+    await hydrated(placeButton(page));
+    // Every place the button had from the first frame that held the form's place.
+    await page.evaluate(() => {
+      const places: number[] = [];
+      Object.assign(window, { __places: places });
+      const look = () => {
+        const button = document.querySelector('[data-slot="checkout-place-order"]');
+        if (
+          button &&
+          document.querySelector('[data-slot="card-form"], [data-slot="card-form-loading"]')
+        ) {
+          places.push(button.getBoundingClientRect().top + scrollY);
+        }
+        requestAnimationFrame(look);
+      };
+      look();
+    });
+    await cardRadio(page).check({ force: true });
+    const form = step(page).locator('[data-slot="card-form"]');
+    await expect(form).toBeVisible();
+    await expect(form).not.toHaveAttribute("aria-busy");
+    // Past the time in which Stripe's form still changes its height.
+    await page.waitForTimeout(600);
+    const places = await page.evaluate(
+      () => (window as unknown as { __places: number[] }).__places,
+    );
+    expect(places.length).toBeGreaterThan(20);
+    expect(Math.max(...places) - Math.min(...places)).toBeLessThanOrEqual(1);
+  });
+}
+
 test("Stripe's script loads only once a card is chosen, on a document whose policy admits it", async ({
   page,
   context,
