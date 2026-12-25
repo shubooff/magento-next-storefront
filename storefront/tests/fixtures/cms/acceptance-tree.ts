@@ -42,6 +42,14 @@ export const ACCEPTANCE = {
   faqQuestion: "How long does delivery take?",
   faqAnswer: "Two to four working days.",
   videoTitle: "How our linen is made",
+  imageCaption: "Linen from the spring edit.",
+  promoLabel: "See the simple product up close",
+  linksHeading: "On this page",
+  linkAnchor: "Delivery times",
+  linkCategory: "All the types",
+  linkPage: "About the shop",
+  noticeText: "Orders ship in two days.",
+  noticeAction: "See the paging category",
   columnStart: "Left column text.",
   columnEnd: "Right column text.",
 } as const;
@@ -190,6 +198,50 @@ export const ACCEPTANCE_TREE = {
         provider: "youtube",
         videoId: "aqz-KE-bpKQ",
         poster: IMAGE,
+      },
+    },
+    {
+      type: "Image",
+      props: {
+        id: "acc-image",
+        image: IMAGE,
+        caption: a.imageCaption,
+        link: { kind: "category", ...TYPES },
+      },
+    },
+    {
+      type: "Promo",
+      props: {
+        id: "acc-promo",
+        image: IMAGE,
+        label: a.promoLabel,
+        link: { kind: "product", sku: "E2E-SIMPLE", id: 925, name: "E2E Simple" },
+        category: [],
+      },
+    },
+    {
+      type: "LinkList",
+      props: {
+        id: "acc-link-list",
+        heading: a.linksHeading,
+        links: [
+          // RichText's heading, by the anchor the sanitiser gives it.
+          { label: a.linkAnchor, link: { kind: "url", url: "#delivery" } },
+          { label: a.linkCategory, link: { kind: "category", ...TYPES } },
+          {
+            label: a.linkPage,
+            link: { kind: "cms", id: 10, identifier: "e2e-cms", title: "E2E CMS page" },
+          },
+        ],
+        category: [],
+      },
+    },
+    {
+      type: "Notice",
+      props: {
+        id: "acc-notice",
+        text: a.noticeText,
+        action: { label: a.noticeAction, link: { kind: "url", url: "/e2e/paging" } },
       },
     },
     {
