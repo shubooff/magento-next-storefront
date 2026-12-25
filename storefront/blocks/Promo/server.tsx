@@ -1,11 +1,12 @@
 import type { PromoProps } from "@/blocks/Promo/schema";
-import { PAGE_PROMO_SIZES, PromoView } from "@/blocks/Promo/view";
+import { PromoView } from "@/blocks/Promo/view";
 import type { ResolvedPromo } from "@/blocks/Promo/view";
 import { resolveAction } from "@/blocks/shared/link.server";
 import { blockImage } from "@/blocks/shared/media";
 import { storeOf } from "@/blocks/shared/server-props";
 import type { ServerBlockProps } from "@/blocks/shared/server-props";
 import { env } from "@/lib/config/env";
+import { IMAGE_SIZES } from "@/lib/image/sizes";
 import type { StoreContext } from "@/lib/store/request";
 
 /** The promotion's image on the media host and its link resolved; null without a label or link. */
@@ -30,7 +31,7 @@ export async function PromoServer({
       placement={placement}
       image={promo.image}
       action={promo.action}
-      sizes={PAGE_PROMO_SIZES}
+      sizes={IMAGE_SIZES.block}
     />
   ) : null;
 }

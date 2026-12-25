@@ -285,3 +285,51 @@ test("after the morph the product page shows the card's picture at once, then it
   expect(between.map((frame) => describeFrame(frame))).toEqual([]);
   await expect(box.locator("picture img")).not.toHaveClass(/opacity-0/);
 });
+
+// The morph runs only for a page the browser already holds (spec 11 section 1.1, D-134). Here only
+// the route's tree has answered at the click, and the page itself comes soon enough after it to
+// render within the morph's window (D-235).
+test("a click before the product page has answered starts no view transition", async ({
+  page,
+  request,
+}) => {
+  for (let i = 0; i < 2; i++) expect((await request.get(PRODUCT)).ok()).toBe(true);
+  await serveImages(page);
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  let asked = 0;
+  await page.route(
+    (url) => url.pathname === PRODUCT,
+    async (route) => {
+      const segment = route.request().headers()["next-router-segment-prefetch"];
+      if (segment && segment !== "/_tree") {
+        asked++;
+        await held;
+      }
+      await route.continue();
+    },
+  );
+  await page.goto(LISTING, { waitUntil: "load" });
+  const link = page.locator(`article[data-slot="product-card"] a[href="${PRODUCT}"]`).first();
+  await link.scrollIntoViewIfNeeded();
+  await link.hover();
+  await expect.poll(() => answered(page, PRODUCT)).toBe(true);
+  await expect.poll(() => asked).toBeGreaterThan(0);
+  await page.evaluate(() => {
+    const w = window as unknown as { __transitions: number; __clicked: number };
+    w.__transitions = 0;
+    const start = document.startViewTransition.bind(document);
+    document.startViewTransition = ((...args: Parameters<typeof start>) => {
+      w.__transitions++;
+      return start(...args);
+    }) as typeof document.startViewTransition;
+  });
+  await link.click();
+  await page.waitForTimeout(80);
+  release();
+  await expect(page.locator('main[data-template="product"] h1')).toBeVisible();
+  await page.waitForTimeout(500);
+  expect(
+    await page.evaluate(() => (window as unknown as { __transitions: number }).__transitions),
+  ).toBe(0);
+});

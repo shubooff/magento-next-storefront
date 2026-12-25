@@ -12,7 +12,6 @@ import {
   writeEditorSession,
   writeGuestOrder,
   writeSession,
-  clearPaymentCookie,
   readEarlierOrder,
   readPaymentCookie,
   writePaymentCookie,
@@ -27,6 +26,7 @@ vi.mock("next/headers", () => ({
       const entry = jar.get(name);
       return entry ? { name, value: entry.value } : undefined;
     },
+    getAll: () => [...jar].map(([name, { value }]) => ({ name, value })),
     set: (name: string, value: string, options?: Options) => jar.set(name, { value, options }),
   }),
 }));
@@ -97,20 +97,87 @@ describe("writers", () => {
     expect(jar.get("sf_guest_order")?.options).toMatchObject({ maxAge: 1800 });
   });
 
-  it("give the payment cookie a day, on the checkout's paths alone", async () => {
+  it("give each card order's cookie a day, on the checkout's paths alone", async () => {
     await writePaymentCookie(payment);
-    expect(jar.get("sf_payment")?.options).toMatchObject({
+    expect(jar.get(`sf_payment_${payment.number}`)?.options).toMatchObject({
       path: "/checkout",
       maxAge: 86_400,
       httpOnly: true,
     });
-    await clearPaymentCookie();
-    expect(jar.get("sf_payment")).toMatchObject({ options: { path: "/checkout", maxAge: 0 } });
   });
 
   it("never seal a client secret into the payment cookie", async () => {
     await writePaymentCookie({ ...payment, clientSecret: "secret" } as never);
-    await expect(readPaymentCookie()).resolves.toEqual(payment);
+    await expect(readPaymentCookie(payment.number)).resolves.toEqual(payment);
+  });
+
+  it("keep two unfinished card orders apart (#709)", async () => {
+    const second = { ...payment, number: "000000124", cartId: "second" };
+    await writePaymentCookie(payment);
+    await writePaymentCookie(second);
+    await expect(readPaymentCookie(payment.number)).resolves.toEqual(payment);
+    await expect(readPaymentCookie(second.number)).resolves.toEqual(second);
+    await expect(readPaymentCookie("000000125")).resolves.toBeNull();
+    // One order's cookie under another's name opens nothing.
+    jar.set("sf_payment_000000125", jar.get("sf_payment_000000124")!);
+    await expect(readPaymentCookie("000000125")).resolves.toBeNull();
+    for (const { value } of jar.values()) expect(value.length).toBeLessThan(600);
+  });
+
+  it("keep eight card orders, the oldest going first", async () => {
+    const number = (index: number) => `00000020${index}`;
+    for (let index = 1; index <= 9; index += 1) {
+      await writePaymentCookie({ ...payment, number: number(index) });
+    }
+    await expect(readPaymentCookie(number(1))).resolves.toBeNull();
+    expect(jar.get(`sf_payment_${number(1)}`)).toMatchObject({
+      value: "",
+      options: { path: "/checkout", maxAge: 0 },
+    });
+    for (let index = 2; index <= 9; index += 1) {
+      await expect(readPaymentCookie(number(index))).resolves.toMatchObject({
+        number: number(index),
+      });
+    }
+    // Written again, an order pushes none out.
+    await writePaymentCookie({ ...payment, number: number(9), reported: true });
+    await expect(readPaymentCookie(number(2))).resolves.not.toBeNull();
+  });
+
+  it("let a finished order go before an unfinished one, whatever its age", async () => {
+    const number = (index: number) => `00000020${index}`;
+    for (let index = 1; index <= 8; index += 1) {
+      await writePaymentCookie({ ...payment, number: number(index), finished: index === 6 });
+    }
+    expect(jar.get(`sf_payment_${number(6)}`)?.options).toMatchObject({ maxAge: 1800 });
+    await writePaymentCookie({ ...payment, number: number(9) });
+    await expect(readPaymentCookie(number(6))).resolves.toBeNull();
+    for (const index of [1, 2, 3, 4, 5, 7, 8, 9]) {
+      await expect(readPaymentCookie(number(index))).resolves.not.toBeNull();
+    }
+  });
+
+  it("make a cookie's name only of a number Magento can issue", async () => {
+    for (const number of ["", "a b", "1;x", "1=2", "../1", "1\n2", "x".repeat(33)]) {
+      await expect(writePaymentCookie({ ...payment, number })).rejects.toThrow(TypeError);
+      await expect(readPaymentCookie(number)).resolves.toBeNull();
+    }
+    expect(jar.size).toBe(0);
+  });
+
+  it("read the one cookie of before D-234 for its own order", async () => {
+    const value = await seal("sf_payment", payment, { secret: SECRET, expiresAt: nowSeconds + 60 });
+    jar.set("sf_payment", { value });
+    await expect(readPaymentCookie(payment.number)).resolves.toEqual(payment);
+    await expect(readPaymentCookie("000000124")).resolves.toBeNull();
+    // Noted anew under its own name, that one counts.
+    await writePaymentCookie({ ...payment, reported: true });
+    await expect(readPaymentCookie(payment.number)).resolves.toMatchObject({ reported: true });
+    // The old one goes with it, and not with another order's.
+    expect(jar.get("sf_payment")?.value).toBe("");
+    jar.set("sf_payment", { value });
+    await writePaymentCookie({ ...payment, number: "000000124" });
+    expect(jar.get("sf_payment")?.value).toBe(value);
   });
 
   it("refuse a session whose token has already expired", async () => {
@@ -223,7 +290,7 @@ describe("payload schemas", () => {
     sf_session: readSession,
     sf_cart: readCartCookie,
     sf_guest_order: readGuestOrder,
-    sf_payment: readPaymentCookie,
+    sf_payment_000000123: () => readPaymentCookie("000000123"),
     sf_earlier_order: readEarlierOrder,
     sf_editor: readEditorSession,
   } as const;
@@ -231,7 +298,7 @@ describe("payload schemas", () => {
     sf_session: session,
     sf_cart: { ...cart, writtenAt: nowSeconds },
     sf_guest_order: { number: "000000123", token: "guest-token" },
-    sf_payment: payment,
+    sf_payment_000000123: payment,
     sf_earlier_order: { cartId: "masked", store: "default", customerId: 42 },
     sf_editor: {
       token: "e".repeat(64),
@@ -297,9 +364,9 @@ describe("payload schemas", () => {
       ["sf_guest_order", { number: 123, token: "t" }],
       ["sf_guest_order", { number: "1".repeat(65), token: "t" }],
       ["sf_guest_order", { number: "1", token: "t".repeat(1025) }],
-      ["sf_payment", { ...payment, number: "" }],
-      ["sf_payment", { ...payment, customerId: 0 }],
-      ["sf_payment", { ...payment, reported: "yes" }],
+      ["sf_payment_000000123", { ...payment, number: "" }],
+      ["sf_payment_000000123", { ...payment, customerId: 0 }],
+      ["sf_payment_000000123", { ...payment, reported: "yes" }],
       ["sf_earlier_order", { ...valid.sf_earlier_order, customerId: null }],
       ["sf_earlier_order", { ...valid.sf_earlier_order, cartId: "" }],
       ["sf_editor", { ...valid.sf_editor, permissions: "cms-page:edit" }],

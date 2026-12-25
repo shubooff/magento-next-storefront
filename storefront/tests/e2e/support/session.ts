@@ -47,8 +47,8 @@ export async function setGuestOrderCookie(
 }
 
 /**
- * The payment cookie (`sf_payment`, spec 06 section 5.4): the guest's card order this browser placed
- * last, by its cart, sealed as the storefront seals it, for the page that finishes a payment.
+ * The payment cookie (`sf_payment_<number>`, spec 06 section 5.4): a guest's card order this
+ * browser placed, by its cart, sealed as the storefront seals it, for the page that finishes a payment.
  */
 export async function setPaymentCookie(
   context: BrowserContext,
@@ -57,11 +57,11 @@ export async function setPaymentCookie(
 ): Promise<void> {
   const expiresAt = Math.floor(Date.now() / 1000) + DAY;
   const value = await seal(
-    "sf_payment",
+    `sf_payment_${order.number}`,
     { ...order, store: "default", customerId: null, reported: false },
     { secret: requiredTestEnv("SESSION_SEAL_SECRET"), expiresAt },
   );
   await context.addCookies([
-    { name: "sf_payment", value, url: baseURL, httpOnly: true, sameSite: "Lax" },
+    { name: `sf_payment_${order.number}`, value, url: baseURL, httpOnly: true, sameSite: "Lax" },
   ]);
 }

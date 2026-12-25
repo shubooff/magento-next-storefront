@@ -24,6 +24,23 @@ for (const [where, PAGE] of [
   ["the test page", "/default/e2e/cms-acceptance.test"],
 ] as const) {
   test.describe(where, () => {
+    test("a Promo's image asks for a file at least as wide as its box (#721)", async ({ page }) => {
+      for (const width of [390, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(PAGE);
+        const image = page.locator('[data-block="promo"] img');
+        await image.scrollIntoViewIfNeeded();
+        await expect
+          .poll(() => image.evaluate((img: HTMLImageElement) => img.currentSrc))
+          .toMatch(/\/img\/\d+\//);
+        const [file, box] = await image.evaluate((img: HTMLImageElement) => [
+          Number(/\/img\/(\d+)\//.exec(img.currentSrc)![1]),
+          img.getBoundingClientRect().width,
+        ]);
+        expect(file, `${width} px`).toBeGreaterThanOrEqual(box!);
+      }
+    });
+
     test("each block renders its acceptance example with Magento's data", async ({ page }) => {
       const response = await page.goto(PAGE);
       expect(response?.status()).toBe(200);

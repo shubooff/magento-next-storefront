@@ -12,8 +12,8 @@ import type { OrderPayment } from "./operations";
 import type { CardOrder } from "./types";
 
 // A placed card order whose payment may still wait for the shopper (spec 06 section 5.4, D-223). It
-// is reached only through the sealed `sf_payment` cookie: the number in the address or an action's
-// input must be the cookie's, and a customer's order needs that customer's session. Magento and,
+// is reached only through its sealed `sf_payment_<number>` cookie: the number in the address or an
+// action's input must be one this browser holds, and a customer's order needs that customer's session. Magento and,
 // through it, Stripe say where the payment stands, each time it is asked.
 
 const UNKNOWN: OrderPayment = {
@@ -29,8 +29,8 @@ export async function readCardPayment(
   store: StoreContext,
   number: string,
 ): Promise<{ readonly placed: PaymentCookie; readonly payment: OrderPayment } | null> {
-  const [placed, session] = await Promise.all([readPaymentCookie(), readSession()]);
-  if (!placed || placed.number !== number || placed.store !== store.code) return null;
+  const [placed, session] = await Promise.all([readPaymentCookie(number), readSession()]);
+  if (!placed || placed.store !== store.code) return null;
   if (placed.customerId !== null && placed.customerId !== session?.customerId) return null;
   const token = placed.customerId === null ? undefined : session?.token;
   return { placed, payment: await askPayment({ store, token }, placed.cartId, number) };
@@ -67,7 +67,7 @@ export function isSettled(status: OrderPaymentStatus): boolean {
 /**
  * What the page that finishes a payment shows for `number`: the order while its payment waits or is
  * on its way, `settled` when the confirmation has the rest to say, null when this browser holds no
- * such order (another visitor's number, an older order's, one that does not exist: one answer).
+ * such order (another visitor's number, one that does not exist: one answer).
  */
 export async function readCardOrder(
   store: StoreContext,

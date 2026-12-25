@@ -52,6 +52,7 @@ Format: ID · date · status · who.
 | D-060 (pull-request previews build against staging Magento on every push), D-157 (pull-request previews and `main` build on Vercel) | D-179 |
 | D-123 (the browser writes `sf_cart_lines` for every new count, a first 0 included) | D-181 |
 | D-134 (the gallery's image while its own file loads, after the morph) | D-190 |
+| D-134 (the morph's 100 ms cutoff, and the tree alone counting as an answered prefetch), D-190 (the prefetch ahead left open) | D-235 |
 | D-185 and spec 11 section 8 step 1 (the owner edits the artifact) | D-187 |
 | D-061 (content written out of place is as instant as the rest, with JavaScript), D-062 (its fallback without JavaScript accepted, for the category frame and the product section), D-123 (an unrendered category's frame and product page as placeholders) | D-193 |
 | D-087 (the drawer's optimistic line), D-112 (the badge's read) | D-194 |
@@ -3353,13 +3354,71 @@ Rejected: **light tokens in each field** (the next field would be forgotten), **
 
 - **A sealed cookie of its own, `sf_earlier_order`,** holds the guest cart's ID, the store view's code and the account's ID, and no more: not even the order's number. The order can be found by the sign-in, by the page's check of the cart or by an add, and only an add opens the drawer; the note carries it there. In `sf_cart` every writer of that cookie would have to carry it along, and placing an order clears it.
 - **It is asked for again when it is told:** the order's number, its token and whether it is paid come from Magento at that moment, so a payment made meanwhile is not called open, and the order's own cookies are fresh for the link.
-- **Kept through a sign-out.** Cleared there, the next account to sign in while the order is still open would be the first one, and would be told. The customer's ID in it is the guard. For another account the guest's cart is only not merged: neither `sf_guest_order` nor `sf_payment` is written.
+- **Kept through a sign-out.** Cleared there, the next account to sign in while the order is still open would be the first one, and would be told. The customer's ID in it is the guard. For another account the guest's cart is only not merged: neither `sf_guest_order` nor `sf_payment_<number>` is written.
 - **The words** leave out "This is a new cart.": after a sign-in the cart is the account's own. No new board, only a sentence goes.
 - **Told once:** the note goes with the add that told it, and when the shopper hears of the order another way (an add after signing out; the checkout's page, also one still open from before the sign-in).
 
 Known limits: a customer who adds nothing within a day is not told by the shop's pages; Magento's e-mail is their word of it. With two such orders in a day, the last is told. The guest and the first account to sign in are taken for the same person: nothing in the browser can tell them apart.
 
 Rejected: **telling it on any page,** which no board draws; **merging it into the account's orders,** which is Magento's to do.
+
+## D-234 · 2026-12-25 · Accepted · the coordinator (#709: both orders can be finished; 30 minutes; a finished one goes first), Claude (the recommendation and how it is built)
+
+**Each card order has a sealed cookie of its own, `sf_payment_<order number>`, so two unfinished ones in one browser can both be paid.** Changes D-223's known limit that the cookie holds one order.
+
+- **One cookie each, not a list in one.** The cookie's path is `/checkout`. The cart's actions, which note an order found by an add, run on other paths and cannot read it, so they would overwrite a list with one order. A name of its own needs no reading first, and each cookie stays as small as it was.
+- **The number becomes a name only when it passes `ORDER_NUMBER`** (letters, digits and hyphens, at most 32). The name is part of the seal, so one order's cookie does not open under another's.
+- **At most eight.** A paid or canceled one goes before an unfinished one, whatever its age, then the oldest.
+- **Half an hour once nothing is left to pay,** not removed at once: Back, a reload and a second tab of the page that finishes a payment lead to the confirmation by it, and a canceled order's page says so by it.
+- **Signing out clears none.** It never did, and cannot see them on its path. The protection is the refusal: a customer's order opens only with that customer's session, whoever has the cookie.
+- **Nothing that is sent changes.** Magento is asked before and after every attempt, and each order has its one payment at Stripe. The old name is read for its own order for the day such a cookie lives.
+
+Rejected: **holding the second order back until the first is paid or canceled.** A guest cannot cancel a card order (D-223), so a shopper who gave up at the bank's check could not buy until Magento cancels it; and the refusal would sit in the placement itself.
+
+## D-235 · 2026-12-25 · Accepted · the coordinator (the cutoff, its price known), Claude (the measurements; #593)
+
+**The product page's image joins the card's morph when the page renders within 250 ms of the click, not 100; the click arms the morph only once the page itself has answered, not its route's tree alone; and the listing's cards are not prefetched one screen ahead.** Amends D-134 (the cutoff, and what counts as an answered prefetch) and settles what D-190 left open. The owner asked on #544 for the animation to run more often. The coordinator told him about the 90 ms below on 2026-12-25; he judges it on staging, and if he says no the number goes back.
+
+- **Why:** on a slow phone the cutoff was what stopped the morph. A page the browser already held rendered 62 to 201 ms after the tap, and one it had to fetch after 700 ms or more, so 250 ms still tells the two apart.
+- **Measured** (fixture-origin build, cloud container's Chromium, Lighthouse's mobile profile, a listing card tapped 0.9 s after the scroll): the morph ran in 12 of 12 taps, 2 of 12 before. No request or byte is added. On a fast phone a held page renders within about 40 ms, so nothing changes.
+- **The price:** where the morph now runs, the product page is in place about 90 ms later on that slow phone (485 ms against 394, medians), because the browser takes its snapshots first. The tap's own response is the same (96 ms against 92).
+- **What counts as answered:** with 100 ms, a page fetched after the click came too late by itself. With 250 it can come in time on a fast connection, and the picture would move late, for a page that was not prefetched (the review of #735; a browser test showed it in 5 of 5 runs). So the Link wrapper now waits for two successful responses with different `_rsc` values: the router asks for the tree first, and the value is Next.js's hash of the request's headers, which name the part asked for. With this the morph still ran in 12 of 12 taps on the slow phone.
+- **Unchanged:** nothing runs under reduced motion.
+
+Known limit: it rests on Next.js's request shape, as D-134's guard does. If that changes, the morph stops running, and nothing runs in its place.
+
+Rejected:
+- **Prefetching the cards one screen ahead.** On the slow phone, tapped 0.5 s after the scroll, the morph ran in 0 of 10 taps with the full page ahead and 1 of 10 with the route's tree ahead, against 5 of 10 without: the neighbouring cards' requests go out before the tapped card's own. The failure D-190 records for a fast connection (1 to 2 of 18) no longer happens, on today's code or on that day's; what caused it was not found.
+
+## D-236 · 2026-12-25 · Accepted · Claude, the coordinator (its conditions; #706)
+
+**The servers warm Magento's GraphQL caches themselves, every 15 seconds, so that no visitor waits for them.** The cause of #706 was measured before anything was built.
+
+- **The cause:** Magento writes its cache entries for two hours (`DEFAULT_LIFETIME`, 7200 s) from when they are written, however often they are used. The first request after that builds the configuration, the GraphQL schema and the attributes again. Varnish's probe calls `health_check.php` every 2 seconds and rebuilds only what that needs, so a server that looks busy is still cold for an address.
+- **The numbers** (a runner's Magento in production mode, runs 51803663153 and 51812135244; a warm lookup takes 0.04 to 0.08 s):
+
+  | Before the first `route` lookup | It took |
+  |---|---|
+  | Cache entries expired | 0.87 to 1.09 s |
+  | The same, PHP held to 0.3 CPUs | 2.89 to 2.91 s |
+  | The same, four visitors at once | 10.4 to 10.5 s each |
+  | OPcache empty · file cache dropped · database restarted · new PHP workers | 0.46 s · 0.16 to 0.25 s · 0.07 to 0.21 s · 0.08 s |
+  | Expired, then the warm-up, PHP held to 0.3 CPUs | 0.09 s |
+
+  On staging, after an hour without requests of ours: 2.47 s, and 0.34 s when asked again (2026-12-25, 16:09 UTC). So one visitor alone can come close to the proxy's 3 seconds, and two at once pass it.
+- **What runs:** `magento/docker/php/warm-up.php`, run by `docker/php/cron.sh`, the `cron` container's main process, where `WARM_UP_SECONDS` is set: `compose.staging.yaml` and `compose.production.yaml`. A stop ends it at once. For each store view of the default website it asks for one product's and one category's address with the proxy's own `route` query. It asks `web` directly, by POST, past Varnish. One run at a time, 60 seconds at most for a request, and a line in `var/log/warm-up.log` only when Magento does not answer, once in an outage.
+- **Not on a local stack or a runner:** they have no quiet nights, and it would only add load beside their tests.
+- **The 3 seconds stay** (spec 02, section 6), and so do Magento's two hours. A real outage shows as fast as before.
+
+Known limits:
+- A visitor in the seconds between an expiry and the next run still waits: at most about 20 of every 7200 seconds.
+- A flush of the cache or a release empties it at any time; the next run fills it again.
+- The cost, when all is warm: 0.24 s for a run on the runner, 0.5 s at 0.3 CPUs. On staging it was not measured.
+- Memory swapped out was not measured.
+- A second website's store views are not warmed (`availableStores` lists one website's). Staging has one store view.
+- Addresses are asked for without a URL suffix, as the storefront's own are; with one, the log would say that they are not answered.
+
+Rejected: **a longer limit for the first lookup, or a retry** (both make a real outage slower to show, and the first visitor still waits); **a longer lifetime of Magento's cache** (it changes how Magento behaves, and only makes the wait rarer); **a request a minute through Varnish** (Varnish answers it from its own copy).
 
 ## D-237 · 2026-12-25 · Accepted · the coordinator (how the shop hears of it, and when a cart is free), Claude (#713)
 

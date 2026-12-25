@@ -4,6 +4,7 @@ export const en = {
     homeLink: "{name}, home",
     navigation: "Main",
     skip: "Skip to content",
+    announcement: "Announcement",
     menu: "Menu",
     closeMenu: "Close menu",
     allIn: "All {category}",

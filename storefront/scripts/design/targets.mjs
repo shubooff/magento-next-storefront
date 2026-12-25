@@ -263,10 +263,28 @@ function namedBy(parts, routes) {
   );
 }
 
+const PATH_CONSTANT = /\bexport\s+const\s+(\w+)\s*(?::[^=]+)?=\s*(["'`]\/[^"'`\n]*["'`])/g;
+
+/** The files that import `namer` and use a constant it exports for the handler's path. */
+function constantUsers(graph, namer, named) {
+  const constants = [...graph.text.get(namer).matchAll(PATH_CONSTANT)]
+    .filter(([, , literal]) => names(literal, named))
+    .map(([, name]) => new RegExp(`\\b${name}\\b`));
+  if (!constants.length) return [];
+  return [...graph.text]
+    .filter(
+      ([file, text]) =>
+        graph.imports.get(file)?.has(namer) && constants.some((constant) => constant.test(text)),
+    )
+    .map(([file]) => file);
+}
+
 /**
  * The route handlers (app/**\/route.ts): each one's URL path (`url`, `[param]` segments as
- * written; `pattern`, with `*` for them), its closure, and the files that name its path (`namers`:
- * a fetch from the browser, a rewrite in the proxy; namedBy() says what names a path).
+ * written; `pattern`, with `*` for them), its closure, the files that name its path (`namers`:
+ * a fetch from the browser, a rewrite in the proxy; namedBy() says what names a path), and the
+ * files that build it from a constant a namer exports (`users`, #587): a namer every page imports
+ * for something else says nothing of who calls the handler, its constant's users do.
  */
 export function routeHandlers(graph) {
   const routes = [...graph.imports.keys()]
@@ -278,14 +296,18 @@ export function routeHandlers(graph) {
       const parts = urlParts(file);
       const url = `/${parts.join("/")}`;
       const named = namedBy(parts, routes);
+      const namers = [...graph.text]
+        .filter(([source, text]) => source !== file && names(text, named))
+        .map(([source]) => source);
       return {
         file,
         url,
         pattern: `/${parts.map((part) => (part.startsWith("[") ? "*" : part)).join("/")}`,
         files: closure(graph, [file]),
-        namers: [...graph.text]
-          .filter(([source, text]) => source !== file && names(text, named))
-          .map(([source]) => source),
+        namers,
+        users: [...new Set(namers.flatMap((namer) => constantUsers(graph, namer, named)))].filter(
+          (user) => user !== file,
+        ),
       };
     });
 }
@@ -426,6 +448,8 @@ export function manifestChanges(before, after) {
  * ({ BOARDS, PERFORMANCE }), `manifestDiff` the result of manifestChanges() when the diff changes
  * design/manifest.ts. Returns the canvas pages and performance checks to run, each with why (the
  * first changed file or rule that selected it), and `every` when an input of every page changed.
+ * A board is `own` when a changed file that no page's closure holds as every page's reaches it
+ * other than through a file every page imports (#587): it runs beside a shared foundation's boards.
  */
 export function designTargets(
   changes,
@@ -458,6 +482,7 @@ export function designTargets(
       page: entry.page,
       why: [],
       changes: new Set(),
+      own: false,
     };
     if (!selection.why.includes(why)) selection.why.push(why);
     if (current) selection.changes.add(current);
@@ -494,8 +519,14 @@ export function designTargets(
   // A route handler is reached by the files that name its path (a fetch from the browser): a change
   // to the handler or to anything it imports reaches what those files reach.
   const handlers = routeHandlers(graph);
+  const holding = (file) =>
+    closures.filter(({ files }) => files.has(file)).map(({ entry }) => entry);
+  const reachesEveryPage = (entries) => {
+    const reached = new Set(entries.map((entry) => entry.page));
+    return allPages.every((page) => reached.has(page));
+  };
   const direct = (file, why) => {
-    for (const { entry, files } of closures) if (files.has(file)) addBoard(entry, why);
+    for (const entry of holding(file)) addBoard(entry, why);
     for (const { check, files } of checkClosures)
       if (files.has(file)) add(performance, check.name, why);
   };
@@ -505,6 +536,21 @@ export function designTargets(
       if (handler.files.has(file))
         for (const namer of handler.namers)
           direct(namer, `${why} (through ${handler.file}, named in ${namer})`);
+    // A file every page imports is a shared foundation itself; one that is so only through a
+    // handler's namer keeps the boards it reaches past that namer.
+    if (reachesEveryPage(holding(file))) return;
+    const callers = handlers.flatMap((handler) =>
+      handler.files.has(file) ? [...handler.namers, ...handler.users] : [],
+    );
+    if (!callers.length) return;
+    for (const source of new Set([file, ...callers])) {
+      const entries = holding(source);
+      if (reachesEveryPage(entries)) continue;
+      for (const entry of entries) {
+        const selection = selectedBoards.get(entry.board);
+        if (selection) selection.own = true;
+      }
+    }
   };
   const harness = new Set([...closure(graph, HARNESS)].filter((file) => !NOT_HARNESS.test(file)));
   const proxy = proxyClosure(graph);

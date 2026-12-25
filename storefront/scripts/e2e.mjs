@@ -68,7 +68,15 @@
 
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { constants, cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  constants,
+  cpSync,
+  existsSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "node:net";
@@ -214,6 +222,10 @@ function cleanUp() {
   rmSync(GROUP, { recursive: true, force: true });
   rmSync(EDITOR_GROUP, { recursive: true, force: true });
   rmSync(path.join(APP, DIST_DIR), { recursive: true, force: true });
+  // tests/e2e/support/cold-build.ts's copies, when their spec was stopped before it removed them.
+  for (const name of readdirSync(APP))
+    if (name.startsWith(`${DIST_DIR}-cold-`))
+      rmSync(path.join(APP, name), { recursive: true, force: true });
   restoreRewrites();
 }
 

@@ -24,6 +24,7 @@ next-env.d.ts
 # Copied in and removed again by scripts/e2e.mjs
 **/(e2e-fixture)/
 .next-e2e/
+.next-e2e-cold-*/
 # The kept build and compile cache of `test:e2e --reuse-build` (scripts/e2e.mjs, #280)
 .next-e2e-reuse/
 # The logs and table of `pnpm check:local` (storefront/scripts/check-local.mjs)
