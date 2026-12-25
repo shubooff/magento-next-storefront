@@ -320,6 +320,7 @@ describe("the other document actions", () => {
         isActive: true,
         heading: null,
         description: null,
+        usedOn: [],
         json: TREE,
         schemaVersion: 1,
         lockVersion: 4,

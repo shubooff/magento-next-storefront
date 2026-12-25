@@ -74,6 +74,7 @@ Spec 04 section 3.6, D-114. Everything in Content is made in the visual editor; 
   collection and maps the columns for filtering and sorting.
 - **Menu** (`etc/adminhtml/menu.xml`): Content › Storefront content › Pages, Blocks (core's items moved, core's ACL)
   and Shop areas (P3-13, below; on `Magento_Cms::block`).
+- **Where a block is shown** (`Model/BlockPlaces.php`, #354): the document's `used_on`, the current store's pages that show it.
 - **Lists** (`view/adminhtml/ui_component/cms_*_listing.xml`): Content status (filter), Last published and Last edited
   (`Ui/Component/Listing/Column/LastChange.php`), a block's Used on (`Model/BlockUsage.php`: categories by
   `landing_page`, products by `content_block`, counted once across store views, the first ten names, one query for the

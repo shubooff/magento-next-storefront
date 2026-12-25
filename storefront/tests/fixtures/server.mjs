@@ -84,7 +84,9 @@
 //   POST /__fixtures/editor-touch                  body {"type", "id"}: raises the document's lock
 //                                                  version, as another editor's save would
 //   POST /__fixtures/editor-draft                  body {"type", "id", "json", "schemaVersion"?,
-//                                                  "heading"?, "description"?} (a page's, as set in Magento):
+//                                                  "heading"?, "description"?} (a page's, as set in Magento;
+//                                                  a block's "usedOn"?, as `used_on` answers it, and
+//                                                  "identifier"?, such as a global slot's):
 //                                                  saves `json` (a tree) as the document's draft, as an
 //                                                  editor's save would (schema version 1 by default)
 //
@@ -524,6 +526,7 @@ function editorDocument(type, id) {
       identifier: `e2e-${type}-${id}`,
       heading: null,
       description: null,
+      usedOn: [],
       draft: null,
       draftSchema: 1,
       draftUpdatedAt: null,
@@ -547,6 +550,7 @@ function documentAnswer(doc) {
     title: doc.title,
     identifier: doc.identifier,
     is_active: true,
+    used_on: doc.usedOn,
     json: doc.draft ?? doc.published ?? EMPTY_TREE,
     schema_version: doc.draft !== null ? doc.draftSchema : doc.publishedSchema,
     lock_version: doc.lock,
@@ -816,9 +820,10 @@ async function editorRest(request, response, url) {
 /** The entity of an editor control request's body (and its `json`), or null when it names none. */
 function editorEntity(body) {
   try {
-    const { type, id, json, schemaVersion, heading, description } = JSON.parse(body);
+    const { type, id, json, schemaVersion, heading, description, usedOn, identifier } =
+      JSON.parse(body);
     if ((type === "cms-page" || type === "cms-block") && Number.isSafeInteger(id) && id > 0) {
-      return { type, id, json, schemaVersion, heading, description };
+      return { type, id, json, schemaVersion, heading, description, usedOn, identifier };
     }
   } catch {
     // Answered below.
@@ -949,6 +954,8 @@ async function control(request, response, url) {
       // Left out, they are none: a document keeps nothing of an earlier test's.
       doc.heading = entity.heading ?? null;
       doc.description = entity.description ?? null;
+      doc.usedOn = entity.usedOn ?? [];
+      doc.identifier = entity.identifier ?? `e2e-${entity.type}-${entity.id}`;
       writeDraft(doc, entity.json, schema);
       send(response, 200, { ok: true });
     } else {
