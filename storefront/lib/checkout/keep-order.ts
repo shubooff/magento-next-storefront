@@ -1,5 +1,7 @@
 import "server-only";
 
+import { unstable_rethrow } from "next/navigation";
+
 import type { BrowserContext } from "@/lib/magento/magento";
 import { finishPaymentPath } from "@/lib/order/paths";
 import {
@@ -204,9 +206,23 @@ export async function heardOf(cartId: string): Promise<void> {
 /**
  * The order of the guest cart this customer left behind at sign-in, once (D-233): asked for by an
  * add, whose answer tells of it. Null for any other customer, and while Magento has not said; it is
- * then asked for again by the next add.
+ * then asked for again by the next add. Never throws: the add it goes with is already made.
  */
 export async function untoldOrder(
+  session: CustomerSession,
+  store: StoreContext,
+  browser?: BrowserContext,
+): Promise<EarlierOrder | null> {
+  try {
+    return await findUntold(session, store, browser);
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error("cart: an earlier order could not be told", { error: String(error) });
+    return null;
+  }
+}
+
+async function findUntold(
   session: CustomerSession,
   store: StoreContext,
   browser?: BrowserContext,

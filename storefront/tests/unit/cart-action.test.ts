@@ -939,6 +939,25 @@ describe("a cart that is gone because its order was placed", () => {
       expect((await add()).earlier).toEqual(told);
     });
 
+    it("at the cost of nothing but the line, when telling it fails", async () => {
+      open();
+      orderIs("UNPAID");
+      await as(42);
+      await repairCart();
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const set = jar.set.bind(jar);
+      vi.spyOn(jar, "set").mockImplementation((name, value) => {
+        if (name === "sf_payment") throw new Error("the cookie could not be written");
+        return set(name, value);
+      });
+      const answered = await add();
+      vi.mocked(jar.set).mockRestore();
+      // Magento made the add: it is answered as made.
+      expect(answered).toMatchObject({ ok: true, cart: { quantity: 1 } });
+      expect(answered.earlier).toBeUndefined();
+      expect((await add()).earlier).toEqual(told);
+    });
+
     it("never to another account in the same browser", async () => {
       // The first customer signs in while the outcome is open, signs out, and another one signs in.
       open();

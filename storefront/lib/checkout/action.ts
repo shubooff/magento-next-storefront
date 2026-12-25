@@ -358,8 +358,12 @@ async function settledElsewhere(visitor: CheckoutAccess): Promise<PlacementResul
     found = order;
   });
   switch (placement.kind) {
-    case "placed":
-      return { ok: true, next: await keepOrder(placement.order, visitor, found !== null) };
+    case "placed": {
+      const next = await keepOrder(placement.order, visitor, found !== null);
+      // This page leads to the order, also a guest's found after signing in: the drawer need not.
+      await heardOf(visitor.cartId);
+      return { ok: true, next };
+    }
     case "pending":
       return { ok: false, reason: "pending", state: placement.state };
     case "charged":

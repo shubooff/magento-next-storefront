@@ -77,16 +77,18 @@ export async function takeCartAtSignIn(
     return true;
   }
   let waits = false;
+  const placementOf = (guestCartId: string) =>
+    readPlacement({
+      store: redisPlacementStore,
+      cart: `${store.code}:${guestCartId}`,
+      now: Date.now,
+    });
   if (cookie?.owner === "guest" && cookie.store === store.code && cookie.cartId !== cartId) {
     try {
-      await mergeUnderLock(session.customerId, async () => {
+      const looked = await mergeUnderLock(session.customerId, async () => {
         // A guest cart whose order is being placed, or was placed or may have been (spec 06 section
         // 5.2), is not merged: its lines would go into the customer's cart while that order stands.
-        const placement = await readPlacement({
-          store: redisPlacementStore,
-          cart: `${store.code}:${cookie.cartId}`,
-          now: Date.now,
-        });
+        const placement = await placementOf(cookie.cartId);
         if (placement.kind !== "none") {
           // The first customer who signed in while the order was open is the one it is told to: for
           // another one it is only not merged, and nothing of it is kept.
@@ -119,6 +121,9 @@ export async function takeCartAtSignIn(
         }
         await fetchMergeCarts(access, cookie.cartId, cartId);
       });
+      // Never looked at: a cart whose order may exist keeps its cookie, the only way to it, and the
+      // next page or cart action looks again.
+      if (!looked) waits = (await placementOf(cookie.cartId)).kind !== "none";
     } catch (error) {
       unstable_rethrow(error);
       // Gone: merged already by another tab's sign-in, or cleaned up by Magento. Nothing to log.
@@ -133,12 +138,13 @@ export async function takeCartAtSignIn(
   return true;
 }
 
-/** Runs the merge under the customer's lock, waiting while another sign-in holds it. */
-async function mergeUnderLock(customerId: number, merge: () => Promise<void>): Promise<void> {
+/** Runs the merge under the customer's lock, waiting while another sign-in holds it; false if it never ran. */
+async function mergeUnderLock(customerId: number, merge: () => Promise<void>): Promise<boolean> {
   for (let attempt = 1; attempt <= MERGE_TRIES; attempt += 1) {
     const outcome = await withLock(mergeLockKey(customerId), MERGE_LOCK_MS, merge);
-    if (outcome.acquired) return;
+    if (outcome.acquired) return true;
     if (attempt < MERGE_TRIES) await new Promise((resolve) => setTimeout(resolve, MERGE_WAIT_MS));
   }
   console.error("cart: the guest cart was not merged: another sign-in held the lock throughout");
+  return false;
 }
