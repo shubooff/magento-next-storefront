@@ -3,7 +3,13 @@ import type { ReactNode } from "react";
 import { CmsBody, cmsPageSource } from "@/components/cms/cms-body";
 import { cn } from "cn";
 
-import { PAGE_ARTICLE, PAGE_HEADER, PAGE_HEADING, PAGE_INSET } from "@/components/cms/layout";
+import {
+  PAGE_ARTICLE,
+  PAGE_HEADER,
+  PAGE_HEADING,
+  PAGE_INSET,
+  PAGE_LINE,
+} from "@/components/cms/layout";
 import { BreadcrumbTrail } from "@/components/ui/breadcrumb";
 import type { PublishedCmsPage } from "@/lib/cms/types";
 import type { Translate } from "@/lib/i18n/messages";
@@ -52,7 +58,7 @@ export function CmsPageView({
         {page.heading ? (
           <header className={cn(PAGE_INSET, PAGE_HEADER)}>
             <h1 className={PAGE_HEADING}>{page.heading}</h1>
-            {page.description ? <p className="text-base">{page.description}</p> : null}
+            {page.description ? <p className={PAGE_LINE}>{page.description}</p> : null}
           </header>
         ) : null}
         <CmsBody

@@ -75,7 +75,12 @@ async function Editor({ params }: Pick<EditorProps, "params">) {
 function canvasFrame(document: EditorDocument | null, homePage: string | null): EditorFrame {
   if (document?.type !== "cms-page") return { kind: "block" };
   if (document.identifier === homePage) return { kind: "home", heading: document.heading };
-  return { kind: "page", title: document.title, heading: document.heading };
+  return {
+    kind: "page",
+    title: document.title,
+    heading: document.heading,
+    description: document.description,
+  };
 }
 
 /**

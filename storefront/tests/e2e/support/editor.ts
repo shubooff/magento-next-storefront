@@ -90,10 +90,10 @@ export async function editorEntryCode(id = 2, identifier = E2E_CMS_PAGE): Promis
  * and an entry code for it, for the first admin who may edit pages or for the test admin `e2e-editor`.
  */
 export const editorPages = {
-  /** `active: false` makes a disabled page, `heading` its content heading (P3-10). */
+  /** `active: false` makes a disabled page, `heading` its content heading (P3-10), `description` its meta description. */
   create: async (
     name: string,
-    options: { active?: boolean; heading?: string } = {},
+    options: { active?: boolean; heading?: string; description?: string } = {},
   ): Promise<number> => {
     const response = await controlRequest("POST", "editor-page", { name, ...options });
     if (!response.ok) throw new Error(`editor-page: ${response.status} ${await response.text()}`);
@@ -138,8 +138,14 @@ export async function revokeEditorSessions(id: number): Promise<void> {
 }
 
 /** Fixture origin only: saves `json` as the page's draft, as an editor's save would. */
-export async function saveFixtureDraft(id: number, json: string, schemaVersion = 1): Promise<void> {
-  await fixtureControl("editor-draft", "cms-page", id, { json, schemaVersion });
+export async function saveFixtureDraft(
+  id: number,
+  json: string,
+  schemaVersion = 1,
+  /** The page's own heading and meta description, as set in Magento. */
+  page: { heading?: string; description?: string } = {},
+): Promise<void> {
+  await fixtureControl("editor-draft", "cms-page", id, { json, schemaVersion, ...page });
 }
 
 /** Fixture origin only: a CMS block's entry code and draft (the full-page preview, P3-10). */

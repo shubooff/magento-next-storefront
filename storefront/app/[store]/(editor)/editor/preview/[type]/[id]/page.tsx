@@ -138,7 +138,7 @@ function PreviewContent({
           title: document.title,
           metaTitle: null,
           heading: document.heading,
-          description: null,
+          description: document.description,
           content,
         }}
         store={store}

@@ -30,7 +30,13 @@ import { en } from "@/messages/en";
  * block in a neutral frame (as the full-page preview draws them).
  */
 export type EditorFrame =
-  | { readonly kind: "page"; readonly title: string; readonly heading: string | null }
+  | {
+      readonly kind: "page";
+      readonly title: string;
+      readonly heading: string | null;
+      /** The line under the heading; the shop shows it only with one. */
+      readonly description: string | null;
+    }
   | { readonly kind: "home"; readonly heading: string | null }
   | { readonly kind: "block" };
 

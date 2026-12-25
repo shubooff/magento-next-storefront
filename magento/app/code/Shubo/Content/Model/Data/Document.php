@@ -14,6 +14,7 @@ final class Document implements DocumentInterface
         private readonly string $identifier,
         private readonly bool $isActive,
         private readonly ?string $contentHeading,
+        private readonly ?string $metaDescription,
         private readonly string $json,
         private readonly int $schemaVersion,
         private readonly int $lockVersion,
@@ -52,6 +53,11 @@ final class Document implements DocumentInterface
     public function getContentHeading(): ?string
     {
         return $this->contentHeading;
+    }
+
+    public function getMetaDescription(): ?string
+    {
+        return $this->metaDescription;
     }
 
     public function getJson(): string
