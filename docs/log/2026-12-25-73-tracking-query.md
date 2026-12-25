@@ -6,6 +6,6 @@ Done: `shipmentTrackingByHash(hash)` in `Shubo_HeadlessGraphQl` (spec 08 section
 
 **The committed schema** (`storefront/schema.graphql`) was written by hand: a cloud session has no Magento to pull it from.
 
-**Verified:** see the pull request.
+**Verified:** `check:local --commit` in a cloud session, which has no Magento: PHP's syntax check, the storefront's static checks and unit tests. **Not verified when this was written:** `ShipmentTracksTest` and `ShipmentTrackingByHashTest` (PHPUnit), which only the Magento check on GitHub can run; #753 has its result.
 
 **Later:** nothing.

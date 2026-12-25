@@ -170,7 +170,7 @@ class ShipmentTrackingByHashTest extends TestCase
         $this->assertRefused($this->hash($this->order($code), $code), 'an order with no shipment');
         $bare = $this->order(null);
         $this->shipment($bare);
-        $this->assertRefused($encoder->encode("order_id:$bare:"), 'an order without a protect code');
+        $this->assertRefused($encoder->encode("order_id:$bare:$other"), 'an order without a protect code');
         $admin = $this->order($code, 0);
         $this->shipment($admin);
         $this->assertRefused($this->hash($admin, $code), "another website's order");
