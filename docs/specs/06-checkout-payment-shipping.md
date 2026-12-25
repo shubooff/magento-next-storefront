@@ -191,12 +191,31 @@ What the module does was measured by P6-14. Stripe's script is loaded only when 
 - **No second charge from its cart.** Before any order from a cart whose method is a card, or that pays with a card now, the placement asks `orderPaymentByCartId` too, also when its own record is gone (24 h): charged, or not known, nothing is sent. Not answered at all, the placement is refused as unavailable.
 - **Its cart** keeps its cookie, so the checkout says the same after a reload. When Magento closed it, the visitor's next add starts a new cart; its lines are not merged at sign-in.
 
+**What a cart without an order is answered** (`orderPaymentByCartId`; D-225, D-237). The first row that fits counts. "Old" is charged more than 7 days ago, and only `NO_PAYMENT` lets a shopper pay again. `CartAnswerTableTest` goes through the rows.
+
+| | The payments the module has rows of, asked at Stripe | Stripe's search | An open cart | A closed cart |
+|---|---|---|---|---|
+| 1 | One cannot be read | any | `UNKNOWN` | `UNKNOWN` |
+| 2 | One is taken or held, not old | not asked | `TAKEN_WITHOUT_ORDER`, `HELD_WITHOUT_ORDER` | the same |
+| 3 | One is in work | any | `UNKNOWN` | `UNKNOWN` |
+| 4 | None of that | finds one taken or held, not old | `TAKEN_WITHOUT_ORDER`, `HELD_WITHOUT_ORDER` | the same |
+| 5 | None of that | finds one in work | `UNKNOWN` | `UNKNOWN` |
+| 6 | One is gone, for 7 days from the first look that found it so | finds none | `UNKNOWN` | `UNKNOWN` |
+| 7 | Each is unpaid, given back, old, or gone for longer, or there is no row | finds none | `NO_PAYMENT` | `NOTHING_TAKEN` |
+| 8 | Each is unpaid, given back, old, or gone for longer, and there is a row | fails, and failed the job's last 3 looks since the cart was touched | `NO_PAYMENT` | `UNKNOWN` |
+| 9 | The same | fails, with fewer looks | `UNKNOWN` | `UNKNOWN` |
+| 10 | There is no row, or one is gone, within the 7 days | fails | `UNKNOWN` | `UNKNOWN` |
+
+Beside the table: money of an open cart is `UNKNOWN` for its first 2 minutes, a closed cart's row 7 for its first 15, and so is money whose order was saved meanwhile.
+
 **Known limits**
 
 - **A charged cart that stayed open cannot be ordered from** until the shop has refunded the payment, or 7 days have passed since the charge, whether or not the shop could be told (what could not be sent stays in the log as errors): a shop that keeps the money and makes the order by hand leaves nothing that ties that order to the cart. An order from that cart after the 7 days can then be a second one on the payment already taken: seen once, minutes after the charge. Our code does not close carts. For a signed-in customer it is the account's cart.
 - **After 24 hours the placement's own record is gone.** The checkout of such an open cart can then show its steps again; for the 7 days pressing the button still sends nothing. A guest's can then be merged at sign-in.
 - **A partial refund** does not end the block before the 7 days.
 - **Stripe's search can lag:** a payment the module kept no row of is found by a search that can be a minute behind, or longer when Stripe has a fault. A cart with nothing found is looked at again for an hour, then left.
+- **Stripe's search can keep failing** for an account (D-237). An open cart is then free in row 8 of the table alone. In every other the page says "We are checking your payment. Do not pay again while we check.", and the way out is a new cart or the shop.
+- **Changed Stripe keys:** a payment made under the old ones cannot be asked about, so its cart stays `UNKNOWN` for 7 days (row 6). The job writes one warning and one message in the admin's inbox with the order's number, and leaves the cart (`gone`); nobody is told that money was given back (D-237).
 - **Paid in the second in which Magento cancels the order:** the companion cannot prevent it. The order comes back paid, and its stock is not reserved again, so the shop can oversell that item. The merchant sees the module's note on the order.
 - **A customer cannot cancel a paid card order** on Magento 2.4.9: `cancelOrder` and `confirmCancelOrder` answer "Internal server error" and nothing is refunded (magento/magento2 #40302, a core bug on the way to an online refund). Magento is not patched, and customers' cancellation stays off in the demo and on staging, as it is by default (the owner, 2026-12-22, #101). A shop that turns it on must know this. The storefront offers no cancellation on any `stripe_payments` order, although Magento lists `CANCEL` for it: GraphQL does not say for certain whether it is paid. The merchant refunds in the admin.
 - **An offline refund of a card order pays nothing back:** Magento closes the order and Stripe is not asked. The merchant refunds online, from the invoice.

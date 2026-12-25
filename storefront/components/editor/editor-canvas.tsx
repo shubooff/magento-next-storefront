@@ -3,12 +3,13 @@
 import { Puck } from "@puckeditor/core";
 import type { AppState, Data, Permissions, UiState } from "@puckeditor/core";
 import { memo, useCallback, useState } from "react";
-import type { RefObject } from "react";
+import type { CSSProperties, RefObject } from "react";
 import "@puckeditor/core/no-external.css";
 
 import { editorConfig } from "@/blocks/config.editor";
 import type { EditorMetadata } from "@/blocks/shared/preview.editor";
 import { EditorHeader } from "@/components/editor/editor-header";
+import { FieldPanel } from "@/components/editor/field-panel";
 import { MediaOriginProvider } from "@/components/editor/fields/media-origin";
 
 // The editor canvas (spec 04, section 6): Puck with the editor config. The static import of Puck's
@@ -23,8 +24,16 @@ import { MediaOriginProvider } from "@/components/editor/fields/media-origin";
 
 // Module constants, so a render of the workspace hands Puck the same objects and Puck does not
 // re-render its tree for them.
-const OVERRIDES = { header: EditorHeader };
+const OVERRIDES = { header: EditorHeader, fields: FieldPanel };
 const SIDEBAR_WIDTH = 256;
+/**
+ * The same width for the first paint (#573): Puck applies `rightSideBarWidth` in an effect, after it
+ * has laid the panel out at its own default (290 px at 1440), so its layout inherits the width here.
+ * Once Puck has a width, a resized one included, it sets this variable on its layout itself.
+ */
+const FIRST_LAYOUT = {
+  "--puck-user-sidebar-right-width": `${SIDEBAR_WIDTH}px`,
+} as CSSProperties;
 
 /** Which of Puck's side panels are open, kept across a remount of the canvas. */
 export type CanvasPanels = { left: boolean; right: boolean };
@@ -71,7 +80,7 @@ export const EditorCanvas = memo(function EditorCanvas({
     [panels],
   );
   return (
-    <div data-slot="editor-canvas" className="h-full overflow-hidden">
+    <div data-slot="editor-canvas" className="h-full overflow-hidden" style={FIRST_LAYOUT}>
       <MediaOriginProvider origin={metadata.mediaOrigin}>
         <Puck
           config={editorConfig}

@@ -1,3 +1,4 @@
+import { cn } from "cn";
 import { CircleAlertIcon } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { Controller, get, useWatch } from "react-hook-form";
@@ -178,6 +179,7 @@ export function AddressFieldset<Values extends FieldValues>({
   optional,
   telephoneHelp,
   when,
+  waiting = false,
   className,
 }: {
   form: UseFormReturn<Values>;
@@ -188,6 +190,12 @@ export function AddressFieldset<Values extends FieldValues>({
   telephoneHelp?: string;
   /** Whether the form sends this address now; its fields are not checked otherwise. */
   when?: (values: Values) => boolean;
+  /**
+   * An address not read yet: its country may order the city, postcode and region otherwise, and
+   * have a region field more or fewer, so from there on the fields keep their boxes and are not
+   * painted (D-209, #712).
+   */
+  waiting?: boolean;
   className?: string;
 }) {
   const t = useTranslator();
@@ -259,7 +267,11 @@ export function AddressFieldset<Values extends FieldValues>({
       render={({ field: control, fieldState }) => (
         <Field
           data-invalid={fieldState.error ? true : undefined}
-          className={span ? "max-w-90 md:col-span-2" : "max-w-90"}
+          className={cn(
+            "max-w-90",
+            span && "md:col-span-2",
+            field === "regionId" && waiting && "invisible",
+          )}
         >
           <FieldLabel htmlFor={`${id}-${field}`}>{label}</FieldLabel>
           <NativeSelect
@@ -298,7 +310,13 @@ export function AddressFieldset<Values extends FieldValues>({
     field: AddressField,
     at: string,
     label: string,
-    props: { autoComplete: string; span?: boolean; type?: string; description?: string },
+    props: {
+      autoComplete: string;
+      span?: boolean;
+      type?: string;
+      description?: string;
+      unpainted?: boolean;
+    },
   ) => (
     <Controller
       key={at}
@@ -314,7 +332,7 @@ export function AddressFieldset<Values extends FieldValues>({
           autoComplete={props.autoComplete}
           description={props.description}
           error={fieldState.error?.message}
-          className={props.span ? "md:col-span-2" : undefined}
+          className={cn(props.span && "md:col-span-2", props.unpainted && "invisible")}
         />
       )}
     />
@@ -322,14 +340,20 @@ export function AddressFieldset<Values extends FieldValues>({
 
   const locality = (field: LocalityField) => {
     if (field === "city")
-      return text("city", "city", t("address.city"), { autoComplete: "address-level2" });
+      return text("city", "city", t("address.city"), {
+        autoComplete: "address-level2",
+        unpainted: waiting,
+      });
     if (field === "postcode") {
       const label = us
         ? t("address.zip")
         : country && !country.postcodeRequired
           ? t("address.postcodeOptional")
           : t("address.postcode");
-      return text("postcode", "postcode", label, { autoComplete: "postal-code" });
+      return text("postcode", "postcode", label, {
+        autoComplete: "postal-code",
+        unpainted: waiting,
+      });
     }
     if (!regionShown) return null;
     if (regions.length > 0) {
@@ -347,7 +371,10 @@ export function AddressFieldset<Values extends FieldValues>({
         false,
       );
     }
-    return text("region", "region", t("address.region"), { autoComplete: "address-level1" });
+    return text("region", "region", t("address.region"), {
+      autoComplete: "address-level1",
+      unpainted: waiting,
+    });
   };
 
   return (
@@ -389,14 +416,14 @@ export function AddressFieldset<Values extends FieldValues>({
         "telephone",
         "telephone",
         config.telephoneRequired ? t("address.telephone") : t("address.telephoneOptional"),
-        { autoComplete: "tel", type: "tel", description: telephoneHelp },
+        { autoComplete: "tel", type: "tel", description: telephoneHelp, unpainted: waiting },
       )}
       {(config.vatId === "required" || (optional && config.vatId === "optional")) &&
         text(
           "vatId",
           "vatId",
           config.vatId === "required" ? t("address.vatId") : t("address.vatIdOptional"),
-          { autoComplete: "off" },
+          { autoComplete: "off", unpainted: waiting },
         )}
     </div>
   );
