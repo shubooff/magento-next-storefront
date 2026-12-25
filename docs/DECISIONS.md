@@ -3301,7 +3301,7 @@ Rejected: **`@vercel/otel` with an OpenTelemetry backend** (traces, from which e
 **Three drawings are corrected to what the shop does, and what the design tests left out because of them is compared again.** Supersedes D-175's mask of the wishlist button.
 
 - **An icon-only button's icon is centred (#512).** The design system's `Button` leaves out its label when it has no children, at every size. The masks of the search palette's close button (DS-9), of the wishlist button on the phone Product boards (D-175) and of a toast's close button (#546) had no other reason and are gone.
-- **One buy-column header for every product type (#300).** `ProductTypes.dc.html` takes the Product boards' line heights, 60-character measure and 20 px gap. The `heading` regions of the four active product type boards and the `short-description` regions of the two desktop ones are enforced.
+- **One buy-column header for every product type (#300).** `ProductTypes.dc.html` takes the Product boards' line heights, 60-character measure and 20 px gap. One difference stays, which no check compares: the Product boards' heading also has `overflow-wrap: anywhere`, which shows only on a name with a word wider than the column. The `heading` regions of the four active product type boards and the `short-description` regions of the two desktop ones are enforced.
 - **The text link's hover has its words in the design system's "States" (#601):** the underline thickens to 2 px, as built since #596. No board draws a hover.
 
 Unchanged from D-175: the shop draws the design system's heart, and no board draws its filled state (it has a test of its own, #513).
