@@ -9,7 +9,9 @@ import { getStoreConfig } from "@/lib/store/server";
 type PanelProps = Omit<ComponentProps<typeof FilterPanel>, "money">;
 
 async function LateFilters({ store, ...panel }: PanelProps & { store: StoreContext }) {
-  return <FilterPanel {...panel} money={await getStoreConfig(store)} />;
+  // Only what the panel's client code needs of the config goes to the browser.
+  const { locale, currency } = await getStoreConfig(store);
+  return <FilterPanel {...panel} money={{ locale, currency }} />;
 }
 
 /**

@@ -164,8 +164,9 @@ for (const [name, url] of [
         if (!aside?.nextElementSibling) return;
         observer.disconnect();
         const facets = [...aside.querySelectorAll<HTMLDetailsElement>("details[data-facet]")];
-        const closed = facets.find((facet) => !facet.open)!;
-        const clicked = [closed, facets[0]!];
+        const clicked = [facets.find((facet) => !facet.open), facets[0]].filter(
+          (facet) => facet !== undefined,
+        );
         for (const facet of clicked) facet.querySelector("summary")!.click();
         (window as unknown as { __clicked: string[] }).__clicked = clicked.map(
           (facet) => facet.dataset.facet!,
@@ -179,9 +180,11 @@ for (const [name, url] of [
     // The real panel, with its prices, live.
     await expect(panel).not.toHaveAttribute("aria-busy");
     await hydrated(panel.locator('[data-slot="filter-option"]').first());
-    const [opened, closed] = await page.evaluate(
+    const clicked = await page.evaluate(
       () => (window as unknown as { __clicked: string[] }).__clicked,
     );
+    expect(clicked, "the listing needs a sixth facet, which starts closed").toHaveLength(2);
+    const [opened, closed] = clicked;
     await expect(panel.locator(`[data-facet="${opened}"]`)).toHaveJSProperty("open", true);
     await expect(panel.locator(`[data-facet="${closed}"]`)).toHaveJSProperty("open", false);
   });
