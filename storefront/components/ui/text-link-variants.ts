@@ -8,7 +8,7 @@ import { cva } from "class-variance-authority";
 // empty cart's "Sign in", the listing's "Clear all" and "Show N more", the product blocks' "View
 // all" and the link list's box links (#537), the menu's and the Promo block's promotion links (#600).
 // The downloadable product's sample link is another look (muted, `foreground` on hover) and says so
-// beside it.
+// beside it. A notice's link (`blocks/Notice/view.tsx`) has its own classes: no board draws one.
 //
 // Its own `cva`, not a Button variant: Button's base sets a box (`inline-flex`, a minimum height, a
 // 1 px edge, `radius-md`), weight 500 and centred text, which the text link has none of, and a

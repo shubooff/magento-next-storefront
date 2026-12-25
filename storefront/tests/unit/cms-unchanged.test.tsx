@@ -15,8 +15,8 @@ import { ACCEPTANCE_TREE } from "@/tests/fixtures/cms/acceptance-tree";
 // image box takes its column's width (`w-full`, #414, D-155), so words taller than its frame no
 // longer widen it past its column and the page. And the product blocks' "View all", the "On this
 // page" box's links (#537) and the Promo's link (#600) are the text link primitive, with its 2 px
-// hover line and pointer. And the BrandStrip is a still grid of the brands under its heading, with its section's space, no
-// longer the loop (D-196).
+// hover line and pointer. And the BrandStrip is a still grid of the brands under its heading, with
+// its section's space, no longer the loop (D-196).
 
 vi.mock("next/link", () => ({
   useLinkStatus: () => ({ pending: false }),

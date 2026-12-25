@@ -4,4 +4,4 @@ The mega menu's promotion link (`components/header/mega-promo.tsx`) and the Prom
 
 **Verified:** `cms-content.spec.ts` reads the menu link's offset and its hover line in the browser, on the fixture-origin build; it fails without the change. `check:local --commit`. The design boards are CI's.
 
-**Later:** the link in a notice (`blocks/Notice/view.tsx`: the announcement bar, the delivery note) also has its own classes with a 2 px offset. No issue names it, and what a board draws for it was not checked.
+**Later:** the link in a notice (`blocks/Notice/view.tsx`: the announcement bar, the delivery note) also has its own classes, with a 2 px offset and no hover line. No board draws a notice with a link, so which look it takes is a design question.
