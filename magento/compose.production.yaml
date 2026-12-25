@@ -27,7 +27,17 @@ services:
     <<: *server
     volumes:
       - ./docker/php/fpm-pool.production.conf:/usr/local/etc/php-fpm.d/zz-production.conf:ro
-  cron: *server
+  # Beside compose.yaml's loop, the warm-up: Magento's cache entries end two hours after they were written, and
+  # the first request after that takes longer than the storefront waits (#706, D-236). Not on a local stack, where
+  # it would meet the browser tests' own faults.
+  cron:
+    <<: *server
+    command:
+      - sh
+      - -c
+      - |
+        while true; do php docker/php/warm-up.php >> var/log/warm-up.log 2>&1; sleep 15; done &
+        while true; do php bin/magento cron:run >> var/log/cron.log 2>&1; sleep 60; done
   web: *server
   varnish:
     <<: *server
