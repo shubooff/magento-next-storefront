@@ -1536,7 +1536,7 @@ Rejected: a size from the resizer (imgproxy's info endpoint is not in its open-s
 
 - **Our header row in Puck's header's place** (Puck's `header` override), not Puck's own header with our `headerActions`: Puck centres its title in a `1fr auto 1fr` grid, which leaves the actions under half the row, and at 1440 px Save draft, Publish and More were cut off. Ours keeps Puck's sidebar toggles and undo/redo through Puck's API (`createUsePuck`, `setUi`, `history`), and the title gives way instead of the actions. Discard draft, Revisions, Full-page preview and Close editor go into a "More" popover of buttons, not a menu widget (no new primitive; reached with Tab); revisions open in a dialog; the notice floats over the canvas.
 - **The block list starts closed, except on an empty page**, and the field panel is 256 px: the canvas then takes 2.2 times the area it had at 1440 × 900 and draws the desktop page at 83 %.
-- **The canvas's frame is the editor config's `root.render`**, from the editor page's metadata: a page in the page column under its breadcrumb and heading (read-only, "Set in Magento", no space taken; the meta description the shop shows under a content heading is left out until Magento's editor document carries it, #365), the store's home page full width, a block in the preview's neutral frame. The class names are shared with the live pages (`components/cms/layout.ts`), and the full-page preview draws the home page full width too, so canvas, preview and shop agree.
+- **The canvas's frame is the editor config's `root.render`**, from the editor page's metadata: a page in the page column under its breadcrumb and heading (read-only, "Set in Magento", no space taken; since #365 with the meta description the shop shows under a content heading), the store's home page full width, a block in the preview's neutral frame. The class names are shared with the live pages (`components/cms/layout.ts`), and the full-page preview draws the home page full width too, so canvas, preview and shop agree.
 - **The bleed rules get a second form for Puck's wrapper** (`[data-bleed] > [data-puck-component] > [data-band]`) rather than unwrapping blocks on the canvas (Puck's `inline` components would change every block's editor definition) or setting attributes on Puck's wrappers from script (a flash, and fragile). The shop's stylesheet grows by the extra selectors (measured in the pull request); the shop never renders the wrapper.
 - **Rejected:** keeping the workspace's bar above Puck (the 190 px the owner objected to); Puck's `ui.viewports` with a 1440 px desktop viewport (the page would be drawn at 75 % instead of 83 %; Puck's three default viewports stay); drawing a block in a category's or product's context now (the editor does not know where a block is used until P3-12's *Used on*; #354).
 
@@ -3374,6 +3374,36 @@ Rejected: **telling it on any page,** which no board draws; **merging it into th
 
 Rejected: **holding the second order back until the first is paid or canceled.** A guest cannot cancel a card order (D-223), so a shopper who gave up at the bank's check could not buy until Magento cancels it; and the refusal would sit in the placement itself.
 
+## D-236 · 2026-12-25 · Accepted · Claude, the coordinator (its conditions; #706)
+
+**The servers warm Magento's GraphQL caches themselves, every 15 seconds, so that no visitor waits for them.** The cause of #706 was measured before anything was built.
+
+- **The cause:** Magento writes its cache entries for two hours (`DEFAULT_LIFETIME`, 7200 s) from when they are written, however often they are used. The first request after that builds the configuration, the GraphQL schema and the attributes again. Varnish's probe calls `health_check.php` every 2 seconds and rebuilds only what that needs, so a server that looks busy is still cold for an address.
+- **The numbers** (a runner's Magento in production mode, runs 51803663153 and 51812135244; a warm lookup takes 0.04 to 0.08 s):
+
+  | Before the first `route` lookup | It took |
+  |---|---|
+  | Cache entries expired | 0.87 to 1.09 s |
+  | The same, PHP held to 0.3 CPUs | 2.89 to 2.91 s |
+  | The same, four visitors at once | 10.4 to 10.5 s each |
+  | OPcache empty · file cache dropped · database restarted · new PHP workers | 0.46 s · 0.16 to 0.25 s · 0.07 to 0.21 s · 0.08 s |
+  | Expired, then the warm-up, PHP held to 0.3 CPUs | 0.09 s |
+
+  On staging, after an hour without requests of ours: 2.47 s, and 0.34 s when asked again (2026-12-25, 16:09 UTC). So one visitor alone can come close to the proxy's 3 seconds, and two at once pass it.
+- **What runs:** `magento/docker/php/warm-up.php`, run by `docker/php/cron.sh`, the `cron` container's main process, where `WARM_UP_SECONDS` is set: `compose.staging.yaml` and `compose.production.yaml`. A stop ends it at once. For each store view of the default website it asks for one product's and one category's address with the proxy's own `route` query. It asks `web` directly, by POST, past Varnish. One run at a time, 60 seconds at most for a request, and a line in `var/log/warm-up.log` only when Magento does not answer, once in an outage.
+- **Not on a local stack or a runner:** they have no quiet nights, and it would only add load beside their tests.
+- **The 3 seconds stay** (spec 02, section 6), and so do Magento's two hours. A real outage shows as fast as before.
+
+Known limits:
+- A visitor in the seconds between an expiry and the next run still waits: at most about 20 of every 7200 seconds.
+- A flush of the cache or a release empties it at any time; the next run fills it again.
+- The cost, when all is warm: 0.24 s for a run on the runner, 0.5 s at 0.3 CPUs. On staging it was not measured.
+- Memory swapped out was not measured.
+- A second website's store views are not warmed (`availableStores` lists one website's). Staging has one store view.
+- Addresses are asked for without a URL suffix, as the storefront's own are; with one, the log would say that they are not answered.
+
+Rejected: **a longer limit for the first lookup, or a retry** (both make a real outage slower to show, and the first visitor still waits); **a longer lifetime of Magento's cache** (it changes how Magento behaves, and only makes the wait rarer); **a request a minute through Varnish** (Varnish answers it from its own copy).
+
 ## D-237 · 2026-12-25 · Accepted · the coordinator (how the shop hears of it, and when a cart is free), Claude (#713)
 
 **An open cart no longer waits for ever for a Stripe search that keeps failing, and a payment that is gone after a change of keys is said once.** Adds to D-225; still nothing of ours moves money.
@@ -3394,3 +3424,13 @@ Known limits: a cart without a row waits as long as the search fails, and so doe
 The whole decision is one table in spec 06 section 5.4, tested row by row, and over every combination of up to three payments for the one thing that must never happen: a shopper who may pay again while a payment may have been taken.
 
 Rejected: **a third e-mail** (a new board, for something without hurry); **a signed call from Magento to the storefront** so that Sentry writes it (a new route for two rare events); **freeing the cart after a time alone,** which would do so at the first short fault of the search.
+
+## D-238 · 2026-12-25 · Accepted · the coordinator (D-217, on the owner's words of 2026-12-25: the shop stays as it is and the drawings are corrected), Claude (#300, #512, #601; the number the coordinator assigned)
+
+**Three drawings are corrected to what the shop does, and what the design tests left out because of them is compared again.** Supersedes D-175's mask of the wishlist button.
+
+- **An icon-only button's icon is centred (#512).** The design system's `Button` leaves out its label when it has no children, at every size. The masks of the search palette's close button (DS-9), of the wishlist button on the phone Product boards (D-175) and of a toast's close button (#546) had no other reason and are gone.
+- **One buy-column header for every product type (#300).** `ProductTypes.dc.html` takes the Product boards' line heights, 60-character measure and 20 px gap. One difference stays, which no check compares: the Product boards' heading also has `overflow-wrap: anywhere`, which shows only on a name with a word wider than the column. The `heading` regions of the four active product type boards and the `short-description` regions of the two desktop ones are enforced.
+- **The text link's hover has its words in the design system's "States" (#601):** the underline thickens to 2 px, as built since #596. No board draws a hover.
+
+Unchanged from D-175: the shop draws the design system's heart, and no board draws its filled state (it has a test of its own, #513).

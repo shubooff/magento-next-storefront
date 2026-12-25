@@ -304,10 +304,14 @@ class Control implements ControlInterface
         );
     }
 
-    public function createEditorPage(string $name, bool $active = true, string $heading = ''): int
-    {
+    public function createEditorPage(
+        string $name,
+        bool $active = true,
+        string $heading = '',
+        string $description = ''
+    ): int {
         $this->guard->check();
-        return $this->editorAccess->createPage($name, $active, $heading);
+        return $this->editorAccess->createPage($name, $active, $heading, $description);
     }
 
     public function deleteEditorPage(string $name): bool

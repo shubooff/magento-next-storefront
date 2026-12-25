@@ -8,7 +8,8 @@
 // (GitHub Actions: static, test, browser, design); these levels run what CI cannot, or stand in for
 // it when it cannot run. Each step's output goes to .local-checks/<step>.log (not test-results/,
 // which Playwright empties when it starts); the table is printed and written to
-// .local-checks/summary.md.
+// .local-checks/summary.md. Of a failing step, the error itself is printed too, wherever it is in the
+// log (local-checks/failure-log.mjs, #714).
 //
 // Levels:
 // - --commit (development and review rounds, about 1 min): the static checks and the unit tests.
@@ -91,6 +92,7 @@ import { designTargets, importGraph, manifestChanges } from "./design/targets.mj
 import { e2eTargets, specClosures } from "./e2e-targets.mjs";
 import { candidates, describeItems, fit } from "./local-checks/budget.mjs";
 import { heavyJobIn, orphanedServersIn, parsePs } from "./local-checks/busy.mjs";
+import { errorExcerpt, failureReport } from "./local-checks/failure-log.mjs";
 import {
   classify,
   describeCalls,
@@ -335,8 +337,9 @@ function runStep(step) {
     const failed = (error) => {
       if (done) return;
       done = true;
-      log.end(`check:local: ${step.command.join(" ")} could not run: ${error.message}\n`);
-      resolve(1);
+      log.end(`check:local: ${step.command.join(" ")} could not run: ${error.message}\n`, () =>
+        resolve(1),
+      );
     };
     let child;
     try {
@@ -356,8 +359,8 @@ function runStep(step) {
       // Stopped by a signal to check:local: its stop handler exits; no next step starts.
       if (done || isStopping()) return;
       done = true;
-      log.end();
-      resolve(code ?? (signal ? 1 : 0));
+      // Once the log is written whole: its last lines are read next.
+      log.end(() => resolve(code ?? (signal ? 1 : 0)));
     });
   });
 }
@@ -969,8 +972,8 @@ const logOf = (id) => {
 export function failuresOf(step, tests, status, log = logOf(step.id)) {
   if (status === 0) return [];
   const failed = tests.filter((test) => test.status === "failed");
-  const tail = stripVTControlCharacters(log).split("\n").slice(-60).join("\n");
-  if (!step.report || !failed.length) return [{ step: step.id, label: step.label, error: tail }];
+  if (!step.report || !failed.length)
+    return [{ step: step.id, label: step.label, error: errorExcerpt(log).join("\n") }];
   const outside = nonTestFailures(log);
   return [
     ...failed.map((test) => ({ step: step.id, label: step.label, test, error: test.error })),
@@ -1458,15 +1461,14 @@ async function main(argv) {
           ? `**not this head's Magento code** (ok on \`${stackHead}\`)`
           : "ok";
     results.push({ step, result, ms, note, elsewhere });
-    failures.push(...failuresOf(step, tests, status));
+    const failedHere = failuresOf(step, tests, status);
+    failures.push(...failedHere);
     console.log(
       `${status === 0 ? "ok" : `FAIL (exit ${status})`} in ${minutes(ms)}${note ? ` — ${note}` : ""}`,
     );
     if (status !== 0) {
-      const log = readFileSync(path.join(OUT, `${step.id}.log`), "utf8").split("\n");
       console.log(
-        log
-          .slice(-30)
+        failureReport(failedHere, logOf(step.id))
           .map((line) => `    ${line}`)
           .join("\n"),
       );

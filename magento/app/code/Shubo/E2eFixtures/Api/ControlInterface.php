@@ -83,9 +83,15 @@ interface ControlInterface
      * @param string $name 1–40 lower-case letters, digits and hyphens
      * @param bool $active false for a disabled page, which the shop does not show
      * @param string $heading the page's content heading
+     * @param string $description its meta description
      * @return int the page's ID
      */
-    public function createEditorPage(string $name, bool $active = true, string $heading = ''): int;
+    public function createEditorPage(
+        string $name,
+        bool $active = true,
+        string $heading = '',
+        string $description = ''
+    ): int;
 
     /**
      * Deletes the page `e2e-editor-<name>` with its document and revisions.
