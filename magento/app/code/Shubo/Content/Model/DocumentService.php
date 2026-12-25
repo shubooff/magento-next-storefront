@@ -12,6 +12,7 @@ use Shubo\Content\Exception\InvalidDocumentException;
 use Shubo\Content\Exception\NothingToPublishException;
 use Shubo\Content\Exception\NotAllowedException;
 use Shubo\Content\Exception\StaleLockException;
+use Shubo\Content\Model\Data\BlockUse;
 use Shubo\Content\Model\Data\Document;
 use Shubo\Content\Model\Data\DraftSaved;
 use Shubo\Content\Model\Data\Published;
@@ -38,7 +39,8 @@ class DocumentService
         private readonly ResourceConnection $resource,
         private readonly Permissions $permissions,
         private readonly TreeValidator $validator,
-        private readonly CmsEntities $entities
+        private readonly CmsEntities $entities,
+        private readonly BlockUsage $blockUsage
     ) {
     }
 
@@ -332,6 +334,7 @@ class DocumentService
             (bool) $model->isActive(),
             $heading === '' ? null : $heading,
             $description === '' ? null : $description,
+            $type === EntityType::Block ? $this->usedOn($id) : [],
             $draft ?? $published ?? TreeValidator::EMPTY_TREE,
             $schemaVersion,
             $row === false ? 0 : (int) $row['lock_version'],
@@ -340,6 +343,20 @@ class DocumentService
             $revisionNo,
             $row === false ? null : self::iso($row['published_at'])
         );
+    }
+
+    /**
+     * @return BlockUse[] the categories, then the products
+     */
+    private function usedOn(int $blockId): array
+    {
+        $uses = [];
+        foreach ($this->blockUsage->of([$blockId])[$blockId] ?? [] as $kind => $use) {
+            if ($use['count'] > 0) {
+                $uses[] = new BlockUse($kind, $use['count'], $use['names']);
+            }
+        }
+        return $uses;
     }
 
     /**

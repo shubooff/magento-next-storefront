@@ -27,7 +27,8 @@ import { en } from "@/messages/en";
 /**
  * The page the content sits in on the shop, which the canvas draws around the blocks (#329): a CMS
  * page in the page column under its breadcrumb and heading, the store's home page full width, a
- * block in a neutral frame (as the full-page preview draws them).
+ * block on the first category or product page that shows it, else in a neutral frame (as the
+ * full-page preview draws them).
  */
 export type EditorFrame =
   | {
@@ -38,7 +39,17 @@ export type EditorFrame =
       readonly description: string | null;
     }
   | { readonly kind: "home"; readonly heading: string | null }
-  | { readonly kind: "block" };
+  | { readonly kind: "block" }
+  | BlockPlace;
+
+/** The category page or product page a block is drawn on (#354): the first that selects it. */
+export type BlockPlace = {
+  readonly kind: "category" | "product";
+  readonly name: string;
+  /** Other categories and products that select it, by name, and how many are not named. */
+  readonly others: readonly string[];
+  readonly more: number;
+};
 
 /** What the editor page passes to Puck as `metadata`, for the canvas's previews. */
 export type EditorMetadata = {

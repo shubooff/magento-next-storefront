@@ -45,6 +45,14 @@ export type EditorEntityType = "cms-page" | "cms-block";
 
 export type EditorEntity = { readonly type: EditorEntityType; readonly id: number };
 
+/** The categories, or the products, that select a block (Magento's "CMS block", `content_block`). */
+export type BlockUse = {
+  readonly kind: "category" | "product";
+  readonly count: number;
+  /** The first of their names, sorted; Magento sends at most ten. */
+  readonly names: readonly string[];
+};
+
 /** A page's or block's document as the editor loads it: the draft, else the published tree, else an empty one. */
 export type EditorDocument = EditorEntity & {
   readonly title: string;
@@ -54,6 +62,8 @@ export type EditorDocument = EditorEntity & {
   readonly heading: string | null;
   /** A page's meta description, the line under that heading on the shop; null as `heading` is. */
   readonly description: string | null;
+  /** Where a block is used; empty for one no category or product selects, and for a page. */
+  readonly usedOn: readonly BlockUse[];
   /** The tree as JSON text, as Magento stores it. */
   readonly json: string;
   readonly schemaVersion: number;

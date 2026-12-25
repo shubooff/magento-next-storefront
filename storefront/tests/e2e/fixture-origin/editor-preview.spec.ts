@@ -133,6 +133,56 @@ test("a block's draft is shown alone in a neutral frame", async ({ page }) => {
   await expect(main.locator("article")).toHaveCount(0);
 });
 
+// #354: a block is drawn where the shop shows it, on the canvas and in the preview: in the column of
+// the first category (else product) page that selects it, the other places named, the rest outlined.
+for (const { id, usedOn, kind, name, others } of [
+  {
+    id: 9308,
+    usedOn: [
+      { kind: "category", count: 12, names: ["Dresses", "Linen", "Men"] },
+      { kind: "product", count: 1, names: ["Linen shirt"] },
+    ],
+    kind: "category",
+    name: "Dresses",
+    others: "Also used on: Linen, Men and 10 more",
+  },
+  {
+    id: 9309,
+    usedOn: [{ kind: "product", count: 1, names: ["Linen shirt"] }],
+    kind: "product",
+    name: "Linen shirt",
+    others: null,
+  },
+] as const) {
+  test(`a ${kind}'s block is drawn on the ${kind} page that shows it`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await fixtureBlock.draft(id, heroTree("Block in its place"), usedOn);
+    await page.goto(`/editor/enter?code=${await fixtureBlock.code(id)}`);
+    await expect(page).toHaveURL(new RegExp(`/editor/cms-block/${id}$`));
+    const canvas = page.frameLocator('[data-slot="editor-canvas"] iframe');
+    await expect(canvas.locator('[data-block="hero"] h2')).toHaveText("Block in its place");
+    const frameOf = (scope: Page | typeof canvas) => scope.locator(`[data-frame="${kind}"]`);
+    const check = async (scope: Page | typeof canvas) => {
+      const frame = frameOf(scope);
+      const around = frame.locator("[data-set-in-magento]");
+      await expect(around.first()).toContainText(name);
+      await expect(around).toHaveCount(kind === "category" ? 2 : 1);
+      await expect(frame.locator('[data-slot="other-places"]')).toHaveText(others ? [others] : []);
+      // The outlines are out of reach; their label is not.
+      await expect(around.first().locator("> [inert]")).toHaveAttribute("aria-hidden", "true");
+      await expect(around.first().getByText(en.editor.setInMagento)).toBeVisible();
+    };
+    await check(canvas);
+
+    await page.goto(`/editor/preview/cms-block/${id}`);
+    await expect(frameOf(page).locator('[data-block="hero"] h2')).toHaveText("Block in its place");
+    await check(page);
+    // The page's column: 32 px in at 1280 px.
+    const box = (await page.locator('main [data-block="hero"]').boundingBox())!;
+    expect([box.x, box.width]).toEqual([32, 1280 - 64]);
+  });
+}
+
 // The review of #286: the bar says whether the preview is the draft or the published content.
 test("a published page with no draft is previewed as published", async ({ page }, testInfo) => {
   // A repeat in the same run (--repeat-each, a retry) finds the page published by the one before it,

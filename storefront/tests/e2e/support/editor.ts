@@ -4,6 +4,7 @@ import { expect } from "@playwright/test";
 import type { FrameLocator, Page } from "@playwright/test";
 
 import { en } from "@/messages/en";
+import type { BlockUse } from "@/lib/cms/types";
 import { ACCEPTANCE_TREE } from "@/tests/fixtures/cms/acceptance-tree";
 
 import { controlRequest, graphqlGet } from "./magento";
@@ -154,8 +155,9 @@ export const fixtureBlock = {
     const response = await fixtureControl("editor-code", "cms-block", id);
     return ((await response.json()) as { code: string }).code;
   },
-  draft: async (id: number, json: string): Promise<void> => {
-    await fixtureControl("editor-draft", "cms-block", id, { json });
+  /** `usedOn`: the categories and products that select it, as Magento answers them. */
+  draft: async (id: number, json: string, usedOn: readonly BlockUse[] = []): Promise<void> => {
+    await fixtureControl("editor-draft", "cms-block", id, { json, usedOn });
   },
 };
 

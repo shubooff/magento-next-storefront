@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace Shubo\Content\Test\Integration;
 
+use Magento\Catalog\Test\Fixture\Category as CategoryFixture;
+use Magento\Catalog\Test\Fixture\Product as ProductFixture;
 use Magento\Cms\Model\ResourceModel\Page as PageResource;
 use Magento\Framework\App\ResourceConnection;
 use Magento\Framework\Exception\NoSuchEntityException;
@@ -91,6 +93,23 @@ class DocumentServiceTest extends TestCase
         $this->assertSame('cms-block', $document->getType());
         $this->assertNull($document->getContentHeading());
         $this->assertNull($document->getMetaDescription());
+        $this->assertSame([], $document->getUsedOn());
+    }
+
+    public function testABlocksDocumentNamesTheCategoriesThenTheProductsThatSelectIt(): void
+    {
+        $id = (int) $this->fixtures->block()->getId();
+        $om = Bootstrap::getObjectManager();
+        $om->get(ProductFixture::class)->apply(['name' => 'Linen shirt', 'content_block' => $id]);
+        $om->get(CategoryFixture::class)->apply(['name' => 'Men', 'landing_page' => $id]);
+        $om->get(CategoryFixture::class)->apply(['name' => 'Linen', 'landing_page' => $id]);
+
+        $uses = $this->service->get(EntityType::Block, $id, $this->fixtures->admin(ContentFixtures::ALL))->getUsedOn();
+
+        $this->assertSame(
+            [['category', 2, ['Linen', 'Men']], ['product', 1, ['Linen shirt']]],
+            array_map(static fn ($use): array => [$use->getKind(), $use->getCount(), $use->getNames()], $uses)
+        );
     }
 
     public function testSavingDraftsCreatesTheDocumentAndRaisesTheLockVersion(): void

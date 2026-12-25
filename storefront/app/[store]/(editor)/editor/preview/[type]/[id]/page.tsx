@@ -13,6 +13,7 @@ import {
   HOME_MAIN,
   PAGE_INSET,
 } from "@/components/cms/layout";
+import { BlockOnItsPage, blockPlace, PLACED_BLOCKS } from "@/components/editor/block-place";
 import { HomeBlocks } from "@/components/home/home-content";
 import { ShopFrame } from "@/components/shell/shop-frame";
 import { Placeholder } from "@/components/ui/placeholder";
@@ -115,7 +116,8 @@ function emptyNote(content: PublishedContent) {
 }
 
 /**
- * The document as the shop would draw it: a page as its CMS page, a block alone in a neutral frame
+ * The document as the shop would draw it: a page as its CMS page, a block on the first category or
+ * product page that shows it (#354), one used nowhere in a neutral frame
  * (the store's home page is drawn above, full width).
  */
 function PreviewContent({
@@ -148,15 +150,25 @@ function PreviewContent({
       />
     );
   }
-  return (
-    <div data-slot="preview-block-frame" className={BLOCK_FRAME}>
-      <CmsContent
-        content={content}
-        source={`draft:${blockSource(document)}`}
-        store={store}
-        lead={false}
-        empty={empty}
-      />
+  const blocks = (
+    <CmsContent
+      content={content}
+      source={`draft:${blockSource(document)}`}
+      store={store}
+      lead={false}
+      empty={empty}
+    />
+  );
+  const place = blockPlace(document.usedOn);
+  return place ? (
+    <BlockOnItsPage place={place}>
+      <div className={PLACED_BLOCKS}>{blocks}</div>
+    </BlockOnItsPage>
+  ) : (
+    <div className={CMS_PAGE_MAIN}>
+      <div data-slot="preview-block-frame" className={BLOCK_FRAME}>
+        {blocks}
+      </div>
     </div>
   );
 }
@@ -205,7 +217,7 @@ async function Preview({ params, store }: Pick<PreviewProps, "params"> & { store
           <main
             data-template="editor-preview"
             data-entity={entity.type}
-            className={document.type === "cms-page" ? CMS_PAGE_WIDE : CMS_PAGE_MAIN}
+            className={document.type === "cms-page" ? CMS_PAGE_WIDE : undefined}
           >
             <PreviewContent
               document={document}

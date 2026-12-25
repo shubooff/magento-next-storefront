@@ -1,5 +1,4 @@
 import type { PuckContext } from "@puckeditor/core";
-import { cn } from "cn";
 import type { ReactNode } from "react";
 
 import { editorMetadata, editorTranslate } from "@/blocks/shared/preview.editor";
@@ -16,35 +15,20 @@ import {
   PAGE_INSET,
   PAGE_LINE,
 } from "@/components/cms/layout";
+import { BlockOnItsPage, PLACED_BLOCKS } from "@/components/editor/block-place";
+import { SetInMagento } from "@/components/editor/set-in-magento";
 import { BreadcrumbTrail } from "@/components/ui/breadcrumb";
-import { en } from "@/messages/en";
 
 // The page around the blocks on the editor canvas (#329; spec 04, section 6): the editor config's
 // `root.render`, so a block sits where it will on the shop. A CMS page and the store's home page are
 // full width, each block by its width (`data-bleed` on the root zone, D-108, D-133), a CMS page's
-// breadcrumb and Magento's content heading, with the meta description under it, in the page column; a CMS block in the full-page
-// preview's neutral frame. The column's class names are the live pages' own (`components/cms/layout.ts`).
+// breadcrumb and Magento's content heading, with the meta description under it, in the page column; a CMS block on the first category or
+// product page that shows it (`BlockOnItsPage`), else in the full-page preview's neutral frame. The column's class names are the live pages' own (`components/cms/layout.ts`).
 // What Magento sets (the breadcrumb, the heading and its line) is read-only here and marked so, without taking
 // space: the blocks keep the live page's positions. `<Render>` (the revision preview) draws the
 // same frame.
 
 const ZONE = "default-zone";
-
-/** A part of the page that Magento sets, not the editor: inert, outlined, labelled. */
-function SetInMagento({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <div
-      data-set-in-magento=""
-      inert
-      className={cn("relative outline-1 outline-offset-4 outline-border outline-dashed", className)}
-    >
-      {children}
-      <span className="absolute -top-5 right-0 text-xs text-muted-foreground">
-        {en.editor.setInMagento}
-      </span>
-    </div>
-  );
-}
 
 export function CanvasFrame({ puck }: { children?: ReactNode; puck: PuckContext }) {
   const metadata = editorMetadata(puck);
@@ -91,6 +75,14 @@ export function CanvasFrame({ puck }: { children?: ReactNode; puck: PuckContext 
           <Zone zone={ZONE} data-bleed="" className={PAGE_ARTICLE} />
         </article>
       </div>
+    );
+  }
+
+  if (frame.kind === "category" || frame.kind === "product") {
+    return (
+      <BlockOnItsPage place={frame}>
+        <Zone zone={ZONE} className={PLACED_BLOCKS} />
+      </BlockOnItsPage>
     );
   }
 

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { brandHref } from "@/blocks/BrandStrip/server";
 import type { EditorFrame } from "@/blocks/shared/preview.editor";
+import { blockPlace } from "@/components/editor/block-place";
 import { EditorWorkspace } from "@/components/editor/editor-workspace";
 import type { EditorLoadProblem } from "@/components/editor/editor-workspace";
 import { buttonVariants } from "@/components/ui/button-variants";
@@ -73,7 +74,7 @@ async function Editor({ params }: Pick<EditorProps, "params">) {
 
 /** The page the content sits in on the shop, for the canvas's frame (#329). */
 function canvasFrame(document: EditorDocument | null, homePage: string | null): EditorFrame {
-  if (document?.type !== "cms-page") return { kind: "block" };
+  if (document?.type !== "cms-page") return blockPlace(document?.usedOn ?? []) ?? { kind: "block" };
   if (document.identifier === homePage) return { kind: "home", heading: document.heading };
   return {
     kind: "page",
