@@ -38,7 +38,12 @@ class TellLostPayments
         }
         $began = time();
         $now ??= $began;
-        $this->store->closeOrdered();
+        try {
+            $this->store->closeOrdered(self::BATCH);
+        } catch (\Throwable $error) {
+            // Only tidying: the carts are looked at all the same.
+            $this->logger->error('Shubo_StripeCompanion: carts that were ordered from could not be closed', ['error' => $error::class]);
+        }
         foreach ($this->store->due($now, self::BATCH) as $cart) {
             try {
                 $this->settle($cart, $now);
@@ -62,13 +67,14 @@ class TellLostPayments
             $this->searchFailed($cart, $now);
             throw new SearchFailed('Stripe\'s search did not answer', 0, $money->searchError);
         }
+        // Before anything else is decided: from here on a failed search is a new fault, not the old one.
+        if ($cart->failedSearches > 0) {
+            $this->store->searchesFailed($cart, 0);
+        }
         if ($payment === null) {
             // Stripe's search can be behind: nothing found is believed only an hour after the cart was touched.
             if ($cart->paymentId === null && $now - $cart->touchedAt < self::SEARCH_SECONDS) {
                 $this->store->retryAt($cart, $cart->attempts, $now + LostPaymentStore::QUIET_SECONDS);
-                if ($cart->failedSearches > 0) {
-                    $this->store->searchesFailed($cart, 0);
-                }
                 return;
             }
             if ($money->gone) {

@@ -239,7 +239,11 @@ class TellLostPaymentsTest extends TestCase
     {
         $cart = new CartWithoutOrder(12, '000000042', 1, 2, touchedAt: self::NOW - 1000, failedSearches: 2);
         $this->runWith($cart, null);
-        $this->assertSame(['again: 2, 900 s', 'searches failed: 0'], $this->steps);
+        $this->assertSame(['searches failed: 0', 'again: 2, 900 s'], $this->steps);
+        // Also when it finds a payment that is too young to be told of.
+        $this->steps = [];
+        $this->runWith($cart, new LostPayment('pi_secretive', false, 21960, 'USD', self::NOW - 100, false));
+        $this->assertSame(['searches failed: 0', 'again: 2, 800 s'], $this->steps);
     }
 
     public function testWithoutStripesModuleNothingIsRead(): void

@@ -42,7 +42,7 @@ interface LostPaymentStoreInterface
     public function shopKnowsOfSearch(int $now): bool;
 
     /** Ends the looking at carts that were ordered from meanwhile: they are due no more, and nothing else closes them. */
-    public function closeOrdered(): void;
+    public function closeOrdered(int $limit): void;
 
     /**
      * Ends the looking at carts that are too old and were never settled, and names them.

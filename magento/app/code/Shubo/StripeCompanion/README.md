@@ -22,7 +22,7 @@ When Magento fails between the charge and the order's save, Stripe's module clos
 - What fails is tried again after 1, 2, 4 … minutes, at most an hour apart. The log names the error's class alone: `ShopNotReachable` means that the sales contact has no address or stock Magento's `sales@example.com`, or that Magento's e-mails are turned off.
 - `shubo_stripe_lost_payment` keeps one row per cart: the payment found, when the shop was told, and the `outcome` (`told`, `ordered`, `returned`, `none`, `gone`, `given_up`; null while it is to be looked at again). After 30 days a cart never settled is given up, with one error in the log.
 - **A payment of changed keys** (D-237): a known payment that no longer exists under the shop's Stripe keys is one warning in the log and one message in the admin's inbox, with the order's number. The cart is closed as `gone`.
-- **A search that keeps failing** (D-237): three looks in a row are one error in the log and one message in the admin's inbox, for the shop and not for each cart, until no cart waits for it. The looking goes on.
+- **A search that keeps failing** (D-237): three looks in a row are one error in the log and one message in the admin's inbox, for the shop and not for each cart, until no cart waits for it. The looking goes on. With `Magento_AdminNotification` turned off there is no inbox, and only the log line is written.
 - Each e-mail is sent at least once: a process that dies between sending and recording sends it once more.
 - The templates are `view/frontend/email/lost_payment_shop.html` and `lost_payment_shopper.html`; a theme can replace them.
 

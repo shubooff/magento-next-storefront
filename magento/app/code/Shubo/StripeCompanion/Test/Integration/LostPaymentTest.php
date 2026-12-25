@@ -182,7 +182,7 @@ class LostPaymentTest extends TestCase
             $this->resource->getTableName('sales_order'),
             ['increment_id' => 'shubo-it-second', 'store_id' => 1]
         );
-        $this->store->closeOrdered();
+        $this->store->closeOrdered(500);
         $this->assertFalse($this->store->shopKnowsOfSearch($this->now));
         $this->assertSame(0, $this->store->find($first)?->failedSearches);
         $this->assertNotContains($second, $this->store->giveUp($this->now + 40 * 86400, 500));

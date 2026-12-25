@@ -107,7 +107,7 @@ class LostPaymentStore implements LostPaymentStoreInterface
         ) !== false;
     }
 
-    public function closeOrdered(): void
+    public function closeOrdered(int $limit): void
     {
         $connection = $this->resource->getConnection();
         $table = $this->resource->getTableName(self::TABLE);
@@ -122,6 +122,7 @@ class LostPaymentStore implements LostPaymentStoreInterface
                 ->joinLeft(['n' => $orders], 'n.increment_id = q.reserved_order_id', [])
                 ->where('l.outcome IS NULL')
                 ->where('o.entity_id IS NOT NULL OR n.entity_id IS NOT NULL')
+                ->limit($limit)
         );
         if ($ids !== []) {
             $connection->update($table, ['outcome' => 'ordered'] + self::SEARCH_ANSWERED, ['quote_id IN (?)' => $ids]);
