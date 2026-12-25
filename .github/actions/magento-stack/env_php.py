@@ -2,8 +2,8 @@
 
   python3 env_php.py <repository>
 
-Tells GitHub to mask them in the job's log (`::add-mask::`, a line GitHub reads and does not show). step_logs.py
-imports secrets() to remove them from the public artifact. Read as text, since a runner need not have PHP, and never
+Tells GitHub to mask them in the job's log (`::add-mask::`, a line GitHub reads and does not show).
+GitHub masks whole values only: a part of one, printed alone, still shows. step_logs.py imports secrets() to remove them from the public artifact. Read as text, since a runner need not have PHP, and never
 printed otherwise: a problem is reported without the file's words.
 
 `crypt/key` holds one key a line once it was rotated; each line is a secret by itself, with and without the `base64`
