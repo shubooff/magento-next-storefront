@@ -1,7 +1,6 @@
 "use client";
 
 import { lazy, Suspense } from "react";
-import type { ReactNode } from "react";
 
 import { CheckoutAlert } from "@/components/checkout/checkout-alert";
 import { useTranslator } from "@/components/shell/locale-provider";
@@ -15,7 +14,7 @@ import type { PaymentFormProps } from "@/lib/checkout/payment/types";
 const StripeForm = lazy(() => import("./stripe-form"));
 
 /** The form's place while Stripe draws it: its three rows of fields. */
-export function CardFormLoading() {
+export function CardFormBars() {
   return (
     <div data-slot="card-form-loading" aria-hidden="true" className="flex flex-col gap-2">
       {/* placeholder-exception: stands for fields in the provider's own frame, whose text the shop never draws */}
@@ -35,11 +34,11 @@ export function CardFormLoading() {
  * place above and below. Measured in the checkout with Stripe's script and the shop's font on
  * 2026-12-25, in English.
  */
-export function CardFormPlace({ children }: { children: ReactNode }) {
+export function CardFormLoading() {
   return (
     <div className="@container">
       <div className="min-h-[375.4px] @min-[288px]:min-h-[297.9px] @min-[442px]:min-h-[220.5px] @min-[592px]:min-h-[143px]">
-        {children}
+        <CardFormBars />
       </div>
     </div>
   );
@@ -74,13 +73,7 @@ export function CardFormFailed({
 
 export function CardForm(props: PaymentFormProps) {
   return (
-    <Suspense
-      fallback={
-        <CardFormPlace>
-          <CardFormLoading />
-        </CardFormPlace>
-      }
-    >
+    <Suspense fallback={<CardFormLoading />}>
       <StripeForm {...props} />
     </Suspense>
   );

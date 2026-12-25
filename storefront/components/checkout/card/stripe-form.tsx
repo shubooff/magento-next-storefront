@@ -3,7 +3,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import type { PaymentFormHandle, PaymentFormProps } from "@/lib/checkout/payment/types";
 
-import { CardFormFailed, CardFormLoading, CardFormPlace } from "./form";
+import { CardFormFailed, CardFormLoading } from "./form";
 import { fontFiles, loadStripe, minorUnits, outcomeOf, unquoted } from "./stripe";
 import type { StripeClient, StripeElements } from "./stripe";
 
@@ -215,11 +215,7 @@ function DrawnForm({
   }
   return (
     <div data-slot="card-form" aria-busy={state === "loading" || undefined} className="relative">
-      {state === "loading" && (
-        <CardFormPlace>
-          <CardFormLoading />
-        </CardFormPlace>
-      )}
+      {state === "loading" && <CardFormLoading />}
       <div
         ref={place}
         className={state === "loading" ? "absolute inset-x-0 top-0 opacity-0" : undefined}
