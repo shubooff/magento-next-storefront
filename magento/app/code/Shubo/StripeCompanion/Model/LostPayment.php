@@ -9,6 +9,8 @@ namespace Shubo\StripeCompanion\Model;
  */
 final class LostPayment
 {
+    /** How long after a charge its cart cannot be ordered from, unless the money goes back before. */
+    public const BLOCK_SECONDS = 7 * 86400;
     private const ZERO_DECIMAL = [
         'BIF', 'CLP', 'DJF', 'GNF', 'JPY', 'KMF', 'KRW', 'MGA', 'PYG', 'RWF', 'VND', 'VUV', 'XAF', 'XOF', 'XPF',
     ];
@@ -29,9 +31,9 @@ final class LostPayment
      * last.
      *
      * @param list<object> $intents Stripe's payment intents, `latest_charge` expanded
-     * @throws \RuntimeException when there is none yet, but Stripe is still working on one
+     * @param int $since money charged before it is left out
      */
-    public static function among(array $intents): ?self
+    public static function among(array $intents, int $since = 0): ?self
     {
         $found = [];
         foreach ($intents as $intent) {
@@ -39,7 +41,7 @@ final class LostPayment
             if (!in_array($intent->status, ['succeeded', 'requires_capture'], true) || ($charge->refunded ?? false)) {
                 continue;
             }
-            $found[] = new self(
+            $one = new self(
                 (string) $intent->id,
                 $intent->status === 'requires_capture',
                 (int) $intent->amount,
@@ -47,16 +49,14 @@ final class LostPayment
                 (int) ($charge->created ?? $intent->created),
                 (bool) $intent->livemode
             );
+            if ($one->createdAt >= $since) {
+                $found[] = $one;
+            }
         }
         if ($found !== []) {
             // By the charge, from which the quiet time and the block are counted, not by the payment's creation.
             usort($found, static fn (self $one, self $other): int => $other->createdAt <=> $one->createdAt);
             return $found[0];
-        }
-        foreach ($intents as $intent) {
-            if ($intent->status === 'processing') {
-                throw new \RuntimeException('Stripe is still working on the payment');
-            }
         }
         return null;
     }

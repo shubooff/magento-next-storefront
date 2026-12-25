@@ -138,6 +138,8 @@ export type EarlierOrder = {
   readonly number: string;
   readonly href: string;
   readonly unpaid: boolean;
+  /** Told after a sign-in: the cart is the account's own, not a new one (D-233). */
+  readonly ownCart?: true;
 };
 
 /**
@@ -145,7 +147,7 @@ export type EarlierOrder = {
  * nothing was done. `cart` is the cart as it is after the action; null when it could not be read.
  * `cartKey` names the cart it answered from and `at` is the server's time of the answer (#562),
  * when there was a cart. `earlier`: this add started a new cart, because the one before had become an
- * order whose answer was lost (#74).
+ * order whose answer was lost (#74), or the guest's cart before a sign-in had (D-233).
  */
 export type CartActionResult = {
   readonly cartKey?: string;

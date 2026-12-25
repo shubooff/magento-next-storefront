@@ -209,10 +209,13 @@ export type ReorderResult =
 
 /**
  * An order's cancellation: Magento canceled it, and the browser goes to the order's page again
- * (`next`); or Magento refused it, with its own message (`refused`).
+ * (`next`); or Magento refused it, with its own message (`refused`). `unavailable` is a request whose
+ * outcome is unknown; `notSent` one that never left, because something failed before it: the
+ * order and the store's reasons could not be read, or Redis could not note it (#710).
  */
 export type CancelOrderResult =
   | { readonly ok: true; readonly next: string }
   | Failure
   | { readonly ok: false; readonly reason: "expired" }
+  | { readonly ok: false; readonly reason: "notSent" }
   | { readonly ok: false; readonly reason: "refused"; readonly message: string };
