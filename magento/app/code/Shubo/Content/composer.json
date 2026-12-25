@@ -8,6 +8,7 @@
         "ext-json": "*",
         "magento/framework": "*",
         "magento/module-authorization": "*",
+        "magento/module-catalog": "*",
         "magento/module-cms": "*",
         "magento/module-cron": "*",
         "magento/module-user": "*",

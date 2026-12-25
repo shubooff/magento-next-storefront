@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 
 import { FilterDrawer } from "@/components/listing/filter-drawer";
-import { FilterPanel, FilterPanelPlaceholder } from "@/components/listing/filter-panel";
+import { FilterPanelPlaceholder } from "@/components/listing/filter-panel";
+import { ListingFilters } from "@/components/listing/listing-filters";
 import { ListingToolbarPlaceholder } from "@/components/listing/listing-toolbar-placeholder";
 import { ListingEmpty } from "@/components/listing/listing-empty";
 import { ListingResults } from "@/components/listing/listing-results";
@@ -25,8 +26,7 @@ import type { Translate } from "@/lib/i18n/messages";
 import { searchRefinement, searchSorts, unrefinedSearch } from "@/lib/search/refine";
 import { MIN_QUERY_LENGTH, QUERY_PARAM, SEARCH_PATH } from "@/lib/search/request";
 import type { StoreContext } from "@/lib/store/request";
-import { storeLocale } from "@/lib/store/root";
-import { getStoreConfig } from "@/lib/store/server";
+import { storeChrome, storeLocale } from "@/lib/store/root";
 
 // The search page's results (spec 03, section 5; #187, D-078), split like a category (D-068): the
 // query's layout renders the frame (heading, filter panel, drawer, sort, count) from the unrefined
@@ -103,30 +103,6 @@ export function SearchPrompt({ store, t }: { store: StoreContext; t: Translate }
   return <EmptyState store={store} t={t} message={t("search.prompt", { min: MIN_QUERY_LENGTH })} />;
 }
 
-/** Price ranges are formatted with the store config: its failure degrades the panel alone. */
-async function SearchFilters({ store, query }: { store: StoreContext; query: string }) {
-  return (
-    <FilterPanel
-      money={await getStoreConfig(store)}
-      path={SEARCH_PATH}
-      query={kept(query)}
-      headingLevel={3}
-    />
-  );
-}
-
-async function SearchDrawerPanel({ store, query }: { store: StoreContext; query: string }) {
-  return (
-    <FilterPanel
-      money={await getStoreConfig(store)}
-      path={SEARCH_PATH}
-      query={kept(query)}
-      variant="drawer"
-      className="border-t-0"
-    />
-  );
-}
-
 /**
  * The frame of a normalised, searchable query, rendered by the query's layout from its unrefined
  * search: the listing store, the heading, the filter panel and the toolbar, around `children`, the
@@ -142,9 +118,9 @@ export async function SearchFrame({
   query: string;
   children: ReactNode;
 }) {
-  const [unrefined, locale] = await Promise.all([
+  const [unrefined, { locale, money }] = await Promise.all([
     unrefinedSearch(store, query),
-    storeLocale(store),
+    storeChrome(store),
   ]);
   const t = translator(locale);
   if (unrefined.products.length === 0) {
@@ -166,19 +142,14 @@ export async function SearchFrame({
           className="flex flex-wrap items-center gap-x-3 gap-y-2 border-y py-2"
         >
           <FilterDrawer path={SEARCH_PATH} query={kept(query)} className="lg:hidden">
-            <Hole
-              fallback={
-                <FilterPanel
-                  money={null}
-                  path={SEARCH_PATH}
-                  query={kept(query)}
-                  variant="drawer"
-                  className="border-t-0"
-                />
-              }
-            >
-              <SearchDrawerPanel store={store} query={query} />
-            </Hole>
+            <ListingFilters
+              store={store}
+              money={money}
+              path={SEARCH_PATH}
+              query={kept(query)}
+              variant="drawer"
+              className="border-t-0"
+            />
           </FilterDrawer>
           <ListingCount />
           <ListingCountAnnouncer />
@@ -196,13 +167,13 @@ export async function SearchFrame({
             <h2 id="listing-filters" className="sr-only">
               {t("listing.filters")}
             </h2>
-            <Hole
-              fallback={
-                <FilterPanel money={null} path={SEARCH_PATH} query={kept(query)} headingLevel={3} />
-              }
-            >
-              <SearchFilters store={store} query={query} />
-            </Hole>
+            <ListingFilters
+              store={store}
+              money={money}
+              path={SEARCH_PATH}
+              query={kept(query)}
+              headingLevel={3}
+            />
           </aside>
           <div className="flex min-w-0 flex-col gap-6">
             {/* The cards' names are h3: without it they fall under "Filters" (#711), as in a

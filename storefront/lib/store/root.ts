@@ -2,6 +2,7 @@ import { notFound, unstable_rethrow } from "next/navigation";
 import { store as storeParam } from "next/root-params";
 import { cache } from "react";
 
+import type { MoneyFormat } from "@/lib/format/money";
 import { FALLBACK_LOCALE } from "@/lib/i18n/messages";
 import { storeCodes, storeFromCode } from "@/lib/store/request";
 import type { StoreContext } from "@/lib/store/request";
@@ -21,12 +22,14 @@ export async function storeFromRootParams(): Promise<StoreContext> {
 
 /**
  * What every page's chrome needs from the store config: its locale, the shop's name and the title
- * and description defaults of its metadata.
+ * and description defaults of its metadata; and how it writes money, for what a page draws in place
+ * (null when the config cannot be read: there is no currency to fall back to).
  */
 export type StoreChrome = {
   readonly locale: string;
   readonly name: string | null;
   readonly seo: StoreSeo;
+  readonly money: MoneyFormat | null;
 };
 
 const NO_SEO: StoreSeo = {
@@ -52,16 +55,16 @@ const chromeOnce = cache(async (code: string): Promise<StoreChrome> => {
   try {
     // null: Magento could not be read (getChromeConfig logged it and keeps the fallback briefly).
     const config = await getChromeConfig(store);
-    if (config === null) return { locale: FALLBACK_LOCALE, name: null, seo: NO_SEO };
-    const { locale, name, seo } = config;
-    return { locale, name, seo };
+    if (config === null) return { locale: FALLBACK_LOCALE, name: null, seo: NO_SEO, money: null };
+    const { locale, name, seo, currency } = config;
+    return { locale, name, seo, money: { locale, currency } };
   } catch (error) {
     unstable_rethrow(error);
     console.error("Store config unavailable; using the fallback locale", {
       store: store.code,
       error,
     });
-    return { locale: FALLBACK_LOCALE, name: null, seo: NO_SEO };
+    return { locale: FALLBACK_LOCALE, name: null, seo: NO_SEO, money: null };
   }
 });
 

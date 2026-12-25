@@ -3,6 +3,7 @@
     <module name="Shubo_Content">
         <sequence>
             <module name="Magento_Authorization"/>
+            <module name="Magento_Catalog"/>
             <module name="Magento_Cms"/>
             <module name="Magento_Cron"/>
             <module name="Magento_Store"/>

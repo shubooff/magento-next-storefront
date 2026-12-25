@@ -23,6 +23,7 @@ const CHROME = {
     titleSuffix: null,
     defaultDescription: null,
   },
+  money: null,
 };
 
 export default function FailedMenuFixture() {

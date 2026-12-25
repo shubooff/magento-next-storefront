@@ -196,6 +196,9 @@ const EXTRA: Item[] = [
   },
 ];
 
+/** The options of #332, which the acceptance examples choose; a tree stored before them has none. */
+const LATER_OPTIONS = new Set(["wordsSide", "perRow", "anchor"]);
+
 /** Every block of the acceptance tree, the blocks of its Columns included, and the extra cases. */
 function cases(): Item[] {
   const flat: Item[] = [];
@@ -207,7 +210,11 @@ function cases(): Item[] {
     }
     for (const slot of slots) flat.push(...((block.props[slot] as Item[] | undefined) ?? []));
   }
-  return [...flat, ...EXTRA];
+  const stored = flat.map(({ type, props }) => ({
+    type,
+    props: Object.fromEntries(Object.entries(props).filter(([key]) => !LATER_OPTIONS.has(key))),
+  }));
+  return [...stored, ...EXTRA];
 }
 
 async function live({ type, props }: Item, page: "home" | "page" | undefined, lead: boolean) {
