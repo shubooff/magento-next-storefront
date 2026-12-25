@@ -174,10 +174,11 @@ test("a new address saved in the address book is stored once, however often the 
   await expect(done).toContainText(street);
 
   await page.goto("/account/addresses");
+  // The loaded list, never its placeholder: a count read before the answer is 0 (#714).
   const cards = page
-    .locator('[data-slot="addresses"]:visible [data-slot="address-card"]')
+    .locator('[data-slot="addresses"]:not([aria-busy]):visible [data-slot="address-card"]')
     .filter({ hasText: street });
-  expect(await cards.count()).toBeLessThanOrEqual(1);
+  await expect(cards).toHaveCount(1);
   await context.close();
 });
 
