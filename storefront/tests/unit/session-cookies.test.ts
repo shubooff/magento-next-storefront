@@ -172,6 +172,11 @@ describe("writers", () => {
     // Noted anew under its own name, that one counts.
     await writePaymentCookie({ ...payment, reported: true });
     await expect(readPaymentCookie(payment.number)).resolves.toMatchObject({ reported: true });
+    // The old one goes with it, and not with another order's.
+    expect(jar.get("sf_payment")?.value).toBe("");
+    jar.set("sf_payment", { value });
+    await writePaymentCookie({ ...payment, number: "000000124" });
+    expect(jar.get("sf_payment")?.value).toBe(value);
   });
 
   it("refuse a session whose token has already expired", async () => {

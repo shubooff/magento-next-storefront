@@ -314,6 +314,9 @@ export async function writePaymentCookie(payment: PaymentCookie): Promise<void> 
     payment,
     fromNow(payment.finished ? FINISHED_PAYMENT_LIFETIME : PAYMENT_LIFETIME),
   );
+  // The one cookie of before D-234 outlives a finished order's own, and would bring it back.
+  const bare = paymentSpec(PAYMENT_COOKIE);
+  if ((await read(bare))?.number === payment.number) await clear(bare);
   const over = others.length + 1 - PAYMENTS_KEPT;
   if (over <= 0) return;
   const kept = await Promise.all(others.map((other) => read(paymentSpec(other))));
