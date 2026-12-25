@@ -4,7 +4,7 @@ import { ProductBoard } from "../product-board";
 
 // The canvas's "Product · mobile · not available online" (design/manifest.ts, spec 11): a product the
 // storefront cannot sell, with the board's words. The fixtures have none (#378), so a simple product
-// is given a required custom option of a type not sold here, which shows the same state (D-150).
+// gets the flag that a required custom option of a type not sold here sets (D-150).
 
 export const instant = false;
 

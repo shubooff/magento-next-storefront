@@ -2606,7 +2606,7 @@ function typeForm(board: string, page: string, checks: Partial<Region> = {}): Re
 }
 
 /**
- * "Product · mobile · long name": the phone board's page with a German name of 96 characters, which
+ * "Product · mobile · long name": the phone board's page with a German name of 101 characters, which
  * no demo product has: the test page tests/e2e/pages/product-longname-board.test gives it to the
  * Linen Wrap Dress in the shop's own view.
  */

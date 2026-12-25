@@ -1,7 +1,7 @@
 import { ProductBoard } from "../product-board";
 
 // The canvas's "Product · mobile · long name" (design/manifest.ts, spec 11): the Linen Wrap Dress
-// with the board's German name of 96 characters, which no demo product has (#378).
+// with the board's German name of 101 characters, which no demo product has (#378).
 
 export const instant = false;
 
