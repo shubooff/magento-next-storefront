@@ -4,6 +4,7 @@
   "currency": "USD",
   "variables": {},
   "documentHash": "1153f3b7041e5069",
+  "standIn": true,
   "response": {
     "data": {
       "getStripeConfiguration": {

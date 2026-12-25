@@ -65,6 +65,7 @@ Format: ID · date · status · who.
 | D-221 (the client secret in a cookie) | D-223 |
 | D-060 (the admin's secret path and second step) | D-226 |
 | D-212 (the policy only reports) | D-227 |
+| D-191 (v1's fixed list, its three rules and its later list), D-200 (the milestone "v1", phases and packs as milestones, the Status rule), D-217 (what holds "while v1 is open" and after it) | D-229 |
 
 D-070 and D-071 are unused (see the note after D-069); so are D-143, D-147, D-152, D-153 and D-154 (reserved for a batch's tasks, not needed). D-123 stands after D-124: both are of 2026-11-27, and D-124 merged first. D-187 stands after D-192: it was reserved for #545's session and merged last.
 
@@ -3295,3 +3296,98 @@ Known limits:
 - The bridge's lag, and Stripe's messages not arriving, raise no alert here: both are known only on the Magento server and at Stripe.
 
 Rejected: **`@vercel/otel` with an OpenTelemetry backend** (traces, from which every alert is a query to write; Next.js's own spans hold addresses with their query, D-211).
+
+## D-229 · 2026-12-25 · Accepted · Owner (the milestones, the stage and the plan, his words below, relayed by the coordinator), the coordinator (the points marked as its reading, his to change), Claude (how it is written down; #704)
+
+**v1 is closed, and work is chosen by milestone. The current stage is "Bug fixes and improvements", with "Phase 3 — CMS" and "Phase 4 — Design" finished beside it; "Production" and "Unscheduled" wait.** Supersedes what D-191, D-200 and D-217 say about v1. The owner on 2026-12-25:
+
+1. "I want u to unite unschedules ones in one milestone because i dont know when i will do them"
+2. "I want also all bugs to be completed and fixed"
+3. "when it comes to v1, u can close and whatever is open move them to new milestone Production ( whatever needs to go there regarding production because its not priority now)"
+4. "From this point our next stage is Bug fix and Improvements"
+5. To the plan made from these: "ok . and after all these are finished then we can kinda have new tasks too"
+
+| Milestone | Holds | Status in the project |
+|---|---|---|
+| "Bug fixes and improvements" (13) | The current stage: every known bug, then improvements; new bugs and new tasks | Todo |
+| "Phase 3 — CMS" (5), "Phase 4 — Design" (2) | What is left of them; closed once empty | Todo |
+| "Production" (14) | The server, the domain, the e-mail provider and what depends on them: v1's seven open issues, #84, #128 and #176 | Backlog |
+| "Unscheduled" (15) | Work without a date: the three packs and features for later | Backlog |
+
+"v1" (54 issues, all closed), the other phases and the three packs' milestones are closed. The coordinator changed GitHub the same day.
+
+**The owner's word:**
+- The milestones, and that bugs come before improvements. The approved plan names the first improvements: #73, #332 and #322. It has CMS and Design worked beside the bugs, so more than one area at once is his too.
+- The coordinator goes on deciding design and wording questions, as recommended, in this stage. The words are the coordinator's and the approval is his: the plan had, under "What your approval also covers", the point "**Design:** I choose the recommended option myself, as in v1. For #300 and #512, the shop stays as it is and the drawings are corrected. I still ask you before changing how Magento itself behaves." The coordinator then asked "Do you approve the plan", with a short list that did not repeat this point, and quote 5 is his answer ([both messages, on #704](https://github.com/shubooff/magento-next-storefront/issues/704#issuecomment-8069603392)). After the stage his own approval of a design is needed again (D-185, D-187). Still his: Magento 2 core behaviour (D-185), budgets, money, accounts, secrets, repository settings, DNS, production and refunds.
+- "Production" and "Unscheduled" were made at his word, so moving an issue into or out of them is his. A session proposes it to the coordinator.
+
+**The coordinator's reading, his to change:**
+- **No fixed number of open pull requests or sessions in this stage:** one session per area whose files don't overlap, one Magento lane, merges one at a time, every merge condition unchanged. His words on numbers (D-217) were said about v1. After the stage, the limit of four open pull requests holds again (D-217).
+- **Other sessions under `magento/`** go on as in D-217, only in files that the brief names and no other session has. `Shubo_E2eFixtures`, `Shubo_HeadlessGraphQl` and `storefront/schema.graphql` stay with the lane, and one open pull request at a time changes the recordings, in its turn. The Magento check stays needed. After the stage the lane holds all of `magento/` again (D-217).
+- **Research and routine dependency updates (levels 5 and 6) stay paused until the stage's bugs are done,** then go on beside the improvements, and the three-one-one share does not apply in this stage. Security updates never wait.
+- **A bug gets an issue** in the stage's milestone; a gap or an idea goes under "Later" and becomes an issue when he or the coordinator chooses it. The coordinator corrects the milestone of a newly filed bug.
+
+**What stays from v1,** because it is good in itself: close first; no scope beyond the brief; what a task must meet (its "done when") is not loosened by a session or the coordinator; a flaky test gets its issue; a security problem or a broken `main` or staging is always filed and told at once.
+
+- **`docs/V1.md`** is the record of v1. Its later list is gone: each item is an issue in a milestone, or an idea in `docs/ROADMAP.md`, "Later".
+- **The tools:** `tools/project_housekeeping.py` gives Todo to the stage's three milestones and to the "Batch check: …" and "Release check: …" issues, Backlog to the rest. `tools/sync_roadmap_issues.py` gives a new task the milestone its section leads to, and stops when that milestone is not open. Neither was run against GitHub: a cloud session cannot reach the project. Unit tests cover both.
+
+Rejected: **moving v1's closed issues back to their phases:** the closed milestone shows what v1 was. **A milestone for each pack:** the owner wants one.
+
+Known limits: nothing on GitHub holds any of this; the coordinator, the sessions and the reviews do. The issues' bodies still name their phase ("Phase 7 — …"), which says where the roadmap defines the task, not its milestone.
+
+## D-232 · 2026-12-25 · Accepted · the coordinator (the panel's width, the bar's fill), Claude (how it is built; #707, #573, #578)
+
+**In the page editor, the field panel keeps the light tokens and has its width from the first paint, and a placeholder line on the preview's `muted` bar is filled with `background`.**
+
+- **The scheme (#707).** Puck's interface has one scheme, light. Our tokens follow the system's, so in a dark setting our fields were black on Puck's white panel. Puck's `fields` override wraps the fields in one element with `data-theme="light"`, without a box and with Puck's text colour, so every field of ours, a later one included, takes the light tokens there, and a light setting looks as before.
+- **Not wider than the panel.** The canvas is an iframe that copies the attributes of `<html>` and `<body>`, so a scheme set there would reach the shop's page in it; the canvas shows the shop in the theme it would have. The editor's header, its dialogs and the revision preview still follow the system, as before.
+- **The width (#573).** Puck applies `rightSideBarWidth` in an effect, after it has laid the panel out at its own 290 px. The canvas's wrapper now sets `--puck-user-sidebar-right-width` to the same 256 px, which Puck's layout inherits until it sets the variable itself; a panel the editor resizes keeps working.
+- **The fill (#578).** `background` on `muted` is the normal placeholder's pair reversed: equally quiet in light and dark, and no new token. It is for that bar only (`Placeholder`'s `onMuted`).
+
+Rejected: **light tokens in each field** (the next field would be forgotten), **a scheme on the whole editor page** (it changes the header and the revision preview, which nobody asked for), and **`border` as the fill** (stronger in light, nearly invisible in dark).
+
+## D-233 · 2026-12-25 · Accepted · the coordinator (#708: the words and to whom, as recommended), Claude (how it is built)
+
+**A guest's order that was still open at sign-in is told to the first customer who signed in, once, by their next add to the cart, and never to another account.** Completes #74's way to an order whose answer was lost.
+
+- **A sealed cookie of its own, `sf_earlier_order`,** holds the guest cart's ID, the store view's code and the account's ID, and no more: not even the order's number. The order can be found by the sign-in, by the page's check of the cart or by an add, and only an add opens the drawer; the note carries it there. In `sf_cart` every writer of that cookie would have to carry it along, and placing an order clears it.
+- **It is asked for again when it is told:** the order's number, its token and whether it is paid come from Magento at that moment, so a payment made meanwhile is not called open, and the order's own cookies are fresh for the link.
+- **Kept through a sign-out.** Cleared there, the next account to sign in while the order is still open would be the first one, and would be told. The customer's ID in it is the guard. For another account the guest's cart is only not merged: neither `sf_guest_order` nor `sf_payment` is written.
+- **The words** leave out "This is a new cart.": after a sign-in the cart is the account's own. No new board, only a sentence goes.
+- **Told once:** the note goes with the add that told it, and when the shopper hears of the order another way (an add after signing out; the checkout's page, also one still open from before the sign-in).
+
+Known limits: a customer who adds nothing within a day is not told by the shop's pages; Magento's e-mail is their word of it. With two such orders in a day, the last is told. The guest and the first account to sign in are taken for the same person: nothing in the browser can tell them apart.
+
+Rejected: **telling it on any page,** which no board draws; **merging it into the account's orders,** which is Magento's to do.
+
+## D-237 · 2026-12-25 · Accepted · the coordinator (how the shop hears of it, and when a cart is free), Claude (#713)
+
+**An open cart no longer waits for ever for a Stripe search that keeps failing, and a payment that is gone after a change of keys is said once.** Adds to D-225; still nothing of ours moves money.
+
+- **When the cart is free:** Stripe's search fails now and failed the cron job's last three looks at this cart since it was last touched (so at least 18 minutes after that; a new try starts the count again), and every payment Stripe's module has a row of was read from Stripe in this very request and is unpaid, or was charged more than D-225's 7 days ago. A row that cannot be read, a payment Stripe works on, one that is gone (for its 7 days, below), and a cart Stripe's module closed keep it shut: a wrong "free" can charge a shopper twice.
+- **No row at all keeps it shut too.** The module's row was there when its process was killed right after the charge (run 51363845595), but that is one moment of one version. The search exists for the row that is missing, so without both nobody can say.
+- **A payment that is gone keeps the cart shut for D-225's 7 days,** also when the search answers: it may have been charged, and nobody can ask any more. When it was charged is not known either, so the days run from the first look, the job's or the page's, that found it gone: it cannot have been charged after that. Neither its making (a second card can be charged on it days later) nor the cart's last touch (a try need not touch the cart) is a safe start. After the 7 days it counts like a charge of that age. The cost: a shopper who comes back long after a change of keys, to a cart with a declined card, waits 7 days or starts a new cart. Before, the cart was free at once.
+- **A charge older than the 7 days hides nothing newer:** a payment Stripe works on, or one whose row is lost, is looked for all the same.
+- **A cart the job was done with** is looked at again when the page meets a failed search. Otherwise it would never get its three looks.
+- **The count is one rule in one place:** a look whose search failed adds one, whatever else goes wrong in it; any other look sets it to 0, and so does a touch of the cart. A look in which a known payment could not be read never asked the search, so it sets it to 0 too.
+- **How the shop hears:** a line in Magento's log and one message in Magento's own admin inbox (the bell; the framework's `NotifierInterface`, an addition beside core). They name the order number at most, never a payment, a key or an account.
+- **What that is not:** an alert. #713 said "one warning is logged, and so an alert (#79)", which is wrong: Sentry hears the storefront's log alone, not Magento's (D-228), and Magento's inbox is read only by someone who opens the admin.
+- **Once:** a payment that is gone at the job's first look that finds it so, whatever the search says; the failing search once in an outage, which ends when the search answers for any cart. That is kept with the store view (a flag of ours in Magento's `flag` table), since each can have its own keys, and not on a cart, which can be ordered from while the outage goes on.
+- **A cart that was ordered from after all** is closed as `ordered` by the job, unless a payment was found and the shop could not be told of it. Until now its open row stayed for 30 days and then ended as an error in the log.
+
+Known limits: a cart without a row waits as long as the search fails, and so does one untouched for 30 days, which the job no longer looks at. A payment the module lost its row of, on a cart that was freed, is not found once that cart has an order. A new try that does not touch the cart (Magento need not) does not start the count again; it matters only when that try's row is lost too.
+
+The whole decision is one table in spec 06 section 5.4, tested row by row, and over every combination of up to three payments for the one thing that must never happen: a shopper who may pay again while a payment may have been taken.
+
+Rejected: **a third e-mail** (a new board, for something without hurry); **a signed call from Magento to the storefront** so that Sentry writes it (a new route for two rare events); **freeing the cart after a time alone,** which would do so at the first short fault of the search.
+
+## D-238 · 2026-12-25 · Accepted · the coordinator (D-217, on the owner's words of 2026-12-25: the shop stays as it is and the drawings are corrected), Claude (#300, #512, #601; the number the coordinator assigned)
+
+**Three drawings are corrected to what the shop does, and what the design tests left out because of them is compared again.** Supersedes D-175's mask of the wishlist button.
+
+- **An icon-only button's icon is centred (#512).** The design system's `Button` leaves out its label when it has no children, at every size. The masks of the search palette's close button (DS-9), of the wishlist button on the phone Product boards (D-175) and of a toast's close button (#546) had no other reason and are gone.
+- **One buy-column header for every product type (#300).** `ProductTypes.dc.html` takes the Product boards' line heights, 60-character measure and 20 px gap. One difference stays, which no check compares: the Product boards' heading also has `overflow-wrap: anywhere`, which shows only on a name with a word wider than the column. The `heading` regions of the four active product type boards and the `short-description` regions of the two desktop ones are enforced.
+- **The text link's hover has its words in the design system's "States" (#601):** the underline thickens to 2 px, as built since #596. No board draws a hover.
+
+Unchanged from D-175: the shop draws the design system's heart, and no board draws its filled state (it has a test of its own, #513).

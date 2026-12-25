@@ -1,0 +1,11 @@
+### 2026-12-25 — #712 The address form's placeholder and an address in another country
+
+Done: the placeholder draws the store's default country's fields, because the page is prerendered before the address is known. An address in a country without a region field (Germany in a store whose default is the United States) then has one row fewer, and the phone number, the two defaults and the buttons moved up by 78 px on a phone; on a desktop the phone number changed columns. The form now follows D-209, the owner's rule for the account pages: what stands under the part that is not known keeps its box and is not painted until the answer. That is everything under the street, and the footer: the city, postcode and region too, because the United States' order (city, state, ZIP code) is not the other countries' (postcode, city, region), so a painted City would change places (the review of #724). No new decision and no board: loading states have none (D-209). Spec 07 section 4 names the form.
+
+Reproduced first: `account-placeholders.spec.ts` compares where each field, button and link that the held page paints stands once the address is read, for an address with a region, one without, and a new address of a customer whose default address has none, at 390 and 1440 px. The four cases without a region fail on `main`; all six pass with the change. The existing checks did not see it: they measure the footer, which was out of view.
+
+**Verified:** `account-placeholders.spec.ts` (whole file) and `placeholders.spec.ts` against the fixture origin, in a cloud session with its Chromium 1243, not Playwright's pinned one; CI runs the pinned one and the design boards. Not run against a real Magento.
+
+`account-cache.spec.ts` no longer injects a one-country answer for the store's address settings (`AddressForm`, which is recorded): the answer went into the cache every spec shares, and CI's first run built the address page's placeholder from it.
+
+**Known limits:** two rarer cases still move what is under them, because hiding for them would blank most of the form for everyone: a store that allows a single country and an old address in another one (the country field appears), and an address with more street lines than the store takes now.

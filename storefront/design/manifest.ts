@@ -2140,15 +2140,6 @@ const PALETTE_FIELD: Region = {
   page: `${PAGE_PALETTE} > [data-slot="search-palette-field"]`,
   owner: DS9,
   status: "enforced",
-  // The design system's Button renders an empty label beside the icon at size icon-sm (only
-  // `icon` leaves it out), so the board's X sits 4 px left of the button's centre; the shop
-  // centres it. The button is masked: its box, edge, radius and colours are still compared.
-  mask: {
-    board: ['button[aria-label="Close search"]'],
-    page: ['[data-slot="dialog-close"]'],
-    reason:
-      "the design system's icon-sm Button puts its icon 4 px off centre (an empty label beside it); centred in the shop, kept so (#82, 2026-12-21)",
-  },
 };
 
 const PALETTE_INTERACTION = (viewport: { width: number; height: number }): Interaction => ({
@@ -2318,19 +2309,6 @@ const PRODUCT_SIZES: Region = {
 };
 
 /**
- * The design system's Button renders an empty label beside its icon (only size `icon` leaves it
- * out), so the boards' heart sits 4 px left of the 44 px button's centre; the shop centres it
- * (D-175, #512). Masked on the phone boards only, where the offset (53 px) is over the region's
- * budget; on desktop it stays within it and the heart is compared. Box and styles still compared.
- */
-const WISHLIST_BUTTON_MASK: NonNullable<Region["mask"]> = {
-  board: ['button[aria-label="Add to wishlist"]'],
-  page: ['[data-slot="wishlist-button"]'],
-  reason:
-    "the design system's Button puts the heart 4 px off centre (an empty label beside it); centred in the shop, kept so (#82, 2026-12-21)",
-};
-
-/**
  * The buy box: the stock badge, then the quantity stepper (P5-1), Add to cart and the wishlist
  * button (P5-7) in one row. The board draws the delivery note (P3-9's block) inside the box, the
  * shop after it, where its own hole keeps it out of the buy box's states: the region is compared
@@ -2382,17 +2360,11 @@ const PHONE_QUANTITY: Pick<Region, "mask" | "waived"> = {
 
 /**
  * On phones the buy box's quantity field is 16 px, as in the stepper's own region
- * (`PHONE_QUANTITY`): its glyphs masked and its size waived. The wishlist button is masked too
- * (`WISHLIST_BUTTON_MASK`, D-175).
+ * (`PHONE_QUANTITY`): its glyphs masked and its size waived.
  */
 const PRODUCT_BUY_BOX_MOBILE: Region = {
   ...PRODUCT_BUY_BOX,
   ...PHONE_QUANTITY,
-  mask: {
-    board: [...WISHLIST_BUTTON_MASK.board, ...PHONE_QUANTITY.mask!.board],
-    page: [...WISHLIST_BUTTON_MASK.page, ...PHONE_QUANTITY.mask!.page],
-    reason: `${WISHLIST_BUTTON_MASK.reason}; ${PHONE_QUANTITY.mask!.reason}`,
-  },
 };
 
 /** The buy box's quantity stepper (P5-1): "−" disabled at 1, the quantity, "+". */
@@ -2601,14 +2573,10 @@ const PRODUCT_MOBILE: Partial<Board> = {
 
 /**
  * A product type's board (`ProductTypes`): the buy column's breadcrumb (desktop boards only, as
- * above), price and, on phones, short description, laid out as the Product boards. The canvas
- * draws the column's header (line heights) and, on desktop, the short description's measure
- * differently on these boards than on the Product boards (#300, the owner's choice):
- * expected-fail on that issue. Each type's option form is the add-to-cart part P5-8 builds; a
- * virtual product's is the simple product's buy box.
+ * above), heading, price and short description, laid out as the Product boards. Each type's option
+ * form is the add-to-cart part P5-8 builds; a virtual product's is the simple product's buy box.
  */
 function productType(route: string, desktop: boolean, ...forms: Region[]): Partial<Board> {
-  const canvasDisagrees = { status: "expected-fail" as const, issue: 300 };
   return {
     status: "active",
     route,
@@ -2616,10 +2584,9 @@ function productType(route: string, desktop: boolean, ...forms: Region[]): Parti
     regions: [
       ...shellRegions(),
       ...(desktop ? [PRODUCT_BREADCRUMB] : []),
-      { ...PRODUCT_HEADING, ...canvasDisagrees },
+      PRODUCT_HEADING,
       PRODUCT_PRICE,
-      // The measure differs only where the column is wider than 60 characters: on phones it agrees.
-      desktop ? { ...PRODUCT_SHORT, ...canvasDisagrees } : PRODUCT_SHORT,
+      PRODUCT_SHORT,
       ...forms,
     ],
   };
@@ -3333,12 +3300,6 @@ function toastRegion(titles: readonly string[]): Region {
     page: '[data-slot="toast-region"]',
     owner: TOASTS,
     status: "enforced",
-    mask: {
-      board: [".nl-btn--size-icon-sm"],
-      page: ['[data-slot="toast-close"]'],
-      reason:
-        "Close: the design system's icon-sm Button draws an empty label after its icon, whose 8 px gap puts the board's X 4 px left of centre; the shop's is centred, kept so (#82, 2026-12-21; the button's box is still compared)",
-    },
     pairs: toastPairs(titles),
   };
 }

@@ -194,6 +194,9 @@ export const en = {
     notAdded: "Not added. {message}",
     earlierOrder: "Your order {number} is placed. This is a new cart.",
     earlierUnpaid: "Your order {number} is placed but not paid yet. This is a new cart.",
+    // After a sign-in the cart is the account's own, not a new one (#708).
+    earlierOrderOwnCart: "Your order {number} is placed.",
+    earlierUnpaidOwnCart: "Your order {number} is placed but not paid yet.",
     earlierView: "View order",
     earlierFinish: "Finish payment",
     reorderPartial: "Some items could not be added to your cart.",
