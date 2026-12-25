@@ -69,6 +69,10 @@
 //                                                  Answers {"written", "refreshed", "cartReads" (the
 //                                                  board carts' reads asked again), "kept", "removed",
 //                                                  "failed"} with the files' paths.
+//                                                  A recording with "standIn": true holds the tests'
+//                                                  own answer (StripeSettings: a made-up key, where a
+//                                                  recording Magento has none): in record mode too it
+//                                                  answers, and it is never written.
 //   POST /__fixtures/editor-code                   body {"type": "cms-page", "id": 2}: a one-time editor
 //                                                  entry code, as Magento admin's "Edit visually" makes
 //                                                  one; answers {"code"}
@@ -325,7 +329,14 @@ async function graphql(request, response, url) {
   const file = path.join(DIR, recordingPath(identity));
   const documentHash = sha256(parsed.query).slice(0, 16);
 
-  if (args.record) {
+  let recording;
+  try {
+    recording = JSON.parse(readFileSync(file, "utf8"));
+  } catch {
+    recording = null;
+  }
+  // A stand-in is the tests' own answer: upstream's (no Stripe key on a runner) never replaces it.
+  if (args.record && !recording?.standIn) {
     const { status, text } = await forward({
       method: request.method,
       store: identity.store,
@@ -344,19 +355,14 @@ async function graphql(request, response, url) {
     return;
   }
 
-  let recording;
-  try {
-    recording = JSON.parse(readFileSync(file, "utf8"));
-  } catch {
-    recording = null;
-  }
   if (!recording || recording.documentHash !== documentHash) {
     const reason = recording ? "recorded for another version of the document" : "not recorded";
     const relative = path.relative(APP, file);
     unrecorded.push({ operationName, variables: parsed.variables, file: relative, reason });
-    console.error(
-      `fixture origin: ${operationName} ${reason} (${relative}); run pnpm fixtures:record`,
-    );
+    const remedy = recording?.standIn
+      ? `a stand-in, written by hand: check its answer and set documentHash to ${documentHash}`
+      : "run pnpm fixtures:record";
+    console.error(`fixture origin: ${operationName} ${reason} (${relative}); ${remedy}`);
     send(response, 500, graphqlError(`fixture origin: ${operationName} ${reason}`));
     return;
   }
@@ -431,6 +437,7 @@ async function finish(prune, cartsReset = new Set()) {
       return;
     }
     const { operationName, store, currency, variables } = recording;
+    if (recording.standIn) return leave(relative, "a stand-in, written by hand");
     const sent = documents.get(operationName);
     if (!sent) return leave(relative, "operation not sent in this run", true);
     if (isMutation(sent.query)) {
