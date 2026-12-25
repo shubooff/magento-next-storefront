@@ -947,6 +947,24 @@ describe("the account pages' actions", () => {
       expect(calls.map((entry) => entry.operation)).not.toContain("CancelAccountOrder");
     });
 
+    it("say that nothing was sent when the store's reasons could not be read (#710)", async () => {
+      await signedIn();
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const notSent = { ok: false, reason: "notSent" };
+      // Magento is down, and Magento answers the order with no reasons.
+      answers.AccountOrderCancellation = () => new Response("down", { status: 503 });
+      await expect(cancelOrder({ number: "000000031", reason: "Other" })).resolves.toEqual(notSent);
+      for (const storeConfig of [null, { order_cancellation_reasons: [] }]) {
+        answers.AccountOrderCancellation = () => ({
+          data: { storeConfig, customer: { orders: { items: orders } } },
+        });
+        await expect(cancelOrder({ number: "000000031", reason: "Other" })).resolves.toEqual(
+          notSent,
+        );
+      }
+      expect(calls.map((entry) => entry.operation)).not.toContain("CancelAccountOrder");
+    });
+
     it("refuse an order ID, a customer or an empty reason sent by the browser", async () => {
       await signedIn();
       for (const input of [

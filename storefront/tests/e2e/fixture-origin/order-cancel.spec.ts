@@ -256,3 +256,43 @@ test("with no answer from Magento, the order is read again and the send is not o
     view(page).getByRole("button", { name: account.cancelOrderLabel.replace("{number}", number) }),
   ).toBeVisible();
 });
+
+test("reasons that could not be read say so in the dialog, and only changed ones say changed", async ({
+  page,
+  baseURL,
+}) => {
+  const number = "000000076";
+  await setSessionCookie(page.context(), baseURL);
+  await cancellable(number);
+  await page.goto(`/account/orders/${number}`);
+  await view(page)
+    .getByRole("button", { name: account.cancelOrderLabel.replace("{number}", number) })
+    .click();
+  const dialog = page.getByRole("dialog");
+  const send = dialog.getByRole("button", { name: account.cancelOrderSend });
+  const error = dialog.locator('[data-slot="cancel-order-error"]');
+  await dialog.getByText("Other", { exact: true }).click();
+
+  // Magento does not answer: nothing was sent, so the dialog stays and the same button tries again.
+  await removeInjection("AccountOrderCancellation", { number });
+  await injectError("AccountOrderCancellation", { number });
+  await send.click();
+  await expect(error).toHaveText(account.unavailable);
+  await expect(send).toBeEnabled();
+  await expect(dialog.getByRole("radio", { name: "Other" })).toBeChecked();
+
+  // The next try reaches Magento, whose reasons no longer hold the chosen one.
+  await removeInjection("AccountOrderCancellation", { number });
+  await injectData(
+    "AccountOrderCancellation",
+    { number },
+    {
+      storeConfig: { order_cancellation_reasons: [{ description: REASONS[0] }] },
+      customer: { orders: { items: [{ id: ID, number }] } },
+    },
+    5,
+  );
+  await send.click();
+  await expect(error).toHaveText(account.cancelOrderReasonsChanged);
+  await expect(page).toHaveURL(new RegExp(`/account/orders/${number}$`));
+});

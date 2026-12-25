@@ -29,7 +29,8 @@ import { GUEST_ORDER_PAGE } from "@/lib/order/paths";
  * The cancellation's dialog: the store's reasons as radios (one field, so `useFieldForm`, D-121),
  * then `cancelOrder`. Magento decides: once it answered, the browser loads the order's page again,
  * which shows Magento's status and says so; its refusal (the order shipped meanwhile, or is no longer
- * open) is shown in the dialog with Magento's own text; with no answer the page is read again
+ * open) is shown in the dialog with Magento's own text; reasons that could not be read again send
+ * nothing, and the dialog says so and may be sent again (#710); with no answer the page is read again
  * (`?cancel=unknown`) and the same request is never offered a second time. A session that ended goes to
  * sign-in. Loaded on the first press of "Request cancellation", never with the page.
  *
@@ -96,6 +97,8 @@ export default function CancelOrderDialog({
       return leave(`/account/orders/${encodeURIComponent(number)}?cancel=unknown`);
     }
     if (result.reason === "expired") return signInAgain();
+    // Magento could not be asked for the store's reasons, so nothing was sent: the button tries again.
+    if (result.reason === "notSent") return form.refuseForm(failure("unavailable"));
     // A reason was chosen, so the store's reasons changed since the page was read.
     if (result.reason === "invalid" && result.fields.includes("reason")) {
       return form.refuseForm(t("account.cancelOrderReasonsChanged"));

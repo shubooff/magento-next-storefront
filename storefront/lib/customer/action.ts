@@ -363,6 +363,8 @@ export async function loadAccountSummary(): Promise<AccountSummary> {
 
 const EXPIRED = { ok: false, reason: "expired" } as const;
 const UNAVAILABLE = { ok: false, reason: "unavailable" } as const;
+/** A cancellation that never left: what it needs could not be read (`CancelOrderResult`). */
+const NOT_SENT = { ok: false, reason: "notSent" } as const;
 
 /** The session ended under an account action: both cookies go, and the browser goes to sign-in. */
 async function expire(): Promise<typeof EXPIRED> {
@@ -608,8 +610,20 @@ export async function cancelOrder(input: unknown): Promise<CancelOrderResult> {
   if (!parsed.success) return invalid(parsed.error);
   const { number, reason } = parsed.data;
   return withAccount("the order could not be canceled", async (magento, session) => {
-    const order = await fetchOrderCancellation(magento, session.token, number);
+    let order: Awaited<ReturnType<typeof fetchOrderCancellation>>;
+    try {
+      order = await fetchOrderCancellation(magento, session.token, number);
+    } catch (error) {
+      unstable_rethrow(error);
+      if (error instanceof MagentoUnauthenticated) throw error;
+      console.error("customer: the order's cancellation could not be read", {
+        error: String(error),
+      });
+      return NOT_SENT;
+    }
     if (!order) return { ok: false, reason: "invalid", fields: ["number"] } as const;
+    // None: Magento did not give them just now, since the button shows only with some.
+    if (order.reasons.length === 0) return NOT_SENT;
     if (!order.reasons.includes(reason)) {
       return { ok: false, reason: "invalid", fields: ["reason"] } as const;
     }
