@@ -144,3 +144,30 @@ test("an image's frame and focal point redraw the crop and are kept", async ({ p
   await page.getByRole("button", { name: o.focusCentre }).filter({ visible: true }).click();
   await expect(kept.locator("img")).toHaveCSS("object-position", "50% 50%");
 });
+
+test("a block's anchor takes a heading's shape, shows its link and is kept (#332)", async ({
+  page,
+}) => {
+  const canvas = await openAcceptance(page, 9225);
+  const m = en.blocks.anchor;
+  await canvas.locator('[data-block="rich-text"]').first().click();
+  const input = page.getByRole("textbox", { name: m.label }).filter({ visible: true });
+  const field = page.locator('[data-field="anchor"]').filter({ visible: true });
+  await expect(field).toContainText(m.hint);
+  // Typed key by key: the text stays as typed, spaces included, and the link follows it.
+  await input.pressSequentially("Wash Guide");
+  await expect(input).toHaveValue("Wash Guide");
+  await expect(field).toContainText(m.link.replace("{anchor}", "wash-guide"));
+  await expect(canvas.locator('[id="wash-guide"]')).toHaveAttribute("data-block", "rich-text");
+
+  await input.fill("Top");
+  await expect(input).toHaveAttribute("aria-invalid", "true");
+  await expect(field).toContainText(m.reserved.replace("{anchor}", "top"));
+  await expect(canvas.locator('[id="wash-guide"], [id="top"]')).toHaveCount(0);
+
+  await input.fill("Care tips");
+  await expect(editorControls(page).saveState).toHaveText(en.editor.allSaved, { timeout: 10_000 });
+  await page.reload();
+  const again = page.frameLocator('[data-slot="editor-canvas"] iframe');
+  await expect(again.locator('[id="care-tips"]')).toHaveAttribute("data-block", "rich-text");
+});

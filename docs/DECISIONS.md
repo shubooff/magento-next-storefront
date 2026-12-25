@@ -3391,3 +3391,17 @@ Rejected: **a third e-mail** (a new board, for something without hurry); **a sig
 - **The text link's hover has its words in the design system's "States" (#601):** the underline thickens to 2 px, as built since #596. No board draws a hover.
 
 Unchanged from D-175: the shop draws the design system's heart, and no board draws its filled state (it has a test of its own, #513).
+
+## D-242 · 2026-12-25 · Accepted · the coordinator (the option and its rules, as recommended on #332; an old anchor never stops a page from being shown), Claude (how it is built)
+
+**Any block of the home page or a CMS page can have an anchor, the `id` of its root element, unique on the page and never one of the shop's own.** Until now only headings could be linked to (D-108), so a video, an image or a notice could not.
+
+- **Shape:** a heading's anchor (`headingAnchor`), which the field makes from what is typed, so an unusable one cannot be stored there.
+- **The shop's own ids:** every id of ours or of a library on a home or CMS page has an underscore (`page_content`, React's and Base UI's), which the shape cannot hold. The hyphenated ones of other pages are a short refused list, and a unit test compares it with the code.
+- **Unique, and a heading goes first:** links to headings exist already, so a block never takes a heading's anchor. Of two blocks the first keeps it.
+- **Refused when publishing, never when showing.** The check before a publish stops on an anchor that is taken or refused. The live page reads such an anchor as none and shows the block: the schema's value falls back to empty instead of failing, since a block that fails its schema is dropped. So a rule that gets stricter later cannot take a block off a published page.
+- **Not in a category's or product's block, the footer or the menu:** several of those can be on one page, so uniqueness could not be promised.
+
+Rejected: **a number added to a repeated anchor** (as rich text's repeated headings have): the editor would have to know which block got it; **a list of the page's anchors in the link field:** more panel for something the field already shows ready to copy.
+
+Known limit: the canvas shows a repeated anchor until the publish; only then is it named.

@@ -38,6 +38,7 @@ export function ProductGridView({
   return (
     <section
       data-block="product-grid"
+      id={placement?.id}
       data-width={placement?.width}
       data-surface={fill["data-surface"]}
       className={cn(placement?.className, fill.className, "flex flex-col gap-5")}
@@ -72,6 +73,7 @@ export function ProductGridPlaceholder({
   return (
     <section
       data-block="product-grid"
+      id={placement?.id}
       data-width={placement?.width}
       data-surface={fill["data-surface"]}
       className={cn(placement?.className, fill.className, "flex flex-col gap-5")}

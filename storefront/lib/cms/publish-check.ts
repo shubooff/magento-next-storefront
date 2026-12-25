@@ -5,6 +5,7 @@ import type { Config } from "@puckeditor/core";
 import { serverConfig } from "@/blocks/config.server";
 import { BLOCKS } from "@/blocks/registry";
 import type { BlockDefinition } from "@/blocks/registry";
+import { anchorProblems } from "@/lib/cms/anchors";
 import { isRecord } from "@/lib/is-record";
 import type { StoreContext } from "@/lib/store/request";
 
@@ -75,6 +76,7 @@ export function checkTree(
   const migrated = migratedTree(json, schemaVersion, config);
   if (!migrated.ok) return { errors: [{ kind: "unreadable" }], products, categories };
 
+  const read: { type: string; props: Record<string, unknown> }[] = [];
   const visit = (items: readonly unknown[]) => {
     for (const item of items) {
       if (!isRecord(item) || typeof item.type !== "string" || !isRecord(item.props)) {
@@ -95,6 +97,7 @@ export function checkTree(
       if (block === null || !definition.schema.safeParse(own).success) {
         errors.push({ kind: "invalid", block, type });
       } else {
+        read.push({ type, props });
         collectReferences(own, { block, type }, products, categories);
       }
       for (const slot of slots) {
@@ -104,6 +107,15 @@ export function checkTree(
     }
   };
   visit(migrated.tree.content);
+  // The shop would show these blocks without their anchor, so links to it would lead nowhere (D-242).
+  for (const { block, kind } of anchorProblems(read).problems) {
+    errors.push({
+      kind: kind === "taken" ? "anchorTaken" : "anchorInvalid",
+      block: String(block.props.id),
+      type: block.type,
+      anchor: String(block.props.anchor),
+    });
+  }
   return { errors, products, categories };
 }
 

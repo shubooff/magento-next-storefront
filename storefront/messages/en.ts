@@ -757,6 +757,9 @@ export const en = {
     problemInvalidNoId: "{type}: some of its settings are not valid.",
     problemMissingProduct: "{type}: the product {name} ({sku})",
     problemMissingCategory: "{type}: the category {name}",
+    problemAnchorTaken:
+      '{type} ({block}): the anchor "{anchor}" is already used on this page. Give it another word.',
+    problemAnchorInvalid: '{type} ({block}): "{anchor}" cannot be an anchor. Give it another word.',
     problemUnchecked: "The products and categories could not be checked.",
     unnamedBlock: "a block",
     preview: "Preview",
@@ -1020,6 +1023,12 @@ export const en = {
       first: "First column",
       second: "Second column",
       third: "Third column",
+    },
+    anchor: {
+      label: "Anchor for links",
+      hint: "A word to link to, such as delivery.",
+      link: "Link to it with #{anchor}",
+      reserved: 'The shop uses "{anchor}" itself. Choose another word.',
     },
     placement: {
       width: "Width",

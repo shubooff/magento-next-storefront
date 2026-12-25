@@ -19,11 +19,13 @@ import {
 } from "@/components/editor/fields/editor-api";
 import type { ApiResult } from "@/components/editor/fields/editor-api";
 import { ImageField } from "@/components/editor/fields/image-field";
+import { AnchorField } from "@/components/editor/fields/anchor-field";
 import { VideoField } from "@/components/editor/fields/video-field";
 import { LinkField } from "@/components/editor/fields/link-field";
 import { useMediaOrigin as useEditorMediaOrigin } from "@/components/editor/fields/media-origin";
 import { ProductPicker } from "@/components/editor/fields/product-picker";
 import type { CategoryTile, ProductTile } from "@/lib/catalog/types";
+import { en } from "@/messages/en";
 
 // The editor's custom Puck fields for any block (spec 04, section 4.5). Each stores the value its
 // schema in `blocks/fields/schema.ts` describes, and nothing more. Import only from the editor config
@@ -138,6 +140,17 @@ export function videoField({ label }: { label: string }): CustomField<CmsVideo |
     label,
     render: ({ value, onChange, readOnly }) => (
       <VideoField label={label} value={value} onChange={onChange} readOnly={readOnly} />
+    ),
+  };
+}
+
+/** A block's anchor (#332, D-242); empty for none. */
+export function anchorField(): CustomField<string> {
+  return {
+    type: "custom",
+    label: en.blocks.anchor.label,
+    render: ({ value, onChange, readOnly }) => (
+      <AnchorField value={value} onChange={onChange} readOnly={readOnly} />
     ),
   };
 }

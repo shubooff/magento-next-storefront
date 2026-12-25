@@ -47,6 +47,7 @@ const hero = (id: string, title: unknown = "Hello") => ({
     width: "auto",
     spaceAbove: "auto",
     spaceBelow: "auto",
+    anchor: "",
   },
 });
 

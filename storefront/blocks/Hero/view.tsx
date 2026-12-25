@@ -99,6 +99,7 @@ export function HeroView({
         data-block="hero"
         data-layout="overlay"
         data-band=""
+        id={placement?.id}
         data-width={placement?.width}
         aria-label={title || undefined}
         className={cn(placement?.className, "border-b md:grid md:grid-cols-1")}
@@ -153,6 +154,7 @@ export function HeroView({
     <section
       data-block="hero"
       data-band=""
+      id={placement?.id}
       data-width={placement?.width}
       aria-label={title || undefined}
       className={cn(placement?.className, "border-b")}

@@ -6,6 +6,7 @@ import type { StoredTree } from "@/blocks/migrations";
 import { BLOCKS } from "@/blocks/registry";
 import type { BlockDefinition } from "@/blocks/registry";
 import { PAGE_DEFAULT, PLACEMENT_KEYS } from "@/blocks/shared/placement";
+import { anchorProblems } from "@/lib/cms/anchors";
 import { isRecord } from "@/lib/is-record";
 import { logEvent } from "@/lib/platform/log";
 
@@ -92,6 +93,35 @@ function validBlock(
   return { type, props: valid };
 }
 
+/** Every block of the tree in the page's order, the blocks in slots after the one that holds them. */
+function everyBlock(
+  items: readonly Block[],
+  blocks: Readonly<Record<string, BlockDefinition>>,
+): Block[] {
+  return items.flatMap((block) => [
+    block,
+    ...(blocks[block.type]?.slots ?? []).flatMap((slot) =>
+      everyBlock(block.props[slot] as Block[], blocks),
+    ),
+  ]);
+}
+
+/**
+ * Takes away an anchor another block or a heading of the page has (#332, D-242), logged: the block
+ * stays, and no id appears twice. One equal to the block's own heading's goes without a warning.
+ */
+function freeAnchors(items: readonly Block[], source: TreeSource): void {
+  const { problems, own } = anchorProblems(items);
+  for (const { block } of problems) {
+    warn(source, "a block's anchor is taken on this page; the block has none", {
+      block: block.props.id,
+      type: block.type,
+    });
+    block.props.anchor = "";
+  }
+  for (const block of own) block.props.anchor = "";
+}
+
 /**
  * A stored tree parsed and migrated (Puck's `migrate()` where it needs it, then ours), not yet
  * validated; or why it could not be.
@@ -146,5 +176,7 @@ export function readTree(
     warn(source, migrated.why, migrated.detail);
     return null;
   }
-  return { root: { props: {} }, content: validBlocks(migrated.tree.content, source, blocks) };
+  const content = validBlocks(migrated.tree.content, source, blocks);
+  freeAnchors(everyBlock(content, blocks), source);
+  return { root: { props: {} }, content };
 }

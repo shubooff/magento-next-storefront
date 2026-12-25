@@ -8,12 +8,14 @@ import {
   resolvePlacement,
 } from "@/blocks/shared/placement";
 import type { BlockPlacement, PageKind } from "@/blocks/shared/placement";
+import { anchorField } from "@/blocks/fields/editor";
 import { editorTranslate } from "@/blocks/shared/preview.editor";
 import { en } from "@/messages/en";
 
 // The Width, Space above and Space below fields of every block on the editor canvas (#330, D-133):
 // choices from the design system, offered only on a top-level block of a page (a CMS page or the
 // home page), never inside a Columns block or on a CMS block, which keep their blocks to their box.
+// And the anchor of every block of a page (#332, D-242), inside a Columns block too.
 
 const m = en.blocks.placement;
 
@@ -73,7 +75,7 @@ function hidden(field: Field | undefined): Field | undefined {
 }
 
 /**
- * A block's editor config with its placement: the three fields (each "Page default" when a block is
+ * A block's editor config with its placement and its anchor: the three placement fields (each "Page default" when a block is
  * added, so a tree renders as the page draws it), shown only where they apply, and the render given
  * the block's `placement` on the page the canvas draws.
  */
@@ -89,12 +91,14 @@ export function placed<C>(type: string, config: C): C {
       width: widthField(type),
       spaceAbove: spaceField(m.spaceAbove),
       spaceBelow: spaceField(m.spaceBelow),
+      anchor: anchorField() as Field,
     },
     defaultProps: {
       ...base.defaultProps,
       width: PAGE_DEFAULT,
       spaceAbove: PAGE_DEFAULT,
       spaceBelow: PAGE_DEFAULT,
+      anchor: "",
     },
     resolveFields: async (data, params) => {
       const resolved: Fields = resolveBase ? await resolveBase(data, params) : params.fields;
@@ -106,6 +110,7 @@ export function placed<C>(type: string, config: C): C {
           width: hidden(resolved.width),
           spaceAbove: hidden(resolved.spaceAbove),
           spaceBelow: hidden(resolved.spaceBelow),
+          anchor: page === undefined ? hidden(resolved.anchor) : resolved.anchor,
         } as Fields;
       }
       const fallback = resolvePlacement(type, {}, page);

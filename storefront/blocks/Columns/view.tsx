@@ -34,6 +34,7 @@ export function ColumnsView({
     <section
       data-block="columns"
       data-layout={layout}
+      id={placement?.id}
       data-width={placement?.width}
       className={cn(placement?.className, "grid gap-8", GRIDS[layout])}
     >

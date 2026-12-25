@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 
-import { ACCEPTANCE } from "@/tests/fixtures/cms/acceptance-tree";
+import { ACCEPTANCE, ACCEPTANCE_TREE } from "@/tests/fixtures/cms/acceptance-tree";
 
 // #331's options as the browser draws them (D-137). The defaults keep the look before them, pinned
 // here as computed styles for what no board measures (tests/e2e/pages/cms-bleed.test, the home
@@ -265,5 +265,38 @@ test.describe("the Hero's image beside taller words, at md", () => {
       expect(box.height).toBeCloseTo(words.height, 0);
       expect(await tab.evaluate(() => document.documentElement.scrollWidth)).toBe(768);
     });
+  }
+});
+
+// A block's anchor (#332, D-242): on the root of every kind of block, once each, and a link lands on it.
+test("every block carries its anchor, and a link on the page goes to it", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/default/e2e/cms-anchors.test");
+  const main = page.locator("main");
+  await expect(main.getByText("refused", { exact: true })).toBeVisible();
+  const columns = ACCEPTANCE_TREE.content.find((block) => block.type === "Columns")!;
+  const first = (columns.props as unknown as { first: { props: { id: string } }[] }).first;
+  const ids = [...ACCEPTANCE_TREE.content, ...first].map(({ props }) => `at-${props.id}`);
+  expect(first.length).toBeGreaterThan(0);
+  for (const id of ids) {
+    await expect(main.locator(`[id="${id}"]`), id).toHaveCount(1);
+    await expect(main.locator(`[id="${id}"]`), id).toHaveAttribute("data-block");
+  }
+  // No id twice on the page; the two blocks whose anchor cannot stand are shown without one.
+  const all = await page.locator("[id]").evaluateAll((elements) => elements.map(({ id }) => id));
+  expect(all.filter((id, index) => all.indexOf(id) !== index)).toEqual([]);
+  for (const name of ["taken", "refused"]) {
+    const block = main.locator('[data-block="rich-text"]').filter({ hasText: name });
+    await expect(block).toBeVisible();
+    expect(await block.getAttribute("id")).toBeNull();
+  }
+  for (const [name, id] of [
+    ["The video", "at-acc-video"],
+    ["The notice", "at-acc-notice"],
+  ] as const) {
+    await main.getByRole("link", { name }).click();
+    await expect(page).toHaveURL(new RegExp(`#${id}$`));
+    await expect(main.locator(`[id="${id}"]`)).toBeInViewport();
+    await page.evaluate(() => scrollTo(0, 0));
   }
 });

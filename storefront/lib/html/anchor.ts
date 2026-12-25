@@ -31,3 +31,36 @@ export function headingAnchor(text: unknown): string {
 export function anchorId(text: unknown): string | undefined {
   return headingAnchor(text) || undefined;
 }
+
+/**
+ * The ids of this shape that the shop's own pages use (`tests/unit/block-anchors.test.ts` holds the
+ * list equal to the code), and "top", which every browser takes for the top of the page. Every other
+ * id of ours, and every library's, has an underscore, which an anchor cannot hold.
+ */
+export const RESERVED_ANCHORS: ReadonlySet<string> = new Set([
+  "account-addresses",
+  "account-orders",
+  "account-profile",
+  "cart-new-in",
+  "cart-summary-title",
+  "checkout-email-placeholder",
+  "checkout-summary-title",
+  "listing-filters",
+  "password",
+  "profile-details",
+  "profile-password",
+  "rail-related",
+  "rail-upsell",
+  "search-browse",
+  "top",
+]);
+
+/** An anchor an editor may give a block (#332, D-242): the anchor shape, and not one of the shop's. */
+export function isBlockAnchor(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    value.length <= MAX_ANCHOR &&
+    ANCHOR.test(value) &&
+    !RESERVED_ANCHORS.has(value)
+  );
+}
