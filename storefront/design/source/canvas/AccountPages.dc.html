@@ -87,13 +87,8 @@
 </div>
 <section style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--border); background: var(--card);">
 <h2 style="margin: 0; font-size: 16px; line-height: 24px; font-weight: 600;">Shipment 1 of 1</h2>
-<ol class="wf-list" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;">
-<sc-for list="{{track}}" as="t" hint-placeholder-count="4">
-<li style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; line-height: 16px;"><span style="height: 4px; border-radius: 9999px; background: {{t.bar}};"></span><span style="{{t.style}}">{{t.label}}</span></li>
-</sc-for>
-</ol>
-<p style="margin: 0;">[Carrier title] · <span class="figure">[1Z 999 AA1 01 2345 6784]</span> · <a href="#" class="wf-link">Track the parcel</a></p>
-<span class="wf-tag">Tracks from Magento's shipment; a carrier adapter may add a tracking link and a status (P5-11). Without one, the number only</span>
+<p style="margin: 0;">[Carrier title] · <span class="figure">[1Z 999 AA1 01 2345 6784]</span></p>
+<span class="wf-tag">Tracks from Magento's shipment: carrier and number (P6-11). Magento knows neither packing nor delivery; a progress bar and a link to the carrier are drawn with the first shipping adapter that supplies them</span>
 </section>
 <ul class="wf-list" style="border-top: 1px solid var(--border);">
 <sc-for list="{{lines}}" as="l" hint-placeholder-count="2">
@@ -297,11 +292,31 @@
 </section>
 </sc-if>
 
+<sc-if value="{{pTracking}}" hint-placeholder-val="{{ false }}">
+<section style="width: 100%; max-width: 480px; margin-inline: auto; display: flex; flex-direction: column; gap: 16px;">
+<h1 class="heading h-page" style="margin: 0; font-size: 32px; line-height: 38px;">Track your parcel</h1>
+<p class="wf-muted" style="margin: 0;">Enter this number on the carrier's website to follow the parcel.</p>
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--border); background: var(--card);">
+<p style="margin: 0;">[Carrier title] · <span class="figure">[1Z 999 AA1 01 2345 6784]</span></p>
+</div>
+<span class="wf-tag">/shipping/tracking/popup, the shipment email's link; shipmentTrackingByHash (P6-11). Carrier and number only, no order data. A box for each shipment, headed "Shipment 1 of 2" when there are several; without a number, "Shipped without a tracking number." and no sentence above</span>
+</section>
+</sc-if>
+
+<sc-if value="{{pTrackingInvalid}}" hint-placeholder-val="{{ false }}">
+<section style="width: 100%; max-width: 480px; margin-inline: auto; display: flex; flex-direction: column; gap: 16px;">
+<h1 class="heading h-page" style="margin: 0; font-size: 32px; line-height: 38px;">Track your parcel</h1>
+<div role="alert" style="display: flex; gap: 8px; align-items: flex-start; padding: 12px; border-radius: var(--radius); background: color-mix(in oklab, var(--destructive) 10%, var(--background)); color: var(--destructive);"><x-import component-from-global-scope="NorthLoom.Icon" name="circle-alert"></x-import><span>This tracking link does not work. Check that you copied the whole link, or find your order to see its shipments.</span></div>
+<div><x-import component-from-global-scope="NorthLoom.Button" size="lg" variant="secondary">Find a guest order</x-import></div>
+<span class="wf-tag">One answer for a link that is not whole, a wrong key and a shipment that is gone. When Magento does not answer, the same alert says "We cannot show the tracking right now. Try again in a few minutes.", without the button</span>
+</section>
+</sc-if>
+
 </main>
 <dc-import name="Footer" notes="{{notes}}" hint-size="100%,400px"></dc-import>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"page":{"editor":"enum","options":["orders","order","addresses","addressform","profile","wishlist","cards","forgot","newpassword","checkemail","lookup","cancel","cancelfailed","canceldone","cancelinvalid"],"default":"orders"},"empty":{"editor":"boolean","default":false},"notes":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":1300}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"page":{"editor":"enum","options":["orders","order","addresses","addressform","profile","wishlist","cards","forgot","newpassword","checkemail","lookup","cancel","cancelfailed","canceldone","cancelinvalid","tracking","trackinginvalid"],"default":"orders"},"empty":{"editor":"boolean","default":false},"notes":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":1300}}'>
 class Component extends DCLogic {
   renderVals() {
     const notes = this.props.notes ?? true;
@@ -312,7 +327,6 @@ class Component extends DCLogic {
     const inAccount = Boolean(navMap[pg]);
     const cur = navMap[pg] || '';
     const sw = (a) => a.map((n) => ({ name: n[0], colour: n[1] }));
-    const done = 'var(--foreground)', todo = 'var(--border)';
     return {
       theme: this.props.theme ?? 'light', notes, notesClass: notes ? '' : 'wf-hide-notes', yes: true, one: 1, s24: 24,
       inAccount, empty, notEmpty: !empty,
@@ -320,6 +334,7 @@ class Component extends DCLogic {
       pProfile: pg === 'profile', pWishlist: pg === 'wishlist', pCards: pg === 'cards',
       pForgot: pg === 'forgot', pNewPassword: pg === 'newpassword', pCheckEmail: pg === 'checkemail', pLookup: pg === 'lookup',
       pCancel: pg === 'cancel' || pg === 'cancelfailed', cancelFailed: pg === 'cancelfailed', pCancelDone: pg === 'canceldone', pCancelInvalid: pg === 'cancelinvalid',
+      pTracking: pg === 'tracking', pTrackingInvalid: pg === 'trackinginvalid',
       navCurrent: cur,
       nav: ['Overview', 'Orders', 'Addresses', 'Profile and password', 'Saved cards', 'Wishlist', 'Newsletter'].filter((l) => l !== 'Saved cards' || pg === 'cards').map((l) => ({ label: l, current: l === cur ? 'page' : undefined, style: l === cur ? ink : '' })),
       crumbs: [{ label: 'Home' }, { label: 'Account' }, { label: pg === 'order' ? 'Order [000000031]' : cur }],
@@ -330,7 +345,6 @@ class Component extends DCLogic {
         { number: '[000000019]', date: '[2 Sep 2026]', status: 'Canceled', variant: 'outline', icon: 'circle-x', total: '[$45.00]' }
       ],
       pages: [1, 2], prev: { text: 'Previous', label: 'Go to the previous page' }, next: { text: 'Next', label: 'Go to the next page' },
-      track: [['Ordered', true], ['Packed', true], ['Shipped', true], ['Delivered', false]].map((t) => ({ label: t[0], bar: t[1] ? done : todo, style: t[1] ? 'font-weight: 500;' : 'color: var(--muted-foreground);' })),
       lines: [
         { name: 'Fisherman Jumper', options: 'Colour: Ivory · Size: M', sku: 'W-KNT-05-IVORY-M', qty: '1', unit: '[$149.00]', total: '[$149.00]' },
         { name: 'Woven Belt', options: 'Size: M', sku: 'ACC-BLT-02-M', qty: '1', unit: '$39.00', total: '$39.00' }
