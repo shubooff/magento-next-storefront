@@ -251,12 +251,14 @@ test.describe("the Hero's image beside taller words, at md", () => {
       const image = tab.locator('main [data-block="hero"] [data-slot="hero-image"]').first();
       const { box, column, words } = await image.evaluate((element) => {
         const rect = (node: Element) => node.getBoundingClientRect().toJSON() as DOMRect;
+        const style = getComputedStyle(element.parentElement!);
         return {
           box: rect(element),
-          // Inside the column's hairline on its left, measured as the box is (not rounded).
+          // Inside the column's hairline towards the words, measured as the box is (not rounded).
           column:
             element.parentElement!.getBoundingClientRect().width -
-            Number.parseFloat(getComputedStyle(element.parentElement!).borderLeftWidth),
+            Number.parseFloat(style.borderLeftWidth) -
+            Number.parseFloat(style.borderRightWidth),
           words: rect(element.parentElement!.previousElementSibling!),
         };
       });

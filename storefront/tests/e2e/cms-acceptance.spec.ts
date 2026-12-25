@@ -172,6 +172,33 @@ for (const [where, PAGE] of [
       await expect(columns).toHaveAttribute("data-layout", "halves");
       await expect(columns).toContainText(ACCEPTANCE.columnStart);
       await expect(columns).toContainText(ACCEPTANCE.columnEnd);
+
+      // #332's options, in a window wide enough for all of them; what each value measures is
+      // cms-options.spec.ts's. The Hero's words at the end, 5 and 3 products to a row, the columns
+      // 48 px apart and centred, and an anchor on a block and on one inside Columns.
+      await page.setViewportSize({ width: 1440, height: 900 });
+      const row = hero.locator('[data-slot="hero-image"]').locator("xpath=../..");
+      await expect(row).toHaveCSS("flex-direction", "row-reverse");
+      const perRow = async (list: Locator) => {
+        const [all, one] = await Promise.all(
+          [list, list.locator("li").first()].map((node) =>
+            node.evaluate((element) => element.getBoundingClientRect().width),
+          ),
+        );
+        return Math.round(all! / one!);
+      };
+      expect(await perRow(carousel.locator('[data-slot="carousel-list"]'))).toBe(5);
+      expect(await perRow(categoryGrid.locator("ul").first())).toBe(3);
+      await expect(columns).toHaveCSS("column-gap", "48px");
+      await expect(columns).toHaveCSS("align-items", "center");
+      // A tree has anchors only as a page's own (D-242), which the test page's is not.
+      const anchors = PAGE === "/e2e-cms-blocks" ? 1 : 0;
+      await expect(main.locator(`[data-block="video"]#${ACCEPTANCE.videoAnchor}`)).toHaveCount(
+        anchors,
+      );
+      await expect(
+        columns.locator(`[data-block="rich-text"]#${ACCEPTANCE.columnAnchor}`),
+      ).toHaveCount(anchors);
     });
 
     // Until the accordion's own chunk (#277) has loaded and hydrated, the block is its server frame

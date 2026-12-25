@@ -1411,7 +1411,7 @@ describe("Columns' space and alignment, and the products per row (#332, D-241)",
     expect(columns({ gap: "24px" }).success).toBe(false);
     expect(columns({ align: "end" }).success).toBe(false);
     for (const type of Object.keys(CASES)) {
-      expect(parse(type, {}).data, type).toMatchObject({ perRow: 4 });
+      expect(parse(type, { perRow: undefined }).data, type).toMatchObject({ perRow: 4 });
       for (const perRow of [3, 4, 5]) expect(parse(type, { perRow }).success, type).toBe(true);
       for (const perRow of [2, 6, "4"]) expect(parse(type, { perRow }).success, type).toBe(false);
     }

@@ -161,7 +161,7 @@ Research and the options compared: `research/loading-skeletons.md`.
   - the cart's lines and the empty cart (`CartPageFallback`);
   - a page of results (`ListingGridPlaceholder`);
   - the search frame (`SearchFramePlaceholder`, with `ListingToolbarPlaceholder` and `FilterPanelPlaceholder`). A category's frame and a product's page have no placeholder: they are written in place in the static shell, and a URL not built in advance waits for its render (#553, D-193);
-  - the filter panel (`FilterPanel` without `money`);
+  - the filter panel (`FilterPanel` without `money`), only after a failed read of the store config: otherwise it is drawn in place (#748);
   - the rails (`ProductRailsPlaceholder`).
   The editor's workspace and preview draw their header or bar and a page's heading and lines. The search page's prompt is no longer a hole (it waited only for the locale the page has).
 

@@ -9,8 +9,8 @@ use Magento\Framework\Exception\LocalizedException;
 use Magento\Store\Model\Store;
 
 /**
- * The CMS page `e2e-cms-blocks` (task P3-6, spec 04 section 4.4): one acceptance example of each storefront block, with
- * the fixtures' products and categories. Its tree is the same as the storefront's
+ * The CMS page `e2e-cms-blocks` (task P3-6, spec 04 section 4.4): one acceptance example of each storefront block and
+ * of each option of #332, with the fixtures' products and categories. Its tree is the same as the storefront's
  * `tests/fixtures/cms/acceptance-tree.ts`; a reference is written in the template as `@product` (a SKU), `@category`
  * (a URL path) or `@cms` (a page identifier) and filled in at install with this database's IDs, as the editor's
  * pickers would store it (spec 04 section 4.3). The template's other values are written as they are.
@@ -76,6 +76,7 @@ class CmsBlocksPage
                     'secondary' => ['label' => 'See the simple product',
                         'link' => ['kind' => 'product', '@product' => 'E2E-SIMPLE']],
                     'video' => ['path' => 'wysiwyg/storefront/e2e/hero-loop.webm'],
+                    'wordsSide' => 'end',
                 ]],
                 ['type' => 'CategoryTiles', 'props' => [
                     'id' => 'acc-tiles',
@@ -93,6 +94,7 @@ class CmsBlocksPage
                         ['@product' => 'E2E-BUNDLE'],
                     ],
                     'viewAll' => ['label' => 'View all', 'link' => ['kind' => 'url', 'url' => '/e2e/types']],
+                    'perRow' => 5,
                 ]],
                 ['type' => 'Banner', 'props' => [
                     'id' => 'acc-banner',
@@ -117,6 +119,7 @@ class CmsBlocksPage
                     'category' => [$paging],
                     'sort' => 'price-desc',
                     'count' => 4,
+                    'perRow' => 3,
                 ]],
                 ['type' => 'ProductGrid', 'props' => [
                     'id' => 'acc-grid-products',
@@ -156,6 +159,7 @@ class CmsBlocksPage
                     'provider' => 'youtube',
                     'videoId' => 'aqz-KE-bpKQ',
                     'poster' => self::IMAGE,
+                    'anchor' => 'linen-film',
                 ]],
                 ['type' => 'Image', 'props' => [
                     'id' => 'acc-image',
@@ -189,8 +193,10 @@ class CmsBlocksPage
                 ['type' => 'Columns', 'props' => [
                     'id' => 'acc-columns',
                     'layout' => 'halves',
+                    'gap' => 'l',
+                    'align' => 'center',
                     'first' => [['type' => 'RichText', 'props' => ['id' => 'acc-column-start',
-                        'body' => '<p>Left column text.</p>']]],
+                        'body' => '<p>Left column text.</p>', 'anchor' => 'left-column']]],
                     'second' => [['type' => 'RichText', 'props' => ['id' => 'acc-column-end',
                         'body' => '<p>Right column text.</p>']]],
                     'third' => [],
