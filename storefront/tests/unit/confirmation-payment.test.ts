@@ -6,7 +6,7 @@ import { seal } from "@/lib/session/seal";
 import { storeFromHost } from "@/lib/store/request";
 
 // What the confirmation says of a card order's payment (spec 06 section 7, D-223): Magento's and
-// Stripe's answer decides, asked only for the order the sealed `sf_payment` cookie holds; what Stripe
+// Stripe's answer decides, asked only for the order the sealed `sf_payment_<number>` cookie holds; what Stripe
 // reported in the browser chooses words when there is no answer, and nothing else.
 
 const SECRET = "s".repeat(40);
@@ -102,7 +102,7 @@ const placed = {
 
 async function shown(cookie: Partial<typeof placed> | null = {}): Promise<string> {
   await hold("sf_guest_order", { number: NUMBER, token: "t" });
-  if (cookie) await hold("sf_payment", { ...placed, ...cookie });
+  if (cookie) await hold(`sf_payment_${NUMBER}`, { ...placed, ...cookie });
   const read = await readConfirmation(store, NUMBER);
   return read.kind === "order" ? read.payment : read.kind;
 }
@@ -178,7 +178,7 @@ describe("a card order's confirmation", () => {
 
   it("asks with the customer's token for the customer's own order", async () => {
     await hold("sf_session", { token: "customer-token", expiresAt: expiresAt(), customerId: 7 });
-    await hold("sf_payment", { ...placed, customerId: 7 });
+    await hold(`sf_payment_${NUMBER}`, { ...placed, customerId: 7 });
     payment = answered("RECEIVED");
     await expect(readConfirmation(store, NUMBER)).resolves.toMatchObject({
       payment: "confirming",

@@ -25,7 +25,7 @@ import { getPaymentSettings } from "@/lib/settings/server";
 import { ORDER_NUMBER } from "@/lib/customer/limits";
 import { getAddressForm, getStoreConfig } from "@/lib/store/server";
 
-import { readCardPayment } from "./card";
+import { isSettled, readCardPayment } from "./card";
 import { confirmationPath, heardOf, keepOrder, placementDeps, settle } from "./keep-order";
 import {
   fetchCheckoutCart,
@@ -598,7 +598,12 @@ export async function finishCardPayment(input: unknown): Promise<CardPaymentResu
     const read = await readCardPayment(await requestStore(), number);
     if (!read) return { ok: false, reason: "gone" };
     const { placed, payment } = read;
-    if (reported && !placed.reported) await writePaymentCookie({ ...placed, reported });
+    // Written only when it says something new: a finished one's half hour is not renewed.
+    // Nor is it unfinished again when Magento does not answer once.
+    const finished = isSettled(payment.status) || placed.finished === true;
+    if ((reported && !placed.reported) || (finished && !placed.finished)) {
+      await writePaymentCookie({ ...placed, reported: placed.reported || reported, finished });
+    }
     switch (payment.status) {
       case "UNPAID":
         return payment.clientSecret === null

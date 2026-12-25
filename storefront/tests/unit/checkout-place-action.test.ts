@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  clearSession,
   readCartCookie,
   readEarlierOrder,
   readGuestOrder,
@@ -25,6 +26,7 @@ vi.mock("next/headers", () => ({
       const entry = jar.get(name);
       return entry ? { name, value: entry.value } : undefined;
     },
+    getAll: () => [...jar].map(([name, { value }]) => ({ name, value })),
     set: (name: string, value: string, options?: Options) => jar.set(name, { value, options }),
     delete: (name: string) => jar.delete(name),
   }),
@@ -776,12 +778,13 @@ describe("placing an order with a card", () => {
       method: { code: "stripe_payments", stripe_payments: { payment_method: "pm_1AbC" } },
     });
     expect(sent("PlaceCheckoutOrder")).toHaveLength(1);
-    expect(await readPaymentCookie()).toEqual({
+    expect(await readPaymentCookie(NUMBER)).toEqual({
       number: NUMBER,
       cartId: "mine",
       store: "default",
       customerId: null,
       reported: false,
+      finished: false,
     });
     expect(await readCartCookie()).toBeNull();
     // The secret is in no answer, address, cookie or record.
@@ -798,7 +801,7 @@ describe("placing an order with a card", () => {
     await cardCart();
     paymentIs(state);
     await expect(place(CARD)).resolves.toEqual({ ok: true, next });
-    expect(await readPaymentCookie()).toMatchObject({ number: NUMBER, reported });
+    expect(await readPaymentCookie(NUMBER)).toMatchObject({ number: NUMBER, reported });
   });
 
   it("keeps the order when its payment cannot be read, and never places it again", async () => {
@@ -831,13 +834,13 @@ describe("placing an order with a card", () => {
       throw new TypeError("socket hang up");
     };
     await expect(place(CARD)).resolves.toMatchObject({ reason: "pending", state: "unknown" });
-    expect(await readPaymentCookie()).toBeNull();
+    expect(await readPaymentCookie(NUMBER)).toBeNull();
     answers.OrderByCartId = () => ({
       data: { orderByCartId: { status: "PLACED", order: { number: NUMBER, token: "tok" } } },
     });
     paymentIs("UNPAID");
     await expect(status()).resolves.toEqual({ ok: true, next: FINISH });
-    expect(await readPaymentCookie()).toMatchObject({ number: NUMBER, cartId: "mine" });
+    expect(await readPaymentCookie(NUMBER)).toMatchObject({ number: NUMBER, cartId: "mine" });
     expect(sent("PlaceCheckoutOrder")).toHaveLength(1);
   });
 
@@ -845,7 +848,7 @@ describe("placing an order with a card", () => {
     await cardCart();
     answers.PlaceCheckoutOrder = () => refusal("Your card was declined.");
     await expect(place(CARD)).resolves.toEqual({ ok: false, reason: "declined" });
-    expect(await readPaymentCookie()).toBeNull();
+    expect(await readPaymentCookie(NUMBER)).toBeNull();
     answers.PlaceCheckoutOrder = () => PLACED;
     paymentIs("PAID");
     await expect(place(CARD)).resolves.toEqual({ ok: true, next: CONFIRMED });
@@ -1100,6 +1103,7 @@ describe("placing an order with a card", () => {
     await cardCart();
     paymentIs("UNPAID");
     await place(CARD);
+    jar.delete(`sf_payment_${NUMBER}`);
     await writePaymentCookie({
       number: "000000099",
       cartId: "older",
@@ -1108,7 +1112,7 @@ describe("placing an order with a card", () => {
       reported: false,
     });
     await expect(place(CARD)).resolves.toEqual({ ok: true, next: FINISH });
-    expect(await readPaymentCookie()).toMatchObject({ number: NUMBER, cartId: "mine" });
+    expect(await readPaymentCookie(NUMBER)).toMatchObject({ number: NUMBER, cartId: "mine" });
   });
 
   it("places no card order where Magento does not offer the method", async () => {
@@ -1172,6 +1176,103 @@ describe("finishCardPayment", () => {
     expect(calls).toEqual([]);
   });
 
+  // The first of two orders waits for the bank while a second one is placed (#709).
+  describe("two unfinished orders", () => {
+    const OLDER = "000000100";
+    const secretOf = (cartId: string) => `pi_${cartId}_secret_1`;
+    const state = new Map<string, string>();
+    beforeEach(async () => {
+      state.clear();
+      state.set("older-cart", "UNPAID").set("mine", "UNPAID");
+      answers.OrderPayment = ({ cartId }) => ({
+        data: {
+          orderPaymentByCartId: {
+            status: state.get(String(cartId)),
+            order_number: cartId === "mine" ? NUMBER : OLDER,
+            grand_total: null,
+            billing_country: null,
+            client_secret: state.get(String(cartId)) === "UNPAID" ? secretOf(String(cartId)) : null,
+          },
+        },
+      });
+    });
+
+    it("are both finished, the older one first, each by its own payment", async () => {
+      await writePaymentCookie({ ...placed, number: OLDER, cartId: "older-cart" });
+      await writePaymentCookie(placed);
+      await expect(finish(false, OLDER)).resolves.toMatchObject({
+        reason: "unpaid",
+        clientSecret: secretOf("older-cart"),
+      });
+      state.set("older-cart", "PAID");
+      await expect(finish(true, OLDER)).resolves.toEqual({
+        ok: true,
+        next: `/checkout/confirmation/${OLDER}`,
+      });
+      // The second is as it was, and is asked for by its own cart.
+      await expect(finish()).resolves.toMatchObject({
+        reason: "unpaid",
+        clientSecret: secretOf("mine"),
+      });
+      state.set("mine", "PAID");
+      await expect(finish(true)).resolves.toEqual({ ok: true, next: CONFIRMED });
+      // Asked for once more, neither is payable again.
+      await expect(finish(false, OLDER)).resolves.toMatchObject({ ok: true });
+      await expect(finish()).resolves.toMatchObject({ ok: true });
+      expect(sent("PlaceCheckoutOrder")).toEqual([]);
+    });
+
+    it("of a customer are both closed after signing out, and to another account", async () => {
+      const mine = { ...placed, customerId: 42 };
+      await writePaymentCookie({ ...mine, number: OLDER, cartId: "older-cart" });
+      await writePaymentCookie(mine);
+      const as = (customerId: number) =>
+        writeSession({ token: "o.t.h", expiresAt: NOW / 1000 + 86_400, customerId });
+      await as(42);
+      for (const number of [OLDER, NUMBER]) {
+        await expect(finish(false, number)).resolves.toMatchObject({ reason: "unpaid" });
+      }
+      calls.length = 0;
+      for (const next of [clearSession, () => as(7)]) {
+        await next();
+        for (const number of [OLDER, NUMBER]) {
+          await expect(finish(false, number)).resolves.toEqual(GONE);
+        }
+      }
+      expect(calls).toEqual([]);
+    });
+  });
+
+  it("keeps a finished order finished when Magento does not answer once", async () => {
+    await writePaymentCookie(placed);
+    paymentIs("CANCELED");
+    await finish();
+    paymentIs("UNKNOWN");
+    await finish(true);
+    expect(await readPaymentCookie(NUMBER)).toMatchObject({ reported: true, finished: true });
+    expect(jar.get(`sf_payment_${NUMBER}`)?.options?.maxAge).toBe(1800);
+  });
+
+  it("keeps a paid or canceled order's cookie half an hour, for Back and a second tab", async () => {
+    const cookie = () => jar.get(`sf_payment_${NUMBER}`)?.options?.maxAge;
+    for (const state of ["PAID", "CANCELED"] as const) {
+      jar.clear();
+      vi.setSystemTime(NOW);
+      await writePaymentCookie(placed);
+      expect(cookie()).toBe(86_400);
+      paymentIs(state);
+      await expect(finish()).resolves.toEqual({ ok: true, next: CONFIRMED });
+      expect(cookie()).toBe(1800);
+      // Asked for again, the same answer, and its time is not renewed.
+      vi.setSystemTime(NOW + 29 * 60_000);
+      const written = jar.get(`sf_payment_${NUMBER}`)?.value;
+      await expect(finish()).resolves.toEqual({ ok: true, next: CONFIRMED });
+      expect(jar.get(`sf_payment_${NUMBER}`)?.value).toBe(written);
+      vi.setSystemTime(NOW + 31 * 60_000);
+      await expect(finish()).resolves.toEqual(GONE);
+    }
+  });
+
   it("refuses input outside the strict schema", async () => {
     await writePaymentCookie(placed);
     for (const input of [
@@ -1190,7 +1291,7 @@ describe("finishCardPayment", () => {
     await writePaymentCookie(placed);
     paymentIs("UNPAID");
     await expect(finish(true)).resolves.toMatchObject({ reason: "unpaid" });
-    expect(await readPaymentCookie()).toMatchObject({ reported: true });
+    expect(await readPaymentCookie(NUMBER)).toMatchObject({ reported: true });
     // Once reported, no answer is "being confirmed", also after a reload.
     paymentIs("UNKNOWN");
     await expect(finish(false)).resolves.toEqual({ ok: false, reason: "received" });

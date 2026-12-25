@@ -52,6 +52,8 @@ export type EditorDocument = EditorEntity & {
   readonly isActive: boolean;
   /** A page's content heading, its visible `<h1>` on the shop; null without one, and for a block. */
   readonly heading: string | null;
+  /** A page's meta description, the line under that heading on the shop; null as `heading` is. */
+  readonly description: string | null;
   /** The tree as JSON text, as Magento stores it. */
   readonly json: string;
   readonly schemaVersion: number;

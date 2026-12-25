@@ -23,6 +23,15 @@ let ended: Promise<number | null>;
 
 const at = (name: string) => path.join(dir, name);
 
+function isRunning(pid: number) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function until(done: () => boolean) {
   const limit = Date.now() + 10_000;
   while (!done()) {
@@ -31,7 +40,7 @@ async function until(done: () => boolean) {
   }
 }
 
-function start(php: string) {
+function start(php: string, environment: Record<string, string> = {}) {
   writeFileSync(at("php"), `#!/bin/sh\n${php}\n`);
   chmodSync(at("php"), 0o755);
   // Only this test's processes: the machine may run a Magento stack, or another worktree's tests.
@@ -42,7 +51,7 @@ function start(php: string) {
   chmodSync(at("pgrep"), 0o755);
   cron = spawn("sh", [path.join(MAGENTO, "docker/php/cron.sh")], {
     cwd: dir,
-    env: { ...process.env, PATH: `${dir}:${process.env.PATH}` },
+    env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, ...environment },
     stdio: "ignore",
   });
   ended = new Promise((resolve) => cron.on("exit", (code) => resolve(code)));
@@ -84,6 +93,47 @@ it("lets the run and the group it started in the background end first, and start
   expect(await ended).toBe(0);
   expect(readFileSync(at("ended"), "utf8")).toBe("run\ngroup\n");
   expect(readFileSync(at("started"), "utf8")).toBe("run\n");
+});
+
+it("runs the warm-up beside cron on a server, one after another, and a stop does not wait for it", async () => {
+  // The second warm-up hangs, as it would on a Magento that does not answer.
+  start(
+    [
+      `case "$*" in`,
+      `  *warm-up*) echo warm >> warmed; [ "$(wc -l < warmed)" -lt 2 ] || { echo $$ > hanging; exec sleep 30; } ;;`,
+      `  *) touch ran ;;`,
+      `esac`,
+    ].join("\n"),
+    { WARM_UP_SECONDS: "0.1" },
+  );
+  const warmed = () =>
+    existsSync(at("warmed")) ? readFileSync(at("warmed"), "utf8").match(/warm/g)?.length : 0;
+  await until(() => existsSync(at("ran")) && existsSync(at("hanging")));
+  const hanging = Number(readFileSync(at("hanging"), "utf8"));
+  await new Promise((resolve) => setTimeout(resolve, 500));
+  expect(warmed()).toBe(2);
+  const asked = Date.now();
+  cron.kill("SIGTERM");
+  expect(await ended).toBe(0);
+  expect(Date.now() - asked).toBeLessThan(5_000);
+  // The request it was waiting for is gone too.
+  await until(() => !isRunning(hanging));
+});
+
+it("runs no warm-up on a local stack or a runner", async () => {
+  start(`echo "$*" >> calls`);
+  await until(() => existsSync(at("calls")));
+  await new Promise((resolve) => setTimeout(resolve, 300));
+  expect(readFileSync(at("calls"), "utf8")).toBe("bin/magento cron:run\n");
+  const local = readFileSync(path.join(MAGENTO, "compose.yaml"), "utf8");
+  expect(local).not.toContain("WARM_UP_SECONDS");
+  for (const server of ["staging", "production"]) {
+    const compose = readFileSync(path.join(MAGENTO, `compose.${server}.yaml`), "utf8");
+    const service = /\n {2}cron:\n((?: {4}.*\n)+)/.exec(compose)?.[1];
+    expect(service).toContain('WARM_UP_SECONDS: "15"');
+    // Its command and its time to stop stay compose.yaml's.
+    expect(service).not.toMatch(/command|stop_grace_period/);
+  }
 });
 
 it("is what the cron service runs, with time for a job to end", () => {

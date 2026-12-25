@@ -18,7 +18,7 @@ A new Magento Open Source 2.4.9 project in `magento/`. Local development follows
 | `search` | OpenSearch 3 | Single node |
 | `cache` | Valkey 8 | Magento's cache and sessions |
 | `mail` | Mailpit | Catches all outgoing e-mail. Not in production, which sends through the SMTP provider in `magento/.env` (D-215) |
-| `cron` | same image as `php` | Runs `bin/magento cron:run` every minute (`docker/php/cron.sh`); the cache bridge needs it. A stop lets the running job end first, for at most 2 minutes (#714) |
+| `cron` | same image as `php` | Runs `bin/magento cron:run` every minute (`docker/php/cron.sh`); the cache bridge needs it. A stop lets the running job end first, for at most 2 minutes (#714). On a server also the warm-up, `docker/php/warm-up.php`, every 15 s: Magento's cache entries end two hours after they were written, and it is this request that builds them again, not a visitor's (D-236) |
 | `img` | imgproxy 4 | The image resizer (D-042, D-056; spec 03, section 7). Reads `pub/media` read-only; reachable only through `edge`, which maps `/img/<width>/<path under /media/>` to it, accepts only the ladder's widths and the public media folders, and caches its responses for 31 days. On a server it runs beside `edge` the same way. |
 | `kv` | Valkey 8 | The **storefront's** Redis for local development, published on `127.0.0.1:6380`: webhook replay check, cart-merge lock, order-placement lock and state, maintenance flag. Separate from Magento's `cache`. |
 
