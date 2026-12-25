@@ -135,3 +135,60 @@ export async function openBankCheck(
     ? outcomeOf(await stripe.retrievePaymentIntent(clientSecret))
     : after;
 }
+
+/** A font as Stripe's own frames take it (https://docs.stripe.com/js, CustomFontSource). */
+export type StripeFont = {
+  readonly family: string;
+  readonly src: string;
+  readonly weight?: string;
+  readonly unicodeRange?: string;
+  readonly display: "swap";
+};
+
+/**
+ * The files of `family` as the page's own stylesheets name them, for Stripe's frames (#716, D-243): the
+ * build's own addresses, so nothing has to follow them, and no second copy for the page. A frame loads
+ * only the files whose characters it draws. None unless every address is https, which Stripe asks for:
+ * on a developer's machine the fields keep the system's font.
+ */
+export function fontFiles(
+  family: string,
+  page: Pick<Document, "styleSheets" | "baseURI">,
+): StripeFont[] {
+  const fonts: StripeFont[] = [];
+  for (const sheet of page.styleSheets) {
+    let rules: CSSRuleList;
+    try {
+      rules = sheet.cssRules;
+    } catch {
+      // Another site's stylesheet: not to be read, and not the shop's font.
+      continue;
+    }
+    for (const rule of rules) {
+      if (!(rule instanceof CSSFontFaceRule)) continue;
+      const value = (name: string) => rule.style.getPropertyValue(name).trim();
+      if (unquoted(value("font-family")) !== family) continue;
+      let safe = true;
+      const src = value("src").replace(/url\(\s*(["']?)(.*?)\1\s*\)/g, (_all, _quote, address) => {
+        const file = new URL(address, sheet.href ?? page.baseURI);
+        safe &&= file.protocol === "https:";
+        return `url("${file.href}")`;
+      });
+      if (!safe || !src.includes("url(")) return [];
+      const [weight, unicodeRange] = [value("font-weight"), value("unicode-range")];
+      fonts.push({
+        family,
+        src,
+        display: "swap",
+        ...(weight && { weight }),
+        ...(unicodeRange && { unicodeRange }),
+      });
+    }
+  }
+  return fonts;
+}
+
+/** A family's name without its quotes: the first one of a `font-family` list. */
+export function unquoted(families: string): string {
+  return (families.split(",")[0] ?? "").trim().replace(/^(["'])(.*)\1$/, "$2");
+}

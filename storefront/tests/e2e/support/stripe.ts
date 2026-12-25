@@ -50,7 +50,7 @@ window.Stripe = (key, options) => {
               // in a frame that stands 4 px out of its place.
               if (window.__stripeHeights) {
                 const width = node.getBoundingClientRect().width;
-                const height = width < 290 ? 383.4 : width < 444 ? 305.9 : width < 594 ? 228.5 : 151;
+                const height = width < 288 ? 383.4 : width < 442 ? 305.9 : width < 592 ? 228.5 : 151;
                 frame.style.margin = "-4px";
                 frame.style.height = "230px";
                 frame.style.transition = "height 400ms ease-out";

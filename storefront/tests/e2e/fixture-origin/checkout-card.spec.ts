@@ -170,7 +170,7 @@ async function chooseCard(page: Page) {
   await expect(placeButton(page)).toBeEnabled();
 }
 
-for (const [index, width] of [390, 500, 700, 1440].entries()) {
+for (const [index, width] of [390, 430, 700, 1440].entries()) {
   test(`nothing under the card's form moves when it is ready (${width} px, #740)`, async ({
     page,
     context,

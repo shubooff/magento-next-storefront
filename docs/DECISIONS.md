@@ -3394,3 +3394,16 @@ Known limits: a cart without a row waits as long as the search fails, and so doe
 The whole decision is one table in spec 06 section 5.4, tested row by row, and over every combination of up to three payments for the one thing that must never happen: a shopper who may pay again while a payment may have been taken.
 
 Rejected: **a third e-mail** (a new board, for something without hurry); **a signed call from Magento to the storefront** so that Sentry writes it (a new route for two rare events); **freeing the cart after a time alone,** which would do so at the first short fault of the search.
+
+## D-243 · 2026-12-25 · Accepted · the coordinator (#716: yes to the 90 KB; #740: the place is held), Claude (measured, and how it is built)
+
+**Stripe's card fields are in the shop's font, from the file the page already uses, and nothing under the form moves when it is ready.**
+
+- **The address is read from the page's stylesheet** when the form is drawn. It is the build's own, so nothing has to follow it, the page loads no second copy, and no host is added to the security policy: the request comes from Stripe's frame, under Stripe's policy.
+- **What it costs:** 90 KB for a shopper who chooses a card, since a frame's cache is apart from the page's. The form is ready as fast as before, and its height is the same in both fonts.
+- **Only over https,** which Stripe asks for. Where Stripe's frame may not read the file (a preview behind Vercel's login, expected and not tested), the fields keep the system's font.
+- **The place held (#740)** follows the form's width: five rows of 77.5 px below 288 px, four below 442, three below 592, then two, less the 8 px by which Stripe's frame stands out of its place. The form is shown when its height has stood still for 150 ms, since Stripe says "ready" about 0.4 s before. The bars in that place are the board's, unchanged.
+
+Known limits: the rows were measured in English, and the first step can follow the width of Stripe's labels, so in another language a phone near that width can see one row of movement. Stripe can change its form; the browser test uses a stand-in that copies these heights and would not notice.
+
+Rejected: **the font without its width axis** (35 KB instead of 90, for a second file and a second declaration of the same font to keep apart).

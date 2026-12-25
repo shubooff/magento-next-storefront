@@ -4,7 +4,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { PaymentFormHandle, PaymentFormProps } from "@/lib/checkout/payment/types";
 
 import { CardFormFailed, CardFormLoading, CardFormPlace } from "./form";
-import { loadStripe, minorUnits, outcomeOf } from "./stripe";
+import { fontFiles, loadStripe, minorUnits, outcomeOf, unquoted } from "./stripe";
 import type { StripeClient, StripeElements } from "./stripe";
 
 // Stripe's Payment Element, for a card alone, in Stripe's own frames (spec 06 section 5.4). It is
@@ -56,23 +56,26 @@ function hex(colour: string): string | undefined {
   return `#${channels.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
 }
 
-/** Stripe's look for the fields, read from the page as it is drawn (light or dark). */
-function appearance(node: HTMLElement): Record<string, unknown> {
+/** Stripe's look for the fields, read from the page as it is drawn (light or dark), and its font. */
+function look(node: HTMLElement): Record<string, unknown> {
   const style = getComputedStyle(node);
+  const family = unquoted(style.fontFamily);
+  const fonts = fontFiles(family, document);
   const token = (name: string) => hex(style.getPropertyValue(name).trim());
-  return {
+  const appearance = {
     theme: "stripe",
     variables: {
       colorPrimary: hex(style.color),
       colorText: hex(style.color),
       colorBackground: token("--card"),
       colorDanger: token("--destructive"),
-      fontFamily: "system-ui, sans-serif",
+      fontFamily: `${fonts.length > 0 ? `"${family}", ` : ""}system-ui, sans-serif`,
       // Below 16 px iOS zooms in on the field that takes the focus.
       fontSizeBase: "16px",
       borderRadius: style.getPropertyValue("--radius").trim() || "4px",
     },
   };
+  return { appearance, ...(fonts.length > 0 && { fonts }) };
 }
 
 function handleOf(stripe: StripeClient, elements: StripeElements): PaymentFormHandle {
@@ -140,7 +143,7 @@ function DrawnForm({
       currency,
       paymentMethodCreation: "manual",
       paymentMethodTypes: ["card"],
-      appearance: appearance(node),
+      ...look(node),
     },
     element: {
       layout: "tabs",
