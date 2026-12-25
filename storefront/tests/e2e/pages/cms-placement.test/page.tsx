@@ -17,7 +17,8 @@ import { ACCEPTANCE_TREE } from "@/tests/fixtures/cms/acceptance-tree";
 
 const PLACEMENTS: Readonly<Record<string, Record<string, string>>> = {
   "acc-banner": { width: "full" },
-  "acc-hero": { width: "bleed" },
+  // Its words at the start (the acceptance example has them at the end, #332).
+  "acc-hero": { width: "bleed", wordsSide: "start" },
   "acc-video": { width: "bleed", spaceBelow: "m" },
   "acc-spec-table": { width: "full", spaceAbove: "l" },
   // A full-width Columns keeps its blocks in their columns (#403's review).
