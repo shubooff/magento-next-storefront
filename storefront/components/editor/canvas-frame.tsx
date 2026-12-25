@@ -17,12 +17,14 @@ import {
 } from "@/components/cms/layout";
 import { BlockOnItsPage, PLACED_BLOCKS } from "@/components/editor/block-place";
 import { SetInMagento } from "@/components/editor/set-in-magento";
+import { AREA_BLOCKS, ShopArea } from "@/components/editor/shop-area";
 import { BreadcrumbTrail } from "@/components/ui/breadcrumb";
 
 // The page around the blocks on the editor canvas (#329; spec 04, section 6): the editor config's
 // `root.render`, so a block sits where it will on the shop. A CMS page and the store's home page are
 // full width, each block by its width (`data-bleed` on the root zone, D-108, D-133), a CMS page's
-// breadcrumb and Magento's content heading, with the meta description under it, in the page column; a CMS block on the first category or
+// breadcrumb and Magento's content heading, with the meta description under it, in the page column; a global slot's block in its
+// place on the shop (`ShopArea`), another CMS block on the first category or
 // product page that shows it (`BlockOnItsPage`), else in the full-page preview's neutral frame. The column's class names are the live pages' own (`components/cms/layout.ts`).
 // What Magento sets (the breadcrumb, the heading and its line) is read-only here and marked so, without taking
 // space: the blocks keep the live page's positions. `<Render>` (the revision preview) draws the
@@ -75,6 +77,14 @@ export function CanvasFrame({ puck }: { children?: ReactNode; puck: PuckContext 
           <Zone zone={ZONE} data-bleed="" className={PAGE_ARTICLE} />
         </article>
       </div>
+    );
+  }
+
+  if (frame.kind === "area") {
+    return (
+      <ShopArea area={frame.area}>
+        <Zone zone={ZONE} className={AREA_BLOCKS[frame.area]} />
+      </ShopArea>
     );
   }
 

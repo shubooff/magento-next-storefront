@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { crc32, deflateSync } from "node:zlib";
 
 import { expect } from "@playwright/test";
@@ -150,6 +152,19 @@ export async function saveFixtureDraft(
 }
 
 /** Fixture origin only: a CMS block's entry code and draft (the full-page preview, P3-10). */
+/** The published tree of a CMS block in the fixture origin's recordings. */
+function recordedTree(identifier: string): string {
+  const directory = path.join(process.cwd(), "tests/fixtures/origin/CmsBlock");
+  for (const file of readdirSync(directory)) {
+    const { response } = JSON.parse(readFileSync(path.join(directory, file), "utf8")) as {
+      response: { data: { cmsBlocks: { items: { identifier: string; blocks_json: string }[] } } };
+    };
+    const block = response.data.cmsBlocks?.items?.find((item) => item?.identifier === identifier);
+    if (block) return block.blocks_json;
+  }
+  throw new Error(`No recording of the CMS block ${identifier}`);
+}
+
 export const fixtureBlock = {
   code: async (id: number): Promise<string> => {
     const response = await fixtureControl("editor-code", "cms-block", id);
@@ -158,6 +173,13 @@ export const fixtureBlock = {
   /** `usedOn`: the categories and products that select it, as Magento answers them. */
   draft: async (id: number, json: string, usedOn: readonly BlockUse[] = []): Promise<void> => {
     await fixtureControl("editor-draft", "cms-block", id, { json, usedOn });
+  },
+  /** Saves as `id`'s draft the tree the live page shows for a global slot, under the slot's identifier. */
+  slotDraft: async (id: number, identifier: string): Promise<void> => {
+    await fixtureControl("editor-draft", "cms-block", id, {
+      json: recordedTree(identifier),
+      identifier,
+    });
   },
 };
 

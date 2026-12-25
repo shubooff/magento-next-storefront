@@ -85,7 +85,8 @@
 //                                                  version, as another editor's save would
 //   POST /__fixtures/editor-draft                  body {"type", "id", "json", "schemaVersion"?,
 //                                                  "heading"?, "description"?} (a page's, as set in Magento;
-//                                                  a block's "usedOn"?, as `used_on` answers it):
+//                                                  a block's "usedOn"?, as `used_on` answers it, and
+//                                                  "identifier"?, such as a global slot's):
 //                                                  saves `json` (a tree) as the document's draft, as an
 //                                                  editor's save would (schema version 1 by default)
 //
@@ -819,9 +820,10 @@ async function editorRest(request, response, url) {
 /** The entity of an editor control request's body (and its `json`), or null when it names none. */
 function editorEntity(body) {
   try {
-    const { type, id, json, schemaVersion, heading, description, usedOn } = JSON.parse(body);
+    const { type, id, json, schemaVersion, heading, description, usedOn, identifier } =
+      JSON.parse(body);
     if ((type === "cms-page" || type === "cms-block") && Number.isSafeInteger(id) && id > 0) {
-      return { type, id, json, schemaVersion, heading, description, usedOn };
+      return { type, id, json, schemaVersion, heading, description, usedOn, identifier };
     }
   } catch {
     // Answered below.
@@ -953,6 +955,9 @@ async function control(request, response, url) {
       doc.heading = entity.heading ?? null;
       doc.description = entity.description ?? null;
       doc.usedOn = entity.usedOn ?? [];
+      if (entity.type === "cms-block" && typeof entity.identifier === "string") {
+        doc.identifier = entity.identifier;
+      }
       writeDraft(doc, entity.json, schema);
       send(response, 200, { ok: true });
     } else {

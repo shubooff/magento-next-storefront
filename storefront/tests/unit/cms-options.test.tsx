@@ -480,7 +480,7 @@ describe("the editor", () => {
         { props: {} },
         { fields: list.fields, metadata, parent: null, lastFields: {}, changed: {} },
       );
-    expect((await listFields({ slot: true })).background.visible).toBe(false);
+    expect((await listFields({ slot: "footer" })).background.visible).toBe(false);
     expect((await listFields({ frame: { kind: "page" } })).background.visible).not.toBe(false);
   });
 

@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 import { en } from "@/messages/en";
 
+import { openCanvas, VIEWPORTS, viewport } from "../support/canvas-boxes";
 import { failOnCspViolations } from "../support/csp";
 import {
   editorControls,
@@ -13,6 +14,7 @@ import {
   saveFixtureDraft,
   touchEditorDocument,
 } from "../support/editor";
+import { hydrated } from "../support/hydration";
 
 failOnCspViolations(test);
 
@@ -184,6 +186,100 @@ for (const { id, usedOn, kind, name, others } of [
 }
 
 // The review of #286: the bar says whether the preview is the draft or the published content.
+// #354: a global slot's block is drawn in its place on the shop, with the live page's boxes, on the
+// canvas and in the preview. The draft is the tree the live page shows, from the same recordings.
+/** The left edge and width of each element, once there are some, in its own document's pixels. */
+async function boxes(locator: Locator) {
+  await expect(locator.first()).toBeVisible();
+  return locator.evaluateAll((elements) =>
+    elements.map((element) => {
+      const { left, width } = element.getBoundingClientRect();
+      return { left: Math.round(left), width: Math.round(width) };
+    }),
+  );
+}
+for (const { id, slot, area, path, live, drawn, widths } of [
+  {
+    id: 9310,
+    slot: "storefront-announcement",
+    area: "announcement",
+    path: "/contact",
+    live: '[data-slot="announcement"] > div > span',
+    drawn: '[data-block="notice"]',
+    widths: VIEWPORTS,
+  },
+  {
+    id: 9311,
+    slot: "storefront-footer",
+    area: "footer",
+    path: "/contact",
+    live: '[data-slot="footer-columns"] [data-block="link-list"]',
+    drawn: '[data-block="link-list"]',
+    widths: VIEWPORTS,
+  },
+  {
+    id: 9312,
+    slot: "storefront-delivery-note",
+    area: "deliveryNote",
+    path: "/linen-wrap-dress?color=10&size=31",
+    live: '[data-slot="delivery-note"]',
+    drawn: '[data-block="notice"]',
+    widths: VIEWPORTS,
+  },
+  {
+    id: 9313,
+    slot: "storefront-contact",
+    area: "contact",
+    path: "/contact",
+    live: 'main [data-slot="contact-details"]',
+    drawn: '[data-slot="contact-details"]',
+    widths: VIEWPORTS,
+  },
+  {
+    // The panel is the desktop menu's; a phone's menu is a list.
+    id: 9314,
+    slot: "storefront-nav-extra",
+    area: "navExtra",
+    path: "/contact",
+    live: '[data-slot="mega-promo"]',
+    drawn: '[data-block="promo"]',
+    widths: VIEWPORTS.slice(2),
+  },
+] as const) {
+  test(`the block ${slot} is drawn in its place on the shop`, async ({ page }) => {
+    test.setTimeout(60_000);
+    await fixtureBlock.slotDraft(id, slot);
+    const shop = await page.context().newPage();
+    const frame = `[data-frame="${area}"]`;
+    const canvas = await openCanvas(page, await fixtureBlock.code(id));
+    await expect(canvas.locator(frame).locator(drawn).first()).toBeVisible();
+    for (const [label, width] of widths) {
+      await viewport(page, canvas, label, width);
+      await shop.setViewportSize({ width, height: 900 });
+      await shop.goto(path);
+      if (area === "navExtra") {
+        const women = shop.getByRole("button", { name: "Women" });
+        await hydrated(women);
+        await women.click();
+      }
+      const expected = await boxes(shop.locator(live));
+      expect(await boxes(canvas.locator(frame).locator(drawn)), `canvas, ${label}`).toEqual(
+        expected,
+      );
+      await shop.goto(`/editor/preview/cms-block/${id}`);
+      expect(
+        await boxes(shop.locator(`main ${frame}`).locator(drawn)),
+        `preview, ${label}`,
+      ).toEqual(expected);
+    }
+    // What is around it is an outline, out of reach.
+    const around = canvas.locator(frame).locator("[data-set-in-magento]");
+    await expect(around.first().locator("> [inert]")).toHaveAttribute("aria-hidden", "true");
+    await expect(around.first().getByText(en.editor.setInMagento)).toBeVisible();
+    await shop.close();
+  });
+}
+
 test("a published page with no draft is previewed as published", async ({ page }, testInfo) => {
   // A repeat in the same run (--repeat-each, a retry) finds the page published by the one before it,
   // so each has a title of its own (Publish is off when the draft equals what is published) and its

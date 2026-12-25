@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { CMS_PAGE_MAIN, PAGE_HEADING } from "@/components/cms/layout";
 import { ContactDetails, readContactDetails } from "@/components/contact/contact-details";
 import { ContactForm } from "@/components/contact/contact-form";
+import { CONTACT_COLUMN, CONTACT_ROW } from "@/components/shell/slot-layout";
 import { BreadcrumbTrail } from "@/components/ui/breadcrumb";
 import { translator } from "@/lib/i18n/messages";
 import { pageMetadata } from "@/lib/seo/metadata";
@@ -35,11 +36,8 @@ export default async function ContactPage() {
         crumbs={[]}
         current={t("contactPage.title")}
       />
-      <div className="flex flex-wrap items-start gap-x-16 gap-y-8">
-        <section
-          data-slot="contact"
-          className="flex max-w-160 min-w-0 flex-[1_1_480px] flex-col gap-4"
-        >
+      <div className={CONTACT_ROW}>
+        <section data-slot="contact" className={CONTACT_COLUMN}>
           <h1 className={PAGE_HEADING}>{t("contactPage.title")}</h1>
           <p className="m-0">{t("contactPage.intro")}</p>
           <ContactForm />
