@@ -279,7 +279,7 @@ The board files each task covers are listed on its roadmap line and in `storefro
 ## 10. Acceptance checks
 
 1. Every page template renders correctly in light and dark mode with long strings at 360, 768 and 1280 px wide. *Test:* `tests/e2e/fixture-origin/templates.spec.ts` (#82; every page template): no sideways scroll, with the page's own text and with every text longer.
-2. axe reports no serious or critical issues on any template. *Test:* the same file, on the whole page at the three widths in both schemes, and no skipped heading level; the design tests run axe per region (spec 11 section 5.4).
+2. axe reports no serious or critical issues on any template. *Test:* the same file, on the whole page at the three widths in both schemes, with no skipped heading level, no content outside a landmark and no two landmarks alike (#711: the announcement bar is a region of its own, the open mega menu's panel a navigation landmark named after its category); the design tests run axe per region (spec 11 section 5.4).
 3. Tab order and focus handling pass a keyboard-only walkthrough of add-to-cart → cart drawer → checkout. *Test:* `tests/e2e/fixture-origin/keyboard.spec.ts` and, on to a placed order, `checkout-keyboard.spec.ts` (#82), on desktop and phone.
 4. The three field budgets in section 7 hold in a lab run on a throttled mobile profile for home, category and product pages, and the lab budgets of spec 11 section 5.7 hold on every active board's page; field data is checked after launch.
 5. No component contains a raw colour value or an inline string.
