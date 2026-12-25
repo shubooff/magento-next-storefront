@@ -23,6 +23,15 @@ let ended: Promise<number | null>;
 
 const at = (name: string) => path.join(dir, name);
 
+function isRunning(pid: number) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function until(done: () => boolean) {
   const limit = Date.now() + 10_000;
   while (!done()) {
@@ -91,7 +100,7 @@ it("runs the warm-up beside cron on a server, one after another, and a stop does
   start(
     [
       `case "$*" in`,
-      `  *warm-up*) echo warm >> warmed; [ "$(wc -l < warmed)" -lt 2 ] || exec sleep 30 ;;`,
+      `  *warm-up*) echo warm >> warmed; [ "$(wc -l < warmed)" -lt 2 ] || { echo $$ > hanging; exec sleep 30; } ;;`,
       `  *) touch ran ;;`,
       `esac`,
     ].join("\n"),
@@ -99,13 +108,16 @@ it("runs the warm-up beside cron on a server, one after another, and a stop does
   );
   const warmed = () =>
     existsSync(at("warmed")) ? readFileSync(at("warmed"), "utf8").match(/warm/g)?.length : 0;
-  await until(() => existsSync(at("ran")) && warmed() === 2);
+  await until(() => existsSync(at("ran")) && existsSync(at("hanging")));
+  const hanging = Number(readFileSync(at("hanging"), "utf8"));
   await new Promise((resolve) => setTimeout(resolve, 500));
   expect(warmed()).toBe(2);
   const asked = Date.now();
   cron.kill("SIGTERM");
   expect(await ended).toBe(0);
   expect(Date.now() - asked).toBeLessThan(5_000);
+  // The request it was waiting for is gone too.
+  await until(() => !isRunning(hanging));
 });
 
 it("runs no warm-up on a local stack or a runner", async () => {

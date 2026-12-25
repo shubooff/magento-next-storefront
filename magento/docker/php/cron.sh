@@ -15,12 +15,22 @@ trap 'stopping=1; for one in $pause $warm_up; do kill "$one" 2>/dev/null; done' 
 # On a server, the warm-up beside it (WARM_UP_SECONDS in its compose file; #706, D-236). It only reads, so a stop
 # ends it at once.
 if [ -n "${WARM_UP_SECONDS:-}" ]; then
-  while true; do
-    # First, because the web container starts beside this one.
-    sleep "$WARM_UP_SECONDS"
-    php docker/php/warm-up.php >> var/log/warm-up.log 2>&1
-  done &
+  (
+    now=
+    trap '[ -z "$now" ] || kill "$now" 2>/dev/null; exit' TERM INT
+    while true; do
+      # First, because the web container starts beside this one.
+      sleep "$WARM_UP_SECONDS" &
+      now=$!
+      wait "$now"
+      php docker/php/warm-up.php >> var/log/warm-up.log 2>&1 &
+      now=$!
+      wait "$now"
+    done
+  ) &
   warm_up=$!
+  # A stop between those two lines did not know it yet.
+  [ -z "$stopping" ] || kill "$warm_up" 2>/dev/null
 fi
 
 while [ -z "$stopping" ]; do
