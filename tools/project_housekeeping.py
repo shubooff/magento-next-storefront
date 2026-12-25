@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Bring the GitHub Project "M2 Storefront" in line with the repository's issues (D-046, D-200).
+"""Bring the GitHub Project "M2 Storefront" in line with the repository's issues (D-046, D-200, D-229).
 
 For every issue of the repository (pull requests are skipped):
 
   (a) an open issue missing from the project is added to it. A closed one is listed, not added: the
       project's "Item added" workflow would give it Todo, and Done is never set by hand;
   (b) an open issue's Status becomes In review when an open pull request closes it, otherwise
-      Todo when it is in v1 and Backlog when it is not. v1 is the milestone "v1", and a "Batch
-      check: …" or "Release check: …" issue, which the checks file with no milestone and which is
-      a bug of `main`, inside v1 (D-191). Only an empty, Backlog or
+      Todo when it belongs to the current stage and Backlog when it does not. The stage is the
+      milestones "Bug fixes and improvements", "Phase 3 — CMS" and "Phase 4 — Design" (WORKED in
+      tools/sync_roadmap_issues.py), and a "Batch check: …" or "Release check: …" issue with no
+      milestone, as the checks file it: a bug of `main`. Only an empty, Backlog or
       Todo Status is rewritten: In progress and In review are a session's or the owner's call and
       are kept (an In review with no open pull request closing it is listed). Done is never set:
       the project's own workflow sets it when an issue closes, and setting it by hand closes it;
@@ -31,10 +32,9 @@ Tests:  python3 -m unittest discover -s tools -p 'test_*.py'
 import argparse, json, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from sync_roadmap_issues import (PROJECT_NUMBER, PROJECT_OWNER, REPO, add_to_project, gh, gql,  # noqa: E402
-                                 project, tasks)
+from sync_roadmap_issues import (PROJECT_NUMBER, PROJECT_OWNER, REPO, WORKED, add_to_project, gh,  # noqa: E402
+                                 gql, project, tasks)
 
-V1 = "v1"
 KEPT = ("In progress", "In review")  # set by a session or the owner: never rewritten
 CHECK_BUGS = ("Batch check: ", "Release check: ")  # filed by check:local with no milestone; bugs of main
 TASK_ID = re.compile(r"^((?:P\d|DS|GE|VP)-\d+) ")
@@ -48,8 +48,8 @@ def wanted_status(issue, closing):
         return None
     if issue["number"] in closing:
         return "In review"
-    in_v1 = issue["milestone"] == V1 or issue["title"].startswith(CHECK_BUGS)
-    return "Todo" if in_v1 else "Backlog"
+    in_stage = issue["milestone"] in WORKED or (issue["milestone"] is None and issue["title"].startswith(CHECK_BUGS))
+    return "Todo" if in_stage else "Backlog"
 
 
 def told_fields(issue, roadmap):
