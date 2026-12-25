@@ -35,8 +35,8 @@ export async function fetchCmsPage(store: StoreContext, identifier: string): Pro
     identifier: page.identifier,
     title: page.title,
     metaTitle: page.meta_title?.trim() || null,
-    heading: page.content_heading || null,
-    description: page.meta_description || null,
+    heading: page.content_heading?.trim() || null,
+    description: page.meta_description?.trim() || null,
     content: publishedContent(page.blocks_json, page.blocks_version),
   };
 }

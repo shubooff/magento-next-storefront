@@ -46,6 +46,14 @@ interface DocumentInterface
     public function getContentHeading(): ?string;
 
     /**
+     * A page's meta description, which the storefront shows as the line under its content heading; null for a page
+     * without one and for a block.
+     *
+     * @return string|null
+     */
+    public function getMetaDescription(): ?string;
+
+    /**
      * The tree as a JSON string.
      *
      * @return string

@@ -50,6 +50,7 @@ class DocumentServiceTest extends TestCase
         $this->assertSame($page->getIdentifier(), $document->getIdentifier());
         $this->assertTrue($document->getIsActive());
         $this->assertNull($document->getContentHeading());
+        $this->assertNull($document->getMetaDescription());
         $this->assertSame(TreeValidator::EMPTY_TREE, $document->getJson());
         $this->assertSame(0, $document->getLockVersion());
         $this->assertSame(1, $document->getSchemaVersion());
@@ -59,11 +60,14 @@ class DocumentServiceTest extends TestCase
         $this->assertSame(0, $this->documentRows());
     }
 
-    public function testADisabledPagesDraftLoadsWithItsContentHeading(): void
+    public function testADisabledPagesDraftLoadsWithItsHeadingAndDescription(): void
     {
         $admin = $this->fixtures->admin(ContentFixtures::ALL);
         // The page fixture cannot set the active flag (PageInterface has no getIsActive), so it is saved after.
-        $page = $this->fixtures->page(['content_heading' => ' Winter sale ']);
+        $page = $this->fixtures->page([
+            'content_heading' => ' Winter sale ',
+            'meta_description' => ' Until the end of January. ',
+        ]);
         $page->setIsActive(false);
         Bootstrap::getObjectManager()->get(PageResource::class)->save($page);
         $id = (int) $page->getId();
@@ -73,18 +77,20 @@ class DocumentServiceTest extends TestCase
 
         $this->assertFalse($document->getIsActive());
         $this->assertSame('Winter sale', $document->getContentHeading());
+        $this->assertSame('Until the end of January.', $document->getMetaDescription());
         $this->assertSame(ContentFixtures::tree('Draft'), $document->getJson());
         $this->assertTrue($document->getHasUnpublishedChanges());
         $this->assertNull($document->getPublishedRevision());
     }
 
-    public function testABlockHasNoContentHeading(): void
+    public function testABlockHasNoHeadingOrDescription(): void
     {
         $block = $this->fixtures->block();
         $document = $this->service->get(EntityType::Block, (int) $block->getId(), $this->fixtures->admin(ContentFixtures::ALL));
 
         $this->assertSame('cms-block', $document->getType());
         $this->assertNull($document->getContentHeading());
+        $this->assertNull($document->getMetaDescription());
     }
 
     public function testSavingDraftsCreatesTheDocumentAndRaisesTheLockVersion(): void
