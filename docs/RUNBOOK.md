@@ -2,7 +2,7 @@
 
 What to do when the live shop needs a hand: flush a cache, read the cache bridge, close the checkout or the whole shop, roll back, rotate a secret. P7-11 (#85). Each procedure says who can run it, where, and how to see that it worked.
 
-**Not executed yet.** P7-11 is done when each procedure has been run once on staging by following this file; the table at the end records that. Until then a procedure is written from the code and the specs, not from a run.
+**Only the alerts (section 7) have been tried yet.** P7-11 is done when each procedure has been run once on staging by following this file; the table at the end records that. Until then a procedure is written from the code and the specs, not from a run.
 
 ## Before you start
 
@@ -192,7 +192,7 @@ Which half broke? Page layout, scripts or the storefront's errors: the storefron
 ### The admin's sign-in
 
 - Password: in the admin, *System > Permissions > All Users*; then put it in `ADMIN_PASSWORD` in `.env` as the record.
-- Two-factor: `sed -i 's/^ADMIN_TOTP_SECRET=.*/ADMIN_TOTP_SECRET=/' .env && cli/setup`, then scan the new secret into the authenticator.
+- Two-factor: `sed -i 's/^ADMIN_TOTP_SECRET=.*/ADMIN_TOTP_SECRET=/' .env && cli/setup`, then scan the new secret into the authenticator. Staging signs in without it while its `.env` says `ADMIN_TWO_FACTOR=off` (D-226).
 
 ### Magento's encryption key
 
@@ -220,7 +220,7 @@ Make a second password or key at the provider, put it in `SMTP_PASSWORD` in the 
 
 ## 6. A paid card order that stays "Pending Payment"
 
-Who: the merchant, in Stripe's dashboard. It applies once card payments are live on the shop (#64, #69). Written from P6-14's check (`research/22-stripe-magento-module.md`) and Stripe's documentation; the resend itself has not been tried.
+Who: the merchant, in Stripe's dashboard. It applies to a shop that takes cards; staging does, in Stripe's test mode (#64, #69). Written from P6-14's check (`research/22-stripe-magento-module.md`) and Stripe's documentation; the resend itself has not been tried.
 
 Magento marks a 3-D Secure payment paid when Stripe's message (a webhook) arrives. When it is lost, the order waits; Magento does not cancel it.
 
@@ -256,7 +256,7 @@ Who: the owner, in Sentry. The shop tells Sentry when something needs a person (
 3. **The uptime check** (names as in Sentry's documentation of 2026-12).
    - Sentry, **Monitors**, **Create Monitor**, **Uptime**. *URL:* the shop's home page. *Method:* `GET`. *Interval:* 5 minutes. *Timeout:* 10 seconds. *Project:* `storefront`.
    - Then open the rule of step 2, edit it, and add under *When*: "A resolved issue regresses". Sentry keeps one issue for the check, resolves it when the shop is up again and reopens it the next time, so without this a second outage may write to nobody.
-   - The free plan has one check. Until production exists it may watch staging; then change its URL to the shop's.
+   - The free plan has one check. It is kept for the live shop (#76), so nothing watches staging.
 
 ### Trying it
 
@@ -282,7 +282,7 @@ Fill in a row when the procedure has been run by following this file. Fix the fi
 | 1.4 The health check after a flush (#175) | The two commands of step 4 while a few pages are loaded; write the slowest time here. On a runner: 1.3 s in production mode | | |
 | 1.5 Resized images | Empty the cache; an image answers `X-Cache-Status: MISS`, then `HIT` | | |
 | 2 The bridge | Read the status; stop `cron`, save a product, see it queue; start `cron` | | |
-| 3 The checkout's switch | On, a refused add to cart, off, an accepted one (once a release with #81 is on staging) | | |
+| 3 The checkout's switch | On, a refused add to cart, off, an accepted one | | |
 | 3 Magento's maintenance (*repair*) | On and off, with the storefront's home page open meanwhile | | |
 | 4 The storefront | A revert released to staging. Instant Rollback cannot be tried on staging: try it on production before launch | | |
 | 4 The policy report-only | The variable set for Preview, a redeploy, the header; then back | | |
@@ -291,5 +291,5 @@ Fill in a row when the procedure has been run by following this file. Fix the fi
 | 5 The bridge's and editor's secrets (*rotation*) | With the origin secret's, in one `cli/setup` | | |
 | 5 The session secret and ops token (*rotation*) | `--rotate-generated` | | |
 | 5 The admin's sign-in, the encryption key (*rotation*) | | | |
-| 6 A paid card order | Once card payments are on staging: the endpoint disabled, an order paid with 3-D Secure, the endpoint enabled, its `charge.succeeded` resent | | |
-| 7 The alerts | "Trying it": both e-mails arrive | | |
+| 6 A paid card order | The endpoint disabled, an order paid with 3-D Secure, the endpoint enabled, its `charge.succeeded` resent | | |
+| 7 The alerts | "Trying it": both e-mails arrive | 2026-12-24 the webhook, 2026-12-25 the Magento error | Both arrived (#79). The uptime check is not set up |
