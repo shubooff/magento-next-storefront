@@ -115,8 +115,9 @@ runs:
         echo "dir=$RUNNER_TEMP/magento-snapshot" >> "$GITHUB_OUTPUT"
         # v3: raising this number retires every snapshot made before it, without touching a key: none
         # is restored any more, and the next batch check installs cold and saves the first of the new
-        # series. Raised from v2 because a run printed that series' cache salt and part of its
-        # encryption key (docs/log/2026-12-25-snapshot-series-v3.md).
+        # series. A leaked STACK_SNAPSHOT_KEY needs a new key instead. Raised from v2 because a run
+        # printed two values of the Magento in that series' snapshots, its GraphQL cache salt and part
+        # of its own encryption key (docs/log/2026-12-25-snapshot-series-v3.md).
         echo "prefix=magento-stack-v3-$RUNNER_OS-$RUNNER_ARCH-$series-" >> "$GITHUB_OUTPUT"
 
     - name: Restore the snapshot
