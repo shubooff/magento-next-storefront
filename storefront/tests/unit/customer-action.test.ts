@@ -508,6 +508,22 @@ describe("the cart at sign-in (P5-3, spec 05 section 4.3)", () => {
     expect(console.error).toHaveBeenCalled();
   });
 
+  it("keeps a guest cart whose order may exist when the lock is held throughout (#708)", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    withLock.mockResolvedValue({ acquired: false });
+    placements.set(
+      "checkout:placement:default:guest-cart",
+      JSON.stringify({ state: "unknown", at: 1, since: 1 }),
+    );
+    await guestCart();
+    await expect(signIn(credentials)).resolves.toMatchObject({ ok: true });
+    await expect(readCartCookie()).resolves.toMatchObject({ cartId: "guest-cart" });
+    placements.clear();
+    // Without an order it is left unmerged, as before.
+    await signIn(credentials);
+    await expect(readCartCookie()).resolves.toMatchObject({ cartId: "customer-cart" });
+  });
+
   it("takes a guest cart Magento no longer has (merged by another tab) quietly", async () => {
     await guestCart();
     answers.MergeCarts = () => ({
@@ -927,7 +943,7 @@ describe("the account pages' actions", () => {
       withLock.mockRejectedValue(new Error("Redis is down"));
       await expect(cancelOrder({ number: "000000031", reason: "Other" })).resolves.toEqual({
         ok: false,
-        reason: "unavailable",
+        reason: "notSent",
       });
       expect(calls.map((entry) => entry.operation)).not.toContain("CancelAccountOrder");
     });
@@ -944,6 +960,32 @@ describe("the account pages' actions", () => {
         ok: false,
         reason: "invalid",
         fields: ["number"],
+      });
+      expect(calls.map((entry) => entry.operation)).not.toContain("CancelAccountOrder");
+    });
+
+    it("say that nothing was sent when the store's reasons could not be read (#710)", async () => {
+      await signedIn();
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const notSent = { ok: false, reason: "notSent" };
+      // Magento is down, and Magento answers the order without the store's settings.
+      answers.AccountOrderCancellation = () => new Response("down", { status: 503 });
+      await expect(cancelOrder({ number: "000000031", reason: "Other" })).resolves.toEqual(notSent);
+      answers.AccountOrderCancellation = () => ({
+        data: { storeConfig: null, customer: { orders: { items: orders } } },
+      });
+      await expect(cancelOrder({ number: "000000031", reason: "Other" })).resolves.toEqual(notSent);
+      // A store that removed all of them did answer: its reasons changed.
+      answers.AccountOrderCancellation = () => ({
+        data: {
+          storeConfig: { order_cancellation_reasons: [] },
+          customer: { orders: { items: orders } },
+        },
+      });
+      await expect(cancelOrder({ number: "000000031", reason: "Other" })).resolves.toEqual({
+        ok: false,
+        reason: "invalid",
+        fields: ["reason"],
       });
       expect(calls.map((entry) => entry.operation)).not.toContain("CancelAccountOrder");
     });

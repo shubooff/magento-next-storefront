@@ -3336,6 +3336,31 @@ Rejected: **moving v1's closed issues back to their phases:** the closed milesto
 
 Known limits: nothing on GitHub holds any of this; the coordinator, the sessions and the reviews do. The issues' bodies still name their phase ("Phase 7 — …"), which says where the roadmap defines the task, not its milestone.
 
+## D-232 · 2026-12-25 · Accepted · the coordinator (the panel's width, the bar's fill), Claude (how it is built; #707, #573, #578)
+
+**In the page editor, the field panel keeps the light tokens and has its width from the first paint, and a placeholder line on the preview's `muted` bar is filled with `background`.**
+
+- **The scheme (#707).** Puck's interface has one scheme, light. Our tokens follow the system's, so in a dark setting our fields were black on Puck's white panel. Puck's `fields` override wraps the fields in one element with `data-theme="light"`, without a box and with Puck's text colour, so every field of ours, a later one included, takes the light tokens there, and a light setting looks as before.
+- **Not wider than the panel.** The canvas is an iframe that copies the attributes of `<html>` and `<body>`, so a scheme set there would reach the shop's page in it; the canvas shows the shop in the theme it would have. The editor's header, its dialogs and the revision preview still follow the system, as before.
+- **The width (#573).** Puck applies `rightSideBarWidth` in an effect, after it has laid the panel out at its own 290 px. The canvas's wrapper now sets `--puck-user-sidebar-right-width` to the same 256 px, which Puck's layout inherits until it sets the variable itself; a panel the editor resizes keeps working.
+- **The fill (#578).** `background` on `muted` is the normal placeholder's pair reversed: equally quiet in light and dark, and no new token. It is for that bar only (`Placeholder`'s `onMuted`).
+
+Rejected: **light tokens in each field** (the next field would be forgotten), **a scheme on the whole editor page** (it changes the header and the revision preview, which nobody asked for), and **`border` as the fill** (stronger in light, nearly invisible in dark).
+
+## D-233 · 2026-12-25 · Accepted · the coordinator (#708: the words and to whom, as recommended), Claude (how it is built)
+
+**A guest's order that was still open at sign-in is told to the first customer who signed in, once, by their next add to the cart, and never to another account.** Completes #74's way to an order whose answer was lost.
+
+- **A sealed cookie of its own, `sf_earlier_order`,** holds the guest cart's ID, the store view's code and the account's ID, and no more: not even the order's number. The order can be found by the sign-in, by the page's check of the cart or by an add, and only an add opens the drawer; the note carries it there. In `sf_cart` every writer of that cookie would have to carry it along, and placing an order clears it.
+- **It is asked for again when it is told:** the order's number, its token and whether it is paid come from Magento at that moment, so a payment made meanwhile is not called open, and the order's own cookies are fresh for the link.
+- **Kept through a sign-out.** Cleared there, the next account to sign in while the order is still open would be the first one, and would be told. The customer's ID in it is the guard. For another account the guest's cart is only not merged: neither `sf_guest_order` nor `sf_payment_<number>` is written.
+- **The words** leave out "This is a new cart.": after a sign-in the cart is the account's own. No new board, only a sentence goes.
+- **Told once:** the note goes with the add that told it, and when the shopper hears of the order another way (an add after signing out; the checkout's page, also one still open from before the sign-in).
+
+Known limits: a customer who adds nothing within a day is not told by the shop's pages; Magento's e-mail is their word of it. With two such orders in a day, the last is told. The guest and the first account to sign in are taken for the same person: nothing in the browser can tell them apart.
+
+Rejected: **telling it on any page,** which no board draws; **merging it into the account's orders,** which is Magento's to do.
+
 ## D-234 · 2026-12-25 · Accepted · the coordinator (#709: both orders can be finished; 30 minutes; a finished one goes first), Claude (the recommendation and how it is built)
 
 **Each card order has a sealed cookie of its own, `sf_payment_<order number>`, so two unfinished ones in one browser can both be paid.** Changes D-223's known limit that the cookie holds one order.
@@ -3348,3 +3373,24 @@ Known limits: nothing on GitHub holds any of this; the coordinator, the sessions
 - **Nothing that is sent changes.** Magento is asked before and after every attempt, and each order has its one payment at Stripe. The old name is read for its own order for the day such a cookie lives.
 
 Rejected: **holding the second order back until the first is paid or canceled.** A guest cannot cancel a card order (D-223), so a shopper who gave up at the bank's check could not buy until Magento cancels it; and the refusal would sit in the placement itself.
+
+## D-237 · 2026-12-25 · Accepted · the coordinator (how the shop hears of it, and when a cart is free), Claude (#713)
+
+**An open cart no longer waits for ever for a Stripe search that keeps failing, and a payment that is gone after a change of keys is said once.** Adds to D-225; still nothing of ours moves money.
+
+- **When the cart is free:** Stripe's search fails now and failed the cron job's last three looks at this cart since it was last touched (so at least 18 minutes after that; a new try starts the count again), and every payment Stripe's module has a row of was read from Stripe in this very request and is unpaid, or was charged more than D-225's 7 days ago. A row that cannot be read, a payment Stripe works on, one that is gone (for its 7 days, below), and a cart Stripe's module closed keep it shut: a wrong "free" can charge a shopper twice.
+- **No row at all keeps it shut too.** The module's row was there when its process was killed right after the charge (run 51363845595), but that is one moment of one version. The search exists for the row that is missing, so without both nobody can say.
+- **A payment that is gone keeps the cart shut for D-225's 7 days,** also when the search answers: it may have been charged, and nobody can ask any more. When it was charged is not known either, so the days run from the first look, the job's or the page's, that found it gone: it cannot have been charged after that. Neither its making (a second card can be charged on it days later) nor the cart's last touch (a try need not touch the cart) is a safe start. After the 7 days it counts like a charge of that age. The cost: a shopper who comes back long after a change of keys, to a cart with a declined card, waits 7 days or starts a new cart. Before, the cart was free at once.
+- **A charge older than the 7 days hides nothing newer:** a payment Stripe works on, or one whose row is lost, is looked for all the same.
+- **A cart the job was done with** is looked at again when the page meets a failed search. Otherwise it would never get its three looks.
+- **The count is one rule in one place:** a look whose search failed adds one, whatever else goes wrong in it; any other look sets it to 0, and so does a touch of the cart. A look in which a known payment could not be read never asked the search, so it sets it to 0 too.
+- **How the shop hears:** a line in Magento's log and one message in Magento's own admin inbox (the bell; the framework's `NotifierInterface`, an addition beside core). They name the order number at most, never a payment, a key or an account.
+- **What that is not:** an alert. #713 said "one warning is logged, and so an alert (#79)", which is wrong: Sentry hears the storefront's log alone, not Magento's (D-228), and Magento's inbox is read only by someone who opens the admin.
+- **Once:** a payment that is gone at the job's first look that finds it so, whatever the search says; the failing search once in an outage, which ends when the search answers for any cart. That is kept with the store view (a flag of ours in Magento's `flag` table), since each can have its own keys, and not on a cart, which can be ordered from while the outage goes on.
+- **A cart that was ordered from after all** is closed as `ordered` by the job, unless a payment was found and the shop could not be told of it. Until now its open row stayed for 30 days and then ended as an error in the log.
+
+Known limits: a cart without a row waits as long as the search fails, and so does one untouched for 30 days, which the job no longer looks at. A payment the module lost its row of, on a cart that was freed, is not found once that cart has an order. A new try that does not touch the cart (Magento need not) does not start the count again; it matters only when that try's row is lost too.
+
+The whole decision is one table in spec 06 section 5.4, tested row by row, and over every combination of up to three payments for the one thing that must never happen: a shopper who may pay again while a payment may have been taken.
+
+Rejected: **a third e-mail** (a new board, for something without hurry); **a signed call from Magento to the storefront** so that Sentry writes it (a new route for two rare events); **freeing the cart after a time alone,** which would do so at the first short fault of the search.

@@ -1,9 +1,17 @@
 import "server-only";
 
+import { unstable_rethrow } from "next/navigation";
+
 import type { BrowserContext } from "@/lib/magento/magento";
 import { ORDER_NUMBER } from "@/lib/customer/limits";
 import { finishPaymentPath } from "@/lib/order/paths";
-import { readPaymentCookie, writeGuestOrder, writePaymentCookie } from "@/lib/session/cookies";
+import {
+  clearEarlierOrder,
+  readEarlierOrder,
+  readPaymentCookie,
+  writeGuestOrder,
+  writePaymentCookie,
+} from "@/lib/session/cookies";
 import type { CartCookie, CustomerSession } from "@/lib/session/cookies";
 import type { StoreContext } from "@/lib/store/request";
 
@@ -159,11 +167,19 @@ export async function leadsToOrder(cart: OrderedCart | null): Promise<boolean> {
  * no order, or to one that is now kept in its own cookies (`earlier`, for the shopper, who has not
  * heard of it). `charged`: its card was charged and no order was made (D-225), so its lines go nowhere
  * and the shop's e-mail tells the shopper. `wait`: an attempt may still place it, or it cannot be asked now, so the cart stays.
+ * With `keep` false the visitor is not the one the order is told to, so nothing of it is kept or
+ * answered but that there is one (`ordered`).
  */
 export async function releaseCart(
   cart: OrderedCart | null,
+  keep = true,
 ): Promise<
-  | { readonly kind: "clear"; readonly earlier?: EarlierOrder; readonly charged?: boolean }
+  | {
+      readonly kind: "clear";
+      readonly ordered?: boolean;
+      readonly earlier?: EarlierOrder;
+      readonly charged?: boolean;
+    }
   | { readonly kind: "wait" }
 > {
   if (!cart) return { kind: "clear" };
@@ -178,6 +194,53 @@ export async function releaseCart(
     case "charged":
       return { kind: "clear", charged: true };
     case "placed":
-      return { kind: "clear", earlier: await keptOrder(placement.order, cart, true) };
+      return keep
+        ? {
+            kind: "clear",
+            ordered: true,
+            earlier: await keptOrder(placement.order, cart, true),
+          }
+        : { kind: "clear", ordered: true };
   }
+}
+
+/** The shopper has heard of this cart's order: the drawer does not tell of it again (D-233). */
+export async function heardOf(cartId: string): Promise<void> {
+  if ((await readEarlierOrder())?.cartId === cartId) await clearEarlierOrder();
+}
+
+/**
+ * The order of the guest cart this customer left behind at sign-in, once (D-233): asked for by an
+ * add, whose answer tells of it. Null for any other customer, and while Magento has not said; it is
+ * then asked for again by the next add. Never throws: the add it goes with is already made.
+ */
+export async function untoldOrder(
+  session: CustomerSession,
+  store: StoreContext,
+  browser?: BrowserContext,
+): Promise<EarlierOrder | null> {
+  try {
+    return await findUntold(session, store, browser);
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error("cart: an earlier order could not be told", { error: String(error) });
+    return null;
+  }
+}
+
+async function findUntold(
+  session: CustomerSession,
+  store: StoreContext,
+  browser?: BrowserContext,
+): Promise<EarlierOrder | null> {
+  const note = await readEarlierOrder();
+  if (!note || note.store !== store.code || note.customerId !== session.customerId) return null;
+  const release = await releaseCart({
+    access: { store, browser },
+    cartId: note.cartId,
+    customerId: null,
+  });
+  if (release.kind === "wait") return null;
+  await clearEarlierOrder();
+  return release.earlier ? { ...release.earlier, ownCart: true } : null;
 }

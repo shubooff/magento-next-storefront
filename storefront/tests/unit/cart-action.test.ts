@@ -3,7 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cartKey } from "@/lib/cart/cart-key";
 
 import {
+  clearSession,
   readCartCookie,
+  readEarlierOrder,
   readGuestOrder,
   readPaymentCookie,
   readSession,
@@ -867,6 +869,139 @@ describe("a cart that is gone because its order was placed", () => {
       cart: "customer-cart",
     });
     expect(calls.map((call) => call.operation)).not.toContain("MergeCarts");
+  });
+
+  describe("told once to the customer who signed in while it was open (#708)", () => {
+    const add = () => addToCart({ kind: "simple", sku: "E2E-SIMPLE", quantity: 1 });
+    const as = (customerId: number) =>
+      writeSession({ token: "t.o.k", expiresAt: NOW / 1000 + 86_400, customerId });
+    const open = () => {
+      record({ state: "unknown", since: NOW, card: true });
+      answers.OrderByCartId = () => ({
+        data: { orderByCartId: { status: "NOT_PLACED", order: null } },
+      });
+      answers.LostPayment = () => ({
+        data: { orderPaymentByCartId: { status: "NO_PAYMENT", shop_told: null } },
+      });
+      answers.CustomerCartId = () => ({ data: { customerCart: { id: "customer-cart" } } });
+    };
+    const told = {
+      number: "000000101",
+      href: "/checkout?payment=000000101#check",
+      unpaid: true,
+      ownCart: true,
+    };
+
+    it("by the next add, when a shop page found the order", async () => {
+      open();
+      await as(42);
+      await repairCart();
+      orderIs("UNPAID");
+      await repairCart();
+      expect((await kept()).cart).toBe("customer-cart");
+      const first = await add();
+      expect(first).toMatchObject({ ok: true, earlier: told });
+      // The guest's own way to the order, and the customer's cart as it was.
+      expect(await kept()).toEqual({
+        guest: "000000101",
+        payment: "000000101",
+        cart: "customer-cart",
+      });
+      expect((await add()).earlier).toBeUndefined();
+      expect(calls.map((call) => call.operation)).not.toContain("MergeCarts");
+    });
+
+    it("by the add that finds the order itself, and only once it is known", async () => {
+      open();
+      await as(42);
+      await expect(add()).resolves.toMatchObject({ ok: false, reason: "unavailable" });
+      orderIs("PAID");
+      await expect(add()).resolves.toMatchObject({
+        ok: true,
+        earlier: { ...told, href: "/checkout/confirmation/000000101", unpaid: false },
+      });
+      expect((await add()).earlier).toBeUndefined();
+    });
+
+    it("not by a change of the cart, which opens no drawer, and the note waits for the add", async () => {
+      open();
+      orderIs("UNPAID");
+      await as(42);
+      answers.UpdateCartLine = () => ({
+        data: { updateCartItems: { user_errors: [], cart: cart(2) } },
+      });
+      await repairCart();
+      expect((await updateLine({ line: "MQ==", quantity: 2 })).earlier).toBeUndefined();
+      // Redis is away: the add goes on, and the order is told by the one after it.
+      kv.down = true;
+      await expect(add()).resolves.toMatchObject({ ok: true });
+      expect(await readEarlierOrder()).not.toBeNull();
+      kv.down = false;
+      expect((await add()).earlier).toEqual(told);
+    });
+
+    it("at the cost of nothing but the line, when telling it fails", async () => {
+      open();
+      orderIs("UNPAID");
+      await as(42);
+      await repairCart();
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const set = jar.set.bind(jar);
+      vi.spyOn(jar, "set").mockImplementation((name, value) => {
+        if (name.startsWith("sf_payment_")) throw new Error("the cookie could not be written");
+        return set(name, value);
+      });
+      const answered = await add();
+      vi.mocked(jar.set).mockRestore();
+      // Magento made the add: it is answered as made.
+      expect(answered).toMatchObject({ ok: true, cart: { quantity: 1 } });
+      expect(answered.earlier).toBeUndefined();
+      expect((await add()).earlier).toEqual(told);
+    });
+
+    it("never to another account in the same browser", async () => {
+      // The first customer signs in while the outcome is open, signs out, and another one signs in.
+      open();
+      await as(42);
+      await repairCart();
+      await clearSession();
+      await as(7);
+      orderIs("UNPAID");
+      await repairCart();
+      expect(await kept()).toEqual({ guest: null, payment: null, cart: "customer-cart" });
+      const theirs = await add();
+      expect(theirs.ok).toBe(true);
+      expect(theirs.earlier).toBeUndefined();
+      expect(JSON.stringify(theirs)).not.toContain("000000101");
+      expect(await kept()).toEqual({ guest: null, payment: null, cart: "customer-cart" });
+      expect(calls.map((call) => call.operation)).not.toContain("MergeCarts");
+      // The first one, back again, hears of it.
+      await clearSession();
+      await as(42);
+      expect((await add()).earlier).toEqual(told);
+    });
+
+    it("nor to another account once the order was found for the first", async () => {
+      open();
+      orderIs("UNPAID");
+      await as(42);
+      await repairCart();
+      await clearSession();
+      await as(7);
+      expect((await add()).earlier).toBeUndefined();
+    });
+
+    it("not again after the guest has heard of it", async () => {
+      open();
+      await as(42);
+      await repairCart();
+      await clearSession();
+      orderIs("UNPAID");
+      expect((await add()).earlier).toMatchObject({ number: "000000101" });
+      expect(await readEarlierOrder()).toBeNull();
+      await as(42);
+      expect((await add()).earlier).toBeUndefined();
+    });
   });
 
   it("keeps the order when an add starts a new cart", async () => {

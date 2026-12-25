@@ -17,6 +17,7 @@ import {
 import { boardOrder } from "../support/guest-order";
 import { hydrated } from "../support/hydration";
 import { setPaymentCookie } from "../support/session";
+import { customerWishlist, WISHLIST_PAGE } from "../support/wishlist";
 import {
   CLIENT_SECRET,
   lostPaymentIs,
@@ -460,14 +461,23 @@ function addedCart(cartId: string): unknown {
 
 /** The order is placed, but its answer never reaches the shop; the cart is closed in Magento. */
 async function loseTheAnswer(page: Page, cartId: string, number: string, token: string) {
-  await answer("PlaceCheckoutOrder", { cartId }, { placeOrder: null });
-  await placeButton(page).click();
-  await expect(note(page)).toHaveAttribute("data-state", "unknown");
-  await answer(
+  await loseTheOutcome(page, cartId);
+  await orderIsFound(cartId, number, token);
+}
+
+/** From now on Magento says that the cart's order is placed. */
+const orderIsFound = (cartId: string, number: string, token: string) =>
+  answer(
     "OrderByCartId",
     { cartId },
     { orderByCartId: { status: "PLACED", order: { number, token } } },
   );
+
+/** As `loseTheAnswer`, with Magento not saying yet whether there is an order. */
+async function loseTheOutcome(page: Page, cartId: string) {
+  await answer("PlaceCheckoutOrder", { cartId }, { placeOrder: null });
+  await placeButton(page).click();
+  await expect(note(page)).toHaveAttribute("data-state", "unknown");
   for (const operation of ["Cart", "CartQuantity", "CheckoutCart"]) {
     await replaceAnswer(
       operation,
@@ -508,6 +518,92 @@ test("a lost answer, then a shop page, then the checkout: the same card order, t
   await page.waitForURL(new RegExp(`/checkout/confirmation/${number}$`), { timeout: 30_000 });
   expect(calls.filter((call) => call.name === "handleNextAction")).toHaveLength(1);
   expect(await orders(cartId)).toBe(1);
+});
+
+test("a guest who signs in while the order is being confirmed is told of it once, and pays it (#708)", async ({
+  page,
+  context,
+}) => {
+  const number = "000000832";
+  const cartId = await readyToPay(context, number);
+  await paymentIs(cartId, number, "UNPAID");
+  await standInForStripe(context, async (call) => {
+    if (call.name !== "handleNextAction") return { status: "requires_action" };
+    await paymentIs(cartId, number, "PAID");
+    return { status: "succeeded" };
+  });
+  await chooseCard(page);
+  await loseTheOutcome(page, cartId);
+
+  // Signs in before Magento has said. The answers are this customer's alone.
+  const [email, password] = [`e2e-${crypto.randomUUID()}@example.com`, "E2e-Pass-1234"];
+  const claims = { uid: 4208, exp: Math.floor(Date.now() / 1000) + 3600, jti: cartId };
+  const token = `e2e.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.e2e`;
+  const own = `e2e-own-cart-${crypto.randomUUID()}`;
+  const names = { firstname: "Anna", lastname: "Berg", email: "anna.berg@example.com" };
+  const contents = addedCart("e2e-board-drawer");
+  const items = [{ sku: "E2E-SIMPLE", quantity: 1 }];
+  await injectData(
+    "GenerateCustomerToken",
+    { email, password },
+    { generateCustomerToken: { token } },
+    5,
+  );
+  for (const [operation, variables, data] of [
+    ["CustomerCartId", {}, { customerCart: { id: own } }],
+    ["Cart", { cartId: own }, { cart: contents }],
+    ["CartQuantity", { cartId: own }, { cart: { total_quantity: 1 } }],
+    [
+      "AddToCart",
+      { cartId: own, items },
+      { addProductsToCart: { user_errors: [], cart: contents } },
+    ],
+    ["CustomerProfile", {}, { customer: names }],
+    ["CustomerWishlistEntries", WISHLIST_PAGE, customerWishlist([])],
+  ] as const) {
+    await injectData(operation, variables, data, 50, undefined, token);
+  }
+  await page.goto("/sign-in?next=%2Fe2e-simple");
+  const card = page.locator('[data-slot="sign-in"]');
+  const submit = card.getByRole("button", { name: en.account.signIn });
+  await hydrated(submit);
+  await card.getByLabel(en.account.email, { exact: true }).fill(email);
+  await card.getByLabel(en.account.password, { exact: true }).fill(password);
+  await submit.click();
+  await page.waitForURL(/\/e2e-simple$/);
+  const add = page.locator('[data-slot="add-to-cart"]:visible');
+  const line = page.locator('[data-slot="cart-drawer"] [data-slot="cart-earlier-order"]');
+  // The order is still open: the way to it stays, and the add is asked for again.
+  expect((await readCartCookieOf(context))?.cartId).toBe(cartId);
+  await hydrated(add);
+  await expect(add).toBeEnabled();
+  await add.click();
+  await expect(page.locator('[data-slot="cart-drawer"]')).toContainText(en.cart.unavailable);
+  await expect(line).toHaveCount(0);
+
+  await orderIsFound(cartId, number, `card-token-${cartId}`);
+  await page.goto("/e2e-simple");
+  await expect.poll(async () => (await readCartCookieOf(context))?.cartId).toBe(own);
+  await hydrated(add);
+  await expect(add).toBeEnabled();
+  await add.click();
+  // The cart is the account's own, so it is not called new.
+  await expect(line).toHaveText(
+    `${en.cart.earlierUnpaidOwnCart.replace("{number}", number)} ${en.cart.earlierFinish}`,
+  );
+  await line.getByRole("link", { name: en.cart.earlierFinish }).click();
+  await page.waitForURL(new RegExp(`/checkout/confirmation/${number}$`), { timeout: 30_000 });
+  expect(await orders(cartId)).toBe(1);
+
+  await page.goto("/e2e-simple");
+  await hydrated(add);
+  await expect(add).toBeEnabled();
+  await add.click();
+  await expect(
+    page.locator('[data-slot="cart-drawer"] [data-slot="cart-line"]').first(),
+  ).toBeVisible();
+  await expect(page.locator('[data-slot="cart-drawer"]')).toHaveAttribute("data-open", "");
+  await expect(line).toHaveCount(0);
 });
 
 test("when Stripe's script does not load the bank is not blamed, and the press tries again", async ({

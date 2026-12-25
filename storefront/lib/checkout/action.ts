@@ -26,7 +26,7 @@ import { ORDER_NUMBER } from "@/lib/customer/limits";
 import { getAddressForm, getStoreConfig } from "@/lib/store/server";
 
 import { isSettled, readCardPayment } from "./card";
-import { confirmationPath, keepOrder, placementDeps, settle } from "./keep-order";
+import { confirmationPath, heardOf, keepOrder, placementDeps, settle } from "./keep-order";
 import {
   fetchCheckoutCart,
   fetchLostPayment,
@@ -358,8 +358,12 @@ async function settledElsewhere(visitor: CheckoutAccess): Promise<PlacementResul
     found = order;
   });
   switch (placement.kind) {
-    case "placed":
-      return { ok: true, next: await keepOrder(placement.order, visitor, found !== null) };
+    case "placed": {
+      const next = await keepOrder(placement.order, visitor, found !== null);
+      // This page leads to the order, also a guest's found after signing in: the drawer need not.
+      await heardOf(visitor.cartId);
+      return { ok: true, next };
+    }
     case "pending":
       return { ok: false, reason: "pending", state: placement.state };
     case "charged":
@@ -375,6 +379,7 @@ async function settledElsewhere(visitor: CheckoutAccess): Promise<PlacementResul
 /** A placed order: the cart cookie goes (Magento has closed the quote) and the page leaves. */
 async function leaveFor(order: PlacedOrder, visitor: CheckoutAccess): Promise<PlacementResult> {
   const next = await keepOrder(order, visitor, true);
+  await heardOf(visitor.cartId);
   await clearCartCookie();
   return { ok: true, next };
 }
