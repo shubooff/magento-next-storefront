@@ -1,6 +1,6 @@
 # Shubo_HeadlessGraphQl
 
-What the headless storefront needs from Magento's GraphQL that core lacks (spec 08, section 5). Phase 1 (P1-6): the `route` query's hop limit and its answers for the store's 404 and home CMS pages; the depth limit on linked products (#149). Phase 2 (P2-10): `storefrontUrls`. Phase 3 (#225, D-091): `listing_attributes` and `AggregationOption.swatch_data`. #234 (D-107): GraphQL answers with errors are not cached. Phase 5 (P5-5, D-136): the newsletter e-mails' links. Phase 6 (P6-5): `StoreConfig.storefront_address_fields`; (P6-7) `orderByCartId`; (P6-9) `CustomerOrder.payment_instructions`. A later phase adds `shipmentTrackingByHash`.
+What the headless storefront needs from Magento's GraphQL that core lacks (spec 08, section 5). Phase 1 (P1-6): the `route` query's hop limit and its answers for the store's 404 and home CMS pages; the depth limit on linked products (#149). Phase 2 (P2-10): `storefrontUrls`. Phase 3 (#225, D-091): `listing_attributes` and `AggregationOption.swatch_data`. #234 (D-107): GraphQL answers with errors are not cached. Phase 5 (P5-5, D-136): the newsletter e-mails' links. Phase 6 (P6-5): `StoreConfig.storefront_address_fields`; (P6-7) `orderByCartId`; (P6-9) `CustomerOrder.payment_instructions`. (P6-11) `shipmentTrackingByHash`.
 
 ## `route` (and the deprecated `urlResolver`)
 
@@ -34,6 +34,18 @@ The order placed from a cart, by the cart's masked ID, for a storefront that los
 - **Who may ask:** as core's cart queries, on a quote that may no longer be active (read from `quote` as stored, since core's cart loading refuses an inactive one): an unknown masked ID, or a quote of another store, answers core's "Could not find a cart with ID" (`graphql-no-such-entity`); a customer's quote answers only its signed-in customer (core's authorisation refusal otherwise); a guest's quote answers whoever holds its masked ID, as `cart` does before the order.
 - **A guest's order** is answered only while it is younger than `shubo_headless/order_by_cart/guest_max_age` seconds (`etc/config.xml`, 86400): an older one answers as unknown, so an old leaked ID does not show an order for ever.
 - Not cacheable (`@cache(cacheable: false)`): the storefront sends it by POST.
+
+## `shipmentTrackingByHash(hash)` (P6-11)
+
+The shipments behind the hash of Magento's tracking links, `/shipping/tracking/popup?hash=…`, for the storefront's page at that path (spec 06 section 4). Core GraphQL has no query for it. Read-only: no plugin, no preference (`Model/ShipmentTracks.php`, `Model/Resolver/ShipmentTrackingByHash.php`).
+
+- **The hash** is core's (`Magento\Shipping\Helper\Data`): `order_id`, `ship_id` or `track_id`, that entity's ID, and the order's 32-character protect code, base64 for URLs. All three kinds are answered: every shipment of the order, one shipment, or one track (stock's shipment e-mail links a track).
+- **Answer:** `{ shipments: [{ tracking: [{ title, carrier, number }] }] }`, with core's `ShipmentTracking` type, and nothing else of the order: no number, address or item, since the link is all it takes to ask.
+- **One refusal,** `graphql-no-such-entity` "This tracking link is not valid.": a hash that cannot be read, a wrong code (`hash_equals`), an entity that is gone, an order without a protect code, of another website or with no shipment. Magento gives these links no expiry.
+- No carrier is asked for the parcel's progress, as core's popup does (`Track::getNumberDetail()`).
+- Not cacheable (`@cache(cacheable: false)`): the storefront sends it by POST.
+
+Tests: `Test/Unit/Model/ShipmentTracksTest.php` and `Test/Integration/ShipmentTrackingByHashTest.php` (through the GraphQL controller, with the links core's helper builds).
 
 ## `CustomerOrder.payment_instructions` (P6-9)
 
