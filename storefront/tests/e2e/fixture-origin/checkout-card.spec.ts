@@ -17,6 +17,7 @@ import {
 import { boardOrder } from "../support/guest-order";
 import { hydrated } from "../support/hydration";
 import { setPaymentCookie } from "../support/session";
+import { customerWishlist, WISHLIST_PAGE } from "../support/wishlist";
 import {
   CLIENT_SECRET,
   lostPaymentIs,
@@ -168,6 +169,66 @@ async function chooseCard(page: Page) {
   await tickTerms(page);
   await expect(placeButton(page)).toBeEnabled();
 }
+
+for (const [index, width] of [390, 430, 700, 1440].entries()) {
+  test(`nothing under the card's form moves when it is ready (${width} px, #740)`, async ({
+    page,
+    context,
+  }) => {
+    await readyToPay(context, `00000084${index}`);
+    await page.setViewportSize({ width, height: 900 });
+    await page.addInitScript(() => Object.assign(window, { __stripeHeights: true }));
+    await standInForStripe(context, () => undefined);
+    await page.goto("/checkout");
+    await hydrated(placeButton(page));
+    // Every place the button had from the first frame that held the form's place.
+    await page.evaluate(() => {
+      const places: number[] = [];
+      Object.assign(window, { __places: places });
+      const look = () => {
+        const button = document.querySelector('[data-slot="checkout-place-order"]');
+        if (
+          button &&
+          document.querySelector('[data-slot="card-form"], [data-slot="card-form-loading"]')
+        ) {
+          places.push(button.getBoundingClientRect().top + scrollY);
+        }
+        requestAnimationFrame(look);
+      };
+      look();
+    });
+    await cardRadio(page).check({ force: true });
+    const form = step(page).locator('[data-slot="card-form"]');
+    await expect(form).toBeVisible();
+    await expect(form).not.toHaveAttribute("aria-busy");
+    // Past the time in which Stripe's form still changes its height.
+    await page.waitForTimeout(600);
+    const places = await page.evaluate(
+      () => (window as unknown as { __places: number[] }).__places,
+    );
+    expect(places.length).toBeGreaterThan(20);
+    expect(Math.max(...places) - Math.min(...places)).toBeLessThanOrEqual(1);
+  });
+}
+
+test("a form that fails right after it was ready is shown as failed, and cannot pay (#747)", async ({
+  page,
+  context,
+}) => {
+  await readyToPay(context, "000000846");
+  await page.addInitScript(() => Object.assign(window, { __stripeFailsLate: true }));
+  await standInForStripe(context, () => undefined);
+  await page.goto("/checkout");
+  await hydrated(placeButton(page));
+  await cardRadio(page).check({ force: true });
+  const failure = step(page).locator('[data-slot="card-form-failed"]');
+  await expect(failure).toContainText(en.checkout.cardFormFailed);
+  // Past the time in which the form's height would have settled.
+  await page.waitForTimeout(500);
+  await expect(failure).toBeVisible();
+  await expect(step(page).locator('[data-slot="card-form"]')).toHaveCount(0);
+  await expect(placeButton(page)).toBeDisabled();
+});
 
 test("Stripe's script loads only once a card is chosen, on a document whose policy admits it", async ({
   page,
@@ -460,14 +521,23 @@ function addedCart(cartId: string): unknown {
 
 /** The order is placed, but its answer never reaches the shop; the cart is closed in Magento. */
 async function loseTheAnswer(page: Page, cartId: string, number: string, token: string) {
-  await answer("PlaceCheckoutOrder", { cartId }, { placeOrder: null });
-  await placeButton(page).click();
-  await expect(note(page)).toHaveAttribute("data-state", "unknown");
-  await answer(
+  await loseTheOutcome(page, cartId);
+  await orderIsFound(cartId, number, token);
+}
+
+/** From now on Magento says that the cart's order is placed. */
+const orderIsFound = (cartId: string, number: string, token: string) =>
+  answer(
     "OrderByCartId",
     { cartId },
     { orderByCartId: { status: "PLACED", order: { number, token } } },
   );
+
+/** As `loseTheAnswer`, with Magento not saying yet whether there is an order. */
+async function loseTheOutcome(page: Page, cartId: string) {
+  await answer("PlaceCheckoutOrder", { cartId }, { placeOrder: null });
+  await placeButton(page).click();
+  await expect(note(page)).toHaveAttribute("data-state", "unknown");
   for (const operation of ["Cart", "CartQuantity", "CheckoutCart"]) {
     await replaceAnswer(
       operation,
@@ -508,6 +578,92 @@ test("a lost answer, then a shop page, then the checkout: the same card order, t
   await page.waitForURL(new RegExp(`/checkout/confirmation/${number}$`), { timeout: 30_000 });
   expect(calls.filter((call) => call.name === "handleNextAction")).toHaveLength(1);
   expect(await orders(cartId)).toBe(1);
+});
+
+test("a guest who signs in while the order is being confirmed is told of it once, and pays it (#708)", async ({
+  page,
+  context,
+}) => {
+  const number = "000000832";
+  const cartId = await readyToPay(context, number);
+  await paymentIs(cartId, number, "UNPAID");
+  await standInForStripe(context, async (call) => {
+    if (call.name !== "handleNextAction") return { status: "requires_action" };
+    await paymentIs(cartId, number, "PAID");
+    return { status: "succeeded" };
+  });
+  await chooseCard(page);
+  await loseTheOutcome(page, cartId);
+
+  // Signs in before Magento has said. The answers are this customer's alone.
+  const [email, password] = [`e2e-${crypto.randomUUID()}@example.com`, "E2e-Pass-1234"];
+  const claims = { uid: 4208, exp: Math.floor(Date.now() / 1000) + 3600, jti: cartId };
+  const token = `e2e.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.e2e`;
+  const own = `e2e-own-cart-${crypto.randomUUID()}`;
+  const names = { firstname: "Anna", lastname: "Berg", email: "anna.berg@example.com" };
+  const contents = addedCart("e2e-board-drawer");
+  const items = [{ sku: "E2E-SIMPLE", quantity: 1 }];
+  await injectData(
+    "GenerateCustomerToken",
+    { email, password },
+    { generateCustomerToken: { token } },
+    5,
+  );
+  for (const [operation, variables, data] of [
+    ["CustomerCartId", {}, { customerCart: { id: own } }],
+    ["Cart", { cartId: own }, { cart: contents }],
+    ["CartQuantity", { cartId: own }, { cart: { total_quantity: 1 } }],
+    [
+      "AddToCart",
+      { cartId: own, items },
+      { addProductsToCart: { user_errors: [], cart: contents } },
+    ],
+    ["CustomerProfile", {}, { customer: names }],
+    ["CustomerWishlistEntries", WISHLIST_PAGE, customerWishlist([])],
+  ] as const) {
+    await injectData(operation, variables, data, 50, undefined, token);
+  }
+  await page.goto("/sign-in?next=%2Fe2e-simple");
+  const card = page.locator('[data-slot="sign-in"]');
+  const submit = card.getByRole("button", { name: en.account.signIn });
+  await hydrated(submit);
+  await card.getByLabel(en.account.email, { exact: true }).fill(email);
+  await card.getByLabel(en.account.password, { exact: true }).fill(password);
+  await submit.click();
+  await page.waitForURL(/\/e2e-simple$/);
+  const add = page.locator('[data-slot="add-to-cart"]:visible');
+  const line = page.locator('[data-slot="cart-drawer"] [data-slot="cart-earlier-order"]');
+  // The order is still open: the way to it stays, and the add is asked for again.
+  expect((await readCartCookieOf(context))?.cartId).toBe(cartId);
+  await hydrated(add);
+  await expect(add).toBeEnabled();
+  await add.click();
+  await expect(page.locator('[data-slot="cart-drawer"]')).toContainText(en.cart.unavailable);
+  await expect(line).toHaveCount(0);
+
+  await orderIsFound(cartId, number, `card-token-${cartId}`);
+  await page.goto("/e2e-simple");
+  await expect.poll(async () => (await readCartCookieOf(context))?.cartId).toBe(own);
+  await hydrated(add);
+  await expect(add).toBeEnabled();
+  await add.click();
+  // The cart is the account's own, so it is not called new.
+  await expect(line).toHaveText(
+    `${en.cart.earlierUnpaidOwnCart.replace("{number}", number)} ${en.cart.earlierFinish}`,
+  );
+  await line.getByRole("link", { name: en.cart.earlierFinish }).click();
+  await page.waitForURL(new RegExp(`/checkout/confirmation/${number}$`), { timeout: 30_000 });
+  expect(await orders(cartId)).toBe(1);
+
+  await page.goto("/e2e-simple");
+  await hydrated(add);
+  await expect(add).toBeEnabled();
+  await add.click();
+  await expect(
+    page.locator('[data-slot="cart-drawer"] [data-slot="cart-line"]').first(),
+  ).toBeVisible();
+  await expect(page.locator('[data-slot="cart-drawer"]')).toHaveAttribute("data-open", "");
+  await expect(line).toHaveCount(0);
 });
 
 test("when Stripe's script does not load the bank is not blamed, and the press tries again", async ({
@@ -783,6 +939,48 @@ test("a form that cannot load says so, can be tried again, and leaves the other 
   expect(await orders(cartId)).toBe(0);
 });
 
+test("two unfinished orders in one browser are both paid, the older one first (#709)", async ({
+  page,
+  context,
+}) => {
+  const orderNumbers = ["000000833", "000000834"] as const;
+  let approve: (() => Promise<void>) | null = null;
+  await standInForStripe(context, async (call) => {
+    if (call.name === "retrievePaymentIntent") return { status: "requires_action" };
+    if (call.name !== "handleNextAction") return undefined;
+    if (!approve) return { error: "closed", status: "requires_payment_method" };
+    await approve();
+    return { status: "succeeded" };
+  });
+  const carts: string[] = [];
+  for (const number of orderNumbers) {
+    // The bank's check is left each time, and the shopper goes on to a new cart. The page before is
+    // left first: it may still be asking, and would do so for the next cart.
+    await page.goto("about:blank");
+    const cartId = await readyToPay(context, number);
+    carts.push(cartId);
+    await paymentIs(cartId, number, "UNPAID");
+    await chooseCard(page);
+    await placeButton(page).click();
+    await page.waitForURL((url) => url.search === `?payment=${number}`);
+    await expect(note(page)).toHaveAttribute("data-state", "refused");
+  }
+  for (const [index, number] of orderNumbers.entries()) {
+    approve = () => paymentIs(carts[index]!, number, "PAID");
+    await page.goto(`/checkout?payment=${number}`);
+    await expect(finishCard(page)).toContainText(number);
+    await hydrated(finishButton(page));
+    await finishButton(page).click();
+    await page.waitForURL(new RegExp(`/checkout/confirmation/${number}$`));
+  }
+  // Paid, neither asks for money again: its address leads to its confirmation.
+  for (const [index, number] of orderNumbers.entries()) {
+    await page.goto(`/checkout?payment=${number}`);
+    await page.waitForURL(new RegExp(`/checkout/confirmation/${number}$`));
+    expect(await orders(carts[index]!)).toBe(1);
+  }
+});
+
 test("Back to cart leads to an empty cart, and the way back to the payment still works", async ({
   page,
   context,
@@ -827,7 +1025,7 @@ test("Back to cart leads to an empty cart, and the way back to the payment still
   expect(await orders(cartId)).toBe(1);
 });
 
-test("only the order this browser placed last can be finished; any other number is one answer", async ({
+test("only the orders this browser placed can be finished; any other number is one answer", async ({
   page,
   context,
 }) => {
@@ -849,13 +1047,16 @@ test("only the order this browser placed last can be finished; any other number 
     await page.waitForURL((url) => url.search === `?payment=${number}`);
     await expect(note(page)).toHaveAttribute("data-state", "refused");
   }
-  // The older order, one that does not exist, and none at all.
-  for (const address of [`?payment=${first}`, "?payment=000000999", "?payment=", "?payment=../x"]) {
+  // One that does not exist here, and none at all.
+  for (const address of ["?payment=000000999", "?payment=", "?payment=../x"]) {
     await page.goto(`/checkout${address}`);
     await expect(page).toHaveURL(/\/cart$/);
   }
-  await page.goto(`/checkout?payment=${second}`);
-  await expect(finishCard(page)).toContainText(second);
+  // Both of its own are still there to be paid (D-234).
+  for (const number of [first, second]) {
+    await page.goto(`/checkout?payment=${number}`);
+    await expect(finishCard(page)).toContainText(number);
+  }
 });
 
 // The policy belongs to the document (#78, D-212): a client navigation into the checkout would keep the

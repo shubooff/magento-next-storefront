@@ -5,7 +5,7 @@
   "variables": {
     "sku": "M-TEE-05"
   },
-  "documentHash": "2e98a98debd65717",
+  "documentHash": "7726ff10e4a02a39",
   "response": {
     "data": {
       "products": {
@@ -42,6 +42,9 @@
                     },
                     "final_price": {
                       "value": 45
+                    },
+                    "discount": {
+                      "percent_off": 0
                     }
                   },
                   "maximum_price": {
@@ -143,6 +146,9 @@
                     },
                     "final_price": {
                       "value": 32
+                    },
+                    "discount": {
+                      "percent_off": 0
                     }
                   },
                   "maximum_price": {
@@ -252,6 +258,9 @@
                     },
                     "final_price": {
                       "value": 35
+                    },
+                    "discount": {
+                      "percent_off": 0
                     }
                   },
                   "maximum_price": {

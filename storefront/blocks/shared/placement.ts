@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { isBlockAnchor, propHeadingAnchor } from "@/lib/html/anchor";
+
 // A top-level block's width and space on a page (#330, D-133; spec 04, section 4.4): choices from the
 // design system, never free values. No React or Puck here: the registry, the server config, the
 // editor config and the views all use it.
@@ -64,13 +66,18 @@ export function canBleed(type: string): boolean {
   return BLEEDS.has(type);
 }
 
-/** The Zod shape of the three props for a block type, each defaulting to the page's default. */
+/**
+ * The Zod shape of the props every block has: its width and space, each defaulting to the page's
+ * default, and its anchor (#332, D-242), none by default. An anchor the rules refuse is read as none,
+ * so it never takes its block off the page; the editor and the check before a publish refuse it.
+ */
 export function placementShape(type: string) {
   const widths = canBleed(type) ? BLOCK_WIDTHS : (["contained", "full"] as const);
   return {
     width: z.enum([PAGE_DEFAULT, ...widths]).default(PAGE_DEFAULT),
     spaceAbove: z.enum([PAGE_DEFAULT, ...BLOCK_SPACES]).default(PAGE_DEFAULT),
     spaceBelow: z.enum([PAGE_DEFAULT, ...BLOCK_SPACES]).default(PAGE_DEFAULT),
+    anchor: z.string().refine(isBlockAnchor).catch(""),
   };
 }
 
@@ -81,6 +88,8 @@ export type BlockPlacement = {
   readonly below: BlockSpace;
   /** Classes for the block's root: they act only on a top-level block of a full-width page (`top`). */
   readonly className: string;
+  /** The root element's `id`: the block's anchor, on a page only (D-242). */
+  readonly id?: string | undefined;
 };
 
 // Literal class names, so Tailwind sees each one. The section space `m` is the boards' `pad-section`.
@@ -149,7 +158,11 @@ export function resolvePlacement(
       : width === "full" && !BANDS.has(type)
         ? "top:page-pad"
         : "";
+  // Its own heading has that id already (the canvas; the live site's tree has none then).
+  const { anchor } = own as { anchor?: unknown };
+  const free = isBlockAnchor(anchor) && anchor !== propHeadingAnchor(type, { ...own });
   return {
+    id: free ? anchor : undefined,
     width,
     above,
     below,

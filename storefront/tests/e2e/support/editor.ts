@@ -1,9 +1,12 @@
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { crc32, deflateSync } from "node:zlib";
 
 import { expect } from "@playwright/test";
 import type { FrameLocator, Page } from "@playwright/test";
 
 import { en } from "@/messages/en";
+import type { BlockUse } from "@/lib/cms/types";
 import { ACCEPTANCE_TREE } from "@/tests/fixtures/cms/acceptance-tree";
 
 import { controlRequest, graphqlGet } from "./magento";
@@ -90,10 +93,10 @@ export async function editorEntryCode(id = 2, identifier = E2E_CMS_PAGE): Promis
  * and an entry code for it, for the first admin who may edit pages or for the test admin `e2e-editor`.
  */
 export const editorPages = {
-  /** `active: false` makes a disabled page, `heading` its content heading (P3-10). */
+  /** `active: false` makes a disabled page, `heading` its content heading (P3-10), `description` its meta description. */
   create: async (
     name: string,
-    options: { active?: boolean; heading?: string } = {},
+    options: { active?: boolean; heading?: string; description?: string } = {},
   ): Promise<number> => {
     const response = await controlRequest("POST", "editor-page", { name, ...options });
     if (!response.ok) throw new Error(`editor-page: ${response.status} ${await response.text()}`);
@@ -138,8 +141,33 @@ export async function revokeEditorSessions(id: number): Promise<void> {
 }
 
 /** Fixture origin only: saves `json` as the page's draft, as an editor's save would. */
-export async function saveFixtureDraft(id: number, json: string, schemaVersion = 1): Promise<void> {
-  await fixtureControl("editor-draft", "cms-page", id, { json, schemaVersion });
+export async function saveFixtureDraft(
+  id: number,
+  json: string,
+  schemaVersion = 1,
+  /** The page's own heading and meta description, as set in Magento. */
+  page: { heading?: string; description?: string } = {},
+): Promise<void> {
+  await fixtureControl("editor-draft", "cms-page", id, { json, schemaVersion, ...page });
+}
+
+/** The published tree of a CMS block in the fixture origin's recordings. */
+function recordedTree(identifier: string): { json: string; schemaVersion: number } {
+  const directory = path.join(process.cwd(), "tests/fixtures/origin/CmsBlock");
+  for (const file of readdirSync(directory)) {
+    const { response } = JSON.parse(readFileSync(path.join(directory, file), "utf8")) as {
+      response: {
+        data: {
+          cmsBlocks: {
+            items: { identifier: string; blocks_json: string; blocks_version: number }[];
+          };
+        };
+      };
+    };
+    const block = response.data.cmsBlocks?.items?.find((item) => item?.identifier === identifier);
+    if (block) return { json: block.blocks_json, schemaVersion: block.blocks_version };
+  }
+  throw new Error(`No recording of the CMS block ${identifier}`);
 }
 
 /** Fixture origin only: a CMS block's entry code and draft (the full-page preview, P3-10). */
@@ -148,8 +176,16 @@ export const fixtureBlock = {
     const response = await fixtureControl("editor-code", "cms-block", id);
     return ((await response.json()) as { code: string }).code;
   },
-  draft: async (id: number, json: string): Promise<void> => {
-    await fixtureControl("editor-draft", "cms-block", id, { json });
+  /** `usedOn`: the categories and products that select it, as Magento answers them. */
+  draft: async (id: number, json: string, usedOn: readonly BlockUse[] = []): Promise<void> => {
+    await fixtureControl("editor-draft", "cms-block", id, { json, usedOn });
+  },
+  /** Saves as `id`'s draft the tree the live page shows for a global slot, under the slot's identifier. */
+  slotDraft: async (id: number, identifier: string): Promise<void> => {
+    await fixtureControl("editor-draft", "cms-block", id, {
+      ...recordedTree(identifier),
+      identifier,
+    });
   },
 };
 
@@ -189,10 +225,17 @@ export async function deleteUploadedImage(path: string): Promise<void> {
     throw new Error(`uploaded-image/delete: ${response.status} ${await response.text()}`);
 }
 
-/** Opens the acceptance tree in the editor: page `id` on the fixture origin, e2e-cms-blocks on Magento. */
-export async function openAcceptance(page: Page, id: number): Promise<FrameLocator> {
+/**
+ * Opens the acceptance tree in the editor: page `id` on the fixture origin (or `tree`, there only),
+ * e2e-cms-blocks on Magento.
+ */
+export async function openAcceptance(
+  page: Page,
+  id: number,
+  tree: object = ACCEPTANCE_TREE,
+): Promise<FrameLocator> {
   if (process.env.E2E_ORIGIN === "fixtures") {
-    await saveFixtureDraft(id, JSON.stringify(ACCEPTANCE_TREE));
+    await saveFixtureDraft(id, JSON.stringify(tree));
   }
   const { code } = await editorEntryCode(id, E2E_CMS_BLOCKS_PAGE);
   await page.goto(`/editor/enter?code=${code}`);

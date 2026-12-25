@@ -1,3 +1,4 @@
+import { CATEGORY_HEADING } from "@/components/category/layout";
 import { BreadcrumbTrail } from "@/components/ui/breadcrumb";
 import type { CategoryListing } from "@/lib/catalog/types";
 import { SanitizedHtml } from "@/lib/html/sanitized-html";
@@ -22,7 +23,7 @@ export function CategoryHeader({ category, t }: { category: CategoryListing; t: 
         current={category.name}
       />
       <header className="flex flex-col gap-2" data-slot="category-header">
-        <h1 className="heading text-2xl wrap-label md:text-3xl">{category.name}</h1>
+        <h1 className={CATEGORY_HEADING}>{category.name}</h1>
         <SanitizedHtml html={category.description} className="max-w-prose text-muted-foreground" />
       </header>
     </>

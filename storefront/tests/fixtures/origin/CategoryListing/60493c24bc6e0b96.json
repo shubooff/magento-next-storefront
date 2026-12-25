@@ -6,7 +6,7 @@
     "uid": "MTM=",
     "pageSize": 24
   },
-  "documentHash": "bbe1adf062b5bab1",
+  "documentHash": "f1a7c8c11c5254f1",
   "response": {
     "data": {
       "categories": {
@@ -681,6 +681,9 @@
                 },
                 "final_price": {
                   "value": 69
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -782,6 +785,9 @@
                 },
                 "final_price": {
                   "value": 149
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -883,6 +889,9 @@
                 },
                 "final_price": {
                   "value": 63.2
+                },
+                "discount": {
+                  "percent_off": 20
                 }
               },
               "maximum_price": {
@@ -992,6 +1001,9 @@
                 },
                 "final_price": {
                   "value": 85
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -1116,6 +1128,9 @@
                 },
                 "final_price": {
                   "value": 129
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -1240,6 +1255,9 @@
                 },
                 "final_price": {
                   "value": 239.2
+                },
+                "discount": {
+                  "percent_off": 20
                 }
               },
               "maximum_price": {
@@ -1332,7 +1350,7 @@
             ],
             "small_image": {
               "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-out-03-sand-front-16c94463_4.jpg",
-              "label": "Harrington Jacket"
+              "label": "Harrington Jacket, sand, front view"
             },
             "price_range": {
               "minimum_price": {
@@ -1341,6 +1359,9 @@
                 },
                 "final_price": {
                   "value": 95.2
+                },
+                "discount": {
+                  "percent_off": 20
                 }
               },
               "maximum_price": {
@@ -1442,6 +1463,9 @@
                 },
                 "final_price": {
                   "value": 183.2
+                },
+                "discount": {
+                  "percent_off": 20
                 }
               },
               "maximum_price": {
@@ -1543,6 +1567,9 @@
                 },
                 "final_price": {
                   "value": 311.2
+                },
+                "discount": {
+                  "percent_off": 20
                 }
               },
               "maximum_price": {
@@ -1644,6 +1671,9 @@
                 },
                 "final_price": {
                   "value": 69
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -1745,6 +1775,9 @@
                 },
                 "final_price": {
                   "value": 249
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -1846,6 +1879,9 @@
                 },
                 "final_price": {
                   "value": 189
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -1947,6 +1983,9 @@
                 },
                 "final_price": {
                   "value": 59.25
+                },
+                "discount": {
+                  "percent_off": 25
                 }
               },
               "maximum_price": {
@@ -2048,6 +2087,9 @@
                 },
                 "final_price": {
                   "value": 99
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -2157,6 +2199,9 @@
                 },
                 "final_price": {
                   "value": 99
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -2258,6 +2303,9 @@
                 },
                 "final_price": {
                   "value": 89
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -2352,6 +2400,9 @@
                 },
                 "final_price": {
                   "value": 79
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -2445,6 +2496,9 @@
                 },
                 "final_price": {
                   "value": 52
+                },
+                "discount": {
+                  "percent_off": 20
                 }
               },
               "maximum_price": {
@@ -2548,6 +2602,9 @@
                 },
                 "final_price": {
                   "value": 85
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -2649,6 +2706,9 @@
                 },
                 "final_price": {
                   "value": 69
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -2750,6 +2810,9 @@
                 },
                 "final_price": {
                   "value": 35
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -2851,6 +2914,9 @@
                 },
                 "final_price": {
                   "value": 29
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -2952,6 +3018,9 @@
                 },
                 "final_price": {
                   "value": 95
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -3053,6 +3122,9 @@
                 },
                 "final_price": {
                   "value": 45
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {

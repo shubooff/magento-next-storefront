@@ -9,7 +9,7 @@
     },
     "pageSize": 4
   },
-  "documentHash": "acc21df97e1faaf5",
+  "documentHash": "153a53752253452c",
   "response": {
     "data": {
       "products": {
@@ -21,7 +21,7 @@
             "url_key": "e2e-page-50",
             "listing_attributes": [],
             "small_image": {
-              "url": "http://api.shop.test:8180/static/version1796996467/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "url": "http://api.shop.test:8180/static/version1797973024/frontend/Shubo/north-loom/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
               "label": "E2E Paging 50"
             },
             "price_range": {
@@ -31,6 +31,9 @@
                 },
                 "final_price": {
                   "value": 60
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -47,7 +50,7 @@
             "url_key": "e2e-page-49",
             "listing_attributes": [],
             "small_image": {
-              "url": "http://api.shop.test:8180/static/version1796996467/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "url": "http://api.shop.test:8180/static/version1797973024/frontend/Shubo/north-loom/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
               "label": "E2E Paging 49"
             },
             "price_range": {
@@ -57,6 +60,9 @@
                 },
                 "final_price": {
                   "value": 59
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -73,7 +79,7 @@
             "url_key": "e2e-page-48",
             "listing_attributes": [],
             "small_image": {
-              "url": "http://api.shop.test:8180/static/version1796996467/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "url": "http://api.shop.test:8180/static/version1797973024/frontend/Shubo/north-loom/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
               "label": "E2E Paging 48"
             },
             "price_range": {
@@ -83,6 +89,9 @@
                 },
                 "final_price": {
                   "value": 58
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -99,7 +108,7 @@
             "url_key": "e2e-page-47",
             "listing_attributes": [],
             "small_image": {
-              "url": "http://api.shop.test:8180/static/version1796996467/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "url": "http://api.shop.test:8180/static/version1797973024/frontend/Shubo/north-loom/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
               "label": "E2E Paging 47"
             },
             "price_range": {
@@ -109,6 +118,9 @@
                 },
                 "final_price": {
                   "value": 57
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {

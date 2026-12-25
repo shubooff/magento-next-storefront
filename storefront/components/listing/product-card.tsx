@@ -34,6 +34,7 @@ export type ProductCardImage = "preload" | "eager" | "lazy" | "none";
 export function ProductCard({
   product,
   money,
+  expected,
   t,
   image = "lazy",
   prefetch = "intent",
@@ -43,6 +44,8 @@ export function ProductCard({
   product: ProductTile;
   /** Null while the store config is read: the price's figures are placeholders (D-113). */
   money: MoneyFormat | null;
+  /** While `money` is null: the format the page expects, which sizes those placeholders. */
+  expected?: MoneyFormat;
   t: Translate;
   /**
    * `preload` for the page's one LCP candidate (spec 03, section 1), `eager` for the first row:
@@ -98,7 +101,7 @@ export function ProductCard({
             data-slot="product-card-foot"
             className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 border-t pt-1.5"
           >
-            <TilePrice price={product.price} money={money} t={t} />
+            <TilePrice price={product.price} money={money} expected={expected} t={t} />
             {stock}
           </div>
         )}

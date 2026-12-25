@@ -12,6 +12,7 @@ import { BUTTON_STYLES } from "@/blocks/shared/action";
 import type { Action, ButtonStyle } from "@/blocks/shared/action";
 import type { BlockPlacement } from "@/blocks/shared/placement";
 import type { CategoryTile, ProductTile } from "@/lib/catalog/types";
+import type { SlotName } from "@/lib/cms/slots";
 import type { MoneyFormat } from "@/lib/format/money";
 import { createTranslator } from "@/lib/i18n/translate";
 import type { Translate } from "@/lib/i18n/translate";
@@ -27,12 +28,31 @@ import { en } from "@/messages/en";
 /**
  * The page the content sits in on the shop, which the canvas draws around the blocks (#329): a CMS
  * page in the page column under its breadcrumb and heading, the store's home page full width, a
- * block in a neutral frame (as the full-page preview draws them).
+ * global slot's block in its place (#354), another block on the first category or product page that
+ * shows it, else in a neutral frame (as the
+ * full-page preview draws them).
  */
 export type EditorFrame =
-  | { readonly kind: "page"; readonly title: string; readonly heading: string | null }
+  | {
+      readonly kind: "page";
+      readonly title: string;
+      readonly heading: string | null;
+      /** The line under the heading; the shop shows it only with one. */
+      readonly description: string | null;
+    }
   | { readonly kind: "home"; readonly heading: string | null }
-  | { readonly kind: "block" };
+  | { readonly kind: "block" }
+  | { readonly kind: "area"; readonly area: SlotName }
+  | BlockPlace;
+
+/** The category page or product page a block is drawn on (#354): the first that selects it. */
+export type BlockPlace = {
+  readonly kind: "category" | "product";
+  readonly name: string;
+  /** Other categories and products that select it, by name, and how many are not named. */
+  readonly others: readonly string[];
+  readonly more: number;
+};
 
 /** What the editor page passes to Puck as `metadata`, for the canvas's previews. */
 export type EditorMetadata = {
@@ -40,8 +60,8 @@ export type EditorMetadata = {
   readonly money: MoneyFormat;
   /** The store's brands with their links, for the BrandStrip (none when they could not be read). */
   readonly brands: readonly StripBrand[];
-  /** The document is a global slot's block (the footer's columns, the menu's extras), not a page's. */
-  readonly slot: boolean;
+  /** The global slot whose block the document is (the footer's columns, the menu's extras), if any. */
+  readonly slot: SlotName | null;
   readonly frame: EditorFrame;
 };
 
@@ -52,7 +72,7 @@ export function editorMetadata(puck: { metadata?: unknown } | undefined): Editor
     mediaOrigin: metadata.mediaOrigin ?? "",
     money: metadata.money ?? { locale: "en-US", currency: "USD" },
     brands: metadata.brands ?? [],
-    slot: metadata.slot ?? false,
+    slot: metadata.slot ?? null,
     frame: metadata.frame ?? { kind: "block" },
   };
 }

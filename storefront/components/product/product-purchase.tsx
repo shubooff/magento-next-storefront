@@ -196,11 +196,11 @@ function NotAvailableOnline({ t }: { t: Translate }) {
       role="status"
       className="flex items-start gap-2.5 border bg-card p-3.5 text-sm text-card-foreground"
     >
-      <InfoIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+      <InfoIcon aria-hidden="true" className="size-4 shrink-0" />
       <div className="flex flex-col gap-1">
         <p className="font-semibold">{t("product.notAvailable")}</p>
         <p className="text-muted-foreground">{t("product.notAvailableBody")}</p>
-        <Link href="/contact" className={textLinkVariants({ className: "w-fit text-foreground" })}>
+        <Link href="/contact" className={textLinkVariants({ className: "text-foreground" })}>
           {t("product.contactUs")}
         </Link>
       </div>

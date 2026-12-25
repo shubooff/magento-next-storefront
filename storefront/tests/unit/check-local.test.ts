@@ -86,6 +86,20 @@ const SUITES = [
   "magento-integration",
 ];
 
+/** What CI's design job runs for `changes`. */
+const ci = (changes: string[], budgetMs?: number) =>
+  ciDesignArgs({
+    changes,
+    graph,
+    manifest,
+    design: designTargets(changes, { manifest, manifestDiff: undefined, graph, warn: () => {} }),
+    e2e: e2eTargets(changes, { graph, closures }),
+    closures,
+    timings,
+    ...(budgetMs === undefined ? {} : { budgetMs }),
+  })!;
+const boardsOf = (args: string[]) => args.filter((_, i) => args[i - 1] === "--board");
+
 describe("check:local levels", () => {
   it("runs only the static checks and unit tests per commit, whatever the diff", () => {
     for (const change of [
@@ -136,6 +150,18 @@ describe("check:local levels", () => {
     expect(taken(["magento/app/code/Shubo/Content/Model/Tree.php"])["magento-integration"]).toBe(
       "all",
     );
+  });
+
+  it("runs the local-Magento specs that use a changed support file (#714)", () => {
+    for (const [file, spec] of [
+      ["checkout.ts", "tests/e2e/magento/checkout.spec.ts"],
+      ["mailpit.ts", "tests/e2e/magento/emails.spec.ts"],
+    ] as const) {
+      const change = `storefront/tests/e2e/support/${file}`;
+      const local = selection([change], "local", { budgetMs: 60 * 60_000 });
+      expect(local.magento?.args, change).toContain(spec);
+      expect(local.deferred, change).toEqual([]);
+    }
   });
 
   it("selects each page's main board, light only, for a shared foundation, and defers the rest", () => {
@@ -347,24 +373,6 @@ describe("check:local levels", () => {
   });
 
   it("never gives CI's design job every board for a diff: the smoke set, then a time cap (D-142)", () => {
-    const ci = (changes: string[], budgetMs?: number) =>
-      ciDesignArgs({
-        changes,
-        graph,
-        manifest,
-        design: designTargets(changes, {
-          manifest,
-          manifestDiff: undefined,
-          graph,
-          warn: () => {},
-        }),
-        e2e: e2eTargets(changes, { graph, closures }),
-        closures,
-        timings,
-        ...(budgetMs === undefined ? {} : { budgetMs }),
-      })!;
-    const boardsOf = (args: string[]) => args.filter((_, i) => args[i - 1] === "--board");
-
     // A shared foundation: each page's main board, light only; the rest go to the nightly run.
     const tokens = ci(["storefront/app/styles/tokens.css"]);
     const boards = boardsOf(tokens.args as string[]);
@@ -395,6 +403,29 @@ describe("check:local levels", () => {
         timings,
       }),
     ).toBeNull();
+  });
+
+  it("runs a route handler's own boards beside the main boards, in what those leave of the budget (#587)", () => {
+    const mains = boardsOf(ci(["storefront/app/styles/tokens.css"]).args as string[]).toSorted();
+    const handler = ["storefront/app/[store]/(shop)/account/downloads/file/[key]/route.ts"];
+    const own = ["Account-mobile.dc.html", "Account.dc.html"];
+    const boards = boardsOf(ci(handler).args as string[]);
+    expect(boards.slice(0, -2).toSorted()).toEqual(mains);
+    expect(boards.slice(-2).toSorted()).toEqual(own);
+    const small = ci(handler, 2 * 60_000);
+    const taken = boardsOf(small.args as string[]);
+    expect(taken.length).toBeGreaterThan(0);
+    expect(mains).toEqual(expect.arrayContaining(taken));
+    expect(small.deferred).toEqual(expect.arrayContaining(own));
+    // An own main board's dark scheme runs only beside its light one, however small the budget.
+    const search = ["storefront/lib/search/operations.ts"];
+    expect(boardsOf(ci(search).args as string[])).toContain("Search.dc.html@dark");
+    const item = { step: "design", distance: 0 };
+    const light = { ...item, id: "X@light", ms: 100 };
+    const dark = { ...item, id: "X@dark", ms: 10, last: true, needs: "X@light" };
+    const options = { budgetMs: 50, fixedMs: 0, overheads: {} };
+    expect(fit([light, dark], options).taken).toEqual([]);
+    expect(fit([light, dark], { ...options, budgetMs: 110 }).taken).toEqual([light, dark]);
   });
 
   it("files in the repository origin points at", () => {

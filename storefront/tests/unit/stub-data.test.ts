@@ -62,6 +62,23 @@ describe("catalogue and CMS reads", () => {
     await expect(fetchCmsPage(store(), "nope")).rejects.toBeInstanceOf(NotFoundError);
   });
 
+  // As the editor's document reads them (#365), so the canvas and the shop agree on what is empty.
+  it("trims a page's heading and description, and takes white space alone as none", async () => {
+    const page = { page_id: 3, identifier: "linen", title: "Linen", meta_title: null };
+    answer({
+      cmsPage: { ...page, content_heading: " Linen ", meta_description: "\n Washed soft. " },
+    });
+    expect(await fetchCmsPage(store(), "linen")).toMatchObject({
+      heading: "Linen",
+      description: "Washed soft.",
+    });
+    answer({ cmsPage: { ...page, content_heading: " ", meta_description: "\n" } });
+    expect(await fetchCmsPage(store(), "linen")).toMatchObject({
+      heading: null,
+      description: null,
+    });
+  });
+
   it("maps a product's base image, with its name as alt text when the label is empty", async () => {
     const url =
       "http://api.shop.test:8180/media/catalog/product/cache/0c40cc075c35680261029fa6d255feee/p/-/front.png";

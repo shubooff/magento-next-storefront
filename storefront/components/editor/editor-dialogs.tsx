@@ -101,6 +101,14 @@ export function problemText(problem: PublishProblem): string {
         block: problem.block,
       });
     }
+    case "anchorTaken":
+    case "anchorInvalid":
+      return t(
+        problem.kind === "anchorTaken"
+          ? "editor.problemAnchorTaken"
+          : "editor.problemAnchorInvalid",
+        { type: problem.type, block: problem.block, anchor: problem.anchor },
+      );
     case "missingProduct":
       return t("editor.problemMissingProduct", {
         type: problem.type,

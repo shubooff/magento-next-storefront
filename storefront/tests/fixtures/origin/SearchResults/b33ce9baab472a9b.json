@@ -12,7 +12,7 @@
     "pageSize": 24,
     "currentPage": 2
   },
-  "documentHash": "727c5a36a469bc9f",
+  "documentHash": "0c1f31009b4754ca",
   "response": {
     "data": {
       "products": {
@@ -143,7 +143,7 @@
             "url_key": "e2e-page-02",
             "listing_attributes": [],
             "small_image": {
-              "url": "http://api.shop.test:8180/static/version1796996467/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "url": "http://api.shop.test:8180/static/version1797973024/frontend/Shubo/north-loom/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
               "label": "E2E Paging 02"
             },
             "price_range": {
@@ -153,6 +153,9 @@
                 },
                 "final_price": {
                   "value": 12
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {

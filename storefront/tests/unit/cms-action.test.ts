@@ -319,6 +319,8 @@ describe("the other document actions", () => {
         identifier: "about",
         isActive: true,
         heading: null,
+        description: null,
+        usedOn: [],
         json: TREE,
         schemaVersion: 1,
         lockVersion: 4,
@@ -333,12 +335,22 @@ describe("the other document actions", () => {
     );
   });
 
-  it("reads a page's content heading from Magento's document (P3-10)", async () => {
-    answer = () => Response.json({ ...DOCUMENT, is_active: false, content_heading: "Winter sale" });
+  it("reads a page's content heading and meta description from Magento's document (P3-10, #365)", async () => {
+    answer = () =>
+      Response.json({
+        ...DOCUMENT,
+        is_active: false,
+        content_heading: "Winter sale",
+        meta_description: "Until the end of January.",
+      });
     const outcome = await discardDraft({ ...PAGE, lockVersion: 4 });
     expect(outcome).toMatchObject({
       ok: true,
-      document: { isActive: false, heading: "Winter sale" },
+      document: {
+        isActive: false,
+        heading: "Winter sale",
+        description: "Until the end of January.",
+      },
     });
   });
 

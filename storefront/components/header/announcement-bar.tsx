@@ -1,26 +1,33 @@
 import { NoticeText } from "@/blocks/Notice/view";
 import { Hole } from "@/components/shell/hole";
+import { ANNOUNCEMENT_BAR, ANNOUNCEMENT_LINE } from "@/components/shell/slot-layout";
 import { slotNotice } from "@/lib/cms/slots";
 import type { CmsBlock } from "@/lib/cms/types";
+import { translator } from "@/lib/i18n/messages";
 import type { StoreContext } from "@/lib/store/request";
 
 async function Announcement({
   store,
+  locale,
   block,
 }: {
   store: StoreContext;
+  locale: string;
   block: Promise<CmsBlock | null>;
 }) {
   const notice = await slotNotice(store, await block);
   if (!notice) return null;
   return (
-    <div data-slot="announcement" className="border-b bg-muted">
-      <div className="mx-auto flex min-h-9 max-w-360 flex-wrap items-center justify-center gap-x-2 gap-y-1 px-4 py-2 text-center text-xs md:px-8">
-        <span>
-          <NoticeText text={notice.text} action={notice.action} />
-        </span>
+    // Its own landmark: the bar is outside the header, which the boards draw without it (#711).
+    <section aria-label={translator(locale)("header.announcement")}>
+      <div data-slot="announcement" className={ANNOUNCEMENT_BAR}>
+        <div className={ANNOUNCEMENT_LINE}>
+          <span>
+            <NoticeText text={notice.text} action={notice.action} />
+          </span>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -32,14 +39,16 @@ async function Announcement({
  */
 export function AnnouncementBar({
   store,
+  locale,
   block,
 }: {
   store: StoreContext;
+  locale: string;
   block: Promise<CmsBlock | null>;
 }) {
   return (
     <Hole fallback={null} errorClassName="hidden">
-      <Announcement store={store} block={block} />
+      <Announcement store={store} locale={locale} block={block} />
     </Hole>
   );
 }

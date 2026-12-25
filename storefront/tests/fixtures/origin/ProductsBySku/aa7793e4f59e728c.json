@@ -6,7 +6,7 @@
     "skus": ["E2E-SIMPLE", "E2E-CONFIG", "E2E-NO-SUCH-SKU", "E2E-BUNDLE"],
     "pageSize": 48
   },
-  "documentHash": "18f5fd675c873fb6",
+  "documentHash": "00dad83f8e5d35ca",
   "response": {
     "data": {
       "products": {
@@ -18,7 +18,7 @@
             "url_key": "e2e-bundle",
             "listing_attributes": [],
             "small_image": {
-              "url": "http://api.shop.test:8180/static/version1796996467/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "url": "http://api.shop.test:8180/static/version1797973024/frontend/Shubo/north-loom/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
               "label": "E2E Bundle"
             },
             "price_range": {
@@ -28,6 +28,9 @@
                 },
                 "final_price": {
                   "value": 10
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -50,7 +53,7 @@
               }
             ],
             "small_image": {
-              "url": "http://api.shop.test:8180/static/version1796996467/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "url": "http://api.shop.test:8180/static/version1797973024/frontend/Shubo/north-loom/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
               "label": "E2E Configurable"
             },
             "price_range": {
@@ -60,6 +63,9 @@
                 },
                 "final_price": {
                   "value": 50
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {
@@ -124,7 +130,7 @@
             "url_key": "e2e-simple",
             "listing_attributes": [],
             "small_image": {
-              "url": "http://api.shop.test:8180/static/version1796996467/frontend/Magento/luma/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "url": "http://api.shop.test:8180/static/version1797973024/frontend/Shubo/north-loom/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
               "label": "E2E Simple"
             },
             "price_range": {
@@ -134,6 +140,9 @@
                 },
                 "final_price": {
                   "value": 25
+                },
+                "discount": {
+                  "percent_off": 0
                 }
               },
               "maximum_price": {

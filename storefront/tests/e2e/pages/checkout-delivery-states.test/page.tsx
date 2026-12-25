@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { CardFormFailed, CardFormLoading } from "@/components/checkout/card/form";
+import { CardFormBars, CardFormFailed } from "@/components/checkout/card/form";
 import { DeliveryLoading } from "@/components/checkout/delivery-step";
 import { CardNote, PlaceOrderButton } from "@/components/checkout/payment-step";
 
@@ -37,7 +37,7 @@ export default function CheckoutDeliveryStatesFixture() {
       <Panel slot="card-loading" note="card form loading">
         {/* The board's own box around a region the shop does not draw: 1 px and 12 px of room. */}
         <div data-slot="states-provider-region" className="border p-3">
-          <CardFormLoading />
+          <CardFormBars />
         </div>
         <PlaceOrderButton state="idle" disabled />
       </Panel>

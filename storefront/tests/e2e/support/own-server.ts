@@ -13,13 +13,15 @@ export type Forwarder = {
   readonly posts: string[];
   /** `down`: every request is answered 503, as a proxy in front of a stopped Magento does. */
   setDown(down: boolean): void;
-  /** Keeps every POST of that operation unanswered until the function it returns is called. */
+  /** Keeps every request of that operation unanswered until the function it returns is called. */
   hold(operation: string): () => void;
   /** Stops listening: every connection is refused. */
   close(): Promise<void>;
 };
 
-function operationOf(body: Buffer): string {
+function operationOf(url: string, body: Buffer): string {
+  const query = new URL(url, "http://magento.invalid").searchParams;
+  if (query.has("operationName")) return query.get("operationName")!;
   try {
     return String((JSON.parse(body.toString()) as { operationName?: unknown }).operationName);
   } catch {
@@ -35,10 +37,9 @@ export async function startForwarder(upstream: URL): Promise<Forwarder> {
     const chunks: Buffer[] = [];
     for await (const chunk of incoming) chunks.push(chunk as Buffer);
     const body = Buffer.concat(chunks);
-    if (incoming.method === "POST") {
-      posts.push(operationOf(body));
-      if (held?.operation === operationOf(body)) await held.released;
-    }
+    const operation = operationOf(incoming.url ?? "/", body);
+    if (incoming.method === "POST") posts.push(operation);
+    if (held?.operation === operation) await held.released;
     if (down) {
       outgoing.writeHead(503, { "content-type": "text/html" }).end("<h1>Unavailable</h1>");
       return;

@@ -57,8 +57,8 @@ export function confirmationPayment(
 }
 
 /**
- * Where a card order's payment stands, for the browser that placed it: only while `sf_payment`
- * holds that order, in this store, and a customer's only with that customer's session. Any other
+ * Where a card order's payment stands, for the browser that placed it: only while it holds that
+ * order's `sf_payment_<number>`, in this store, and a customer's only with that customer's session. Any other
  * order, and any other browser, reads the method alone.
  */
 async function readPayment(
@@ -66,8 +66,8 @@ async function readPayment(
   order: Pick<OrderConfirmation, "number" | "paymentCode">,
 ): Promise<ConfirmationPayment> {
   if (order.paymentCode !== CARD_METHOD) return "settled";
-  const [placed, session] = await Promise.all([readPaymentCookie(), readSession()]);
-  if (!placed || placed.number !== order.number || placed.store !== store.code) return "settled";
+  const [placed, session] = await Promise.all([readPaymentCookie(order.number), readSession()]);
+  if (!placed || placed.store !== store.code) return "settled";
   if (placed.customerId !== null && placed.customerId !== session?.customerId) return "settled";
   const token = placed.customerId === null ? undefined : session?.token;
   let status: OrderPaymentStatus;

@@ -9,10 +9,12 @@
 // - A shared foundation (a changed file that selects every page: the tokens, the shell,
 //   components/ui/, a recording every page reads) selects each page's main board, light scheme
 //   only (the smoke set, ordered by distance like the rest); the other boards it
-//   selects, and the main boards' dark scheme, are deferred.
+//   selects, and the main boards' dark scheme, are deferred. A change that is one only through a
+//   route handler's namer also runs its own boards, those it reaches past that file (#587), after
+//   everything else and only while the budget lasts.
 // - The local-Magento specs run only when the diff touches what talks to Magento (magento/, the
-//   Magento client, GraphQL documents or the schema, or a local-Magento spec); otherwise the specs
-//   the diff reaches are deferred.
+//   Magento client, GraphQL documents or the schema, a local-Magento spec, or a helper the specs
+//   import from tests/e2e/support/, #714); otherwise the specs the diff reaches are deferred.
 // - The performance checks the diff selects run their bundle budgets (`test:design --bytes-only`)
 //   whatever the budget, as the static checks do; the lab timing budgets are deferred to the
 //   release check.
@@ -47,6 +49,8 @@ export function talksToMagento(changes, graph) {
     if (file.startsWith("lib/magento/")) return `the Magento client (${file})`;
     if (file === "schema.graphql" || GENERATED.test(file)) return `the GraphQL schema (${file})`;
     if (file.startsWith("tests/e2e/magento/")) return `a local-Magento spec (${file})`;
+    // A helper is part of the specs that import it, and CI runs none of the local-Magento ones.
+    if (file.startsWith("tests/e2e/support/")) return `the specs' support files (${file})`;
     if (/\bgraphql\(\s*(\/\*[^*]*\*\/\s*)?`/.test(graph.text.get(file) ?? ""))
       return `a GraphQL document (${file})`;
   }
@@ -191,22 +195,33 @@ export function candidates({
         distance,
         smoke: true,
       });
-      for (const scheme of schemes.filter((s) => s !== smokeScheme))
-        deferred.push({
+      for (const scheme of schemes.filter((s) => s !== smokeScheme)) {
+        const item = {
           ...base,
           id: `${entry.board}@${scheme}`,
           label: `${entry.board} (${scheme})`,
           ms: estimate(timings, `design:${entry.board}:${scheme}`),
-          reason,
-        });
+        };
+        if (selection.own)
+          items.push({
+            ...item,
+            arg: `${entry.board}@${scheme}`,
+            distance,
+            last: true,
+            // Never the dark scheme alone.
+            needs: `${entry.board}@${smokeScheme}`,
+          });
+        else deferred.push({ ...item, reason });
+      }
     } else {
-      deferred.push({
+      const item = {
         ...base,
         id: entry.board,
         label: entry.board,
         ms: boardCost(timings, entry, schemes),
-        reason,
-      });
+      };
+      if (selection.own) items.push({ ...item, arg: entry.board, distance, last: true });
+      else deferred.push({ ...item, reason });
     }
   }
   for (const { name, why } of design.performance ?? []) {
@@ -240,10 +255,16 @@ export function candidates({
   return { items, deferred };
 }
 
-/** The order the budget takes candidates in: closest to the diff first, the cheaper among equals. */
+/**
+ * The order the budget takes candidates in: closest to the diff first, the cheaper among equals;
+ * a `last` item only once every other was considered, so it never takes another's place.
+ */
 export function order(items) {
-  const key = (item) => item.distance;
-  return [...items].sort((a, b) => key(a) - key(b) || a.ms - b.ms || a.id.localeCompare(b.id));
+  const last = (item) => (item.last ? 1 : 0);
+  return [...items].sort(
+    (a, b) =>
+      last(a) - last(b) || a.distance - b.distance || a.ms - b.ms || a.id.localeCompare(b.id),
+  );
 }
 
 /**
@@ -268,7 +289,8 @@ export function fit(items, { budgetMs, fixedMs, overheads, started = [] }) {
   for (const item of ordered) {
     if (item.required) continue;
     const marginal = item.ms + (running.has(item.step) ? 0 : (overheads[item.step] ?? 0));
-    if (total + marginal <= budgetMs) take(item);
+    const alone = item.needs && !taken.some((other) => other.id === item.needs);
+    if (!alone && total + marginal <= budgetMs) take(item);
     else deferred.push({ ...item, reason: "over the time budget" });
   }
   return { taken, deferred, totalMs: total };

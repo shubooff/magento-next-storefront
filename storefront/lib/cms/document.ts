@@ -34,6 +34,13 @@ const DocumentAnswer = z.object({
   identifier: z.string(),
   is_active: z.boolean(),
   content_heading: optional(z.string()),
+  meta_description: optional(z.string()),
+  // A Magento of an earlier release sends none.
+  used_on: optional(
+    z.array(
+      z.object({ kind: z.enum(["category", "product"]), count: id, names: z.array(z.string()) }),
+    ),
+  ),
   json: z.string(),
   schema_version: id,
   lock_version: count,
@@ -76,6 +83,8 @@ function toDocument(answer: z.infer<typeof DocumentAnswer>): EditorDocument {
     identifier: answer.identifier,
     isActive: answer.is_active,
     heading: answer.content_heading,
+    description: answer.meta_description,
+    usedOn: answer.used_on ?? [],
     json: answer.json,
     schemaVersion: answer.schema_version,
     lockVersion: answer.lock_version,

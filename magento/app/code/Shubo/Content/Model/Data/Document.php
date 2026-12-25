@@ -3,10 +3,14 @@ declare(strict_types=1);
 
 namespace Shubo\Content\Model\Data;
 
+use Shubo\Content\Api\Data\BlockUseInterface;
 use Shubo\Content\Api\Data\DocumentInterface;
 
 final class Document implements DocumentInterface
 {
+    /**
+     * @param BlockUseInterface[] $usedOn
+     */
     public function __construct(
         private readonly string $type,
         private readonly int $id,
@@ -14,6 +18,8 @@ final class Document implements DocumentInterface
         private readonly string $identifier,
         private readonly bool $isActive,
         private readonly ?string $contentHeading,
+        private readonly ?string $metaDescription,
+        private readonly array $usedOn,
         private readonly string $json,
         private readonly int $schemaVersion,
         private readonly int $lockVersion,
@@ -52,6 +58,16 @@ final class Document implements DocumentInterface
     public function getContentHeading(): ?string
     {
         return $this->contentHeading;
+    }
+
+    public function getMetaDescription(): ?string
+    {
+        return $this->metaDescription;
+    }
+
+    public function getUsedOn(): array
+    {
+        return $this->usedOn;
     }
 
     public function getJson(): string

@@ -38,7 +38,8 @@ class DocumentService
         private readonly ResourceConnection $resource,
         private readonly Permissions $permissions,
         private readonly TreeValidator $validator,
-        private readonly CmsEntities $entities
+        private readonly CmsEntities $entities,
+        private readonly BlockPlaces $blockPlaces
     ) {
     }
 
@@ -321,8 +322,9 @@ class DocumentService
             $published !== null => (int) $row['published_schema_version'],
             default => 1,
         };
-        // Only a page has one; a block's is null.
+        // Only a page has them; a block's are null.
         $heading = trim((string) $model->getData('content_heading'));
+        $description = trim((string) $model->getData('meta_description'));
         return new Document(
             $type->urlName(),
             $id,
@@ -330,6 +332,8 @@ class DocumentService
             (string) $model->getIdentifier(),
             (bool) $model->isActive(),
             $heading === '' ? null : $heading,
+            $description === '' ? null : $description,
+            $type === EntityType::Block ? $this->blockPlaces->of($id) : [],
             $draft ?? $published ?? TreeValidator::EMPTY_TREE,
             $schemaVersion,
             $row === false ? 0 : (int) $row['lock_version'],

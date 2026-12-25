@@ -46,7 +46,18 @@ window.Stripe = (key, options) => {
               frame.textContent = "Stand-in card fields";
               frame.style.cssText = "margin:0;height:132px";
               node.append(frame);
+              // As Stripe's own form (measured 2026-12-25): ready first, then its height, by its width,
+              // in a frame that stands 4 px out of its place.
+              if (window.__stripeHeights) {
+                const width = node.getBoundingClientRect().width;
+                const height = width < 288 ? 383.4 : width < 442 ? 305.9 : width < 592 ? 228.5 : 151;
+                frame.style.margin = "-4px";
+                frame.style.height = "230px";
+                frame.style.transition = "height 400ms ease-out";
+                setTimeout(() => { frame.style.height = height + "px"; }, 30);
+              }
               setTimeout(() => listeners.ready?.(), 20);
+              if (window.__stripeFailsLate) setTimeout(() => listeners.loaderror?.(), 60);
             },
             destroy() { frame?.remove(); },
           };

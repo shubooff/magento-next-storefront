@@ -1,12 +1,13 @@
 "use client";
 
 import { ChevronDownIcon } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 import { cn } from "cn";
 
 import { useTranslator } from "@/components/shell/locale-provider";
+import { MENU_PANEL } from "@/components/header/menu-panel";
 import { MENU_PLACEHOLDERS } from "@/components/header/menu-placeholders";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Placeholder, placeholderWidth } from "@/components/ui/placeholder";
@@ -50,7 +51,7 @@ function Panel({
 }) {
   const t = useTranslator();
   return (
-    <div className="mx-auto grid w-full max-w-360 grid-cols-4 gap-6 px-8 pt-6 pb-8">
+    <div className={MENU_PANEL}>
       <Column>
         <NavigationMenuLink
           closeOnClick
@@ -119,6 +120,8 @@ export function MegaMenu({
 }) {
   const t = useTranslator();
   const root = useRef<HTMLElement>(null);
+  // The name of the category whose panel was opened last; kept while the panel fades out.
+  const [opened, setOpened] = useState<string>();
   // The shop frame's header layer (shop-frame.tsx), above the page; the body elsewhere.
   const layer = useRef<HTMLElement | null>(null);
   useEffect(() => {
@@ -150,13 +153,17 @@ export function MegaMenu({
       ref={root}
       anchor={() => root.current?.closest("header") ?? null}
       container={layer}
+      panelLabel={opened}
+      onValueChange={(uid: string | null) => {
+        if (uid !== null) setOpened(categories.find((category) => category.uid === uid)?.name);
+      }}
       aria-label={t("header.navigation")}
       data-slot="mega-menu"
       className={className}
     >
       <NavigationMenuList className="flex flex-wrap items-center gap-x-1">
         {categories.map((category) => (
-          <NavigationMenuItem key={category.uid}>
+          <NavigationMenuItem key={category.uid} value={category.uid}>
             {category.children.length > 0 ? (
               <>
                 <NavigationMenuTrigger className={buttonVariants({ variant: "ghost", size: "sm" })}>

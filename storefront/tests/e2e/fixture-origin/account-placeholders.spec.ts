@@ -47,6 +47,15 @@ const address = (id: number, shipping: boolean, billing: boolean) => ({
   default_billing: billing,
 });
 const BOOK = [address(1, true, false), address(2, false, true), address(3, false, false)];
+/** An address outside the store's default country, in one whose form has no region field (#712). */
+const BERLIN = {
+  ...address(1, true, true),
+  street: ["Torstrasse 1"],
+  city: "Berlin",
+  region: { region_code: null, region: null, region_id: null },
+  postcode: "10119",
+  country_code: "DE",
+};
 
 const order = (index: number) => ({
   number: `0000000${40 - index}`,
@@ -119,7 +128,10 @@ const detail = (items: number, shipped: boolean) => ({
     },
   },
 });
-const customer = (addresses: ReturnType<typeof address>[], subscribed = true) => ({
+const customer = (
+  addresses: (ReturnType<typeof address> | typeof BERLIN)[],
+  subscribed = true,
+) => ({
   customer: { ...who, is_subscribed: subscribed, addresses },
 });
 const downloads = (count: number) => ({
@@ -221,6 +233,16 @@ const STATES: Record<string, State> = {
     path: "/account/addresses/1",
     shows: '[data-slot="address-form"]:not([aria-busy])',
     reads: [["AccountCustomer", {}, customer(BOOK)]],
+  },
+  "address-edit-no-region": {
+    path: "/account/addresses/1",
+    shows: '[data-slot="address-form"]:not([aria-busy])',
+    reads: [["AccountCustomer", {}, customer([BERLIN])]],
+  },
+  "address-new-no-region": {
+    path: "/account/addresses/new",
+    shows: '[data-slot="address-form"]:not([aria-busy])',
+    reads: [["AccountCustomer", {}, customer([BERLIN])]],
   },
   "address-new": {
     path: "/account/addresses/new",
@@ -382,6 +404,65 @@ test("the address form's placeholder has the fields of the store's form", async 
   await live.close();
 });
 
+/** The address form's fields (each by what it asks for), buttons and links: where, and whether painted. */
+const formParts = (page: Page) =>
+  page.locator('[data-slot="address-form"]').evaluate((form) =>
+    [...form.querySelectorAll("label, button, a")].map((part) => {
+      const { top, left } = part.getBoundingClientRect();
+      return {
+        // A field's label can change with the country (ZIP code, Postcode); what it asks for does not.
+        id: (part as HTMLLabelElement).control?.getAttribute("autocomplete") ?? part.textContent,
+        text: part.textContent,
+        top: top + scrollY,
+        left,
+        painted: getComputedStyle(part).visibility === "visible",
+      };
+    }),
+  );
+
+// The footer is not all that a country moves: the city, the postcode and the region have another order
+// or are fewer, and the phone number, the two defaults and the buttons stand under them (#712).
+for (const [device, viewport] of Object.entries(VIEWPORTS)) {
+  for (const name of ["address-edit", "address-edit-no-region", "address-new-no-region"]) {
+    test(`what ${name} paints before the address is read stays where it is (${device})`, async ({
+      browser,
+    }) => {
+      const state = STATES[name]!;
+      const shell = await signedIn(browser, state.reads, viewport, false);
+      const placeholder = await shell.newPage();
+      await loadStaticShell(placeholder, shell.request, state.path, { warm: true });
+      await placeholder.evaluate(() => document.fonts.ready);
+      const drawn = await formParts(placeholder);
+      await shell.close();
+      const live = await signedIn(browser, state.reads, viewport, true);
+      const page = await live.newPage();
+      await page.goto(state.path);
+      await expect(page.locator(state.shows)).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const form = await formParts(page);
+      await live.close();
+      expect(form.map((part) => part.text).includes(en.address.state)).toBe(
+        name === "address-edit",
+      );
+      expect(form.every((part) => part.painted)).toBe(true);
+      const moved = drawn
+        .filter((part) => part.painted)
+        .flatMap((part) => {
+          const to = form.find((other) => other.id === part.id);
+          if (!to) return [`${part.text}: gone`];
+          if (to.text !== part.text) return [`${part.text}: now ${to.text}`];
+          return Math.abs(to.top - part.top) > TOLERANCE ||
+            Math.abs(to.left - part.left) > TOLERANCE
+            ? [`${part.text}: ${part.left},${part.top} px → ${to.left},${to.top} px`]
+            : [];
+        });
+      expect(moved).toEqual([]);
+      // The names, the company, the country and the street's two lines.
+      expect(drawn.filter((part) => part.painted).length).toBe(6);
+    });
+  }
+}
+
 test("the newsletter's switch is neither on nor off while the choice is read", async ({
   browser,
 }) => {
@@ -434,6 +515,7 @@ test("leaving an account page while it is read leaves the next page's footer pai
   // Still in the document, or this test proves nothing.
   await expect(page.locator("main [data-footer-waits]")).toHaveCount(1);
   await expect(page.locator('[data-slot="footer"]')).toBeVisible();
-  release();
+  // Closed first: let go before, the navigation reached the origin after this test's answers were gone.
   await context.close();
+  release();
 });

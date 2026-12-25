@@ -3,7 +3,13 @@ declare(strict_types=1);
 
 namespace Shubo\Content\Test\Integration;
 
+use Magento\Catalog\Model\Category;
+use Magento\Catalog\Model\Product\Attribute\Source\Status;
+use Magento\Catalog\Model\Product\Visibility;
+use Magento\Catalog\Test\Fixture\Category as CategoryFixture;
+use Magento\Catalog\Test\Fixture\Product as ProductFixture;
 use Magento\Cms\Model\ResourceModel\Page as PageResource;
+use Magento\Eav\Model\Config as EavConfig;
 use Magento\Framework\App\ResourceConnection;
 use Magento\Framework\Exception\NoSuchEntityException;
 use Magento\TestFramework\Helper\Bootstrap;
@@ -11,6 +17,7 @@ use PHPUnit\Framework\TestCase;
 use Shubo\Content\Exception\InvalidDocumentException;
 use Shubo\Content\Exception\NothingToPublishException;
 use Shubo\Content\Exception\StaleLockException;
+use Shubo\Content\Model\BlockPlaces;
 use Shubo\Content\Model\CmsEntities;
 use Shubo\Content\Model\DocumentService;
 use Shubo\Content\Model\EntityType;
@@ -50,6 +57,7 @@ class DocumentServiceTest extends TestCase
         $this->assertSame($page->getIdentifier(), $document->getIdentifier());
         $this->assertTrue($document->getIsActive());
         $this->assertNull($document->getContentHeading());
+        $this->assertNull($document->getMetaDescription());
         $this->assertSame(TreeValidator::EMPTY_TREE, $document->getJson());
         $this->assertSame(0, $document->getLockVersion());
         $this->assertSame(1, $document->getSchemaVersion());
@@ -59,11 +67,14 @@ class DocumentServiceTest extends TestCase
         $this->assertSame(0, $this->documentRows());
     }
 
-    public function testADisabledPagesDraftLoadsWithItsContentHeading(): void
+    public function testADisabledPagesDraftLoadsWithItsHeadingAndDescription(): void
     {
         $admin = $this->fixtures->admin(ContentFixtures::ALL);
         // The page fixture cannot set the active flag (PageInterface has no getIsActive), so it is saved after.
-        $page = $this->fixtures->page(['content_heading' => ' Winter sale ']);
+        $page = $this->fixtures->page([
+            'content_heading' => ' Winter sale ',
+            'meta_description' => ' Until the end of January. ',
+        ]);
         $page->setIsActive(false);
         Bootstrap::getObjectManager()->get(PageResource::class)->save($page);
         $id = (int) $page->getId();
@@ -73,18 +84,63 @@ class DocumentServiceTest extends TestCase
 
         $this->assertFalse($document->getIsActive());
         $this->assertSame('Winter sale', $document->getContentHeading());
+        $this->assertSame('Until the end of January.', $document->getMetaDescription());
         $this->assertSame(ContentFixtures::tree('Draft'), $document->getJson());
         $this->assertTrue($document->getHasUnpublishedChanges());
         $this->assertNull($document->getPublishedRevision());
     }
 
-    public function testABlockHasNoContentHeading(): void
+    public function testABlockHasNoHeadingOrDescription(): void
     {
         $block = $this->fixtures->block();
         $document = $this->service->get(EntityType::Block, (int) $block->getId(), $this->fixtures->admin(ContentFixtures::ALL));
 
         $this->assertSame('cms-block', $document->getType());
         $this->assertNull($document->getContentHeading());
+        $this->assertNull($document->getMetaDescription());
+        $this->assertSame([], $document->getUsedOn());
+    }
+
+    public function testABlocksDocumentNamesTheCategoriesThenTheProductsThatShowIt(): void
+    {
+        $id = (int) $this->fixtures->block()->getId();
+        $om = Bootstrap::getObjectManager();
+        $om->get(ProductFixture::class)->apply(['name' => 'Linen shirt', 'content_block' => $id]);
+        $om->get(CategoryFixture::class)->apply(['name' => 'Men', 'landing_page' => $id]);
+        $om->get(CategoryFixture::class)->apply(['name' => 'Linen', 'landing_page' => $id]);
+        // These select it too, and the store shows it on none of them.
+        $root = $om->get(CategoryFixture::class)->apply(['name' => 'Another root', 'parent_id' => 1]);
+        foreach (
+            [['is_active' => false], ['display_mode' => Category::DM_PRODUCT], ['parent_id' => (int) $root->getId()]] as $n => $hidden
+        ) {
+            $om->get(CategoryFixture::class)->apply(['name' => 'Accessories ' . $n, 'landing_page' => $id] + $hidden);
+        }
+        foreach ([['status' => Status::STATUS_DISABLED], ['visibility' => Visibility::VISIBILITY_NOT_VISIBLE]] as $n => $hidden) {
+            $om->get(ProductFixture::class)->apply(['name' => 'Belt ' . $n, 'content_block' => $id] + $hidden);
+        }
+
+        $uses = $this->service->get(EntityType::Block, $id, $this->fixtures->admin(ContentFixtures::ALL))->getUsedOn();
+
+        $this->assertSame(
+            [['category', 2, ['Linen', 'Men']], ['product', 1, ['Linen shirt']]],
+            array_map(static fn ($use): array => [$use->getKind(), $use->getCount(), $use->getNames()], $uses)
+        );
+    }
+
+    public function testABlocksDocumentLoadsWithoutTheProductAttribute(): void
+    {
+        $id = (int) $this->fixtures->block()->getId();
+        $om = Bootstrap::getObjectManager();
+        $om->get(CategoryFixture::class)->apply(['name' => 'Men', 'landing_page' => $id]);
+        // As in a shop without Shubo_ContentGraphQl, whose patch adds `content_block`.
+        $eav = $this->createStub(EavConfig::class);
+        $eav->method('getAttribute')->willReturnCallback(
+            static fn ($type, $code) => $code === 'content_block' ? null : $om->get(EavConfig::class)->getAttribute($type, $code)
+        );
+
+        $uses = $om->create(BlockPlaces::class, ['eavConfig' => $eav])->of($id);
+
+        $this->assertSame(['category'], array_map(static fn ($use): string => $use->getKind(), $uses));
     }
 
     public function testSavingDraftsCreatesTheDocumentAndRaisesTheLockVersion(): void

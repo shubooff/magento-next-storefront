@@ -69,6 +69,12 @@
 //                                                  Answers {"written", "refreshed", "cartReads" (the
 //                                                  board carts' reads asked again), "kept", "removed",
 //                                                  "failed"} with the files' paths.
+//                                                  Of a mutation sent more than once with the same
+//                                                  variables, a run keeps the first answer.
+//                                                  A recording with "standIn": true holds the tests'
+//                                                  own answer (StripeSettings: a made-up key, where a
+//                                                  recording Magento has none): in record mode too it
+//                                                  answers, and it is never written.
 //   POST /__fixtures/editor-code                   body {"type": "cms-page", "id": 2}: a one-time editor
 //                                                  entry code, as Magento admin's "Edit visually" makes
 //                                                  one; answers {"code"}
@@ -77,7 +83,10 @@
 //                                                  or a revoked role would
 //   POST /__fixtures/editor-touch                  body {"type", "id"}: raises the document's lock
 //                                                  version, as another editor's save would
-//   POST /__fixtures/editor-draft                  body {"type", "id", "json", "schemaVersion"?}:
+//   POST /__fixtures/editor-draft                  body {"type", "id", "json", "schemaVersion"?,
+//                                                  "heading"?, "description"?} (a page's, as set in Magento;
+//                                                  a block's "usedOn"?, as `used_on` answers it, and
+//                                                  "identifier"?, such as a global slot's):
 //                                                  saves `json` (a tree) as the document's draft, as an
 //                                                  editor's save would (schema version 1 by default)
 //
@@ -325,7 +334,14 @@ async function graphql(request, response, url) {
   const file = path.join(DIR, recordingPath(identity));
   const documentHash = sha256(parsed.query).slice(0, 16);
 
-  if (args.record) {
+  let recording;
+  try {
+    recording = JSON.parse(readFileSync(file, "utf8"));
+  } catch {
+    recording = null;
+  }
+  // A stand-in is the tests' own answer: upstream's (no Stripe key on a runner) never replaces it.
+  if (args.record && !recording?.standIn) {
     const { status, text } = await forward({
       method: request.method,
       store: identity.store,
@@ -335,6 +351,12 @@ async function graphql(request, response, url) {
       operationName: parsed.operationName,
     });
     const relative = recordingPath(identity);
+    // A change sent again starts from what the first one left (a cart with one dress more), so the
+    // run keeps the first answer: that of the spec that put its cart back.
+    if (written.has(relative) && isMutation(parsed.query)) {
+      send(response, status, text);
+      return;
+    }
     if (writeRecording(relative, identity, parsed.query, status, text) === "written") {
       written.add(relative);
     } else {
@@ -344,19 +366,14 @@ async function graphql(request, response, url) {
     return;
   }
 
-  let recording;
-  try {
-    recording = JSON.parse(readFileSync(file, "utf8"));
-  } catch {
-    recording = null;
-  }
   if (!recording || recording.documentHash !== documentHash) {
     const reason = recording ? "recorded for another version of the document" : "not recorded";
     const relative = path.relative(APP, file);
     unrecorded.push({ operationName, variables: parsed.variables, file: relative, reason });
-    console.error(
-      `fixture origin: ${operationName} ${reason} (${relative}); run pnpm fixtures:record`,
-    );
+    const remedy = recording?.standIn
+      ? `a stand-in, written by hand: check its answer and set documentHash to ${documentHash}`
+      : "run pnpm fixtures:record";
+    console.error(`fixture origin: ${operationName} ${reason} (${relative}); ${remedy}`);
     send(response, 500, graphqlError(`fixture origin: ${operationName} ${reason}`));
     return;
   }
@@ -431,6 +448,7 @@ async function finish(prune, cartsReset = new Set()) {
       return;
     }
     const { operationName, store, currency, variables } = recording;
+    if (recording.standIn) return leave(relative, "a stand-in, written by hand");
     const sent = documents.get(operationName);
     if (!sent) return leave(relative, "operation not sent in this run", true);
     if (isMutation(sent.query)) {
@@ -506,6 +524,9 @@ function editorDocument(type, id) {
       id,
       title: `E2E ${type === "cms-page" ? "page" : "block"} ${id}`,
       identifier: `e2e-${type}-${id}`,
+      heading: null,
+      description: null,
+      usedOn: [],
       draft: null,
       draftSchema: 1,
       draftUpdatedAt: null,
@@ -529,12 +550,15 @@ function documentAnswer(doc) {
     title: doc.title,
     identifier: doc.identifier,
     is_active: true,
+    used_on: doc.usedOn,
     json: doc.draft ?? doc.published ?? EMPTY_TREE,
     schema_version: doc.draft !== null ? doc.draftSchema : doc.publishedSchema,
     lock_version: doc.lock,
     has_unpublished_changes: doc.draft !== null,
   };
   // Magento leaves null fields out of its answers.
+  if (doc.heading) answer.content_heading = doc.heading;
+  if (doc.description) answer.meta_description = doc.description;
   if (doc.draftUpdatedAt) answer.draft_updated_at = doc.draftUpdatedAt;
   if (doc.publishedRevision !== null) answer.published_revision = doc.publishedRevision;
   if (doc.publishedAt) answer.published_at = doc.publishedAt;
@@ -796,9 +820,10 @@ async function editorRest(request, response, url) {
 /** The entity of an editor control request's body (and its `json`), or null when it names none. */
 function editorEntity(body) {
   try {
-    const { type, id, json, schemaVersion } = JSON.parse(body);
+    const { type, id, json, schemaVersion, heading, description, usedOn, identifier } =
+      JSON.parse(body);
     if ((type === "cms-page" || type === "cms-block") && Number.isSafeInteger(id) && id > 0) {
-      return { type, id, json, schemaVersion };
+      return { type, id, json, schemaVersion, heading, description, usedOn, identifier };
     }
   } catch {
     // Answered below.
@@ -916,7 +941,22 @@ async function control(request, response, url) {
         send(response, 400, { error: "json must be a tree, schemaVersion an integer" });
         return;
       }
-      writeDraft(editorDocument(entity.type, entity.id), entity.json, schema);
+      const words = [entity.heading, entity.description].filter((word) => word !== undefined);
+      if (words.length > 0 && entity.type !== "cms-page") {
+        send(response, 400, { error: "only a cms-page has a heading and a description" });
+        return;
+      }
+      if (!words.every((word) => typeof word === "string")) {
+        send(response, 400, { error: "heading and description must be strings" });
+        return;
+      }
+      const doc = editorDocument(entity.type, entity.id);
+      // Left out, they are none: a document keeps nothing of an earlier test's.
+      doc.heading = entity.heading ?? null;
+      doc.description = entity.description ?? null;
+      doc.usedOn = entity.usedOn ?? [];
+      doc.identifier = entity.identifier ?? `e2e-${entity.type}-${entity.id}`;
+      writeDraft(doc, entity.json, schema);
       send(response, 200, { ok: true });
     } else {
       editorDocument(entity.type, entity.id).lock += 1;

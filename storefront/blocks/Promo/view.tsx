@@ -5,6 +5,7 @@ import type { BlockPlacement } from "@/blocks/shared/placement";
 import type { ResolvedAction } from "@/blocks/shared/action-link";
 import type { BlockImage } from "@/blocks/shared/media";
 import { Link } from "@/components/ui/link";
+import { textLinkVariants } from "@/components/ui/text-link-variants";
 
 /** A promotion ready to show: its image on the media host and its resolved link. */
 export type ResolvedPromo = { readonly image: BlockImage | null; readonly action: ResolvedAction };
@@ -40,14 +41,12 @@ export function PromoView({
   return (
     <div
       data-block="promo"
+      id={placement?.id}
       data-width={placement?.width}
       className={cn(placement?.className, "flex min-w-0 flex-col gap-2", className)}
     >
       {image ? <PromoImage image={image} sizes={sizes} /> : null}
-      <Link
-        href={action.href}
-        className="self-start underline underline-offset-2 outline-none focus-visible:focus-ring"
-      >
+      <Link href={action.href} className={textLinkVariants({ className: "self-start" })}>
         {action.label}
       </Link>
     </div>

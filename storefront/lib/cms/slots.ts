@@ -32,6 +32,15 @@ export const SLOTS = {
   contact: "storefront-contact",
 } as const;
 
+/** A global slot. */
+export type SlotName = keyof typeof SLOTS;
+
+/** The slot a CMS block fills, by its identifier; null for any other block. */
+export function slotOf(identifier: string): SlotName | null {
+  const names = Object.keys(SLOTS) as SlotName[];
+  return names.find((name) => SLOTS[name] === identifier) ?? null;
+}
+
 const config: Config = serverConfig;
 
 type SlotBlock = { readonly type: string; readonly props: Record<string, unknown> };

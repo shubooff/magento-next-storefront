@@ -5,7 +5,7 @@
   "variables": {
     "sku": "ACC-BAG-01"
   },
-  "documentHash": "2e98a98debd65717",
+  "documentHash": "7726ff10e4a02a39",
   "response": {
     "data": {
       "products": {
@@ -37,6 +37,9 @@
                     },
                     "final_price": {
                       "value": 129
+                    },
+                    "discount": {
+                      "percent_off": 0
                     }
                   },
                   "maximum_price": {
@@ -69,6 +72,9 @@
                     },
                     "final_price": {
                       "value": 59.4
+                    },
+                    "discount": {
+                      "percent_off": 40
                     }
                   },
                   "maximum_price": {

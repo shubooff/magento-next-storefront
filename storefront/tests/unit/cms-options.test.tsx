@@ -374,7 +374,7 @@ describe("a carousel right under the BrandStrip (the demo home page's order)", (
     name: "A",
     urlKey: "a",
     image: null,
-    price: { minimum: 1, maximum: 1, regular: 1 },
+    price: { minimum: 1, maximum: 1, regular: 1, percentOff: null },
     attributes: [],
     swatches: null,
   };
@@ -480,7 +480,7 @@ describe("the editor", () => {
         { props: {} },
         { fields: list.fields, metadata, parent: null, lastFields: {}, changed: {} },
       );
-    expect((await listFields({ slot: true })).background.visible).toBe(false);
+    expect((await listFields({ slot: "footer" })).background.visible).toBe(false);
     expect((await listFields({ frame: { kind: "page" } })).background.visible).not.toBe(false);
   });
 

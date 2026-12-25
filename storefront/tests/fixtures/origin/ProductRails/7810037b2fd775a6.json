@@ -5,7 +5,7 @@
   "variables": {
     "sku": "M-OUT-02"
   },
-  "documentHash": "2e98a98debd65717",
+  "documentHash": "7726ff10e4a02a39",
   "response": {
     "data": {
       "products": {
@@ -42,6 +42,9 @@
                     },
                     "final_price": {
                       "value": 311.2
+                    },
+                    "discount": {
+                      "percent_off": 20
                     }
                   },
                   "maximum_price": {
@@ -143,6 +146,9 @@
                     },
                     "final_price": {
                       "value": 239.2
+                    },
+                    "discount": {
+                      "percent_off": 20
                     }
                   },
                   "maximum_price": {
@@ -235,7 +241,7 @@
                 ],
                 "small_image": {
                   "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-out-03-sand-front-16c94463_4.jpg",
-                  "label": "Harrington Jacket"
+                  "label": "Harrington Jacket, sand, front view"
                 },
                 "price_range": {
                   "minimum_price": {
@@ -244,6 +250,9 @@
                     },
                     "final_price": {
                       "value": 95.2
+                    },
+                    "discount": {
+                      "percent_off": 20
                     }
                   },
                   "maximum_price": {

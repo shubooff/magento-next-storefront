@@ -184,7 +184,8 @@ function codeOwned(request: NextRequest, store: StoreContext, path: string) {
       return NextResponse.redirect(clean, 302);
     }
     // Without the cookie there is no such order here, whatever the number: the page would say the same.
-    if (!hasPaymentCookie(request) && !isServerAction(request)) {
+    const number = request.nextUrl.searchParams.get("payment") ?? "";
+    if (!hasPaymentCookie(request, number) && !isServerAction(request)) {
       return NextResponse.redirect(new URL("/cart", request.url), 302);
     }
     return rewrite(request, store, FINISH_PAYMENT_PAGE);

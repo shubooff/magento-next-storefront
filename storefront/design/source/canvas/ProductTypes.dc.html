@@ -19,15 +19,15 @@
 <main class="wf-page" style="padding-block: 20px 64px;">
 <div class="cols-2" style="gap: 24px 48px; align-items: start;">
 <div class="wf-img" style="aspect-ratio: 4 / 5;"><span class="wf-img-label">4:5 · DS-4</span></div>
-<section aria-label="Buy" style="display: flex; flex-direction: column; gap: 18px; min-width: 0;">
+<section aria-label="Buy" style="display: flex; flex-direction: column; gap: 20px; min-width: 0;">
 <x-import component-from-global-scope="NorthLoom.Breadcrumbs" label="Breadcrumb" items="{{crumbs}}"></x-import>
 <header style="display: flex; flex-direction: column; gap: 6px;">
-<p class="wf-muted" style="margin: 0; font-size: 13px;">{{brand}}</p>
-<h1 class="heading h-page" style="margin: 0; font-size: 44px; line-height: 48px;">{{name}}</h1>
-<p class="wf-muted" style="margin: 0; font-size: 12px;">SKU <span class="figure">{{sku}}</span></p>
+<p class="wf-muted" style="margin: 0; font-size: 13px; line-height: 18px;">{{brand}}</p>
+<h1 class="heading h-page" style="margin: 0; font-size: 44px; line-height: 48px; overflow-wrap: anywhere;">{{name}}</h1>
+<p class="wf-muted" style="margin: 0; font-size: 12px; line-height: 16px;">SKU <span class="figure">{{sku}}</span></p>
 </header>
 <x-import component-from-global-scope="NorthLoom.Price" price="{{price}}" prefix="{{prefix}}" size="lg"></x-import>
-<p style="margin: 0;">{{short}}</p>
+<p style="margin: 0; max-width: 60ch;">{{short}}</p>
 <span class="wf-tag">{{typeTag}}</span>
 
 <sc-if value="{{isBundle}}" hint-placeholder-val="{{ false }}">

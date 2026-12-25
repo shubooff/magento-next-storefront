@@ -1340,10 +1340,9 @@ function accountWishlistBoard(empty: boolean): Partial<Board> {
 
 /**
  * The wishlist's cards, one region each (#497): the board does not stretch a card to its row, so
- * each card's buttons follow its own content. The fourth card is the reduced price, whose board
- * draws a discount badge the shop's tiles do not draw yet (#285): the badge widens the
- * price and wraps the stock badge onto a second row, 26 px the shop's card cannot match, so that
- * card is expected-fail on #285. Each card masks its image (DS-4's), as every card region does.
+ * each card's buttons follow its own content. The fourth card is the reduced price with its discount
+ * badge, which wraps the stock badge onto a second row. Each card masks its image (DS-4's), as every
+ * card region does.
  */
 function wishlistCards(): Region[] {
   const card = (index: number, extra: Partial<Region> = {}): Region => ({
@@ -1356,14 +1355,6 @@ function wishlistCards(): Region[] {
       board: [".nl-img"],
       page: ['[data-slot="product-card-image"]'],
       reason: "the image is DS-4's",
-    },
-    // A card is as tall as its row, and the board's row is card 4's: its discount badge wraps the
-    // stock badge onto a second row (#285), 4 px taller than the shop's tallest card. The cards are
-    // compared above that, without their last 5 px rows: the bottom edge, so the card's bottom
-    // hairline (`border-b` on `wishlist-item`) is compared by nothing on this board until #285.
-    crop: {
-      height: 479,
-      reason: "the row's height is card 4's, whose board draws the discount badge (#285)",
     },
     ...extra,
   });
@@ -1388,24 +1379,7 @@ function wishlistCards(): Region[] {
         },
       ],
     }),
-    card(4, {
-      crop: undefined,
-      status: "expected-fail",
-      issue: 285,
-      mask: {
-        board: [".nl-img", ".nl-price"],
-        page: ['[data-slot="product-card-image"]', '[data-slot="tile-price"]'],
-        reason:
-          "the image is DS-4's; the reduced price: the shop's tiles draw no discount badge yet (#285), the board's '−40 %'",
-      },
-      waived: [
-        {
-          element: 'status "−40 %"',
-          reason: "the tiles draw no discount badge: the regular price struck through says it",
-          decision: "#285: the tiles' discount badge is not built yet",
-        },
-      ],
-    }),
+    card(4),
   ];
 }
 
@@ -1717,9 +1691,18 @@ const CATEGORY: Partial<Board> = {
       status: "enforced",
       mask: CARD_MASK,
       extra: GRID_EXTRA,
-      // Rows after the first carry the boards' made-up data (cards without attributes, a sale's
-      // badge the tile cannot show yet, #285): the first row is the card's design.
+      // Rows after the first carry the boards' made-up data (cards without attributes): the first
+      // row is the card's design, and the reduced card has a region of its own.
       crop: { height: 457, reason: "the first row of cards; later rows draw illustrative data" },
+    },
+    {
+      // The Cargo Trousers, the seventh card on both sides: $47.40, $79.00 struck through, −40 %.
+      name: "card-reduced",
+      board: `${BOARD_MAIN} .nl-cards > :nth-child(7) .nl-card`,
+      page: `${PAGE_MAIN} [data-slot="product-grid"] > li:nth-child(7) > [data-slot="product-card"]`,
+      owner: DS7,
+      status: "enforced",
+      mask: CARD_MASK,
     },
     {
       name: "pagination",
@@ -2157,15 +2140,6 @@ const PALETTE_FIELD: Region = {
   page: `${PAGE_PALETTE} > [data-slot="search-palette-field"]`,
   owner: DS9,
   status: "enforced",
-  // The design system's Button renders an empty label beside the icon at size icon-sm (only
-  // `icon` leaves it out), so the board's X sits 4 px left of the button's centre; the shop
-  // centres it. The button is masked: its box, edge, radius and colours are still compared.
-  mask: {
-    board: ['button[aria-label="Close search"]'],
-    page: ['[data-slot="dialog-close"]'],
-    reason:
-      "the design system's icon-sm Button puts its icon 4 px off centre (an empty label beside it); centred in the shop, kept so (#82, 2026-12-21)",
-  },
 };
 
 const PALETTE_INTERACTION = (viewport: { width: number; height: number }): Interaction => ({
@@ -2335,19 +2309,6 @@ const PRODUCT_SIZES: Region = {
 };
 
 /**
- * The design system's Button renders an empty label beside its icon (only size `icon` leaves it
- * out), so the boards' heart sits 4 px left of the 44 px button's centre; the shop centres it
- * (D-175, #512). Masked on the phone boards only, where the offset (53 px) is over the region's
- * budget; on desktop it stays within it and the heart is compared. Box and styles still compared.
- */
-const WISHLIST_BUTTON_MASK: NonNullable<Region["mask"]> = {
-  board: ['button[aria-label="Add to wishlist"]'],
-  page: ['[data-slot="wishlist-button"]'],
-  reason:
-    "the design system's Button puts the heart 4 px off centre (an empty label beside it); centred in the shop, kept so (#82, 2026-12-21)",
-};
-
-/**
  * The buy box: the stock badge, then the quantity stepper (P5-1), Add to cart and the wishlist
  * button (P5-7) in one row. The board draws the delivery note (P3-9's block) inside the box, the
  * shop after it, where its own hole keeps it out of the buy box's states: the region is compared
@@ -2399,17 +2360,11 @@ const PHONE_QUANTITY: Pick<Region, "mask" | "waived"> = {
 
 /**
  * On phones the buy box's quantity field is 16 px, as in the stepper's own region
- * (`PHONE_QUANTITY`): its glyphs masked and its size waived. The wishlist button is masked too
- * (`WISHLIST_BUTTON_MASK`, D-175).
+ * (`PHONE_QUANTITY`): its glyphs masked and its size waived.
  */
 const PRODUCT_BUY_BOX_MOBILE: Region = {
   ...PRODUCT_BUY_BOX,
   ...PHONE_QUANTITY,
-  mask: {
-    board: [...WISHLIST_BUTTON_MASK.board, ...PHONE_QUANTITY.mask!.board],
-    page: [...WISHLIST_BUTTON_MASK.page, ...PHONE_QUANTITY.mask!.page],
-    reason: `${WISHLIST_BUTTON_MASK.reason}; ${PHONE_QUANTITY.mask!.reason}`,
-  },
 };
 
 /** The buy box's quantity stepper (P5-1): "−" disabled at 1, the quantity, "+". */
@@ -2545,6 +2500,50 @@ const PRODUCT: Partial<Board> = {
 };
 
 /**
+ * "Product · desktop · sold out": the Mohair-blend Cardigan in Blush, every variant sold out. What
+ * the board draws only here is compared: "Blush, sold out", the five sold-out sizes, and the buy box.
+ * Left to the "Product · desktop" board, because this board's words are not Magento's: the price
+ * ("$179.00"; the XL costs $189.00, so the shop says "From"), the description and the table's rows.
+ * Left to the cart line's edit boards: a sold-out colour's button, which says "Sold out" beside its
+ * name (spec 03 section 4), where this earlier board draws a plain one. Left to "Product · desktop"
+ * too, as this board draws them no differently: the announcement, the header, the footer, the
+ * gallery with its thumbnails, and the related products.
+ */
+const PRODUCT_SOLD_OUT: Partial<Board> = {
+  status: "active",
+  route: "/mohair-blend-cardigan?color=21",
+  origin: "fixtures",
+  regions: [
+    PRODUCT_BREADCRUMB,
+    PRODUCT_HEADING,
+    PRODUCT_SHORT,
+    {
+      name: "colour-chosen",
+      board: `${BOARD_BUY} > fieldset:first-of-type > legend`,
+      page: `${PAGE_BUY} [data-option="color"] > legend`,
+      owner: DS8,
+      status: "enforced",
+    },
+    {
+      ...PRODUCT_SIZES,
+      pairs: ["XS", "S", "M", "L", "XL"].map((size) => ({
+        board: `button "Size ${size}, sold out"`,
+        page: `button "Size ${size} Sold out"`,
+        reason: "the name holds the visible note (WCAG 2.5.3, label in name)",
+      })),
+    },
+    {
+      ...PRODUCT_BUY_BOX,
+      crop: {
+        height: 121,
+        reason:
+          "the stock badge, the button and the note; the board's delivery note below them is P3-9's block, after the box in the shop",
+      },
+    },
+  ],
+};
+
+/**
  * "Product · mobile" and its dark board: the same regions but the breadcrumb, which the phone
  * boards wrap onto a second line where the shop keeps one line and cuts the current page (D-101,
  * owner 2026-11-23: a trail that wraps moved the page when the web font arrived, DS-7).
@@ -2570,14 +2569,10 @@ const PRODUCT_MOBILE: Partial<Board> = {
 
 /**
  * A product type's board (`ProductTypes`): the buy column's breadcrumb (desktop boards only, as
- * above), price and, on phones, short description, laid out as the Product boards. The canvas
- * draws the column's header (line heights) and, on desktop, the short description's measure
- * differently on these boards than on the Product boards (#300, the owner's choice):
- * expected-fail on that issue. Each type's option form is the add-to-cart part P5-8 builds; a
- * virtual product's is the simple product's buy box.
+ * above), heading, price and short description, laid out as the Product boards. Each type's option
+ * form is the add-to-cart part P5-8 builds; a virtual product's is the simple product's buy box.
  */
 function productType(route: string, desktop: boolean, ...forms: Region[]): Partial<Board> {
-  const canvasDisagrees = { status: "expected-fail" as const, issue: 300 };
   return {
     status: "active",
     route,
@@ -2585,10 +2580,9 @@ function productType(route: string, desktop: boolean, ...forms: Region[]): Parti
     regions: [
       ...shellRegions(),
       ...(desktop ? [PRODUCT_BREADCRUMB] : []),
-      { ...PRODUCT_HEADING, ...canvasDisagrees },
+      PRODUCT_HEADING,
       PRODUCT_PRICE,
-      // The measure differs only where the column is wider than 60 characters: on phones it agrees.
-      desktop ? { ...PRODUCT_SHORT, ...canvasDisagrees } : PRODUCT_SHORT,
+      PRODUCT_SHORT,
       ...forms,
     ],
   };
@@ -2604,6 +2598,49 @@ function typeForm(board: string, page: string, checks: Partial<Region> = {}): Re
     ...checks,
   };
 }
+
+/**
+ * "Product · mobile · long name": the phone board's page with a German name of 101 characters, which
+ * no demo product has: the test page tests/e2e/pages/product-longname-board.test gives it to the
+ * Linen Wrap Dress in the shop's own view.
+ */
+const PRODUCT_LONG_NAME: Partial<Board> = {
+  ...PRODUCT_MOBILE,
+  route: "/default/e2e/product-longname-board.test?size=31&color=10",
+  interactions: undefined,
+};
+
+/**
+ * "Product · mobile · not available online": a product the storefront cannot sell, on the test page
+ * tests/e2e/pages/product-unavailable-board.test, with the board's words. The board's price is a
+ * placeholder ("[$0.00]"), so the price is compared on the other type boards.
+ */
+const PRODUCT_UNAVAILABLE: Partial<Board> = (() => {
+  const type = productType(
+    "/default/e2e/product-unavailable-board.test",
+    false,
+    typeForm("> div:last-of-type", '> [data-slot="not-available-online"]', {
+      name: "not-available",
+      owner: DS8,
+      extra: [{ page: "status", reason: "the state is announced to assistive technology" }],
+    }),
+  );
+  const heading: Region = {
+    ...PRODUCT_HEADING,
+    mask: {
+      board: ["> p:last-child"],
+      page: ["> p:last-child"],
+      reason:
+        'the SKU line: the board prints a stand-in ("[SKU]"), and the test page keeps its product\'s own, by which the shop reads the price and the rails',
+    },
+  };
+  return {
+    ...type,
+    regions: type
+      .regions!.filter((region) => region !== PRODUCT_PRICE)
+      .map((region) => (region === PRODUCT_HEADING ? heading : region)),
+  };
+})();
 
 /** "Product · desktop · full-screen gallery": the gallery opened from the main image. */
 const PRODUCT_FULLSCREEN: Partial<Board> = {
@@ -3302,12 +3339,6 @@ function toastRegion(titles: readonly string[]): Region {
     page: '[data-slot="toast-region"]',
     owner: TOASTS,
     status: "enforced",
-    mask: {
-      board: [".nl-btn--size-icon-sm"],
-      page: ['[data-slot="toast-close"]'],
-      reason:
-        "Close: the design system's icon-sm Button draws an empty label after its icon, whose 8 px gap puts the board's X 4 px left of centre; the shop's is centred, kept so (#82, 2026-12-21; the button's box is still compared)",
-    },
     pairs: toastPairs(titles),
   };
 }
@@ -4924,10 +4955,7 @@ export const BOARDS: Board[] = [
     3200,
     "light",
     true,
-    {
-      reason:
-        "Later work (#378): the Mohair-blend Cardigan (W-KNT-07, every variant sold out) has no Route, ProductStock or ProductPrices recording yet; it needs `pnpm fixtures:record` in a Magento window (DS-8, #250). The sold-out button and note are built and unit-tested",
-    },
+    PRODUCT_SOLD_OUT,
   ),
   board(
     "Product-wishlist-error-mobile.dc.html",
@@ -4971,10 +4999,7 @@ export const BOARDS: Board[] = [
     4100,
     "light",
     true,
-    {
-      reason:
-        "Later work (#378): no demo product has a name of the board's length (a German name of 96 characters); spec 07 check 1's long strings cover the wrapping (DS-8, #250)",
-    },
+    PRODUCT_LONG_NAME,
   ),
   board(
     "Product-fullscreen.dc.html",
@@ -5115,10 +5140,7 @@ export const BOARDS: Board[] = [
     1300,
     "light",
     true,
-    {
-      reason:
-        "Later work (#378): no fixture is a product of a type the storefront cannot sell; the board's text is placeholders. The state is built and unit-tested (`NotAvailableOnline`)",
-    },
+    PRODUCT_UNAVAILABLE,
   ),
   board(
     "CartDrawer.dc.html",

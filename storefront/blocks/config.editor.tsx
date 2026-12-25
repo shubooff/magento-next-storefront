@@ -10,7 +10,8 @@ import { imageEditor } from "@/blocks/Image/editor";
 import type { ImageBlockProps } from "@/blocks/Image/schema";
 import { categoryTilesEditor } from "@/blocks/CategoryTiles/editor";
 import type { CategoryTilesProps } from "@/blocks/CategoryTiles/schema";
-import type { ColumnsLayout } from "@/blocks/Columns/schema";
+import { COLUMN_ALIGNS, COLUMN_GAPS } from "@/blocks/Columns/schema";
+import type { ColumnsProps } from "@/blocks/Columns/schema";
 import { COLUMN_STACK, ColumnsView } from "@/blocks/Columns/view";
 import { faqEditor } from "@/blocks/Faq/editor";
 import type { FaqProps } from "@/blocks/Faq/schema";
@@ -67,7 +68,7 @@ type EditorBlocks = {
   Promo: Stored<PromoProps>;
   BrandStrip: Stored<BrandStripProps>;
   Image: Stored<ImageBlockProps>;
-  Columns: Placed<{ layout: ColumnsLayout; first: Slot; second: Slot; third: Slot }>;
+  Columns: Placed<Omit<ColumnsProps, "id"> & { first: Slot; second: Slot; third: Slot }>;
 };
 
 const c = en.blocks.columns;
@@ -88,17 +89,27 @@ const columnsEditor: ComponentConfig<EditorBlocks["Columns"]> = {
         { label: c.wideEnd, value: "wide-end" },
       ],
     },
+    gap: {
+      type: "select",
+      label: c.gap,
+      options: COLUMN_GAPS.map((value) => ({ value, label: en.blocks.placement[value] })),
+    },
+    align: {
+      type: "select",
+      label: c.align,
+      options: COLUMN_ALIGNS.map((value) => ({ value, label: c.aligns[value] })),
+    },
     first: column(c.first),
     second: column(c.second),
     third: column(c.third),
   },
-  defaultProps: { layout: "halves", first: [], second: [], third: [] },
+  defaultProps: { layout: "halves", gap: "m", align: "start", first: [], second: [], third: [] },
   resolveFields: (data, { fields }) => ({
     ...fields,
     third: { ...fields.third, visible: data.props.layout === "thirds" },
   }),
-  render: ({ layout, placement, first: First, second: Second, third: Third }) => (
-    <ColumnsView layout={layout} placement={placement}>
+  render: ({ layout, gap, align, placement, first: First, second: Second, third: Third }) => (
+    <ColumnsView layout={layout} gap={gap} align={align} placement={placement}>
       {[
         <First key="first" className={COLUMN_STACK} />,
         <Second key="second" className={COLUMN_STACK} />,

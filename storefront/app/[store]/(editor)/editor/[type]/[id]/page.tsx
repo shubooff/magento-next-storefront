@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { brandHref } from "@/blocks/BrandStrip/server";
 import type { EditorFrame } from "@/blocks/shared/preview.editor";
+import { blockPlace } from "@/components/editor/block-place";
 import { EditorWorkspace } from "@/components/editor/editor-workspace";
 import type { EditorLoadProblem } from "@/components/editor/editor-workspace";
 import { buttonVariants } from "@/components/ui/button-variants";
@@ -13,7 +14,7 @@ import { getBrands } from "@/lib/catalog/server";
 import { fetchEditorDocument } from "@/lib/cms/document";
 import { env } from "@/lib/config/env";
 import { editorEntity } from "@/lib/cms/entity";
-import { SLOTS } from "@/lib/cms/slots";
+import { slotOf } from "@/lib/cms/slots";
 import type { EditorDocument } from "@/lib/cms/types";
 import { readEditorSession } from "@/lib/session/cookies";
 import { storeFromRootParams } from "@/lib/store/root";
@@ -62,9 +63,7 @@ async function Editor({ params }: Pick<EditorProps, "params">) {
         mediaOrigin: env.magentoMediaOrigin,
         money: { locale: config?.locale ?? "en-US", currency: config?.currency ?? store.currency },
         brands: brands.map((brand) => ({ label: brand.label, href: brandHref(brand) })),
-        slot:
-          document?.type === "cms-block" &&
-          (Object.values(SLOTS) as string[]).includes(document.identifier),
+        slot: document?.type === "cms-block" ? slotOf(document.identifier) : null,
         frame: canvasFrame(document, config?.homePage ?? null),
       }}
     />
@@ -73,9 +72,18 @@ async function Editor({ params }: Pick<EditorProps, "params">) {
 
 /** The page the content sits in on the shop, for the canvas's frame (#329). */
 function canvasFrame(document: EditorDocument | null, homePage: string | null): EditorFrame {
-  if (document?.type !== "cms-page") return { kind: "block" };
+  if (document?.type !== "cms-page") {
+    const area = document && slotOf(document.identifier);
+    if (area) return { kind: "area", area };
+    return blockPlace(document?.usedOn ?? []) ?? { kind: "block" };
+  }
   if (document.identifier === homePage) return { kind: "home", heading: document.heading };
-  return { kind: "page", title: document.title, heading: document.heading };
+  return {
+    kind: "page",
+    title: document.title,
+    heading: document.heading,
+    description: document.description,
+  };
 }
 
 /**
