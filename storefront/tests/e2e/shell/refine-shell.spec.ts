@@ -88,7 +88,10 @@ for (const path of ["/e2e/paging?p=2", "/e2e/paging?color=4"]) {
   }) => {
     const url = server!.base + path;
     // The frame's own reads are cached from here on.
-    expect((await fetch(url)).status).toBe(200);
+    // Read to its end, so none of its own reads is left to be held.
+    const warm = await fetch(url);
+    expect(warm.status).toBe(200);
+    await warm.text();
 
     const release = forwarder!.hold(REFINED_READ);
     let shell: string;
@@ -113,10 +116,22 @@ for (const path of ["/e2e/paging?p=2", "/e2e/paging?color=4"]) {
   });
 }
 
+/** An element of a segment (`["$","div",key,{…}`) with these props, in any order. */
+function holdsElement(segments: string, tag: string, props: readonly string[]): boolean {
+  return segments
+    .split('["$","')
+    .some((element) => element.startsWith(`${tag}"`) && props.every((it) => element.includes(it)));
+}
+
 test("the refine view's prefetched segments hold its frame and its grid's placeholder", async () => {
+  // `/e2e/paging` is a category the build lists, so its segments are stored from the start.
   const segments = await storedSegments(`${server!.base}/e2e/paging?p=2`);
-  expect(segments, "the layout's frame").toMatch(/"h1",[^\]]*"children":"E2E paging"/);
-  expect(segments, "the page's placeholder").toMatch(
-    /"aria-busy":"true",[^{}]*"data-slot":"product-grid"/,
+  expect(holdsElement(segments, "h1", ['"children":"E2E paging"']), "the layout's frame").toBe(
+    true,
   );
+  // A <div>: the listing's own grid, busy while its prices are read, is a <ul>.
+  expect(
+    holdsElement(segments, "div", ['"aria-busy":', '"data-slot":"product-grid"']),
+    "the page's placeholder",
+  ).toBe(true);
 });
