@@ -14,15 +14,15 @@ final class CartMoney
         public readonly ?LostPayment $payment,
         /**
          * Until when a payment may have been charged that was known and no longer exists at Stripe (the shop's keys are of another account
-         * or mode): Stripe cannot say when it was, so it is the later of the module's keeping it and the cart's last
-         * touch. Null when all still exist.
+         * or mode): Stripe cannot say when it was, so it is the latest of the module's keeping it, the cart's
+         * last touch, and the time the shop was told of it. Null when all still exist.
          */
         public readonly ?int $goneAt = null,
         /** Why the search gave no answer; it is asked only when the rows show no money of the last days. */
         public readonly ?\Throwable $searchError = null,
         /**
          * The module has a row of the cart, and Stripe says of each that nothing was taken by it, or longer ago than
-         * LostPayment::BLOCK_SECONDS. Not so beside a payment that is gone.
+         * LostPayment::BLOCK_SECONDS. One that is gone counts as charged at `$goneAt`.
          */
         public readonly bool $knownFree = false,
         /** The search was asked, and answered. */

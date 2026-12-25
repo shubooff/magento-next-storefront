@@ -199,7 +199,8 @@ class LostPaymentStore implements LostPaymentStoreInterface
             ($row['outcome'] ?? null) === 'told',
             $counts ? (int) $row['failed_searches'] : 0,
             ($row['outcome'] ?? null) === 'gone',
-            ($row['outcome'] ?? null) !== null && (int) $row['seen_at'] >= $touchedAt
+            ($row['outcome'] ?? null) !== null && (int) $row['seen_at'] >= $touchedAt,
+            (int) ($row['shop_told_at'] ?? 0)
         );
     }
 

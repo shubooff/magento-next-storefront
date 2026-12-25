@@ -198,11 +198,11 @@ What the module does was measured by P6-14. Stripe's script is loaded only when 
 | 1 | One cannot be read, or is in work | any | `UNKNOWN` | `UNKNOWN` |
 | 2 | One is taken or held, not old | not asked | `TAKEN_WITHOUT_ORDER`, `HELD_WITHOUT_ORDER` | the same |
 | 3 | None of that | finds one taken or held, not old | `TAKEN_WITHOUT_ORDER`, `HELD_WITHOUT_ORDER` | the same |
-| 4 | One is gone, for 7 days from the later of its making and the cart's last touch | finds none | `UNKNOWN` | `UNKNOWN` |
-| 5 | Each is unpaid, given back or old, or there is no row | finds none | `NO_PAYMENT` | `NOTHING_TAKEN` |
-| 6 | Each is unpaid, given back or old, and there is a row | fails, and failed the job's last 3 looks since the cart was touched | `NO_PAYMENT` | `UNKNOWN` |
+| 4 | One is gone, for 7 days (D-237 says from when) | finds none | `UNKNOWN` | `UNKNOWN` |
+| 5 | Each is unpaid, given back, old, or gone for longer, or there is no row | finds none | `NO_PAYMENT` | `NOTHING_TAKEN` |
+| 6 | Each is unpaid, given back, old, or gone for longer, and there is a row | fails, and failed the job's last 3 looks since the cart was touched | `NO_PAYMENT` | `UNKNOWN` |
 | 7 | The same | fails, with fewer looks | `UNKNOWN` | `UNKNOWN` |
-| 8 | There is no row, or one is gone | fails | `UNKNOWN` | `UNKNOWN` |
+| 8 | There is no row, or one is gone, within the 7 days | fails | `UNKNOWN` | `UNKNOWN` |
 
 Beside the table: money of an open cart is `UNKNOWN` for its first 2 minutes, a closed cart's row 5 for its first 15, and so is money whose order was saved meanwhile.
 

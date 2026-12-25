@@ -92,7 +92,7 @@ class StripePayments implements PaymentsInterface, LostPaymentsInterface
                         throw $error;
                     }
                     // Magento's connection runs in UTC.
-                    $goneAt = max($goneAt ?? 0, $cart->touchedAt, $createdAt === null ? 0 : (int) strtotime($createdAt . ' UTC'));
+                    $goneAt = max($goneAt ?? 0, $cart->touchedAt, $id === $cart->paymentId ? $cart->shopToldAt : 0, $createdAt === null ? 0 : (int) strtotime($createdAt . ' UTC'));
                 }
             }
             $known = self::money(array_values($found), $since);
@@ -108,7 +108,7 @@ class StripePayments implements PaymentsInterface, LostPaymentsInterface
             } catch (\Throwable $error) {
                 // Throws while Stripe works on a known one: that is no "unpaid".
                 LostPayment::among(array_values($found), $since);
-                return new CartMoney(LostPayment::among(array_values($found)), $goneAt, $error, $found !== [] && $goneAt === null);
+                return new CartMoney(LostPayment::among(array_values($found)), $goneAt, $error, $kept !== [] && ($goneAt === null || $goneAt < $since));
             }
             foreach ($search->data as $intent) {
                 $quote = (string) ($intent->metadata[self::CART_KEY] ?? '');

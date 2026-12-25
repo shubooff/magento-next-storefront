@@ -35,7 +35,7 @@ class StripePaymentsOfCartTest extends TestCase
      * @param list<object> $kept what the module has a row of
      * @param list<object>|\Throwable $found what Stripe's search answers
      */
-    private function ofCart(array $kept, array|\Throwable $found, int $now = 1000): CartMoney
+    private function ofCart(array $kept, array|\Throwable $found, int $now = 1000, ?CartWithoutOrder $cart = null): CartMoney
     {
         $intents = new class ($kept, $found, $this->searched) {
             /**
@@ -93,7 +93,7 @@ class StripePaymentsOfCartTest extends TestCase
         $om = $this->createStub(ObjectManagerInterface::class);
         $om->method('create')->willReturn($config);
         $payments = new StripePayments($om, $this->createStub(Manager::class), $resource, $this->createStub(Emulation::class));
-        return $payments->ofCart(new CartWithoutOrder(12, "0000'42", 1, openedAt: 100, touchedAt: 150), $now);
+        return $payments->ofCart($cart ?? new CartWithoutOrder(12, "0000'42", 1, openedAt: 100, touchedAt: 150), $now);
     }
 
     public function testMoneyTheModuleKnowsOfNeedsNoSearch(): void
@@ -141,6 +141,8 @@ class StripePaymentsOfCartTest extends TestCase
         // Charged later than it was made, perhaps with the cart's last touch, and never counted from the present.
         $early = self::intent('pi_early', 'missing', created: 120);
         $this->assertSame(150, $this->ofCart([$early], [])->goneAt);
+        $told = new CartWithoutOrder(12, '1', 1, paymentId: 'pi_gone', touchedAt: 150, shopToldAt: 260);
+        $this->assertSame(260, $this->ofCart([$gone], [], cart: $told)->goneAt);
         $undated = self::intent('pi_undated', 'missing', created: 0);
         $this->assertEquals(new CartMoney(null, goneAt: 150, searchAnswered: true), $this->ofCart([$undated], []));
     }

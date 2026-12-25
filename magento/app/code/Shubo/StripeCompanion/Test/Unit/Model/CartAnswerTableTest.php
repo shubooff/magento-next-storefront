@@ -28,9 +28,10 @@ class CartAnswerTableTest extends TestCase
 
     /**
      * What the module has rows of and what the search finds, each a payment's status and its age in seconds; false: the
-     * search fails; then the job's failed looks, and the answer for an open and for a closed cart.
+     * search fails; then the job's failed looks, the answer for an open and for a closed cart, and the seconds since
+     * the cart was touched, 1000 unless given.
      *
-     * @return array<string, array{list<array{string, int}>, list<array{string, int}>|false, int, string, string}>
+     * @return array<string, array{list<array{string, int}>, list<array{string, int}>|false, int, string, string, 5?: int}>
      */
     public static function table(): array
     {
@@ -55,6 +56,9 @@ class CartAnswerTableTest extends TestCase
             '5: charged more than seven days ago' => [[$old], [], 0, 'NO_PAYMENT', 'NOTHING_TAKEN'],
             '6: unpaid, the search keeps failing' => [[$unpaid], false, 3, 'NO_PAYMENT', 'UNKNOWN'],
             '6: an old charge, the search keeps failing' => [[$old], false, 3, 'NO_PAYMENT', 'UNKNOWN'],
+            '6: a payment gone for more than seven days, the search keeps failing' => [[['gone', 8 * self::DAY]], false, 3, 'NO_PAYMENT', 'UNKNOWN', 8 * self::DAY],
+            '4: gone, made long ago, its cart touched since' => [[['gone', 8 * self::DAY]], [], 0, 'UNKNOWN', 'UNKNOWN', self::DAY],
+            '5: gone for more than seven days' => [[['gone', 8 * self::DAY]], [], 0, 'NO_PAYMENT', 'NOTHING_TAKEN', 8 * self::DAY],
             '7: unpaid, the search fails for now' => [[$unpaid], false, 2, 'UNKNOWN', 'UNKNOWN'],
             '8: no row, the search keeps failing' => [[], false, 9, 'UNKNOWN', 'UNKNOWN'],
             '8: gone, the search keeps failing' => [[$unpaid, ['gone', 1000]], false, 9, 'UNKNOWN', 'UNKNOWN'],
@@ -66,7 +70,7 @@ class CartAnswerTableTest extends TestCase
      * @param list<array{string, int}>|false $search
      */
     #[DataProvider('table')]
-    public function testTheAnswer(array $rows, array|false $search, int $failedSearches, string $open, string $closed): void
+    public function testTheAnswer(array $rows, array|false $search, int $failedSearches, string $open, string $closed, int $touched = 1000): void
     {
         foreach ([[true, $open], [false, $closed]] as [$isOpen, $status]) {
             $cart = new CartWithoutOrder(
@@ -74,7 +78,7 @@ class CartAnswerTableTest extends TestCase
                 '000000042',
                 1,
                 openedAt: self::NOW - 9 * self::DAY,
-                touchedAt: self::NOW - 1000,
+                touchedAt: self::NOW - $touched,
                 open: $isOpen,
                 failedSearches: $failedSearches
             );

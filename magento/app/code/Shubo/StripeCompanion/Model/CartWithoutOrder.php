@@ -33,7 +33,9 @@ final class CartWithoutOrder
         /** The shop was told that a payment of this cart is gone; a cart touched again does not say it again. */
         public readonly bool $goneSaid = false,
         /** The job is done with the cart as it is now, and looks at it no more. */
-        public readonly bool $settled = false
+        public readonly bool $settled = false,
+        /** When the shop was told of `$paymentId`, which was charged before that; 0 when it was not. */
+        public readonly int $shopToldAt = 0
     ) {
     }
 
