@@ -926,7 +926,7 @@ describe("the account pages' actions", () => {
       withLock.mockRejectedValue(new Error("Redis is down"));
       await expect(cancelOrder({ number: "000000031", reason: "Other" })).resolves.toEqual({
         ok: false,
-        reason: "unavailable",
+        reason: "notSent",
       });
       expect(calls.map((entry) => entry.operation)).not.toContain("CancelAccountOrder");
     });
@@ -951,17 +951,25 @@ describe("the account pages' actions", () => {
       await signedIn();
       vi.spyOn(console, "error").mockImplementation(() => {});
       const notSent = { ok: false, reason: "notSent" };
-      // Magento is down, and Magento answers the order with no reasons.
+      // Magento is down, and Magento answers the order without the store's settings.
       answers.AccountOrderCancellation = () => new Response("down", { status: 503 });
       await expect(cancelOrder({ number: "000000031", reason: "Other" })).resolves.toEqual(notSent);
-      for (const storeConfig of [null, { order_cancellation_reasons: [] }]) {
-        answers.AccountOrderCancellation = () => ({
-          data: { storeConfig, customer: { orders: { items: orders } } },
-        });
-        await expect(cancelOrder({ number: "000000031", reason: "Other" })).resolves.toEqual(
-          notSent,
-        );
-      }
+      answers.AccountOrderCancellation = () => ({
+        data: { storeConfig: null, customer: { orders: { items: orders } } },
+      });
+      await expect(cancelOrder({ number: "000000031", reason: "Other" })).resolves.toEqual(notSent);
+      // A store that removed all of them did answer: its reasons changed.
+      answers.AccountOrderCancellation = () => ({
+        data: {
+          storeConfig: { order_cancellation_reasons: [] },
+          customer: { orders: { items: orders } },
+        },
+      });
+      await expect(cancelOrder({ number: "000000031", reason: "Other" })).resolves.toEqual({
+        ok: false,
+        reason: "invalid",
+        fields: ["reason"],
+      });
       expect(calls.map((entry) => entry.operation)).not.toContain("CancelAccountOrder");
     });
 

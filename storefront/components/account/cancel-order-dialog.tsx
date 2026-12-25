@@ -97,7 +97,7 @@ export default function CancelOrderDialog({
       return leave(`/account/orders/${encodeURIComponent(number)}?cancel=unknown`);
     }
     if (result.reason === "expired") return signInAgain();
-    // Magento could not be asked for the store's reasons, so nothing was sent: the button tries again.
+    // Something failed before the cancellation was sent (the reasons' read): the button tries again.
     if (result.reason === "notSent") return form.refuseForm(failure("unavailable"));
     // A reason was chosen, so the store's reasons changed since the page was read.
     if (result.reason === "invalid" && result.fields.includes("reason")) {
