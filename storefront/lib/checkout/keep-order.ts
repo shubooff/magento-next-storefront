@@ -3,6 +3,7 @@ import "server-only";
 import { unstable_rethrow } from "next/navigation";
 
 import type { BrowserContext } from "@/lib/magento/magento";
+import { ORDER_NUMBER } from "@/lib/customer/limits";
 import { finishPaymentPath } from "@/lib/order/paths";
 import {
   clearEarlierOrder,
@@ -14,7 +15,7 @@ import {
 import type { CartCookie, CustomerSession } from "@/lib/session/cookies";
 import type { StoreContext } from "@/lib/store/request";
 
-import { askPayment } from "./card";
+import { askPayment, isSettled } from "./card";
 import { fetchCheckoutCart, fetchLostPayment, fetchOrderByCartId } from "./operations";
 import type { CartAccess } from "@/lib/cart/operations";
 import type { EarlierOrder } from "@/lib/cart/types";
@@ -70,9 +71,9 @@ export function confirmationPath(order: Pick<PlacedOrder, "number">): string {
  * confirmation, or, for a card order whose payment may still wait for the shopper, the page that
  * finishes it (`#check`: it opens the bank's check at once). With `keep`, a guest keeps the order's
  * number and token for the confirmation (spec 06 section 7), and a card order is noted in
- * `sf_payment` with its cart, never with its client secret (D-223). Without it the cookies are
- * another tab's and are not renewed; a payment that still waits is noted all the same when
- * `sf_payment` names another order, or none. An order found by its cart whose attempt did not
+ * `sf_payment_<number>` with its cart, never with its client secret (D-223). Without it the cookies
+ * are another tab's and are not renewed; a payment that still waits is noted all the same when this
+ * browser holds no note of it. An order found by its cart whose attempt did not
  * record how it is paid does not say so, so Magento is asked.
  */
 export async function keepOrder(
@@ -97,13 +98,18 @@ async function keptOrder(
   const { status } = await askPayment(access, cartId, order.number);
   if (status === "NO_PAYMENT") return known;
   const waits = status === "UNPAID" || (status === "UNKNOWN" && order.card === true);
-  if (keep || (waits && (await readPaymentCookie())?.number !== order.number)) {
+  // A number Magento could not have issued has no page that finishes its payment.
+  if (
+    ORDER_NUMBER.test(order.number) &&
+    (keep || (waits && (await readPaymentCookie(order.number)) === null))
+  ) {
     await writePaymentCookie({
       number: order.number,
       cartId,
       store: access.store.code,
       customerId,
       reported: status === "RECEIVED" || status === "PAID",
+      finished: isSettled(status),
     });
   }
   // Not called unpaid without Magento's word for it: with no answer it may be paid.

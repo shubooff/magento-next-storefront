@@ -3353,13 +3353,26 @@ Rejected: **light tokens in each field** (the next field would be forgotten), **
 
 - **A sealed cookie of its own, `sf_earlier_order`,** holds the guest cart's ID, the store view's code and the account's ID, and no more: not even the order's number. The order can be found by the sign-in, by the page's check of the cart or by an add, and only an add opens the drawer; the note carries it there. In `sf_cart` every writer of that cookie would have to carry it along, and placing an order clears it.
 - **It is asked for again when it is told:** the order's number, its token and whether it is paid come from Magento at that moment, so a payment made meanwhile is not called open, and the order's own cookies are fresh for the link.
-- **Kept through a sign-out.** Cleared there, the next account to sign in while the order is still open would be the first one, and would be told. The customer's ID in it is the guard. For another account the guest's cart is only not merged: neither `sf_guest_order` nor `sf_payment` is written.
+- **Kept through a sign-out.** Cleared there, the next account to sign in while the order is still open would be the first one, and would be told. The customer's ID in it is the guard. For another account the guest's cart is only not merged: neither `sf_guest_order` nor `sf_payment_<number>` is written.
 - **The words** leave out "This is a new cart.": after a sign-in the cart is the account's own. No new board, only a sentence goes.
 - **Told once:** the note goes with the add that told it, and when the shopper hears of the order another way (an add after signing out; the checkout's page, also one still open from before the sign-in).
 
 Known limits: a customer who adds nothing within a day is not told by the shop's pages; Magento's e-mail is their word of it. With two such orders in a day, the last is told. The guest and the first account to sign in are taken for the same person: nothing in the browser can tell them apart.
 
 Rejected: **telling it on any page,** which no board draws; **merging it into the account's orders,** which is Magento's to do.
+
+## D-234 · 2026-12-25 · Accepted · the coordinator (#709: both orders can be finished; 30 minutes; a finished one goes first), Claude (the recommendation and how it is built)
+
+**Each card order has a sealed cookie of its own, `sf_payment_<order number>`, so two unfinished ones in one browser can both be paid.** Changes D-223's known limit that the cookie holds one order.
+
+- **One cookie each, not a list in one.** The cookie's path is `/checkout`. The cart's actions, which note an order found by an add, run on other paths and cannot read it, so they would overwrite a list with one order. A name of its own needs no reading first, and each cookie stays as small as it was.
+- **The number becomes a name only when it passes `ORDER_NUMBER`** (letters, digits and hyphens, at most 32). The name is part of the seal, so one order's cookie does not open under another's.
+- **At most eight.** A paid or canceled one goes before an unfinished one, whatever its age, then the oldest.
+- **Half an hour once nothing is left to pay,** not removed at once: Back, a reload and a second tab of the page that finishes a payment lead to the confirmation by it, and a canceled order's page says so by it.
+- **Signing out clears none.** It never did, and cannot see them on its path. The protection is the refusal: a customer's order opens only with that customer's session, whoever has the cookie.
+- **Nothing that is sent changes.** Magento is asked before and after every attempt, and each order has its one payment at Stripe. The old name is read for its own order for the day such a cookie lives.
+
+Rejected: **holding the second order back until the first is paid or canceled.** A guest cannot cancel a card order (D-223), so a shopper who gave up at the bank's check could not buy until Magento cancels it; and the refusal would sit in the placement itself.
 
 ## D-236 · 2026-12-25 · Accepted · Claude, the coordinator (its conditions; #706)
 

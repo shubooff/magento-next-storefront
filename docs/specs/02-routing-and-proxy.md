@@ -86,7 +86,7 @@ request
  6. code-owned paths (/, /search, /cart, /checkout, /account, /sign-in, /register, /forgot-password,
     /signed-out, /contact, /editor), each by cookie PRESENCE only:
       /account/* without sf_session                    → 302 to /sign-in?next=<path and query>
-      /checkout?payment=<number> (D-223) → rewrite to /[store]/checkout/finish; without sf_payment → 302 to /cart;
+      /checkout?payment=<number> (D-223) → rewrite to /[store]/checkout/finish; without that order's sf_payment_<number> → 302 to /cart;
         /checkout/finish requested directly → 404
       /checkout (not /checkout/confirmation/*) without sf_cart → 302 to /cart
       /search with a searchable q                     → rewrite to /[store]/search/x-query/<segment> (D-078); without one → rewrite to /[store]/search;
