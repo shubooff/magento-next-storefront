@@ -4,7 +4,13 @@ import type { ReactNode } from "react";
 import { ReorderButton } from "@/components/account/account-actions";
 import { CancelOrderButton } from "@/components/account/cancel-order";
 import { orderAddressLines } from "@/components/account/address-text";
-import { money, OrderStatus, OrderThumb, orderDay } from "@/components/account/order-parts";
+import {
+  money,
+  OrderStatus,
+  OrderThumb,
+  orderDay,
+  ShipmentTracks,
+} from "@/components/account/order-parts";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Link } from "@/components/ui/link";
 import { Placeholder } from "@/components/ui/placeholder";
@@ -15,7 +21,8 @@ import type { Translate } from "@/lib/i18n/messages";
 
 // "Account · order detail" (the AccountPages boards; spec 05 section 5): Magento's status, Reorder,
 // each shipment with its tracking numbers, the lines, the address, the methods and Magento's totals
-// (spec 00 rule 17). A shipment's progress and a carrier's tracking link are P6-11's and P5-11's.
+// (spec 00 rule 17). A shipment's progress and a link to the carrier come with the first shipping
+// adapter that supplies them (D-245).
 // Request cancellation only where Magento offers it (#401). `order` null draws the hole's
 // placeholder: the heading, Reorder's place and one line; whether the order has a shipment is not
 // known, so none is drawn, and what stands under the line keeps its box but is not painted, nor is
@@ -186,21 +193,7 @@ export function OrderView({
           <h2 className="m-0 text-base leading-6 font-semibold">
             {t("accountPages.shipmentOf", { index: index + 1, count: shipments.length })}
           </h2>
-          {shipment.tracking.length > 0 ? (
-            shipment.tracking.map((track, row) => (
-              <p key={row} className="m-0 wrap-label">
-                {track.title}
-                {track.number && (
-                  <>
-                    {" · "}
-                    <span className="figure">{track.number}</span>
-                  </>
-                )}
-              </p>
-            ))
-          ) : (
-            <p className="m-0 text-muted-foreground">{t("accountPages.noTracking")}</p>
-          )}
+          <ShipmentTracks tracking={shipment.tracking} t={t} />
         </section>
       ))}
       <ul className="m-0 list-none border-t p-0">

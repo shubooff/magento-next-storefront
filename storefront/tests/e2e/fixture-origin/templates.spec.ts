@@ -14,6 +14,7 @@ import {
   offerCancellation,
   ownCancellationLink,
 } from "../support/guest-order";
+import { answerTracking, trackingHash, trackingPath } from "../support/tracking";
 import { hydrated } from "../support/hydration";
 import { setSessionCookie } from "../support/session";
 
@@ -150,6 +151,7 @@ const ASKED = ownCancellationLink(8201);
 const CANCELED = ownCancellationLink(8202);
 const UNANSWERED = ownCancellationLink(8203);
 const cancellation = '[data-slot="guest-cancellation"]:not([aria-busy])';
+const TRACKED = trackingHash(8310);
 
 const boardQuote = (context: BrowserContext) => setCartCookie(context, "e2e-board-cart");
 
@@ -242,6 +244,17 @@ const CHECKOUT_TEMPLATES: Template[] = [
     name: "guest cancellation, a link that no longer works",
     route: "/sales/guest/view/?action=cancel",
     ready: `${cancellation} [role="alert"]`,
+  },
+  {
+    name: "shipment tracking",
+    route: trackingPath(TRACKED),
+    prepare: () => answerTracking(TRACKED, [[{ title: "Harbour Post", number: "HP-1" }], [], []]),
+    ready: '[data-slot="tracking"]:not([aria-busy])',
+  },
+  {
+    name: "shipment tracking, a link that does not work",
+    route: "/shipping/tracking/popup",
+    ready: '[data-slot="tracking"]:not([aria-busy]) [role="alert"]',
   },
 ];
 

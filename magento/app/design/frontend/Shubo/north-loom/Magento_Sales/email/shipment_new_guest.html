@@ -13,14 +13,6 @@
 
 <h1 style="margin: 0 0 16px; font-family: Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 28px; line-height: 34px; color: #12161b; font-weight: 700; font-stretch: 82%;">{{trans "Your order is on its way."}}</h1>
 {{layout handle="shubo_email_shipment_head" shipment_id=$shipment_id order_id=$order_id area="frontend"}}
-<table role="presentation" border="0" cellspacing="0" cellpadding="0" style="margin: 0 0 16px;">
-    <tr>
-        <td bgcolor="#cf3b1d" style="border-radius: 3px; background-color: #cf3b1d;">
-            <a href="{{store direct_url="sales/guest/view"}}" target="_blank" style="display: inline-block; gap: 8px; padding: 10px 20px; border: 1px solid transparent; border-radius: 3px; background-color: #cf3b1d; font-family: Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 500; line-height: 22px; color: #fefbfa; text-decoration: none;">{{trans "View your order"}}</a>
-        </td>
-    </tr>
-</table>
-<p style="margin: 0 0 16px; font-family: Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 12px; line-height: 16px; color: #565b63;">{{trans "Button not working? Copy this link:"}} <span style="font-family: 'JetBrains Mono', Menlo, Consolas, 'Courier New', monospace; overflow-wrap: anywhere; word-break: break-word;">{{store direct_url="sales/guest/view"}}</span></p>
 {{depend comment}}
 <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="margin: 0 0 16px;">
     <tr>

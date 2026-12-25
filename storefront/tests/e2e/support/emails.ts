@@ -290,7 +290,7 @@ export function steadyHtml(mail: Mail, order?: string): string {
     .replace(/\b[A-Z][a-z]{2} \d{1,2}, 20\d\d\b/g, "Nov 22, 2026")
     .replace(/(Nov 22, 2026, )\d{1,2}:\d\d\s[AP]M/gu, "$12:05 PM")
     .replace(/e2e-[a-z0-9-]+(@|%40)example\.com/g, "anna.berg$1example.com")
-    .replace(/([?&;](?:key|token)=)[^&"<\s]+/g, "$1e2e")
+    .replace(/([?&;](?:key|token|hash)=)[^&"<\s]+/g, "$1e2e")
     .replace(/([?&;]id=)\d+/g, "$11")
     .replace(/\/id\/\d+\/code\/[a-z0-9]+/gi, "/id/1/code/e2e")
     .replace(/src="[^"]*\/media\/catalog\/[^"]*"/g, 'src="/e2e-picture.jpg"');

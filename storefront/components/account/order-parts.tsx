@@ -3,9 +3,10 @@ import { CircleCheckIcon, CircleXIcon, ClockIcon, InfoIcon } from "lucide-react"
 import { badgeVariants } from "@/components/ui/badge-variants";
 import { Image } from "@/components/ui/image";
 import { Placeholder } from "@/components/ui/placeholder";
-import type { AccountMoney, OrderImage, OrderTone } from "@/lib/customer/types";
+import type { AccountMoney, OrderImage, OrderTone, OrderTracking } from "@/lib/customer/types";
 import { formatDate } from "@/lib/format/date";
 import { formatMoney } from "@/lib/format/money";
+import type { Translate } from "@/lib/i18n/messages";
 
 // The parts every order view shares: Magento's status as a badge, its amounts and dates in the
 // store's locale, and the products' small images. No amount is computed here (spec 00 rule 17).
@@ -58,4 +59,28 @@ export function OrderThumb({ image, width }: { image: OrderImage | null; width: 
       )}
     </span>
   );
+}
+
+/** A shipment's carriers and numbers; one press selects a whole number, to copy it. */
+export function ShipmentTracks({
+  tracking,
+  t,
+}: {
+  tracking: readonly OrderTracking[];
+  t: Translate;
+}) {
+  if (tracking.length === 0) {
+    return <p className="m-0 text-muted-foreground">{t("accountPages.noTracking")}</p>;
+  }
+  return tracking.map((track, row) => (
+    <p key={row} className="m-0 wrap-label">
+      {track.title}
+      {track.number && (
+        <>
+          {" · "}
+          <span className="figure select-all">{track.number}</span>
+        </>
+      )}
+    </p>
+  ));
 }

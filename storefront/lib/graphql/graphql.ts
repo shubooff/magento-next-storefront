@@ -2980,6 +2980,13 @@ export type OrderPaymentStatusQueryVariables = Exact<{
 
 export type OrderPaymentStatusQuery = { orderPaymentByCartId: { status: OrderPaymentStatusEnum, order_number: string | null } };
 
+export type ShipmentTrackingQueryVariables = Exact<{
+  hash: string;
+}>;
+
+
+export type ShipmentTrackingQuery = { shipmentTrackingByHash: { shipments: Array<{ tracking: Array<{ title: string, number: string | null }> }> } };
+
 export type RequestGuestOrderCancelMutationVariables = Exact<{
   input: GuestOrderCancelInput;
 }>;
@@ -7820,6 +7827,18 @@ export const OrderPaymentStatusDocument = new TypedDocumentString(`
   }
 }
     `) as unknown as TypedDocumentString<OrderPaymentStatusQuery, OrderPaymentStatusQueryVariables>;
+export const ShipmentTrackingDocument = new TypedDocumentString(`
+    query ShipmentTracking($hash: String!) {
+  shipmentTrackingByHash(hash: $hash) {
+    shipments {
+      tracking {
+        title
+        number
+      }
+    }
+  }
+}
+    `) as unknown as TypedDocumentString<ShipmentTrackingQuery, ShipmentTrackingQueryVariables>;
 export const RequestGuestOrderCancelDocument = new TypedDocumentString(`
     mutation RequestGuestOrderCancel($input: GuestOrderCancelInput!) {
   requestGuestOrderCancel(input: $input) {

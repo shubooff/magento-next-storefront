@@ -10,6 +10,7 @@ import {
   GuestCancellation,
   GuestCancellationFallback,
 } from "@/components/account/guest-cancellation";
+import { TrackingFallback, TrackingView } from "@/components/account/tracking-view";
 import { GuestOrderLookup } from "@/components/account/guest-order-lookup";
 import { OrderView } from "@/components/account/order-view";
 import { OrdersView } from "@/components/account/orders-view";
@@ -752,6 +753,20 @@ async function RecordedPairs({
           />
         }
         placeholder={<GuestCancellationFallback />}
+      />
+      <Pair
+        name="tracking"
+        fallbacks={["TrackingFallback"]}
+        content={
+          <TrackingView
+            read={{
+              kind: "shipments",
+              shipments: [[{ title: "Harbour Post", number: "1Z999AA10123456784" }]],
+            }}
+            t={t}
+          />
+        }
+        placeholder={<TrackingFallback t={t} />}
       />
       <Pair
         name="account-addresses"

@@ -7,12 +7,13 @@ import { CARD_METHOD } from "@/lib/customer/cancellation";
 import { readGuestOrder, readPaymentCookie, readSession } from "@/lib/session/cookies";
 import type { StoreContext } from "@/lib/store/request";
 
-import { cancellationLinkSchema } from "./input";
+import { cancellationLinkSchema, trackingLinkSchema } from "./input";
 import {
   fetchCancellationOrder,
   fetchCustomerOrderConfirmation,
   fetchGuestOrderByToken,
   fetchOrderPaymentStatus,
+  fetchShipmentTracking,
 } from "./operations";
 import type {
   CancellationRead,
@@ -20,6 +21,7 @@ import type {
   ConfirmationRead,
   OrderConfirmation,
   OrderPaymentStatus,
+  TrackingRead,
 } from "./types";
 
 // The confirmation page's and the guest order page's reads (spec 06 section 7; spec 05 section 3),
@@ -150,4 +152,24 @@ export async function readGuestCancellation(
   const order = await fetchCancellationOrder({ store }, link);
   if (order?.open) return { kind: "open", number: order.number, link };
   return order?.canceled ? { kind: "canceled", number: order.number } : { kind: "invalid" };
+}
+
+/**
+ * What Magento's tracking link opens (spec 06 section 4, D-245). A hash of another shape is not sent
+ * to Magento. The log has the error alone, never the hash: it is the key to the page.
+ */
+export async function readTracking(
+  store: StoreContext,
+  query: Readonly<Record<string, string | string[] | undefined>>,
+): Promise<TrackingRead> {
+  const parsed = trackingLinkSchema.safeParse({ hash: query.hash });
+  if (!parsed.success) return { kind: "invalid" };
+  try {
+    const shipments = await fetchShipmentTracking({ store }, parsed.data.hash);
+    return shipments ? { kind: "shipments", shipments } : { kind: "invalid" };
+  } catch (error) {
+    unstable_rethrow(error);
+    console.error("order: the tracking could not be read", { error: String(error) });
+    return { kind: "unavailable" };
+  }
 }

@@ -93,6 +93,10 @@ describe("before Magento", () => {
       expect(rewrite).toMatch(/^\/default\/sales\/guest\/cancel\/?\?/);
       expect(rewrite?.split("?")[1]).toBe(link);
     }
+    // The tracking link, its hash unchanged (D-245).
+    expect(await run("/shipping/tracking/popup?hash=c2hpcF9pZDo0Mg~~")).toMatchObject({
+      rewrite: "/default/shipping/tracking/popup?hash=c2hpcF9pZDo0Mg~~",
+    });
     expect(await run("/sales/guest/view?action=view")).toMatchObject({
       rewrite: "/default/sales/guest/view?action=view",
     });

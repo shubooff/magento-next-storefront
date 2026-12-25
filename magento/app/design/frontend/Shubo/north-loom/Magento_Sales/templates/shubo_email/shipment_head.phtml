@@ -12,6 +12,12 @@ if (!$order || !$shipment) {
     return;
 }
 $tracks = $shipment->getTracksCollection()->getItems();
+// Core's own link to the tracking page (P6-11), with every number of this shipment. Without a number there is nothing to
+// track: the order's page then, a customer's in the account, a guest's by the lookup.
+$orderPath = $order->getCustomerIsGuest() ? 'sales/guest/view' : 'account/orders/' . $order->getIncrementId();
+$url = $tracks
+    ? $this->helper(\Magento\Shipping\Helper\Data::class)->getTrackingPopupUrlBySalesModel($shipment)
+    : $order->getStore()->getUrl('', ['_direct' => $orderPath, '_nosid' => true]);
 ?>
 <p style="margin: 0 0 16px; font-family: Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 15px; line-height: 22px; color: #12161b;"><?= $escaper->escapeHtml($tracks ? __('These items have shipped. Track the parcel with the number below.') : __('These items have shipped.')) ?></p>
 <p style="margin: 0 0 16px; font-family: Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 20px; color: #12161b;"><?= $escaper->escapeHtml(__('Order')) ?> <span style="font-family: 'JetBrains Mono', Menlo, Consolas, 'Courier New', monospace; font-weight: 500;"><?= $escaper->escapeHtml($order->getIncrementId()) ?></span> · <span style="font-family: 'JetBrains Mono', Menlo, Consolas, 'Courier New', monospace;"><?= $escaper->escapeHtml($block->formatDate($order->getCreatedAt(), \IntlDateFormatter::MEDIUM, false, $order->getStore()->getConfig('general/locale/timezone'))) ?></span></p>
@@ -25,3 +31,11 @@ $tracks = $shipment->getTracksCollection()->getItems();
     </tr>
 </table>
 <?php endforeach; ?>
+<table role="presentation" border="0" cellspacing="0" cellpadding="0" style="margin: 0 0 16px;">
+    <tr>
+        <td bgcolor="#cf3b1d" style="border-radius: 3px; background-color: #cf3b1d;">
+            <a href="<?= $escaper->escapeUrl($url) ?>" target="_blank" style="display: inline-block; gap: 8px; padding: 10px 20px; border: 1px solid transparent; border-radius: 3px; background-color: #cf3b1d; font-family: Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 500; line-height: 22px; color: #fefbfa; text-decoration: none;"><?= $escaper->escapeHtml($tracks ? __('Track your parcel') : __('View your order')) ?></a>
+        </td>
+    </tr>
+</table>
+<p style="margin: 0 0 16px; font-family: Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 12px; line-height: 16px; color: #565b63;"><?= $escaper->escapeHtml(__('Button not working? Copy this link:')) ?> <span style="font-family: 'JetBrains Mono', Menlo, Consolas, 'Courier New', monospace; overflow-wrap: anywhere; word-break: break-word;"><?= $escaper->escapeHtml($url) ?></span></p>

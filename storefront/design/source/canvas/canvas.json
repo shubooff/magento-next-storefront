@@ -1072,6 +1072,30 @@
       "title": "Guest order cancellation · mobile · link no longer works",
       "page": "account"
     },
+    "Account-tracking.dc.html": {
+      "x": 0,
+      "y": 16691,
+      "w": 1440,
+      "h": 900,
+      "title": "Shipment tracking · desktop · the link opened",
+      "page": "account"
+    },
+    "Account-tracking-mobile.dc.html": {
+      "x": 1520,
+      "y": 16691,
+      "w": 390,
+      "h": 1240,
+      "title": "Shipment tracking · mobile · the link opened",
+      "page": "account"
+    },
+    "Account-tracking-invalid-mobile.dc.html": {
+      "x": 1990,
+      "y": 16691,
+      "w": 390,
+      "h": 1240,
+      "title": "Shipment tracking · mobile · link does not work",
+      "page": "account"
+    },
     "Checkout-finish.dc.html": {
       "x": 6600,
       "y": 0,
@@ -1249,6 +1273,9 @@
     "Account-cancel-done-mobile.dc.html",
     "Account-cancel-invalid.dc.html",
     "Account-cancel-invalid-mobile.dc.html",
+    "Account-tracking.dc.html",
+    "Account-tracking-mobile.dc.html",
+    "Account-tracking-invalid-mobile.dc.html",
     "Checkout-finish.dc.html",
     "Checkout-finish-mobile.dc.html",
     "Checkout-finish-failed-mobile.dc.html",
@@ -1351,7 +1378,7 @@
       "w": 440,
       "size": "m",
       "fill": "gray",
-      "text": "P4-4: order list (paged), detail with shipment progress and tracking, reorder, cancellation where enabled. Order numbers, dates and totals in [brackets] are placeholders; the catalogue customer has one shipped and one refunded order.\n\nAddresses: the account address book uses the checkout's address form (spec 06 §3). Saved cards: P5-8.",
+      "text": "P4-4: order list (paged), detail with tracking, reorder, cancellation where enabled. Order numbers, dates and totals in [brackets] are placeholders; the catalogue customer has one shipped and one refunded order.\n\nAddresses: the account address book uses the checkout's address form (spec 06 §3). Saved cards: P5-8.",
       "x": 3980,
       "y": 2670,
       "page": "account"
@@ -1573,6 +1600,14 @@
       "text": "A guest's cancellation",
       "kind": "title1",
       "maxW": 3900,
+      "page": "account"
+    },
+    "t-account-6": {
+      "x": 0,
+      "y": 16391,
+      "text": "Shipment tracking",
+      "kind": "title1",
+      "maxW": 2380,
       "page": "account"
     }
   },

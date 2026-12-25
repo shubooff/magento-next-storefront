@@ -18,6 +18,18 @@ export const findGuestOrderSchema = z.strictObject({
   lastName: z.string().trim().min(LAST_NAME_LENGTH.min).max(LAST_NAME_LENGTH.max),
 });
 
+/**
+ * The hash of Magento's tracking links (`Magento\Shipping\Helper\Data`): what it names, its ID and
+ * the order's protect code, in Magento's base64 for URLs; about 60 characters.
+ */
+export const trackingLinkSchema = z.strictObject({
+  hash: z
+    .string()
+    .min(1)
+    .max(255)
+    .regex(/^[A-Za-z0-9_-]+~{0,2}$/),
+});
+
 /** A guest's cancellation request: the order's number on the page, and one of the store's reasons. */
 export const guestCancellationSchema = z.strictObject({
   number: z.string().regex(ORDER_NUMBER),

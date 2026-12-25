@@ -57,6 +57,7 @@ export const BOARD_DATA: Record<string, Replacement[]> = {
   shipment: [
     FOOTER,
     ...ORDER,
+    link("https://[shop]/shipping/tracking/popup?hash=…"),
     ["E2E Carrier", "[Carrier title]"],
     ["1Z999AA10123456784", "[1Z 999 AA1 01 2345 6784]"],
   ],

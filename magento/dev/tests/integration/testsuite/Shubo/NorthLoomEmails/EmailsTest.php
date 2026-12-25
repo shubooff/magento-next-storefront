@@ -7,6 +7,7 @@ use Magento\Customer\Api\CustomerRepositoryInterface;
 use Magento\Customer\Model\CustomerRegistry;
 use Magento\Customer\Model\EmailNotificationInterface;
 use Magento\Framework\App\Config\MutableScopeConfigInterface;
+use Magento\Framework\App\ResourceConnection;
 use Magento\Framework\Component\ComponentRegistrar;
 use Magento\Framework\ObjectManagerInterface;
 use Magento\Framework\View\DesignInterface;
@@ -20,6 +21,7 @@ use Magento\Sales\Model\Order\Email\Sender\OrderSender;
 use Magento\Sales\Model\Order\Email\Sender\ShipmentSender;
 use Magento\Sales\Model\Order\Shipment\TrackFactory;
 use Magento\Sales\Model\OrderFactory;
+use Magento\Shipping\Helper\Data as ShippingHelper;
 use Magento\Store\Model\ScopeInterface;
 use Magento\TestFramework\Helper\Bootstrap;
 use Magento\TestFramework\Mail\Template\TransportBuilderMock;
@@ -145,6 +147,32 @@ final class EmailsTest extends TestCase
     }
 
     /**
+     * Without a number there is nothing to track: the button opens the order, as it did before P6-11.
+     *
+     * @magentoDataFixture Magento/Sales/_files/order_with_invoice_shipment_creditmemo.php
+     */
+    public function testAShipmentWithoutANumberOpensTheOrder(): void
+    {
+        $this->selectTheme();
+        $order = $this->order('100000111');
+        foreach ([[1, 'sales/guest/view'], [0, 'account/orders/100000111']] as [$guest, $path]) {
+            $this->objects->get(ResourceConnection::class)->getConnection()->update(
+                $this->objects->get(ResourceConnection::class)->getTableName('sales_order'),
+                ['customer_is_guest' => $guest],
+                ['entity_id = ?' => $order->getId()]
+            );
+            $order = $this->order('100000111');
+            $shipment = $order->getShipmentsCollection()->getFirstItem();
+            self::assertTrue($this->objects->create(ShipmentSender::class)->send($shipment, true));
+            $html = $this->sent();
+            $this->assertOurs($html, 'Your order 100000111 is on its way');
+            self::assertStringContainsString('View your order', $html);
+            self::assertStringContainsString('/' . $path . '"', $html);
+            self::assertStringNotContainsString('shipping/tracking', $html);
+        }
+    }
+
+    /**
      * @magentoDataFixture Magento/Sales/_files/order_with_invoice_shipment_creditmemo.php
      */
     public function testAShipmentARefundAndAnInvoice(): void
@@ -162,7 +190,12 @@ final class EmailsTest extends TestCase
         self::assertStringContainsString('Track the parcel with the number below.', $html);
         self::assertStringContainsString('Harbour Post', $html);
         self::assertStringContainsString('HP-42', $html);
-        self::assertStringNotContainsString('shipping/tracking', $html);
+        // The button and the address under it are core's own link for this shipment (P6-11).
+        $link = $this->objects->get(ShippingHelper::class)->getTrackingPopupUrlBySalesModel($shipment);
+        self::assertStringContainsString('/shipping/tracking/popup?hash=', $link);
+        self::assertSame(2, substr_count(html_entity_decode($html), $link));
+        self::assertStringContainsString('Track your parcel', $html);
+        self::assertStringNotContainsString('View your order', $html);
         self::assertStringContainsString('Test item', $html);
 
         /** @var CreditmemoInterface&Order\Creditmemo $creditmemo */
