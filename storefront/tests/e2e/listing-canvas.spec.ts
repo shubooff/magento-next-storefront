@@ -57,7 +57,6 @@ test("the first five facets start open and a long one folds after eight options"
   const settled = trackRequests(page);
   await page.goto("/women");
   const facets = page.locator('aside [data-slot="filter-panel"] > details[data-facet]');
-  // The panel is a hole of its own (the store config formats prices): wait for it.
   await expect(page.locator('aside [data-facet="color"]')).toBeVisible();
   const open = await facets.evaluateAll((all) =>
     all.map((facet) => (facet as HTMLDetailsElement).open),
@@ -144,6 +143,52 @@ test("a facet the shopper opened stays open while a filter in it is chosen and r
   expect(await isOpen(colour)).toBe(true);
   await settled();
 });
+
+// #748: what the shopper opens or closes the moment the panel is there, before the app's scripts have
+// run, is still so once the page is live. The page itself clicks, as soon as the panel's HTML has
+// been read: a test's own click comes too late for it.
+for (const [name, url] of [
+  ["a category", "/women"],
+  ["a refined category", "/women/clothing?color=4"],
+  ["search", "/search?q=linen"],
+] as const) {
+  test(`a facet opened or closed at once stays so: ${name}`, async ({ page }) => {
+    // Only the page itself is measured: the products its cards prefetch need no recording.
+    await page.route("**/*", (route) =>
+      route.request().headers()["next-router-prefetch"] ? route.abort() : route.fallback(),
+    );
+    await page.addInitScript(() => {
+      const click = () => {
+        // The panel is whole once something follows its column.
+        const aside = document.querySelector("main aside:has(details[data-facet])");
+        if (!aside?.nextElementSibling) return;
+        observer.disconnect();
+        const facets = [...aside.querySelectorAll<HTMLDetailsElement>("details[data-facet]")];
+        const clicked = [facets.find((facet) => !facet.open), facets[0]].filter(
+          (facet) => facet !== undefined,
+        );
+        for (const facet of clicked) facet.querySelector("summary")!.click();
+        (window as unknown as { __clicked: string[] }).__clicked = clicked.map(
+          (facet) => facet.dataset.facet!,
+        );
+      };
+      const observer = new MutationObserver(click);
+      observer.observe(document, { childList: true, subtree: true });
+    });
+    await page.goto(url);
+    const panel = page.locator('aside [data-slot="filter-panel"]');
+    // The real panel, with its prices, live.
+    await expect(panel).not.toHaveAttribute("aria-busy");
+    await hydrated(panel.locator('[data-slot="filter-option"]').first());
+    const clicked = await page.evaluate(
+      () => (window as unknown as { __clicked: string[] }).__clicked,
+    );
+    expect(clicked, "the listing needs a sixth facet, which starts closed").toHaveLength(2);
+    const [opened, closed] = clicked;
+    await expect(panel.locator(`[data-facet="${opened}"]`)).toHaveJSProperty("open", true);
+    await expect(panel.locator(`[data-facet="${closed}"]`)).toHaveJSProperty("open", false);
+  });
+}
 
 test.describe("below lg", () => {
   test.use({ viewport: { width: 390, height: 844 } });

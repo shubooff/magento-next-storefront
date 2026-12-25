@@ -1,5 +1,5 @@
 // The acceptance examples of spec 04, section 4.4: one block of each type (two product grids, one per
-// source, and two blocks nested in Columns), with Shubo_E2eFixtures' products and categories. The
+// source, and two blocks nested in Columns), and of each option of #332 (D-241, D-242), with Shubo_E2eFixtures' products and categories. The
 // unit tests validate and render it; the browser tests open it in the editor canvas and on a CMS page.
 // Entity IDs are local Magento's, as in the recordings (`e2e/types` is category 37, `e2e/paging` 38,
 // `e2e-cms` page 10); render reads by SKU and UID, so another install's IDs would change nothing.
@@ -42,6 +42,7 @@ export const ACCEPTANCE = {
   faqQuestion: "How long does delivery take?",
   faqAnswer: "Two to four working days.",
   videoTitle: "How our linen is made",
+  videoAnchor: "linen-film",
   imageCaption: "Linen from the spring edit.",
   promoLabel: "See the simple product up close",
   linksHeading: "On this page",
@@ -52,6 +53,7 @@ export const ACCEPTANCE = {
   noticeAction: "See the paging category",
   columnStart: "Left column text.",
   columnEnd: "Right column text.",
+  columnAnchor: "left-column",
 } as const;
 
 const a = ACCEPTANCE;
@@ -84,6 +86,7 @@ export const ACCEPTANCE_TREE = {
           link: { kind: "product", sku: "E2E-SIMPLE", id: 925, name: "E2E Simple" },
         },
         video: HERO_VIDEO,
+        wordsSide: "end",
       },
     },
     {
@@ -106,6 +109,7 @@ export const ACCEPTANCE_TREE = {
           { sku: "E2E-BUNDLE", id: 937, name: "E2E Bundle" },
         ],
         viewAll: { label: a.carouselViewAll, link: { kind: "url", url: "/e2e/types" } },
+        perRow: 5,
       },
     },
     {
@@ -142,6 +146,7 @@ export const ACCEPTANCE_TREE = {
         category: [PAGING],
         sort: "price-desc",
         count: 4,
+        perRow: 3,
       },
     },
     {
@@ -198,6 +203,7 @@ export const ACCEPTANCE_TREE = {
         provider: "youtube",
         videoId: "aqz-KE-bpKQ",
         poster: IMAGE,
+        anchor: a.videoAnchor,
       },
     },
     {
@@ -249,8 +255,17 @@ export const ACCEPTANCE_TREE = {
       props: {
         id: "acc-columns",
         layout: "halves",
+        gap: "l",
+        align: "center",
         first: [
-          { type: "RichText", props: { id: "acc-column-start", body: `<p>${a.columnStart}</p>` } },
+          {
+            type: "RichText",
+            props: {
+              id: "acc-column-start",
+              body: `<p>${a.columnStart}</p>`,
+              anchor: a.columnAnchor,
+            },
+          },
         ],
         second: [
           { type: "RichText", props: { id: "acc-column-end", body: `<p>${a.columnEnd}</p>` } },

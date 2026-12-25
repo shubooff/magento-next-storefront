@@ -4,6 +4,7 @@
     <preference for="Shubo\Content\Api\EditorSessionInterface" type="Shubo\Content\Model\Rest\EditorSession"/>
     <preference for="Shubo\Content\Api\EditorMediaInterface" type="Shubo\Content\Model\Rest\EditorMedia"/>
     <preference for="Shubo\Content\Api\Data\DocumentInterface" type="Shubo\Content\Model\Data\Document"/>
+    <preference for="Shubo\Content\Api\Data\BlockUseInterface" type="Shubo\Content\Model\Data\BlockUse"/>
     <preference for="Shubo\Content\Api\Data\DraftSavedInterface" type="Shubo\Content\Model\Data\DraftSaved"/>
     <preference for="Shubo\Content\Api\Data\PublishedInterface" type="Shubo\Content\Model\Data\Published"/>
     <preference for="Shubo\Content\Api\Data\RevisionInterface" type="Shubo\Content\Model\Data\Revision"/>

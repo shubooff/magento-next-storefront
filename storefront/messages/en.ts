@@ -714,6 +714,8 @@ export const en = {
     redo: "Redo",
     dismiss: "Dismiss",
     setInMagento: "Set in Magento",
+    alsoUsedOn: "Also used on: {names}",
+    alsoUsedOnMore: "Also used on: {names} and {count} more",
     loadTheirs: "Load theirs",
     overwrite: "Overwrite",
     revision: "Revision",

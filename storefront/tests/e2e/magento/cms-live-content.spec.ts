@@ -4,9 +4,17 @@ import type { APIRequestContext, Page } from "@playwright/test";
 import { en } from "@/messages/en";
 
 import {
+  canvasBoxes,
+  expectSameBoxes,
+  liveBoxes,
+  VIEWPORTS,
+  viewport,
+} from "../support/canvas-boxes";
+import {
   CATEGORY_BLOCK as BLOCK,
   CATEGORY_BLOCK_HEADING as HEADING,
   categoryBlockId,
+  cmsBlockId,
   openCategoryBlock,
   setCategoryBlockHeading,
 } from "../support/category-block";
@@ -100,6 +108,35 @@ test("check 9: publishing the category's block refreshes the category page", asy
     await deliverTags(request, [`cms_b_${id}`, `cms_b_${BLOCK}`]);
   }
 });
+
+// #354: Magento says which category or product selects a block, and the canvas draws it there, in the
+// same box as the live page's at each Puck viewport.
+for (const { identifier, frame, path, name } of [
+  { identifier: BLOCK, frame: "category", path: CATEGORY, name: "E2E fixtures" },
+  {
+    identifier: "e2e-product-block",
+    frame: "product",
+    path: "/e2e-virtual",
+    name: "E2E Virtual",
+  },
+] as const) {
+  test(`the ${frame}'s block sits on the canvas where the live ${frame} page has it`, async ({
+    page,
+    browser,
+    baseURL,
+  }) => {
+    test.setTimeout(90_000);
+    const { canvas } = await openCategoryBlock(page, await cmsBlockId(identifier));
+    await expect(
+      canvas.locator(`[data-frame="${frame}"] [data-set-in-magento]`).first(),
+    ).toContainText(name);
+    for (const [label, width] of VIEWPORTS) {
+      await viewport(page, canvas, label, width);
+      const live = await liveBoxes(browser, baseURL ?? "", path, width);
+      expectSameBoxes(await canvasBoxes(canvas, frame), live.boxes, label, 1);
+    }
+  });
+}
 
 /** Whether Magento's catalogue answer (its search index) lists the SKU, as the block's read asks. */
 async function listed(sku: string): Promise<boolean> {

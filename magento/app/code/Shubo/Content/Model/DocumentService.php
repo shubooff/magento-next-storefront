@@ -38,7 +38,8 @@ class DocumentService
         private readonly ResourceConnection $resource,
         private readonly Permissions $permissions,
         private readonly TreeValidator $validator,
-        private readonly CmsEntities $entities
+        private readonly CmsEntities $entities,
+        private readonly BlockPlaces $blockPlaces
     ) {
     }
 
@@ -332,6 +333,7 @@ class DocumentService
             (bool) $model->isActive(),
             $heading === '' ? null : $heading,
             $description === '' ? null : $description,
+            $type === EntityType::Block ? $this->blockPlaces->of($id) : [],
             $draft ?? $published ?? TreeValidator::EMPTY_TREE,
             $schemaVersion,
             $row === false ? 0 : (int) $row['lock_version'],

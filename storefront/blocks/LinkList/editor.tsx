@@ -6,7 +6,12 @@ import { categoryPickerField, linkField } from "@/blocks/fields/editor";
 import type { LinkListProps } from "@/blocks/LinkList/schema";
 import { MAX_LIST_LINKS } from "@/blocks/LinkList/schema";
 import { LinkListView } from "@/blocks/LinkList/view";
-import { EditorEmpty, editorMetadata, previewAction } from "@/blocks/shared/preview.editor";
+import {
+  EditorEmpty,
+  editorMetadata,
+  editorTranslate,
+  previewAction,
+} from "@/blocks/shared/preview.editor";
 import type { Placed } from "@/blocks/shared/placement.editor";
 import { en } from "@/messages/en";
 import { backgroundOf } from "@/blocks/shared/options";
@@ -41,13 +46,20 @@ export const linkListEditor: ComponentConfig<Placed<Omit<LinkListProps, "id">>> 
   render: ({ puck, heading, links, placement, ...props }) => {
     const shown = (links ?? []).flatMap((link) => previewAction(link) ?? []);
     if (shown.length === 0) return <EditorEmpty block={m.label} placement={placement} />;
-    // A slot's list is a footer column or the menu's links; a page's is the box (D-108).
+    // A slot's list is a footer column or the menu's links, which have no heading of their own but
+    // follow "All {category}"; a page's is the box (D-108).
+    const { slot } = editorMetadata(puck);
+    const [category] = props.category ?? [];
+    // "All …" for a list without a category, which every panel shows.
+    const menuHeading = editorTranslate()("header.allIn", {
+      category: category ? category.name || category.uid : "…",
+    });
     return (
       <LinkListView
         placement={placement}
-        heading={heading.trim()}
+        heading={slot === "navExtra" ? menuHeading : heading.trim()}
         links={shown}
-        variant={editorMetadata(puck).slot ? "column" : "box"}
+        variant={slot ? "column" : "box"}
         background={backgroundOf(props)}
       />
     );
