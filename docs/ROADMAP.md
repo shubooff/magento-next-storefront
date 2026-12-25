@@ -16,8 +16,8 @@ On 2026-11-22 every phase got its own number: Design became Phase 4, and Cart an
 | Phase 3 — CMS | Editors build pages themselves | P3-1 to P3-13 merged; exit met 2026-11-24 (#356 open) | An editor builds, publishes and rolls back a page; spec 04's checks pass; released to staging | Phase 3 — CMS |
 | Phase 4 — Design | The approved design built exactly, within performance budgets (D-092); runs alongside Phase 3 — CMS | DS-1 to DS-12 merged; the exit run is the first release check (#379) | The built pages' boards and lab budgets pass in one `pnpm test:design` run | Phase 4 — Design |
 | Phase 5 — Cart and account | Shoppers collect items and manage an account | Done (P5-1 to P5-10 merged; milestone closed 2026-12-17) | Carts survive sign-in, sign-out, expiry and deletion; the cart and account boards pass | Phase 5 — Cart and account |
-| Phase 6 — Checkout, payment and delivery | Shoppers check out and pay | Later | Test-mode and offline orders complete in every case; the checkout boards pass | Phase 6 — Checkout, payment and delivery |
-| Phase 7 — Hardening and launch | Production, security and operations | Later | Spec 10's launch checklist passes; every board in one run; budgets on production | Phase 7 — Hardening and launch |
+| Phase 6 — Checkout, payment and delivery | Shoppers check out and pay | v1's part done 2026-12-24; P6-8 and P6-11 later | Test-mode and offline orders complete in every case; the checkout boards pass | Phase 6 — Checkout, payment and delivery |
+| Phase 7 — Hardening and launch | Production, security and operations | P7-4, P7-5, P7-7 and P7-8 done; the rest of v1's part waits for the owner; P7-6 and P7-10 later | Spec 10's launch checklist passes; every board in one run; budgets on production | Phase 7 — Hardening and launch |
 | Unscheduled packs | Analytics, Georgia, Vercel Pro | Not scheduled | Each pack's own tasks | "Unscheduled — …", one per pack |
 
 **How to read this.** Each section below has the same layout: goal, exit, the tasks in working order, then what runs alongside. Task status lives in the issues, never here. Which tasks run at the same time is in `STATUS.md`, "Now", "Next".
@@ -223,7 +223,7 @@ Market-neutral (D-036): Magento's built-in payment and shipping methods behind t
 - **P7-10 Load test.** Cold deploy and import burst; deploy during use. Spec 10 section 8 item 4 and section 4 item 4. *Done when:* both pass on staging.
 - **P7-11 Runbook.** Flush caches, read the bridge status, maintenance, rollback, secret rotation. *Done when:* each procedure has been executed once on staging by following the runbook.
 
-Also in this milestone: #128 (field monitoring and the bypass rule's reach on Hobby; before P7-9 and P7-3), #161 (the `img` resizer on the production server; with P7-1), #175 (Varnish's probe times out after repeated config flushes), #176 (unlimited nested product lists in GraphQL), #308 (a passing GraphQL fault in `route` stores a 60 s not-found; a light-lane fix any time), #317 (the product route's "Unexpected cache miss after cache warming phase"; find what is lost before P7-9 and P7-10), #322 (the external audit with outside tools, on staging). #234 and #258 are closed (#309, #319).
+Also in this milestone: #128 (field monitoring and the bypass rule's reach on Hobby; before P7-9 and P7-3), #161 (the `img` resizer on the production server; with P7-1, now in v1), #176 (unlimited nested product lists in GraphQL), #322 (the external audit with outside tools, on staging), #459 (Magento Analytics' integration on staging). #175 (closed in v1), #234, #258, #308 and #317 are closed.
 
 ---
 

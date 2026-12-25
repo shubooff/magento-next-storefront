@@ -1,6 +1,6 @@
 # 08 — Magento backend: install, configuration, custom modules
 
-Decisions: D-002, D-003, D-009, D-010, D-012 (superseded by D-036 for payment and shipping), D-019, D-020, D-030, D-036, D-037, D-039, D-042, D-044, D-047, D-054, D-056, D-057, D-059, D-060, D-065, D-069, D-091, D-096, D-136, D-214, D-215, D-220. Research: `research/14-magento-headless-modules.md` is the implementation-level source for this spec (hooks, table definitions, SDL, nginx snippet, install commands, all with core file references). `research/02-magento.md` for the platform overview. `research/15-sample-data-inventory.md` for what Magento's sample data covers (section 7).
+Decisions: D-002, D-003, D-009, D-010, D-012 (superseded by D-036 for payment and shipping), D-019, D-020, D-030, D-036, D-037, D-039, D-042, D-044, D-047, D-054, D-056, D-057, D-059, D-060, D-065, D-069, D-091, D-096, D-136, D-214, D-215, D-220, D-222, D-226. Research: `research/14-magento-headless-modules.md` is the implementation-level source for this spec (hooks, table definitions, SDL, nginx snippet, install commands, all with core file references). `research/02-magento.md` for the platform overview. `research/15-sample-data-inventory.md` for what Magento's sample data covers (section 7).
 
 All module designs here come from reading Magento 2.4.9 source, not from running code.
 

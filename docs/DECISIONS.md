@@ -54,6 +54,17 @@ Format: ID · date · status · who.
 | D-134 (the gallery's image while its own file loads, after the morph) | D-190 |
 | D-185 and spec 11 section 8 step 1 (the owner edits the artifact) | D-187 |
 | D-061 (content written out of place is as instant as the rest, with JavaScript), D-062 (its fallback without JavaScript accepted, for the category frame and the product section), D-123 (an unrendered category's frame and product page as placeholders) | D-193 |
+| D-087 (the drawer's optimistic line), D-112 (the badge's read) | D-194 |
+| D-116 (`/register` renders the sign-in page) | D-195 |
+| D-080 (the warm-up's bounds and its source) | D-198 |
+| D-191 (v1's record is the milestone's description), D-028 and D-046 (phases are milestones; Status Todo) | D-200 |
+| D-205 (`checkoutPlacementStatus` without an input), D-206 (an account's order answers "not found") | D-207 |
+| D-123 (the fixed count, on the account pages), D-189 (the footer waits, there too) | D-209 |
+| D-185, D-187 (who approves a design change of v1's tasks), D-191 (the number of open pull requests) | D-217 |
+| D-193 (the refine view's prefetched segments) | D-219 |
+| D-221 (the client secret in a cookie) | D-223 |
+| D-060 (the admin's secret path and second step) | D-226 |
+| D-212 (the policy only reports) | D-227 |
 
 D-070 and D-071 are unused (see the note after D-069); so are D-143, D-147, D-152, D-153 and D-154 (reserved for a batch's tasks, not needed). D-123 stands after D-124: both are of 2026-11-27, and D-124 merged first. D-187 stands after D-192: it was reserved for #545's session and merged last.
 

@@ -1,6 +1,6 @@
 # Plan — Next.js storefront on headless Magento 2
 
-Last revised 2026-11-27. This document describes the system; the specs hold the detail; the roadmap holds the order of work; `STATUS.md` says what is built (Phases 0 to 4, and Phase 5 under way).
+Last revised 2026-12-25. This document describes the system; the specs hold the detail; the roadmap holds the order of work; `STATUS.md` says what is built.
 
 ## 1. How the documents fit together
 
@@ -155,12 +155,12 @@ Next.js has shipped several security fixes for Cache Components between Septembe
 | Customer data leaking through a shared cache entry | Rules 1, 2 and 7; lint; a two-visitor leak test on every page |
 | The CMS editor (Puck) is pre-1.0 | The spike passed (P0-6, D-040); exact version pins, including its CLI dependency; one minor upgrade at a time with the editor browser test; our own renderer as a fallback on the display side; Payload CMS as plan B behind the same interface |
 | The CMS module is more work than first estimated | Scope fixed in spec 04; first version excludes scheduling, workflows and a blog; re-estimated after the spike: Phase 3 keeps its tasks (D-041) |
-| The chosen payment provider's Magento module may not work fully headless through GraphQL | Task P6-14 checks it on local Magento before the provider is chosen (P6-0); the payment adapter interface keeps the provider replaceable (D-036). |
+| The chosen payment provider's Magento module may not work fully headless through GraphQL | Checked for Stripe's module, which works order first (P6-14, D-221), with a companion module of ours beside it; the payment adapter interface keeps the provider replaceable (D-036). |
 | Cache Components is young and still receiving security fixes | Monthly patch upgrades; never below 16.4.5 |
 | Each deploy empties most cached data | Prerender the important pages at build; Varnish in front of Magento; concurrency cap |
 | Vercel usage outgrows Hobby's included amounts (a feature stops instead of being billed) | Narrow proxy matcher; firewall rate limit; no Vercel image optimisation (D-042); the Usage page watched; a paying shop moves to Pro with spend notifications (unscheduled pack) |
 | Magento's API host is reachable from the internet | Secret header checked by nginx; introspection off in production; firewall in front of the storefront |
-| Magento upgrades change the GraphQL schema or behaviour | Committed schema with a diff check; nightly contract suite |
+| Magento upgrades change the GraphQL schema or behaviour | Committed schema with a diff check (`pnpm schema:diff`); a contract suite in the Magento and batch checks (its nightly run against staging is not built, #80) |
 | Designs that break in longer or non-Latin languages added later | Every string goes through the message catalogue; templates are checked with long strings; fonts are chosen per locale through the token layer (spec 07) |
 
 ## 7. Research index
@@ -184,5 +184,9 @@ Next.js has shipped several security fixes for Cache Components between Septembe
 | [15-sample-data-inventory](research/15-sample-data-inventory.md) | What Magento's sample data covers, for the demo catalogue |
 | [16-project-audit](research/16-project-audit.md) | The project audit of 2026-11-27 |
 | [17-best-practices-2026](research/17-best-practices-2026.md) | Current practice compared with the project, per area, with a top 10 (2026-11-27) |
-| [18-magento-additions](research/18-magento-additions.md) | Every addition of ours to Magento 2.4.9, what it changes and its upgrade risk (#551, 2026-12-13) |
+| [18-magento-additions](research/18-magento-additions.md) | Every addition of ours to Magento 2.4.9, what it changes and its upgrade risk (#551, 2026-12-13, updated 2026-12-23) |
+| [19-skeletons](research/19-skeletons.md) | Every loading placeholder, and one system for them (#548) |
+| [20-toasts](research/20-toasts.md) | Every message the storefront shows, and one toast system (#546) |
+| [21-csp-script-policy](research/21-csp-script-policy.md) | Why the script policy is not hash-based (P7-4, #78) |
+| [22-stripe-magento-module](research/22-stripe-magento-module.md) | Stripe's Magento module, headless on 2.4.9 (P6-14, #101) |
 | [loading-skeletons](research/loading-skeletons.md) | Loading placeholders (DS-12, D-113) |
