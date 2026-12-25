@@ -1,0 +1,4 @@
+### 2026-12-25 — #755 References as new as their drawings, and a check that says so
+
+- **The check:** `design:source --check` (CI's `static`, 0.3 s, no browser) names each reference that is older than what its board is drawn from. The export keeps one sha256 per board in `design/reference/index.json` (`source`) of the board's file, the boards it imports and theirs, the stylesheets and scripts they link, the runtime and the fonts (`sourcesOf()` in `scripts/design/canvas.mjs`). Before, it kept the board's own file alone, which nothing compared, and which cannot see that `Confirmation-mobile` draws `Confirmation`.
+- **What follows from it:** a pull that changes a file every board shares (the design system's bundle, `nl-tokens.css`, the runtime, the fonts) needs an export of every page, about 8 minutes on GitHub. Whether such a change moves a board is only known by drawing it.

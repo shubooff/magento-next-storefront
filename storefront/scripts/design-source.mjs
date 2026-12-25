@@ -12,6 +12,8 @@
 // - an active board has no route or regions, or an expected-fail region names no issue;
 // - the canvas's copy of the design system's tokens.json differs from the design system's own
 //   (the boards would draw with other values than tokens.css);
+// - a board's reference is older than the board or than a source it shares (#755): what it is drawn
+//   from now has another hash than design/reference/index.json keeps from its export;
 // - the image in design/manifest.ts is not @playwright/test's version pinned by digest.
 
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -20,7 +22,15 @@ import { fileURLToPath } from "node:url";
 
 import { BOARDS } from "../design/manifest.ts";
 import { checkImageVersion } from "./design/browser.mjs";
-import { boardProps, CANVAS, readCanvas, sha256, SOURCE } from "./design/canvas.mjs";
+import {
+  boardProps,
+  CANVAS,
+  readCanvas,
+  REFERENCE,
+  sha256,
+  SOURCE,
+  sourceHash,
+} from "./design/canvas.mjs";
 
 export const ARTIFACTS = {
   designSystem: "https://claude.ai/artifact/3zwEq3x3M5E1gn4BaJ4LRf",
@@ -110,6 +120,16 @@ export function compareManifest(boards, canvas, propsOf) {
   return problems;
 }
 
+/** The boards whose reference is older than what they are drawn from, or not exported at all. */
+export function staleReferences(boards, indexBoards, hashOf) {
+  return boards.flatMap(({ board, page }) => {
+    const exported = indexBoards[board]?.source;
+    if (exported === hashOf(board)) return [];
+    const what = exported ? "is older than its board or a source it shares" : "is not exported";
+    return [`the reference of ${page}/${board} ${what}; run pnpm design:export --page ${page}`];
+  });
+}
+
 function tokensDrift() {
   const own = path.join(SOURCE, "design-system/tokens.json");
   const copy = path.join(CANVAS, "ds/northloom/tokens.json");
@@ -179,6 +199,11 @@ function main(argv) {
       ...compareHashes(record.files, hashFiles(SOURCE)),
       ...compareManifest(BOARDS, readCanvas(), boardProps),
       ...tokensDrift(),
+      ...staleReferences(
+        BOARDS,
+        JSON.parse(readFileSync(path.join(REFERENCE, "index.json"), "utf8")).boards,
+        (board) => sourceHash(board),
+      ),
     ];
     try {
       checkImageVersion();
