@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 
 import { PNG } from "pngjs";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   BOARDS,
@@ -12,6 +12,7 @@ import {
   budgetsFor,
 } from "@/design/manifest";
 import { colourDistance, toOklab } from "@/scripts/design/colour.mjs";
+import { connectOptions } from "@/scripts/design/common.mjs";
 import {
   compareImages,
   compareLayout,
@@ -34,6 +35,37 @@ import { withDefaults } from "@/scripts/design/canvas.mjs";
 // comparisons, the token generator, the source and manifest checks, the font reader and the summary.
 // The browser half (export, tests) runs in the Docker browser through pnpm design:export and
 // pnpm test:design.
+
+describe("connectOptions", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("draws every tile whole wherever pictures are compared, and nowhere else (#746)", async () => {
+    const args = (options: { headers?: Record<string, string> }) =>
+      JSON.parse(options.headers?.["x-playwright-launch-options"] ?? "{}").args;
+    expect(args(connectOptions())).toEqual(["--disable-partial-raster"]);
+    expect(args(connectOptions({ grayscale: true }))).toEqual([
+      "--disable-partial-raster",
+      "--disable-lcd-text",
+    ]);
+    // The boards' comparisons ask for it themselves; the project's browser, which the performance and
+    // motion checks use too, paints as a shopper's does.
+    const spec = (name: string) => readFileSync(`tests/design/${name}.spec.ts`, "utf8");
+    expect(spec("boards")).toContain("test.use({ launchOptions: { args: STEADY_ARGS } });");
+    for (const name of ["performance", "interactions"])
+      expect(spec(name)).not.toContain("STEADY_ARGS");
+    vi.stubEnv("DESIGN_WS_ENDPOINT", "ws://127.0.0.1:1/");
+    vi.resetModules();
+    const { default: config } = await import("@/playwright.config");
+    const design = config.projects!.find((project) => project.name === "design")!;
+    // Headers here would replace the ones Playwright sends a spec's launchOptions in.
+    expect(design.use!.connectOptions).toEqual({
+      wsEndpoint: "ws://127.0.0.1:1/",
+      exposeNetwork: "<loopback>",
+    });
+  });
+});
 
 describe("toOklab", () => {
   it("reads the board's oklch() and the build's lab() of one token as the same colour", () => {

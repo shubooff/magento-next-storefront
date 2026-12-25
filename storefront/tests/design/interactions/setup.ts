@@ -95,8 +95,14 @@ async function raiseToasts(page: Page, button: string, count: number) {
 /**
  * Leaves no element focused and moves the keyboard's starting point to the page's top (a click on
  * the announcement bar), as on a fresh load: a form's submit keeps the focus after the answer.
+ *
+ * A refused form focuses its first refused field in the submit and once more from a timer (React
+ * Hook Form's `_focusError`), which on a busy machine is still waiting when the error is on the page;
+ * it would take the focus back after this (#756). Timers of one delay run in the order they were set,
+ * so once a timer set now has run, that one has too.
  */
 async function blur(page: Page) {
+  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve)));
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await page.mouse.click(1, 1);
   await page.mouse.move(0, 0);
