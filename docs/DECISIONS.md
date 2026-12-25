@@ -3363,7 +3363,7 @@ Rejected: **light tokens in each field** (the next field would be forgotten), **
   | Expired, then the warm-up, PHP held to 0.3 CPUs | 0.09 s |
 
   On staging, after an hour without requests of ours: 2.47 s, and 0.34 s when asked again (2026-12-25, 16:09 UTC). So one visitor alone can come close to the proxy's 3 seconds, and two at once pass it.
-- **What runs:** `magento/docker/php/warm-up.php`, a loop in the `cron` container of `compose.staging.yaml` and `compose.production.yaml`. For each store view it asks for one product's and one category's address with the proxy's own `route` query. It asks `web` directly, by POST, past Varnish. One run at a time, 60 seconds at most for a request, and a line in `var/log/warm-up.log` only when Magento does not answer, once in an outage.
+- **What runs:** `magento/docker/php/warm-up.php`, run by `docker/php/cron.sh`, the `cron` container's main process, where `WARM_UP_SECONDS` is set: `compose.staging.yaml` and `compose.production.yaml`. A stop ends it at once. For each store view it asks for one product's and one category's address with the proxy's own `route` query. It asks `web` directly, by POST, past Varnish. One run at a time, 60 seconds at most for a request, and a line in `var/log/warm-up.log` only when Magento does not answer, once in an outage.
 - **Not on a local stack or a runner,** where it would meet the browser tests' own faults (one makes a single search query fail).
 - **The 3 seconds stay** (spec 02, section 6), and so do Magento's two hours. A real outage shows as fast as before.
 
