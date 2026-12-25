@@ -92,6 +92,17 @@ describe("TilePrice", () => {
     expect(render(25, 25, 25, 20)).toBe("$25.00");
   });
 
+  it("writes the discount in the shop's own digits, as its prices", () => {
+    const html = renderToStaticMarkup(
+      <TilePrice
+        price={{ minimum: 47.4, maximum: 47.4, regular: 79, percentOff: 40 }}
+        money={{ locale: "ar-EG", currency: "USD" }}
+        t={t}
+      />,
+    );
+    expect(text(html)).toContain("−٤٠ %");
+  });
+
   it("holds the badge's place while the money's format is read", () => {
     const html = renderToStaticMarkup(
       <TilePrice

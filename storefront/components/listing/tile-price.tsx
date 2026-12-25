@@ -5,6 +5,7 @@ import { Placeholder } from "@/components/ui/placeholder";
 import type { TilePrice as TilePriceValue } from "@/lib/catalog/types";
 import { formatMoney } from "@/lib/format/money";
 import type { MoneyFormat } from "@/lib/format/money";
+import { formatNumber } from "@/lib/format/number";
 import type { Translate } from "@/lib/i18n/messages";
 
 /** The width of a tile's formatted price, for its placeholder ("$129.00"). */
@@ -58,7 +59,13 @@ export function TilePrice({
           {money ? formatMoney(price.regular, money) : <Placeholder chars={FIGURE_CHARS} block />}
         </s>
       )}
-      {percent > 0 && <span className={badgeVariants()}>{t("product.discount", { percent })}</span>}
+      {percent > 0 && (
+        <span className={badgeVariants()}>
+          {t("product.discount", {
+            percent: money ? formatNumber(percent, money.locale) : percent,
+          })}
+        </span>
+      )}
     </p>
   );
 }
