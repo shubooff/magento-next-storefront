@@ -13,11 +13,12 @@ export const IMAGE_MORPH = "product-image-morph";
 export const IMAGE_MORPH_EVENT = "product-image-morph";
 
 /**
- * How soon after the click the product page must render for its image to join the morph. A page
- * the router already holds renders within a few milliseconds of the click; one it has to fetch
- * renders after a network round trip, and then the navigation is a plain one.
+ * How soon after the click the product page must render for its image to join the morph (D-235). A
+ * page the router already holds renders within about 40 ms of the click, on a slow phone within
+ * about 200 ms; one it has to fetch renders after a network round trip, on a slow connection far
+ * later, and then the navigation is a plain one.
  */
-export const IMAGE_MORPH_WINDOW_MS = 100;
+export const IMAGE_MORPH_WINDOW_MS = 250;
 
 /** One name per product (a CSS ident: anything but letters, digits and `-` is escaped). */
 export function imageMorphName(urlKey: string): string {

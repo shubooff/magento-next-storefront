@@ -54,6 +54,7 @@ export function BrandStripView({
     <section
       data-block="brand-strip"
       data-band=""
+      id={placement?.id}
       data-width={placement?.width}
       aria-label={heading || labels.list}
       className={placement?.className}

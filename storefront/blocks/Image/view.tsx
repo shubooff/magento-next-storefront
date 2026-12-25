@@ -43,6 +43,7 @@ export function ImageView({
   return (
     <figure
       data-block="image"
+      id={placement?.id}
       data-width={placement?.width}
       className={cn(placement?.className, "flex flex-col gap-2")}
     >

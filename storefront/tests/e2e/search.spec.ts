@@ -36,6 +36,18 @@ test("a search renders its results with the listing components", async ({ page }
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, follow");
 });
 
+// The cards' names are h3; without it they follow "Filters", as if they were its (#711).
+test("the results' cards come under a heading of their own", async ({ page }) => {
+  await page.goto("/search?q=downloadable");
+  await expect(page.locator('main [data-slot="product-card"]')).toHaveCount(1);
+  const over = await page.locator("main").evaluate((main) => {
+    const headings = [...main.querySelectorAll("h1, h2, h3")];
+    const card = headings.findIndex((one) => one.closest('[data-slot="product-card"]'));
+    return headings.slice(0, card).findLast((one) => one.tagName === "H2")?.textContent;
+  });
+  expect(over).toBe(en.listing.products);
+});
+
 test("a search without results and a short query suggest categories", async ({ page }) => {
   await page.goto("/search?q=qqzzxx");
   const main = page.locator('main[data-template="search"]');

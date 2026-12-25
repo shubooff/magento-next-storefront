@@ -57,6 +57,7 @@ export function MediaTextView({
     <section
       data-block="media-text"
       data-band=""
+      id={placement?.id}
       data-width={placement?.width}
       data-surface={fill["data-surface"]}
       aria-label={heading || undefined}

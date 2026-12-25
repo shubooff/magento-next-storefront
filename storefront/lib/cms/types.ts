@@ -102,8 +102,9 @@ export type EditorOutcome<T extends object> = ({ readonly ok: true } & T) | Edit
 
 /**
  * What the check before a publish found (spec 04, section 6): `unreadable` (the draft is not a tree),
- * `unknown` (a block type the code does not know), `invalid` (a block's props fail its schema), which
- * stop the publish; and `missingProduct`, `missingCategory` (Magento does not show the referenced
+ * `unknown` (a block type the code does not know), `invalid` (a block's props fail its schema),
+ * `anchorTaken` and `anchorInvalid` (a block's anchor another block or heading of the page has, or
+ * one the rules refuse, D-242), which stop the publish; and `missingProduct`, `missingCategory` (Magento does not show the referenced
  * product or category in the store: it drops out on the shop) and `unchecked` (the references could
  * not be checked), which are warnings the editor may publish over. `block` is the block's ID.
  */
@@ -123,6 +124,12 @@ export type PublishProblem =
       readonly type: string;
       readonly uid: string;
       readonly name: string;
+    }
+  | {
+      readonly kind: "anchorTaken" | "anchorInvalid";
+      readonly block: string;
+      readonly type: string;
+      readonly anchor: string;
     }
   | { readonly kind: "unchecked" };
 

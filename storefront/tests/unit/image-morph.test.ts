@@ -26,4 +26,11 @@ describe("inMorphWindow", () => {
     expect(inMorphWindow(1000, 1001 + IMAGE_MORPH_WINDOW_MS)).toBe(false);
     expect(inMorphWindow(1000, 999)).toBe(false);
   });
+
+  // Measured on Lighthouse's mobile profile (#593, D-235): a held page rendered 62 to 201 ms after
+  // the tap, one still to be fetched after 700 ms or more.
+  it("lets in a page a slow phone already holds, not one a slow network still has to send", () => {
+    expect(inMorphWindow(1000, 1201)).toBe(true);
+    expect(inMorphWindow(1000, 1700)).toBe(false);
+  });
 });

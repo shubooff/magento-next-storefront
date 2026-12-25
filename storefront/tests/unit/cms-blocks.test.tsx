@@ -458,6 +458,20 @@ describe("Hero, layout overlay (D-196)", () => {
   });
 });
 
+describe("Hero, the side of its words (#332, D-241)", () => {
+  it("stores the start by default, so an older tree renders as before, and refuses another value", () => {
+    const parse = (props: object) =>
+      BLOCKS.Hero!.schema.safeParse({ id: "h", title: "T", subtitle: "", ...props });
+    expect(parse({}).data).toMatchObject({ wordsSide: "start" });
+    expect(parse({ wordsSide: "end" }).success).toBe(true);
+    expect(parse({ wordsSide: "center" }).success).toBe(false);
+    // The canvas draws a block saved before it, whose props have none.
+    expect(html(<HeroView title="T" subtitle="" wordsSide={undefined} />)).toBe(
+      html(<HeroView title="T" subtitle="" wordsSide="start" />),
+    );
+  });
+});
+
 describe("Banner, size large (D-196)", () => {
   const action = { label: "Shop the sale", href: "/sale" };
 
@@ -1378,5 +1392,38 @@ describe("the editor's renders", () => {
         </EditorMissing>,
       ),
     ).toBe("<p>block</p>");
+  });
+});
+
+describe("Columns' space and alignment, and the products per row (#332, D-241)", () => {
+  const parse = (type: string, props: object) =>
+    BLOCKS[type]!.schema.safeParse({ ...example(CASES[type]!), ...props });
+  const CASES: Record<string, string> = {
+    ProductGrid: "acc-grid-products",
+    ProductCarousel: "acc-carousel",
+  };
+
+  it("default to the look before them and refuse any other value", () => {
+    const columns = (props: object) =>
+      BLOCKS.Columns!.schema.safeParse({ id: "c", layout: "halves", ...props });
+    expect(columns({}).data).toMatchObject({ gap: "m", align: "start" });
+    expect(columns({ gap: "l", align: "center" }).success).toBe(true);
+    expect(columns({ gap: "24px" }).success).toBe(false);
+    expect(columns({ align: "end" }).success).toBe(false);
+    for (const type of Object.keys(CASES)) {
+      expect(parse(type, {}).data, type).toMatchObject({ perRow: 4 });
+      for (const perRow of [3, 4, 5]) expect(parse(type, { perRow }).success, type).toBe(true);
+      for (const perRow of [2, 6, "4"]) expect(parse(type, { perRow }).success, type).toBe(false);
+    }
+  });
+
+  it("draw a block saved before them as before on the canvas, whose props have none", () => {
+    expect(
+      html(
+        <ColumnsView layout="halves" gap={undefined} align={undefined}>
+          {["a", "b"]}
+        </ColumnsView>,
+      ),
+    ).toContain('class="grid gap-8 md:grid-cols-2"');
   });
 });

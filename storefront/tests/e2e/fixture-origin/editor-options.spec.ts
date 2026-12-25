@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
 import { en } from "@/messages/en";
-import { ACCEPTANCE } from "@/tests/fixtures/cms/acceptance-tree";
+import { ACCEPTANCE, ACCEPTANCE_TREE } from "@/tests/fixtures/cms/acceptance-tree";
 
 import { failOnCspViolations } from "../support/csp";
 import { editorControls, openAcceptance } from "../support/editor";
@@ -143,4 +143,131 @@ test("an image's frame and focal point redraw the crop and are kept", async ({ p
   await again.getByRole("heading", { name: ACCEPTANCE.heroTitle }).click();
   await page.getByRole("button", { name: o.focusCentre }).filter({ visible: true }).click();
   await expect(kept.locator("img")).toHaveCSS("object-position", "50% 50%");
+});
+
+test("the products per row redraw the grid and are kept (#332)", async ({ page }) => {
+  const canvas = await openAcceptance(page, 9223);
+  const grid = canvas.locator('[data-block="product-grid"]').first();
+  await grid.getByRole("heading").first().click();
+  await expect.poll(() => labels(page, o.perRow)).toEqual(["4", "3", "5"]);
+  await select(page, o.perRow).selectOption({ label: "3" });
+  await expect(grid.locator("ul").first()).not.toHaveClass(/xl:grid-cols/);
+  await expect(editorControls(page).saveState).toHaveText(en.editor.allSaved, { timeout: 10_000 });
+  await page.reload();
+  const again = page.frameLocator('[data-slot="editor-canvas"] iframe');
+  const kept = again.locator('[data-block="product-grid"]').first().locator("ul").first();
+  await expect(kept).toHaveClass(/md:grid-cols-3/);
+  await expect(kept).not.toHaveClass(/xl:grid-cols/);
+});
+
+test("the carousel's products per row, and the Columns' space and alignment, are kept (#332)", async ({
+  page,
+}) => {
+  const canvas = await openAcceptance(page, 9226);
+  const c = en.blocks.columns;
+  const carousel = canvas.locator('[data-block="product-carousel"]').first();
+  await carousel.getByRole("heading").first().click();
+  await select(page, o.perRow).selectOption({ label: "5" });
+  await expect(carousel.locator('[data-slot="carousel-list"]')).toHaveClass(/xl:auto-cols-\[20%\]/);
+
+  // Between its two columns, so the click is on the Columns block itself.
+  const columns = canvas.locator('[data-block="columns"]');
+  await columns.click();
+  const p = en.blocks.placement;
+  await expect.poll(() => labels(page, c.gap)).toEqual([p.m, p.s, p.l]);
+  await expect.poll(() => labels(page, c.align)).toEqual([c.aligns.start, c.aligns.center]);
+  await select(page, c.gap).selectOption({ label: p.l });
+  await select(page, c.align).selectOption({ label: c.aligns.center });
+  await expect(columns).toHaveClass(/md:gap-12/);
+  await expect(columns).toHaveClass(/md:items-center/);
+
+  await expect(editorControls(page).saveState).toHaveText(en.editor.allSaved, { timeout: 10_000 });
+  await page.reload();
+  const again = page.frameLocator('[data-slot="editor-canvas"] iframe');
+  await expect(again.locator('[data-block="columns"]')).toHaveClass(/md:gap-12.*md:items-center/);
+  await expect(again.locator('[data-slot="carousel-list"]').first()).toHaveClass(
+    /xl:auto-cols-\[20%\]/,
+  );
+});
+
+// #332, D-241: the panel asks only for what the layout draws, and names the frame it draws; what is
+// stored for the other layout is kept.
+test("the Hero's layout decides its fields, and its words change sides", async ({ page }) => {
+  const canvas = await openAcceptance(page, 9222);
+  const m = en.blocks.hero;
+  const hero = canvas.locator('[data-block="hero"]');
+  await hero.getByRole("heading", { name: ACCEPTANCE.heroTitle }).click();
+  const field = (name: string) => page.getByText(name, { exact: true }).filter({ visible: true });
+  // Puck's radio input is hidden behind its label.
+  const choose = (name: string) =>
+    page.locator("label").filter({ hasText: name }).filter({ visible: true }).last().click();
+
+  await expect(field(m.video)).toHaveCount(1);
+  await expect(field(m.phoneImage)).toHaveCount(0);
+  await select(page, o.frame).selectOption({ label: "21:9" });
+  await choose(m.sides.end);
+  const row = hero.locator('[data-slot="hero-image"]').locator("xpath=../..");
+  await expect(row).toHaveCSS("flex-direction", "row-reverse");
+
+  await choose(m.layouts.overlay);
+  await expect(hero).toHaveAttribute("data-layout", "overlay");
+  await expect(field(m.video)).toHaveCount(0);
+  await expect(field(m.phoneImage)).toHaveCount(1);
+  await expect.poll(() => labels(page, o.frame)).toEqual(["As designed (21:9)", "16:9"]);
+  await expect(select(page, o.frame)).toHaveValue("");
+  await expect(hero.locator('[data-slot="hero-panel"]')).toHaveClass(/md:ms-auto/);
+
+  await choose(m.layouts.split);
+  await expect(select(page, o.frame)).toHaveValue("21:9");
+  await expect(field(m.video)).toHaveCount(1);
+});
+
+test("a block's anchor takes a heading's shape, shows its link and is kept (#332)", async ({
+  page,
+}) => {
+  const canvas = await openAcceptance(page, 9225);
+  const m = en.blocks.anchor;
+  await canvas.locator('[data-block="rich-text"]').first().click();
+  const input = page.getByRole("textbox", { name: m.label }).filter({ visible: true });
+  const field = page.locator('[data-field="anchor"]').filter({ visible: true });
+  await expect(field).toContainText(m.hint);
+  // Typed key by key: the text stays as typed, spaces included, and the link follows it.
+  await input.pressSequentially("Wash Guide");
+  await expect(input).toHaveValue("Wash Guide");
+  await expect(field).toContainText(m.link.replace("{anchor}", "wash-guide"));
+  await expect(canvas.locator('[id="wash-guide"]')).toHaveAttribute("data-block", "rich-text");
+
+  await input.fill("Top");
+  await expect(input).toHaveAttribute("aria-invalid", "true");
+  await expect(field).toContainText(m.refused.replace("{anchor}", "top"));
+  await expect(canvas.locator('[id="wash-guide"], [id="top"]')).toHaveCount(0);
+
+  await input.fill("Care tips");
+  await expect(editorControls(page).saveState).toHaveText(en.editor.allSaved, { timeout: 10_000 });
+  await page.reload();
+  const again = page.frameLocator('[data-slot="editor-canvas"] iframe');
+  await expect(again.locator('[id="care-tips"]')).toHaveAttribute("data-block", "rich-text");
+});
+
+test("a stored anchor the rules refuse is shown and can be cleared (#332)", async ({ page }) => {
+  const canvas = await openAcceptance(page, 9227, {
+    ...ACCEPTANCE_TREE,
+    content: ACCEPTANCE_TREE.content.map((block) =>
+      block.type === "RichText" ? { ...block, props: { ...block.props, anchor: "top" } } : block,
+    ),
+  });
+  const m = en.blocks.anchor;
+  await canvas.locator('[data-block="rich-text"]').first().click();
+  const input = page.getByRole("textbox", { name: m.label }).filter({ visible: true });
+  const field = page.locator('[data-field="anchor"]').filter({ visible: true });
+  await expect(input).toHaveValue("top");
+  await expect(input).toHaveAttribute("aria-invalid", "true");
+  await expect(field).toContainText(m.refused.replace("{anchor}", "top"));
+  await input.fill("");
+  await expect(field).toContainText(m.hint);
+  await expect(editorControls(page).saveState).toHaveText(en.editor.allSaved, { timeout: 10_000 });
+  await page.reload();
+  await canvas.locator('[data-block="rich-text"]').first().click();
+  await expect(field).toContainText(m.hint);
+  await expect(input).toHaveValue("");
 });

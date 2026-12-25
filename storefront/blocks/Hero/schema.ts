@@ -16,11 +16,19 @@ export const HERO_LAYOUTS = ["split", "overlay"] as const;
 export type HeroLayout = (typeof HERO_LAYOUTS)[number];
 
 /**
+ * The side of the Hero's words from md (#332, D-241): in the split layout the words' column, in the
+ * overlay the panel. `start` is the look before, the stored default; phones look the same either way.
+ */
+export const HERO_SIDES = ["start", "end"] as const;
+export type HeroSide = (typeof HERO_SIDES)[number];
+
+/**
  * The Hero's stored props (spec 04, section 4.1): the single definition of its data. The fields P3-6
  * added have defaults, so P3-5's trees (`title`, `subtitle`) still validate, and so does a tree saved
  * before the background video (#227), whose poster is `image`, and one saved before #331's options
  * (D-137): its heading `h2` at the start, its frame 4:3, its buttons the signal and the outline one;
- * and one saved before D-196's layout, which stays `split` with no image of its own for phones.
+ * one saved before D-196's layout, which stays `split` with no image of its own for phones; and one
+ * saved before #332, whose words stay at the start.
  * `phoneImage`: the overlay's image below md, at its own proportions (an upright photo); without
  * one, phones show `image` at its own proportions.
  */
@@ -35,6 +43,7 @@ export const heroSchema = z.strictObject({
   video: videoSchema.nullable().default(null),
   layout: z.enum(HERO_LAYOUTS).default("split"),
   phoneImage: imageSchema.nullable().default(null),
+  wordsSide: z.enum(HERO_SIDES).default("start"),
   ...headingShape,
 });
 

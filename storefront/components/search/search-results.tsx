@@ -204,7 +204,12 @@ export async function SearchFrame({
               <SearchFilters store={store} query={query} />
             </Hole>
           </aside>
-          <div className="flex min-w-0 flex-col gap-6">{children}</div>
+          <div className="flex min-w-0 flex-col gap-6">
+            {/* The cards' names are h3: without it they fall under "Filters" (#711), as in a
+                category's layout. */}
+            <h2 className="sr-only">{t("listing.products")}</h2>
+            {children}
+          </div>
         </div>
       </section>
     </ListingStoreProvider>
