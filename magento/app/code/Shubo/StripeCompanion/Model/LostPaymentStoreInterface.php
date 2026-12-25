@@ -27,10 +27,19 @@ interface LostPaymentStoreInterface
 
     public function shopTold(CartWithoutOrder $cart, int $at): void;
 
-    /** Nothing more to do: `told`, `ordered` (Magento has an order after all), `none` or `returned`. */
+    /** Nothing more to do: `told`, `ordered` (Magento has an order after all), `none`, `returned`, or `gone`. */
     public function close(CartWithoutOrder $cart, string $outcome): void;
 
     public function retryAt(CartWithoutOrder $cart, int $attempts, int $at): void;
+
+    /** How often in a row Stripe's search gave no answer about the cart; 0 once it answers. */
+    public function searchesFailed(CartWithoutOrder $cart, int $times): void;
+
+    /** Whether the search keeps failing for another cart that is still looked at: then the shop has heard of it. */
+    public function searchKeepsFailing(): bool;
+
+    /** Ends the looking at carts that were ordered from meanwhile: they are due no more, and nothing else closes them. */
+    public function closeOrdered(): void;
 
     /**
      * Ends the looking at carts that are too old and were never settled, and names them.

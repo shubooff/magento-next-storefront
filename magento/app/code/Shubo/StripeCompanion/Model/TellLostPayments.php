@@ -26,6 +26,7 @@ class TellLostPayments
         private readonly LostPaymentsInterface $payments,
         private readonly PaymentsInterface $stripe,
         private readonly LostPaymentMailInterface $mail,
+        private readonly ShopNoticeInterface $notice,
         private readonly LoggerInterface $logger
     ) {
     }
@@ -37,6 +38,7 @@ class TellLostPayments
         }
         $began = time();
         $now ??= $began;
+        $this->store->closeOrdered();
         foreach ($this->store->due($now, self::BATCH) as $cart) {
             try {
                 $this->settle($cart, $now);
@@ -54,11 +56,24 @@ class TellLostPayments
 
     private function settle(CartWithoutOrder $cart, int $now): void
     {
-        $payment = $this->payments->ofCart($cart);
+        $money = $this->payments->ofCart($cart);
+        $payment = $money->payment;
+        if ($money->searchError !== null) {
+            $this->searchFailed($cart);
+            throw new SearchFailed('Stripe\'s search did not answer', 0, $money->searchError);
+        }
         if ($payment === null) {
             // Stripe's search can be behind: nothing found is believed only an hour after the cart was touched.
             if ($cart->paymentId === null && $now - $cart->touchedAt < self::SEARCH_SECONDS) {
                 $this->store->retryAt($cart, $cart->attempts, $now + LostPaymentStore::QUIET_SECONDS);
+                if ($cart->failedSearches > 0) {
+                    $this->store->searchesFailed($cart, 0);
+                }
+                return;
+            }
+            if ($money->gone) {
+                $this->notice->paymentGone($cart);
+                $this->store->close($cart, 'gone');
                 return;
             }
             // One found before was given back meanwhile: the shop was quicker than the e-mail.
@@ -91,6 +106,17 @@ class TellLostPayments
         }
         $this->mail->toShopper($cart, $payment);
         $this->store->close($cart, 'told');
+    }
+
+    /** The shop hears once that the search keeps failing, not once for each cart, until no cart waits for it. */
+    private function searchFailed(CartWithoutOrder $cart): void
+    {
+        $times = $cart->failedSearches + 1;
+        $tell = $times === CartWithoutOrder::KEEPS_FAILING && !$this->store->searchKeepsFailing();
+        $this->store->searchesFailed($cart, $times);
+        if ($tell) {
+            $this->notice->searchKeepsFailing($cart);
+        }
     }
 
     private function tryAgain(CartWithoutOrder $cart, \Throwable $error, int $now): void

@@ -44,11 +44,21 @@ class OrderPayment
             return $this->answer('NO_PAYMENT', null);
         }
         try {
-            $payment = $this->lost->ofCart($cart);
+            $money = $this->lost->ofCart($cart);
         } catch (\Throwable $error) {
             $this->logger->warning('Shubo_StripeCompanion: Stripe did not answer about a cart without an order', [
                 'cart' => $cart->id,
                 'error' => $error::class,
+            ]);
+            return $this->answer('UNKNOWN', null);
+        }
+        $payment = $money->payment;
+        // Without the search, nobody can say whether there is a payment the module lost its row of. An open cart does
+        // not wait for that for ever (#713): the module has a row, Stripe says that it is not paid, and the job's looks failed too.
+        if ($money->searchError !== null && !($cart->open && $money->knownUnpaid && $cart->searchKeepsFailing())) {
+            $this->logger->warning('Shubo_StripeCompanion: Stripe\'s search did not answer about a cart without an order', [
+                'cart' => $cart->id,
+                'error' => $money->searchError::class,
             ]);
             return $this->answer('UNKNOWN', null);
         }

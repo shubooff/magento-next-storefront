@@ -3295,3 +3295,18 @@ Known limits:
 - The bridge's lag, and Stripe's messages not arriving, raise no alert here: both are known only on the Magento server and at Stripe.
 
 Rejected: **`@vercel/otel` with an OpenTelemetry backend** (traces, from which every alert is a query to write; Next.js's own spans hold addresses with their query, D-211).
+
+## D-237 · 2026-12-25 · Accepted · the coordinator (how the shop hears of it, and when a cart is free), Claude (#713)
+
+**An open cart no longer waits for ever for a Stripe search that keeps failing, and a payment that is gone after a change of keys is said once.** Adds to D-225; still nothing of ours moves money.
+
+- **When the cart is free:** Stripe's search fails now and failed the cron job's last three looks at this cart (at least 18 minutes after it was touched), and every payment Stripe's module has a row of was read from Stripe in this very request and is unpaid. A row that cannot be read, a payment Stripe works on, one that is gone, and a cart Stripe's module closed keep it shut: a wrong "free" can charge a shopper twice.
+- **No row at all keeps it shut too.** The module's row was there when its process was killed right after the charge (run 51363845595), but that is one moment of one version. The search exists for the row that is missing, so without both nobody can say.
+- **How the shop hears:** a line in Magento's log and one message in Magento's own admin inbox (the bell; the framework's `NotifierInterface`, an addition beside core). They name the order number at most, never a payment, a key or an account.
+- **What that is not:** an alert. #713 said "one warning is logged, and so an alert (#79)", which is wrong: Sentry hears the storefront's log alone, not Magento's (D-228), and Magento's inbox is read only by someone who opens the admin.
+- **Once:** a payment that is gone when its cart is settled; the failing search for the whole shop, until no cart waits for it any more.
+- **A cart that was ordered from after all** is closed as `ordered` by the job. Until now its open row stayed for 30 days and then ended as an error in the log.
+
+Known limits: a cart without a row waits as long as the search fails. A payment the module lost its row of, on a cart that was freed, is not found once that cart has an order.
+
+Rejected: **a third e-mail** (a new board, for something without hurry); **a signed call from Magento to the storefront** so that Sentry writes it (a new route for two rare events); **freeing the cart after a time alone,** which would do so at the first short fault of the search.

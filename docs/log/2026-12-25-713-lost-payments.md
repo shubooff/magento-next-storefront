@@ -1,0 +1,13 @@
+### 2026-12-25 — #713 Lost payments: a search that never answers, and changed keys (D-237)
+
+**Done** (`Shubo_StripeCompanion`; spec 06 section 5.4).
+- `orderPaymentByCartId` answers `NO_PAYMENT` for an open cart when Stripe's search keeps failing and every payment the module has a row of was read and is unpaid. It answered `UNKNOWN` for ever.
+- The cron job counts the failed searches of each cart (the new column `failed_searches`) and says it to the shop once. It says once that a payment of changed keys is gone; before, the cart was closed in silence, as `returned` when the payment had been found earlier.
+- Both are a line in Magento's log and a message in the admin's inbox. Neither reaches Sentry.
+- A cart that was ordered from after all is closed as `ordered`; its row used to end as an error after 30 days.
+
+**Verified.** The module's unit tests in the cloud session, against stand-ins for Magento's classes, with a test for each case that keeps a cart shut. The integration test of the store against Magento's tables runs in the Magento check, which the pull request links.
+
+**Not verified.** Against Stripe: an account whose search fails cannot be made on demand, and keys were not changed on a real shop. The message in the admin's inbox was not looked at in a browser.
+
+**Later.** The cancellation job's order whose payment is of changed keys is tried once an hour for ever, each time with a warning.

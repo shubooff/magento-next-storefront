@@ -131,6 +131,32 @@ class LostPaymentTest extends TestCase
         $this->assertNotContains($id, $this->store->giveUp($this->now, 500));
     }
 
+    public function testTheShopHearsOfAFailingSearchOnceUntilNoCartWaitsForIt(): void
+    {
+        [$first, $second] = array_map($this->cart(...), ['shubo-it-first', 'shubo-it-second']);
+        [$one, $two] = [$this->store->find($first), $this->store->find($second)];
+        $this->assertNotNull($one);
+        $this->assertNotNull($two);
+        $this->store->searchesFailed($one, 2);
+        $this->assertFalse($this->store->searchKeepsFailing());
+        $this->store->searchesFailed($one, 3);
+        $this->store->searchesFailed($two, 3);
+        $this->assertTrue($this->store->find($first)?->searchKeepsFailing());
+        $this->assertTrue($this->store->searchKeepsFailing());
+
+        // One is settled; the other was ordered from, which nothing but closeOrdered() sees.
+        $this->store->close($one, 'none');
+        $this->assertTrue($this->store->searchKeepsFailing());
+        $this->resource->getConnection()->insert(
+            $this->resource->getTableName('sales_order'),
+            ['quote_id' => $second, 'increment_id' => 'shubo-it-second', 'store_id' => 1]
+        );
+        $this->store->closeOrdered();
+        $this->assertFalse($this->store->searchKeepsFailing());
+        $this->assertSame(0, $this->store->find($first)?->failedSearches);
+        $this->assertNotContains($second, $this->store->giveUp($this->now + 40 * 86400, 500));
+    }
+
     /** A closed cart with one line, as a failed placement leaves it. */
     private function paidCart(): CartWithoutOrder
     {

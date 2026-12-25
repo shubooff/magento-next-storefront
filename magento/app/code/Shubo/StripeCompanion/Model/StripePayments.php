@@ -67,7 +67,7 @@ class StripePayments implements PaymentsInterface, LostPaymentsInterface
      * use the same numbers, so one that Stripe finds counts only when it names this cart, as the module writes on every
      * payment, and was made after the cart.
      */
-    public function ofCart(CartWithoutOrder $cart): ?LostPayment
+    public function ofCart(CartWithoutOrder $cart): CartMoney
     {
         $connection = $this->resource->getConnection();
         $ids = $connection->fetchCol(
@@ -78,8 +78,9 @@ class StripePayments implements PaymentsInterface, LostPaymentsInterface
         if ($cart->paymentId !== null) {
             $ids[] = $cart->paymentId;
         }
-        return $this->inStore($cart->storeId, static function (object $intents) use ($cart, $ids): ?LostPayment {
+        return $this->inStore($cart->storeId, static function (object $intents) use ($cart, $ids): CartMoney {
             $found = [];
+            $gone = false;
             foreach (array_unique($ids) as $id) {
                 try {
                     $found[$id] = $intents->retrieve($id, ['expand' => ['latest_charge']]);
@@ -88,24 +89,31 @@ class StripePayments implements PaymentsInterface, LostPaymentsInterface
                     if (!method_exists($error, 'getStripeCode') || $error->getStripeCode() !== 'resource_missing') {
                         throw $error;
                     }
+                    $gone = true;
                 }
             }
             $kept = self::money(array_values($found));
             if ($kept !== null) {
-                return $kept;
+                return new CartMoney($kept, $gone);
             }
-            $search = $intents->search([
-                'query' => sprintf("metadata['%s']:'%s'", self::ORDER_KEY, addcslashes($cart->orderNumber, "\\'")),
-                'limit' => 100,
-                'expand' => ['data.latest_charge'],
-            ]);
+            try {
+                $search = $intents->search([
+                    'query' => sprintf("metadata['%s']:'%s'", self::ORDER_KEY, addcslashes($cart->orderNumber, "\\'")),
+                    'limit' => 100,
+                    'expand' => ['data.latest_charge'],
+                ]);
+            } catch (\Throwable $error) {
+                // Throws while Stripe works on a known one: that is no "unpaid".
+                LostPayment::among(array_values($found));
+                return new CartMoney(null, $gone, $error, $found !== [] && !$gone);
+            }
             foreach ($search->data as $intent) {
                 $quote = (string) ($intent->metadata[self::CART_KEY] ?? '');
                 if ((int) $intent->created >= $cart->openedAt && $quote === (string) $cart->id) {
                     $found[$intent->id] ??= $intent;
                 }
             }
-            return LostPayment::among(array_values($found));
+            return new CartMoney(LostPayment::among(array_values($found)), $gone);
         });
     }
 

@@ -10,6 +10,9 @@ namespace Shubo\StripeCompanion\Model;
  */
 final class CartWithoutOrder
 {
+    /** The cron job's looks come at least 15 minutes after the cart was touched, then 1 and 2 minutes apart. */
+    public const KEEPS_FAILING = 3;
+
     public function __construct(
         public readonly int $id,
         public readonly string $orderNumber,
@@ -23,8 +26,16 @@ final class CartWithoutOrder
         public readonly int $touchedAt = 0,
         public readonly bool $open = false,
         /** Everyone was told of the payment `$paymentId`. */
-        public readonly bool $told = false
+        public readonly bool $told = false,
+        /** How often in a row Stripe's search gave the cron job no answer about this cart. */
+        public readonly int $failedSearches = 0
     ) {
+    }
+
+    /** Whether Stripe's search does not only fail now, but keeps failing: nobody waits for it any longer. */
+    public function searchKeepsFailing(): bool
+    {
+        return $this->failedSearches >= self::KEEPS_FAILING;
     }
 
     /** Whether the shop's e-mail about this very payment is out. */
