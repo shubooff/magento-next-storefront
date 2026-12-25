@@ -474,6 +474,34 @@ describe("design targets", () => {
     expect(reference.boards.map((b: { board: string }) => b.board)).toEqual(["Category.dc.html"]);
   });
 
+  it("marks a handler's own boards beside those its shared namer selects (#587)", () => {
+    const own = (file: string) => {
+      const targets = designTargets([`storefront/${file}`], {
+        manifest,
+        manifestDiff: undefined,
+        graph,
+      });
+      expect(targets.foundation, file).toEqual([`storefront/${file}`]);
+      return targets.boards
+        .filter((b: { own: boolean }) => b.own)
+        .map((b: { board: string }) => b.board);
+    };
+    for (const file of [
+      "app/[store]/(shop)/account/downloads/file/[key]/route.ts",
+      "app/[store]/(shop)/downloadable/download/[...link]/route.ts",
+      "lib/downloads/file.ts",
+      "lib/downloads/input.ts",
+    ])
+      expect(own(file), file).toEqual(["Account-mobile.dc.html", "Account.dc.html"]);
+    // Files every page imports: the main boards alone, as before.
+    for (const file of [
+      "app/styles/tokens.css",
+      "components/ui/button.tsx",
+      "lib/downloads/request.ts",
+    ])
+      expect(own(file), file).toEqual([]);
+  });
+
   it("has an active main board for every page with a runnable board", () => {
     const pages = new Set(runnable(manifest.BOARDS).map((entry: Board) => entry.page));
     const mains = mainBoards(manifest.BOARDS);

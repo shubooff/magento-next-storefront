@@ -9,7 +9,9 @@
 // - A shared foundation (a changed file that selects every page: the tokens, the shell,
 //   components/ui/, a recording every page reads) selects each page's main board, light scheme
 //   only (the smoke set, ordered by distance like the rest); the other boards it
-//   selects, and the main boards' dark scheme, are deferred.
+//   selects, and the main boards' dark scheme, are deferred. A change that is one only through a
+//   route handler's namer also runs its own boards, those it reaches past that file (#587), after
+//   everything else and only while the budget lasts.
 // - The local-Magento specs run only when the diff touches what talks to Magento (magento/, the
 //   Magento client, GraphQL documents or the schema, or a local-Magento spec); otherwise the specs
 //   the diff reaches are deferred.
@@ -191,22 +193,26 @@ export function candidates({
         distance,
         smoke: true,
       });
-      for (const scheme of schemes.filter((s) => s !== smokeScheme))
-        deferred.push({
+      for (const scheme of schemes.filter((s) => s !== smokeScheme)) {
+        const item = {
           ...base,
           id: `${entry.board}@${scheme}`,
           label: `${entry.board} (${scheme})`,
           ms: estimate(timings, `design:${entry.board}:${scheme}`),
-          reason,
-        });
+        };
+        if (selection.own)
+          items.push({ ...item, arg: `${entry.board}@${scheme}`, distance, last: true });
+        else deferred.push({ ...item, reason });
+      }
     } else {
-      deferred.push({
+      const item = {
         ...base,
         id: entry.board,
         label: entry.board,
         ms: boardCost(timings, entry, schemes),
-        reason,
-      });
+      };
+      if (selection.own) items.push({ ...item, arg: entry.board, distance, last: true });
+      else deferred.push({ ...item, reason });
     }
   }
   for (const { name, why } of design.performance ?? []) {
@@ -240,10 +246,16 @@ export function candidates({
   return { items, deferred };
 }
 
-/** The order the budget takes candidates in: closest to the diff first, the cheaper among equals. */
+/**
+ * The order the budget takes candidates in: closest to the diff first, the cheaper among equals;
+ * a `last` item only once every other was considered, so it never takes another's place.
+ */
 export function order(items) {
-  const key = (item) => item.distance;
-  return [...items].sort((a, b) => key(a) - key(b) || a.ms - b.ms || a.id.localeCompare(b.id));
+  const last = (item) => (item.last ? 1 : 0);
+  return [...items].sort(
+    (a, b) =>
+      last(a) - last(b) || a.distance - b.distance || a.ms - b.ms || a.id.localeCompare(b.id),
+  );
 }
 
 /**
