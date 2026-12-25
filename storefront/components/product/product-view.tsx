@@ -1,6 +1,7 @@
 import { CmsBody } from "@/components/cms/cms-body";
 import { imageMorphName } from "@/components/listing/image-morph";
 import { DeliveryNote } from "@/components/product/delivery-note";
+import { PRODUCT_HEADING } from "@/components/product/layout";
 import { ProductBreadcrumb } from "@/components/product/product-breadcrumb";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { priceDisplay, ProductPrice } from "@/components/product/product-price";
@@ -76,9 +77,7 @@ export function ProductView({
                       {brand}
                     </p>
                   )}
-                  <h1 className="heading text-[32px] leading-[38px] wrap-anywhere md:text-[44px] md:leading-[48px]">
-                    {product.name}
-                  </h1>
+                  <h1 className={PRODUCT_HEADING}>{product.name}</h1>
                   <p className="text-xs text-muted-foreground">
                     {t("product.sku")} <span className="figure break-all">{product.sku}</span>
                   </p>

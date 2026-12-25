@@ -4,3 +4,6 @@
  * the same column in the browser (#354).
  */
 export const CATEGORY_MAIN = "mx-auto flex w-full max-w-360 flex-col gap-5 px-4 pt-5 pb-16 md:px-8";
+
+/** The category's name: the page heading, 32 px on phones and 44 px from `md`. */
+export const CATEGORY_HEADING = "heading text-2xl wrap-label md:text-3xl";

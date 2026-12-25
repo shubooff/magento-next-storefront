@@ -4,3 +4,7 @@
  * the same column in the browser (#354).
  */
 export const PRODUCT_MAIN = "mx-auto flex w-full max-w-360 flex-col gap-12 px-4 pt-5 pb-16 md:px-8";
+
+/** The product's name. */
+export const PRODUCT_HEADING =
+  "heading text-[32px] leading-[38px] wrap-anywhere md:text-[44px] md:leading-[48px]";

@@ -167,7 +167,7 @@ for (const { id, usedOn, kind, name, others } of [
       const around = frame.locator("[data-set-in-magento]");
       await expect(around.first()).toContainText(name);
       await expect(around).toHaveCount(kind === "category" ? 2 : 1);
-      await expect(frame.locator('[data-slot="other-places"]')).toHaveText(others ? [others] : []);
+      await expect(scope.locator('[data-slot="other-places"]')).toHaveText(others ? [others] : []);
       // The outlines are out of reach; their label is not.
       await expect(around.first().locator("> [inert]")).toHaveAttribute("aria-hidden", "true");
       await expect(around.first().getByText(en.editor.setInMagento)).toBeVisible();

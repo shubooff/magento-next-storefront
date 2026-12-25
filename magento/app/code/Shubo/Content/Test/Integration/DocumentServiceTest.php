@@ -3,6 +3,9 @@ declare(strict_types=1);
 
 namespace Shubo\Content\Test\Integration;
 
+use Magento\Catalog\Model\Category;
+use Magento\Catalog\Model\Product\Attribute\Source\Status;
+use Magento\Catalog\Model\Product\Visibility;
 use Magento\Catalog\Test\Fixture\Category as CategoryFixture;
 use Magento\Catalog\Test\Fixture\Product as ProductFixture;
 use Magento\Cms\Model\ResourceModel\Page as PageResource;
@@ -96,13 +99,23 @@ class DocumentServiceTest extends TestCase
         $this->assertSame([], $document->getUsedOn());
     }
 
-    public function testABlocksDocumentNamesTheCategoriesThenTheProductsThatSelectIt(): void
+    public function testABlocksDocumentNamesTheCategoriesThenTheProductsThatShowIt(): void
     {
         $id = (int) $this->fixtures->block()->getId();
         $om = Bootstrap::getObjectManager();
         $om->get(ProductFixture::class)->apply(['name' => 'Linen shirt', 'content_block' => $id]);
         $om->get(CategoryFixture::class)->apply(['name' => 'Men', 'landing_page' => $id]);
         $om->get(CategoryFixture::class)->apply(['name' => 'Linen', 'landing_page' => $id]);
+        // These select it too, and the store shows it on none of them.
+        $root = $om->get(CategoryFixture::class)->apply(['name' => 'Another root', 'parent_id' => 1]);
+        foreach (
+            [['is_active' => false], ['display_mode' => Category::DM_PRODUCT], ['parent_id' => (int) $root->getId()]] as $n => $hidden
+        ) {
+            $om->get(CategoryFixture::class)->apply(['name' => 'Accessories ' . $n, 'landing_page' => $id] + $hidden);
+        }
+        foreach ([['status' => Status::STATUS_DISABLED], ['visibility' => Visibility::VISIBILITY_NOT_VISIBLE]] as $n => $hidden) {
+            $om->get(ProductFixture::class)->apply(['name' => 'Belt ' . $n, 'content_block' => $id] + $hidden);
+        }
 
         $uses = $this->service->get(EntityType::Block, $id, $this->fixtures->admin(ContentFixtures::ALL))->getUsedOn();
 

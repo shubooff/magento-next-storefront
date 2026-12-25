@@ -16,7 +16,7 @@ interface BlockUseInterface
     public function getKind(): string;
 
     /**
-     * How many select it.
+     * How many show it.
      *
      * @return int
      */
