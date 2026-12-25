@@ -45,7 +45,7 @@ type Alert = {
   /** The lowest level that is sent. */
   readonly from: "warn" | "error";
   readonly fields: Readonly<Record<string, Allowed>>;
-  /** The fields that make a kind: one group in Sentry, so one e-mail. */
+  /** The fields that make a kind: one group in Sentry, so one e-mail a day. */
   readonly kind: readonly string[];
   /** The alert's title, for the shop's owner. */
   readonly title: (sent: Readonly<Record<string, string>>) => string;
@@ -173,7 +173,7 @@ export function alertListener(destination: Destination, environment: string): Ev
   async function send(alert: NonNullable<ReturnType<typeof alertOf>>): Promise<void> {
     const now = Date.now();
     const group = ALERTS[alert.name]!.kind.map((field) => alert.tags[field] ?? "");
-    // The environment too: Sentry limits its e-mails by group, and staging must not mute production.
+    // The environment too: staging must not mute production.
     const fingerprint = [environment, alert.name, ...group];
     const cause = JSON.stringify(fingerprint);
     const key = `${cause} ${alert.title}`;
@@ -199,7 +199,9 @@ export function alertListener(destination: Destination, environment: string): Ev
       logger: alert.name,
       environment,
       message: alert.title,
-      fingerprint,
+      // With the day: Sentry writes for a new group only, so a problem that lasts writes once a day,
+      // and one that comes back after weeks writes again.
+      fingerprint: [...fingerprint, new Date(now).toISOString().slice(0, 10)],
       tags: alert.tags,
       extra: { more_since_the_last_alert: last?.more ?? 0 },
     });

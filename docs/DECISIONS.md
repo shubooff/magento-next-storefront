@@ -3273,11 +3273,13 @@ Rejected: **switching at run time** (the headers are written into the build), an
 - **It runs outside the request that failed** (`AsyncLocalStorage.snapshot()`, taken at the start): inside a prerender or a cached function Next.js holds requests back and forbids the clock.
 - **`SENTRY_DSN` is not checked at the start.** Every other variable stops a server that has it wrong; a tool that only watches must not.
 - **The limits are per instance,** in memory. A shared count in Redis would be exact, and would fail with Redis, which is one of the things to be told of.
+- **The day (UTC) is part of an alert's group** (2026-12-25, the coordinator). Sentry's own first rule writes for a new group, not for an open one that is seen again: a problem that came back after weeks would write to nobody unless somebody had marked it resolved. With the day, that rule is enough for the shop's own alerts. The uptime check's issue is Sentry's own and is reopened, so the rule gets the trigger "A resolved issue regresses" with it (runbook, section 7). The cost: a problem that lasts is one issue per day.
 - **A refused webhook is an alert though its log line is a warning:** with a wrong secret every delivery is refused and the shop goes on showing old prices.
 
 Known limits:
-- Anyone can post a wrong signature to `/api/revalidate` and so cause an alert: at most one an hour per instance and reason, and one e-mail per Sentry's limit.
-- Two faults of the same type in different operations share a group, so the second sends no e-mail of its own within that limit. Sentry's page of the group shows both.
+- Anyone can post a wrong signature to `/api/revalidate` and so cause an alert: at most one an hour per instance and reason, and one e-mail a day.
+- Two faults of the same type in different operations share a group, so on the same day the second sends no e-mail of its own. Sentry's page of the group shows both.
+- A problem that happens once more within the hour after an alert is held back, also when midnight (UTC) lies between: that day then has no issue unless it happens again later.
 - With no stack trace, an uncaught error is found by its digest in Vercel's log, which is kept for one hour.
 - The bridge's lag, and Stripe's messages not arriving, raise no alert here: both are known only on the Magento server and at Stripe.
 
