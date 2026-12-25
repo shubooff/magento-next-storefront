@@ -2605,6 +2605,35 @@ function typeForm(board: string, page: string, checks: Partial<Region> = {}): Re
   };
 }
 
+/**
+ * "Product · mobile · long name": the phone board's page with a German name of 96 characters, which
+ * no demo product has: the test page tests/e2e/pages/product-longname-board.test gives it to the
+ * Linen Wrap Dress in the shop's own view.
+ */
+const PRODUCT_LONG_NAME: Partial<Board> = {
+  ...PRODUCT_MOBILE,
+  route: "/default/e2e/product-longname-board.test?size=31&color=10",
+  interactions: undefined,
+};
+
+/**
+ * "Product · mobile · not available online": a product the storefront cannot sell, on the test page
+ * tests/e2e/pages/product-unavailable-board.test, with the board's words. The board's price is a
+ * placeholder ("[$0.00]"), so the price is compared on the other type boards.
+ */
+const PRODUCT_UNAVAILABLE: Partial<Board> = (() => {
+  const type = productType(
+    "/default/e2e/product-unavailable-board.test",
+    false,
+    typeForm("> div:last-of-type", '> [data-slot="not-available-online"]', {
+      name: "not-available",
+      owner: DS8,
+      extra: [{ page: "status", reason: "the state is announced to assistive technology" }],
+    }),
+  );
+  return { ...type, regions: type.regions!.filter((region) => region !== PRODUCT_PRICE) };
+})();
+
 /** "Product · desktop · full-screen gallery": the gallery opened from the main image. */
 const PRODUCT_FULLSCREEN: Partial<Board> = {
   status: "active",
@@ -4971,10 +5000,7 @@ export const BOARDS: Board[] = [
     4100,
     "light",
     true,
-    {
-      reason:
-        "Later work (#378): no demo product has a name of the board's length (a German name of 96 characters); spec 07 check 1's long strings cover the wrapping (DS-8, #250)",
-    },
+    PRODUCT_LONG_NAME,
   ),
   board(
     "Product-fullscreen.dc.html",
@@ -5115,10 +5141,7 @@ export const BOARDS: Board[] = [
     1300,
     "light",
     true,
-    {
-      reason:
-        "Later work (#378): no fixture is a product of a type the storefront cannot sell; the board's text is placeholders. The state is built and unit-tested (`NotAvailableOnline`)",
-    },
+    PRODUCT_UNAVAILABLE,
   ),
   board(
     "CartDrawer.dc.html",
