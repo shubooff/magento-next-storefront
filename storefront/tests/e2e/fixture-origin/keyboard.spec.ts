@@ -7,7 +7,7 @@ import type { BrowserContext, Page } from "@playwright/test";
 import { en } from "@/messages/en";
 
 import { setCartCookie } from "../support/cart";
-import { injectData, injectErrors, removeInjection } from "../support/fixture-origin";
+import { injectData, injectErrors, removeInjection, requestCount } from "../support/fixture-origin";
 import {
   CANCELLATION_NUMBER,
   cancellationInput,
@@ -237,6 +237,9 @@ test("Remove on the cart page keeps the focus in the list", async ({ page, conte
   await expect(page.locator('main [data-slot="cart-lines"]')).toBeFocused();
   await page.keyboard.press("Tab");
   await expect(lines.first().locator('[data-slot="cart-line-name"]')).toBeFocused();
+  // The page takes the line out before Magento answers, so all of this can pass with the request on
+  // its way; its answer is this test's, and goes with it.
+  await expect.poll(() => requestCount("RemoveCartLine", { cartId, uid: first!.uid })).toBe(1);
 });
 
 test("a guest cancels an order: no answer keeps the focus on the button, the answer takes it", async ({
