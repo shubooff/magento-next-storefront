@@ -5,6 +5,7 @@ import { en } from "@/messages/en";
 import { ACCEPTANCE } from "@/tests/fixtures/cms/acceptance-tree";
 import { timeLeft } from "@/tests/e2e/support/time-left";
 import { failOnCspViolations } from "./support/csp";
+import { chosenFile } from "./support/image-file";
 
 failOnCspViolations(test);
 
@@ -29,15 +30,8 @@ for (const [where, PAGE] of [
         await page.setViewportSize({ width, height: 900 });
         await page.goto(PAGE);
         const image = page.locator('[data-block="promo"] img');
-        await image.scrollIntoViewIfNeeded();
-        await expect
-          .poll(() => image.evaluate((img: HTMLImageElement) => img.currentSrc))
-          .toMatch(/\/img\/\d+\//);
-        const [file, box] = await image.evaluate((img: HTMLImageElement) => [
-          Number(/\/img\/(\d+)\//.exec(img.currentSrc)![1]),
-          img.getBoundingClientRect().width,
-        ]);
-        expect(file, `${width} px`).toBeGreaterThanOrEqual(box!);
+        const { file, box } = await chosenFile(image);
+        expect(file, `${width} px`).toBeGreaterThanOrEqual(box);
       }
     });
 

@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 
 import { ACCEPTANCE, ACCEPTANCE_TREE } from "@/tests/fixtures/cms/acceptance-tree";
+import { chosenFile } from "./support/image-file";
 
 // #331's options as the browser draws them (D-137). The defaults keep the look before them, pinned
 // here as computed styles for what no board measures (tests/e2e/pages/cms-bleed.test, the home
@@ -436,15 +437,8 @@ test.describe("columns and products per row", () => {
       const images = page.locator('main [data-block^="product-"] li:first-child picture img');
       await expect(images).toHaveCount(6);
       for (const image of await images.all()) {
-        await image.scrollIntoViewIfNeeded();
-        await expect
-          .poll(() => image.evaluate((img: HTMLImageElement) => img.currentSrc))
-          .toMatch(/\/img\/\d+\//);
-        const [file, box] = await image.evaluate((img: HTMLImageElement) => [
-          Number(/\/img\/(\d+)\//.exec(img.currentSrc)![1]),
-          img.getBoundingClientRect().width,
-        ]);
-        expect(file, `${width} px`).toBeGreaterThanOrEqual(box!);
+        const { file, box } = await chosenFile(image);
+        expect(file, `${width} px`).toBeGreaterThanOrEqual(box);
       }
     }
   });
