@@ -250,6 +250,12 @@ class TellLostPaymentsTest extends TestCase
         $this->assertSame(['again: 1, 60 s, 2 searches'], $this->steps);
     }
 
+    public function testALookThatEndsOtherwiseBreaksTheRowOfFailedSearches(): void
+    {
+        $this->runWith(new CartWithoutOrder(12, '000000042', 1, 3, failedSearches: 3), new \RuntimeException('Stripe is still working on the payment'));
+        $this->assertSame(['again: 4, 480 s'], $this->steps);
+    }
+
     public function testASearchThatAnswersAgainStartsTheCountAnewAndEndsTheOutage(): void
     {
         $cart = new CartWithoutOrder(12, '000000042', 1, 2, touchedAt: self::NOW - 1000, failedSearches: 2);

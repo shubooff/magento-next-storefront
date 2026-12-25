@@ -130,7 +130,8 @@ class TellLostPayments
     private function tryAgain(CartWithoutOrder $cart, \Throwable $error, int $now): void
     {
         $attempts = $cart->attempts + 1;
-        $failedSearches = $cart->failedSearches + ($error instanceof SearchFailed ? 1 : 0);
+        // In a row: any other end of a look starts the count again, also a payment in work that the search found.
+        $failedSearches = $error instanceof SearchFailed ? $cart->failedSearches + 1 : 0;
         // The class alone: Stripe's messages name payment and account IDs, a mail server's an address.
         $context = ['cart' => $cart->id, 'attempts' => $attempts, 'error' => $error::class];
         // One error for a cart, and warnings after it: the last word is given with its giving up.

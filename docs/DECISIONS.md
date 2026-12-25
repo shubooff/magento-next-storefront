@@ -3310,7 +3310,7 @@ Rejected: **`@vercel/otel` with an OpenTelemetry backend** (traces, from which e
 - **Once:** a payment that is gone when its cart is settled; the failing search once in an outage, which ends when the search answers for any cart. That is kept with the store view (a flag of ours in Magento's `flag` table), since each can have its own keys, and not on a cart, which can be ordered from while the outage goes on.
 - **A cart that was ordered from after all** is closed as `ordered` by the job, unless a payment was found and the shop could not be told of it. Until now its open row stayed for 30 days and then ended as an error in the log.
 
-Known limits: a cart without a row waits as long as the search fails, and so does one untouched for 30 days, which the job no longer looks at. A payment the module lost its row of, on a cart that was freed, is not found once that cart has an order. A new try that does not touch the cart (Magento need not) does not start the count again; it matters only when that try's row is lost too.
+Known limits: a cart without a row waits as long as the search fails, and so does one untouched for 30 days, which the job no longer looks at. A payment the module lost its row of, on a cart that was freed, is not found once that cart has an order. A new try that does not touch the cart (Magento need not) does not start the count again; it matters when that try's row is lost too, or when the shop then changes its keys before the job has found the charge: its 7 days have then started too early.
 
 The whole decision is one table in spec 06 section 5.4, tested row by row.
 

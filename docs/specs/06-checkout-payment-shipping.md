@@ -195,16 +195,18 @@ What the module does was measured by P6-14. Stripe's script is loaded only when 
 
 | | The payments the module has rows of, asked at Stripe | Stripe's search | An open cart | A closed cart |
 |---|---|---|---|---|
-| 1 | One cannot be read, or is in work | any | `UNKNOWN` | `UNKNOWN` |
+| 1 | One cannot be read | any | `UNKNOWN` | `UNKNOWN` |
 | 2 | One is taken or held, not old | not asked | `TAKEN_WITHOUT_ORDER`, `HELD_WITHOUT_ORDER` | the same |
-| 3 | None of that | finds one taken or held, not old | `TAKEN_WITHOUT_ORDER`, `HELD_WITHOUT_ORDER` | the same |
-| 4 | One is gone, for 7 days (D-237 says from when) | finds none | `UNKNOWN` | `UNKNOWN` |
-| 5 | Each is unpaid, given back, old, or gone for longer, or there is no row | finds none | `NO_PAYMENT` | `NOTHING_TAKEN` |
-| 6 | Each is unpaid, given back, old, or gone for longer, and there is a row | fails, and failed the job's last 3 looks since the cart was touched | `NO_PAYMENT` | `UNKNOWN` |
-| 7 | The same | fails, with fewer looks | `UNKNOWN` | `UNKNOWN` |
-| 8 | There is no row, or one is gone, within the 7 days | fails | `UNKNOWN` | `UNKNOWN` |
+| 3 | One is in work | any | `UNKNOWN` | `UNKNOWN` |
+| 4 | None of that | finds one taken or held, not old | `TAKEN_WITHOUT_ORDER`, `HELD_WITHOUT_ORDER` | the same |
+| 5 | None of that | finds one in work | `UNKNOWN` | `UNKNOWN` |
+| 6 | One is gone, for 7 days (D-237 says from when) | finds none | `UNKNOWN` | `UNKNOWN` |
+| 7 | Each is unpaid, given back, old, or gone for longer, or there is no row | finds none | `NO_PAYMENT` | `NOTHING_TAKEN` |
+| 8 | Each is unpaid, given back, old, or gone for longer, and there is a row | fails, and failed the job's last 3 looks since the cart was touched | `NO_PAYMENT` | `UNKNOWN` |
+| 9 | The same | fails, with fewer looks | `UNKNOWN` | `UNKNOWN` |
+| 10 | There is no row, or one is gone, within the 7 days | fails | `UNKNOWN` | `UNKNOWN` |
 
-Beside the table: money of an open cart is `UNKNOWN` for its first 2 minutes, a closed cart's row 5 for its first 15, and so is money whose order was saved meanwhile.
+Beside the table: money of an open cart is `UNKNOWN` for its first 2 minutes, a closed cart's row 7 for its first 15, and so is money whose order was saved meanwhile.
 
 **Known limits**
 
@@ -212,8 +214,8 @@ Beside the table: money of an open cart is `UNKNOWN` for its first 2 minutes, a 
 - **After 24 hours the placement's own record is gone.** The checkout of such an open cart can then show its steps again; for the 7 days pressing the button still sends nothing. A guest's can then be merged at sign-in.
 - **A partial refund** does not end the block before the 7 days.
 - **Stripe's search can lag:** a payment the module kept no row of is found by a search that can be a minute behind, or longer when Stripe has a fault. A cart with nothing found is looked at again for an hour, then left.
-- **Stripe's search can keep failing** for an account (D-237). An open cart is then free in row 6 of the table alone. In every other the page says "We are checking your payment. Do not pay again while we check.", and the way out is a new cart or the shop.
-- **Changed Stripe keys:** a payment made under the old ones cannot be asked about, so its cart stays `UNKNOWN` for 7 days (row 4). The job writes one warning and one message in the admin's inbox with the order's number, and leaves the cart (`gone`); nobody is told that money was given back (D-237).
+- **Stripe's search can keep failing** for an account (D-237). An open cart is then free in row 8 of the table alone. In every other the page says "We are checking your payment. Do not pay again while we check.", and the way out is a new cart or the shop.
+- **Changed Stripe keys:** a payment made under the old ones cannot be asked about, so its cart stays `UNKNOWN` for 7 days (row 6). The job writes one warning and one message in the admin's inbox with the order's number, and leaves the cart (`gone`); nobody is told that money was given back (D-237).
 - **Paid in the second in which Magento cancels the order:** the companion cannot prevent it. The order comes back paid, and its stock is not reserved again, so the shop can oversell that item. The merchant sees the module's note on the order.
 - **A customer cannot cancel a paid card order** on Magento 2.4.9: `cancelOrder` and `confirmCancelOrder` answer "Internal server error" and nothing is refunded (magento/magento2 #40302, a core bug on the way to an online refund). Magento is not patched, and customers' cancellation stays off in the demo and on staging, as it is by default (the owner, 2026-12-22, #101). A shop that turns it on must know this. The storefront offers no cancellation on any `stripe_payments` order, although Magento lists `CANCEL` for it: GraphQL does not say for certain whether it is paid. The merchant refunds in the admin.
 - **An offline refund of a card order pays nothing back:** Magento closes the order and Stripe is not asked. The merchant refunds online, from the invoice.
