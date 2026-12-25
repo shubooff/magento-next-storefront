@@ -28,7 +28,9 @@ services:
 
   cron:
     <<: *php
-    command: ["sh", "-c", "while true; do php bin/magento cron:run >> var/log/cron.log 2>&1; sleep 60; done"]
+    command: ["sh", "docker/php/cron.sh"]
+    # On a stop, cron.sh waits for the job that runs; Docker kills what is left after this long.
+    stop_grace_period: 2m
 
   web:
     image: nginx:1.28

@@ -33,7 +33,9 @@ describe("seal and unseal", () => {
     const [a, b] = await Promise.all([sealed(), sealed()]);
     expect(a).toMatch(/^v1\.[A-Za-z0-9_-]{16}\.[A-Za-z0-9_-]+$/);
     expect(a.split(".")[1]).not.toBe(b.split(".")[1]);
-    expect(a).not.toContain("jwt");
+    // The whole token, in the decoded bytes: a few letters turn up in random text by chance.
+    const bytes = Buffer.from(a.split(".")[2]!, "base64url").toString("latin1");
+    expect(bytes).not.toContain(data.token);
   });
 
   it("refuses an expiry that is not whole Unix seconds", async () => {

@@ -8,7 +8,13 @@ import { redisPlacementStore } from "@/lib/checkout/placement-store";
 import { MagentoUnauthenticated } from "@/lib/magento/magento";
 import type { BrowserContext } from "@/lib/magento/magento";
 import { withLock } from "@/lib/platform/redis";
-import { clearCartCookie, readCartCookie, writeCartCookie } from "@/lib/session/cookies";
+import {
+  clearCartCookie,
+  readCartCookie,
+  readEarlierOrder,
+  writeCartCookie,
+  writeEarlierOrder,
+} from "@/lib/session/cookies";
 import type { CustomerSession } from "@/lib/session/cookies";
 import type { StoreContext } from "@/lib/store/request";
 
@@ -39,7 +45,8 @@ export function mergeLockKey(customerId: number): string {
  * cart (the same cart, merged by the holder, is then refused as gone and skipped); a guest cart whose
  * order is being placed, or may have been, is not merged (D-205), and while that is not known its
  * cookie stays, the only way to that order; `repairCart` and the next cart action ask again. Then `sf_cart`
- * names the customer's cart, so the badge and the cart page show it from the first page after
+ * names the customer's cart, and an order the shopper has not heard of is noted for this customer,
+ * whose next add tells of it (`sf_earlier_order`, D-233); so the badge and the cart page show it from the first page after
  * sign-in. Sign-in never fails because of the cart: when Redis cannot be reached or the merge fails,
  * it is logged and the customer's cart is used. When the customer's cart cannot be read, a guest
  * cookie is kept (with a session it names no cart) and the merge is tried again by `repairCart`, which
@@ -70,24 +77,38 @@ export async function takeCartAtSignIn(
     return true;
   }
   let waits = false;
+  const placementOf = (guestCartId: string) =>
+    readPlacement({
+      store: redisPlacementStore,
+      cart: `${store.code}:${guestCartId}`,
+      now: Date.now,
+    });
   if (cookie?.owner === "guest" && cookie.store === store.code && cookie.cartId !== cartId) {
     try {
-      await mergeUnderLock(session.customerId, async () => {
+      const looked = await mergeUnderLock(session.customerId, async () => {
         // A guest cart whose order is being placed, or was placed or may have been (spec 06 section
         // 5.2), is not merged: its lines would go into the customer's cart while that order stands.
-        const placement = await readPlacement({
-          store: redisPlacementStore,
-          cart: `${store.code}:${cookie.cartId}`,
-          now: Date.now,
-        });
+        const placement = await placementOf(cookie.cartId);
         if (placement.kind !== "none") {
-          const release = await releaseCart(orderedCart(cookie, null, store, browser));
+          // The first customer who signed in while the order was open is the one it is told to: for
+          // another one it is only not merged, and nothing of it is kept.
+          const note = await readEarlierOrder();
+          const noted = note?.cartId === cookie.cartId;
+          const theirs = !noted || note.customerId === session.customerId;
+          const release = await releaseCart(orderedCart(cookie, null, store, browser), theirs);
+          if (!noted && (release.kind === "wait" || release.earlier)) {
+            await writeEarlierOrder({
+              cartId: cookie.cartId,
+              store: store.code,
+              customerId: session.customerId,
+            });
+          }
           // Not known yet: this cookie is the only way to that order, so it stays. Found: the order is
           // kept in its own cookies, and the cookie names the customer's cart from here on.
           // Charged without an order (D-225): Magento has closed the cart. Given up after half an hour
           // without an order (`UNKNOWN_LIMIT_MS`): merged as any guest cart.
           waits = release.kind === "wait";
-          if (release.kind === "wait" || release.earlier || release.charged) {
+          if (release.kind === "wait" || release.ordered || release.charged) {
             const charged = release.kind === "clear" && release.charged === true;
             console.error(
               charged
@@ -100,6 +121,9 @@ export async function takeCartAtSignIn(
         }
         await fetchMergeCarts(access, cookie.cartId, cartId);
       });
+      // Never looked at: a cart whose order may exist keeps its cookie, the only way to it, and the
+      // next page or cart action looks again.
+      if (!looked) waits = (await placementOf(cookie.cartId)).kind !== "none";
     } catch (error) {
       unstable_rethrow(error);
       // Gone: merged already by another tab's sign-in, or cleaned up by Magento. Nothing to log.
@@ -114,12 +138,13 @@ export async function takeCartAtSignIn(
   return true;
 }
 
-/** Runs the merge under the customer's lock, waiting while another sign-in holds it. */
-async function mergeUnderLock(customerId: number, merge: () => Promise<void>): Promise<void> {
+/** Runs the merge under the customer's lock, waiting while another sign-in holds it; false if it never ran. */
+async function mergeUnderLock(customerId: number, merge: () => Promise<void>): Promise<boolean> {
   for (let attempt = 1; attempt <= MERGE_TRIES; attempt += 1) {
     const outcome = await withLock(mergeLockKey(customerId), MERGE_LOCK_MS, merge);
-    if (outcome.acquired) return;
+    if (outcome.acquired) return true;
     if (attempt < MERGE_TRIES) await new Promise((resolve) => setTimeout(resolve, MERGE_WAIT_MS));
   }
   console.error("cart: the guest cart was not merged: another sign-in held the lock throughout");
+  return false;
 }

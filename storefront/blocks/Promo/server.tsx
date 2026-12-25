@@ -6,6 +6,7 @@ import { blockImage } from "@/blocks/shared/media";
 import { storeOf } from "@/blocks/shared/server-props";
 import type { ServerBlockProps } from "@/blocks/shared/server-props";
 import { env } from "@/lib/config/env";
+import { IMAGE_SIZES } from "@/lib/image/sizes";
 import type { StoreContext } from "@/lib/store/request";
 
 /** The promotion's image on the media host and its link resolved; null without a label or link. */
@@ -30,7 +31,7 @@ export async function PromoServer({
       placement={placement}
       image={promo.image}
       action={promo.action}
-      sizes="(min-width: 768px) 33vw, 100vw"
+      sizes={IMAGE_SIZES.block}
     />
   ) : null;
 }

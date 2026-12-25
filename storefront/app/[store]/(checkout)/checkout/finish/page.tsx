@@ -15,7 +15,7 @@ import { storeFromRootParams, storeLocale } from "@/lib/store/root";
 
 // "Finish your payment" (spec 06 section 5.4, D-223), at `/checkout?payment=<number>`, which the proxy
 // hands to this route, so the checkout's own security policy and its hosts hold here. The number only
-// names the order: it must be the one the sealed `sf_payment` cookie holds, and any other gets the
+// names the order: this browser must hold its sealed `sf_payment_<number>` cookie, and any other gets the
 // answer of a number that does not exist, the cart.
 
 /** The checkout's own limit: its Server Actions are this page's too (spec 09 section 6). */

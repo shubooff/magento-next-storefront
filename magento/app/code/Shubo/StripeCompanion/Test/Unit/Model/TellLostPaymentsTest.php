@@ -3,14 +3,17 @@ declare(strict_types=1);
 
 namespace Shubo\StripeCompanion\Test\Unit\Model;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
+use Shubo\StripeCompanion\Model\CartMoney;
 use Shubo\StripeCompanion\Model\CartWithoutOrder;
 use Shubo\StripeCompanion\Model\LostPayment;
 use Shubo\StripeCompanion\Model\LostPaymentMailInterface;
 use Shubo\StripeCompanion\Model\LostPaymentsInterface;
 use Shubo\StripeCompanion\Model\LostPaymentStoreInterface;
 use Shubo\StripeCompanion\Model\PaymentsInterface;
+use Shubo\StripeCompanion\Model\ShopNoticeInterface;
 use Shubo\StripeCompanion\Model\ShopNotReachable;
 use Shubo\StripeCompanion\Model\TellLostPayments;
 
@@ -26,6 +29,10 @@ class TellLostPaymentsTest extends TestCase
     private array $steps = [];
     /** @var list<string> */
     private array $logged = [];
+    /** @var list<int> what each look wrote as the failed searches in a row */
+    private array $failedSearches = [];
+    /** @var list<array{string, int}> what each look wrote as gone, and when */
+    private array $gone = [];
 
     /**
      * @param array<string, \Throwable> $failures by step
@@ -33,11 +40,12 @@ class TellLostPaymentsTest extends TestCase
      */
     private function runWith(
         CartWithoutOrder $cart,
-        LostPayment|\Throwable|null $payment,
+        LostPayment|CartMoney|\Throwable|null $payment,
         bool $ordered = false,
         array $failures = [],
         bool $available = true,
-        array $givenUp = []
+        array $givenUp = [],
+        bool $known = false
     ): void {
         $step = function (string $name) use ($failures): void {
             if (isset($failures[$name])) {
@@ -55,9 +63,23 @@ class TellLostPaymentsTest extends TestCase
             static fn ($cart, int $attempts, int $at) => $step("again: $attempts, " . ($at - self::NOW) . ' s')
         );
         $store->method('giveUp')->willReturn($givenUp);
+        $store->method('looked')->willReturnCallback(function ($cart, int $failed): void {
+            $this->failedSearches[] = $failed;
+        });
+        $store->method('outageSaid')->willReturn($known);
+        $store->method('outageIsSaid')->willReturnCallback(static fn () => $step('outage said'));
+        $store->method('outageIsOver')->willReturnCallback(static fn () => $step('outage over'));
+        $notice = $this->createStub(ShopNoticeInterface::class);
+        $store->method('goneSince')->willReturnCallback(function ($cart, string $key, int $now): ?int {
+            $this->gone[] = [$key, $now];
+            return $key === '' ? null : $now;
+        });
+        $store->method('goneIsSaid')->willReturnCallback(static fn ($cart, string $key) => $step("gone said: $key"));
+        $notice->method('paymentGone')->willReturnCallback(static fn () => $step('notice: gone'));
+        $notice->method('searchKeepsFailing')->willReturnCallback(static fn () => $step('notice: search'));
         $payments = $this->createStub(LostPaymentsInterface::class);
         $payments->method('ofCart')->willReturnCallback(
-            static fn () => $payment instanceof \Throwable ? throw $payment : $payment
+            static fn () => $payment instanceof \Throwable ? throw $payment : ($payment instanceof CartMoney ? $payment : new CartMoney($payment, searchAnswered: true))
         );
         $stripe = $this->createStub(PaymentsInterface::class);
         $stripe->method('available')->willReturn($available);
@@ -75,7 +97,7 @@ class TellLostPaymentsTest extends TestCase
                 $this->lines[] = $level . ' ' . $message . ' ' . json_encode($context, JSON_THROW_ON_ERROR);
             }
         };
-        (new TellLostPayments($store, $payments, $stripe, $mail, $logger))->run(self::NOW);
+        (new TellLostPayments($store, $payments, $stripe, $mail, $notice, $logger))->run(self::NOW);
     }
 
     private function cart(int $attempts = 0, ?string $paymentId = null, bool $shopTold = false): CartWithoutOrder
@@ -184,6 +206,113 @@ class TellLostPaymentsTest extends TestCase
     {
         $this->runWith($this->cart(attempts: 20), new \RuntimeException('down'));
         $this->assertSame(['again: 21, 3600 s'], $this->steps);
+    }
+
+    public function testAPaymentOfChangedKeysIsSaidAtTheFirstLookWhateverTheSearchSays(): void
+    {
+        $key = md5('pi_secretive');
+        $said = ['notice: gone', "gone said: $key"];
+        $gone = new CartMoney(gone: ['pi_secretive'], hasRow: true, searchAnswered: true);
+        $this->runWith($this->cart(), $gone);
+        $this->assertSame([...$said, 'closed: gone'], $this->steps);
+        // From here its seven days run.
+        $this->assertSame([[$key, self::NOW]], $this->gone);
+        // Found under the old keys, and the e-mail was not out yet: the money was not given back.
+        $this->steps = [];
+        $this->runWith($this->cart(1, 'pi_secretive'), $gone);
+        $this->assertSame([...$said, 'closed: gone'], $this->steps);
+        $this->steps = [];
+        $this->runWith($this->cart(), new CartMoney(gone: ['pi_secretive'], hasRow: true, searchError: new \RuntimeException('down')));
+        $this->assertSame([...$said, 'again: 1, 60 s'], $this->steps);
+    }
+
+    public function testAGonePaymentIsNotSaidAgainButAnotherOneIs(): void
+    {
+        $gone = new CartMoney(gone: ['pi_secretive'], hasRow: true, searchAnswered: true);
+        $this->runWith(new CartWithoutOrder(12, '000000042', 1, open: true, goneSaid: md5('pi_secretive')), $gone);
+        $this->assertSame(['closed: gone'], $this->steps);
+        $this->assertSame([], $this->logged);
+        // Another payment, after another change of keys.
+        $this->steps = [];
+        $this->runWith(new CartWithoutOrder(12, '000000042', 1, goneSaid: md5('pi_before')), $gone);
+        $this->assertSame(['notice: gone', 'gone said: ' . md5('pi_secretive'), 'closed: gone'], $this->steps);
+    }
+
+    public function testASearchThatKeepsFailingIsSaidOnceForTheShop(): void
+    {
+        $failed = new CartMoney(hasRow: true, searchError: new \RuntimeException('search of acct_secretive is off'));
+        $cart = static fn (int $times): CartWithoutOrder => new CartWithoutOrder(12, '000000042', 1, $times, failedSearches: $times);
+        foreach ([
+            [0, false, ['again: 1, 60 s']],
+            [1, false, ['again: 2, 120 s']],
+            [2, false, ['notice: search', 'outage said', 'again: 3, 240 s']],
+            // Said before, by this cart or by one that is settled since.
+            [2, true, ['again: 3, 240 s']],
+            [3, true, ['again: 4, 480 s']],
+        ] as [$times, $known, $steps]) {
+            $this->steps = [];
+            $this->runWith($cart($times), $failed, known: $known);
+            $this->assertSame($steps, $this->steps);
+        }
+        $this->assertStringNotContainsString('acct_', implode($this->logged));
+    }
+
+    public function testAFailingSearchDoesNotKeepMoneyThatIsThereFromBeingTold(): void
+    {
+        $old = new LostPayment('pi_secretive', false, 21960, 'USD', self::NOW - 8 * 86400, false);
+        $money = new CartMoney($old, hasRow: true, searchError: new \RuntimeException('down'));
+        $this->runWith($this->cart(), $money);
+        $this->assertSame(['found', 'shop', 'shop recorded', 'shopper', 'closed: told'], $this->steps);
+        // Told before and looked at again for the search alone: nobody hears twice, and the looks go on.
+        $this->steps = [];
+        $this->runWith(new CartWithoutOrder(12, '000000042', 1, 0, 'pi_secretive', true, open: true, told: true, failedSearches: 1), $money);
+        $this->assertSame(['again: 1, 60 s'], $this->steps);
+    }
+
+    /**
+     * @return array<string, array{CartMoney|\Throwable, array<string, \Throwable>, int}>
+     */
+    public static function looks(): array
+    {
+        $down = new \RuntimeException('down');
+        $old = new LostPayment('pi', false, 100, 'USD', self::NOW - 8 * 86400, false);
+        $young = new LostPayment('pi', false, 100, 'USD', self::NOW - 100, false);
+        return [
+            'the search failed' => [new CartMoney(searchError: $down), [], 4],
+            'and one is in work' => [new CartMoney(inWork: true, searchError: $down), [], 4],
+            'and the shop\'s e-mail failed' => [new CartMoney($old, searchError: $down), ['shop' => new ShopNotReachable()], 4],
+            'and all was told' => [new CartMoney($old, searchError: $down), [], 4],
+            'the search answered' => [new CartMoney(searchAnswered: true), [], 0],
+            'the search found one in work' => [new CartMoney(inWork: true, searchAnswered: true), [], 0],
+            'the search found one, and the e-mail failed' => [new CartMoney($old, searchAnswered: true), ['shop' => new ShopNotReachable()], 0],
+            'a row shows the money' => [new CartMoney($young), [], 0],
+            'a row cannot be read, so the search was not asked' => [$down, [], 0],
+        ];
+    }
+
+    /**
+     * @param array<string, \Throwable> $failures
+     */
+    #[DataProvider('looks')]
+    public function testALookWhoseSearchFailedAddsOneAndAnyOtherSetsTheCountToNought(CartMoney|\Throwable $answer, array $failures, int $count): void
+    {
+        $this->runWith(new CartWithoutOrder(12, '000000042', 1, failedSearches: 3), $answer, failures: $failures);
+        $this->assertSame([$count], $this->failedSearches);
+    }
+
+    public function testASearchThatAnswersAgainStartsTheCountAnewAndEndsTheOutage(): void
+    {
+        $cart = new CartWithoutOrder(12, '000000042', 1, 2, touchedAt: self::NOW - 1000, failedSearches: 2);
+        $young = new LostPayment('pi_secretive', false, 21960, 'USD', self::NOW - 100, false);
+        foreach ([[null, 'again: 2, 900 s'], [$young, 'again: 2, 800 s']] as [$payment, $again]) {
+            $this->steps = [];
+            $this->runWith($cart, new CartMoney($payment, searchAnswered: true), known: true);
+            $this->assertSame(['outage over', $again], $this->steps);
+        }
+        // Money its row shows: the search was not asked, so nothing is known of it.
+        $this->steps = [];
+        $this->runWith($cart, new CartMoney($young), known: true);
+        $this->assertSame(['again: 2, 800 s'], $this->steps);
     }
 
     public function testWithoutStripesModuleNothingIsRead(): void

@@ -24,6 +24,23 @@ for (const [where, PAGE] of [
   ["the test page", "/default/e2e/cms-acceptance.test"],
 ] as const) {
   test.describe(where, () => {
+    test("a Promo's image asks for a file at least as wide as its box (#721)", async ({ page }) => {
+      for (const width of [390, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(PAGE);
+        const image = page.locator('[data-block="promo"] img');
+        await image.scrollIntoViewIfNeeded();
+        await expect
+          .poll(() => image.evaluate((img: HTMLImageElement) => img.currentSrc))
+          .toMatch(/\/img\/\d+\//);
+        const [file, box] = await image.evaluate((img: HTMLImageElement) => [
+          Number(/\/img\/(\d+)\//.exec(img.currentSrc)![1]),
+          img.getBoundingClientRect().width,
+        ]);
+        expect(file, `${width} px`).toBeGreaterThanOrEqual(box!);
+      }
+    });
+
     test("each block renders its acceptance example with Magento's data", async ({ page }) => {
       const response = await page.goto(PAGE);
       expect(response?.status()).toBe(200);
@@ -117,6 +134,45 @@ for (const [where, PAGE] of [
         "Waist",
       ]);
       await expect(block("spec-table").getByRole("rowheader")).toHaveText(["XS", "S"]);
+
+      // The Image, the whole of it a link, its caption under it.
+      const image = block("image");
+      await expect(image.getByRole("img", { name: "A floral scarf" })).toHaveAttribute(
+        "src",
+        /\/img\/\d+\/wysiwyg\/storefront\/e2e\/linen-edit\.png$/,
+      );
+      await expect(image.getByRole("link", { name: "A floral scarf" })).toHaveAttribute(
+        "href",
+        "/e2e/types",
+      );
+      await expect(image).toContainText(ACCEPTANCE.imageCaption);
+
+      const promo = block("promo");
+      await expect(promo.getByRole("img", { name: "A floral scarf" })).toBeAttached();
+      await expect(promo.getByRole("link", { name: ACCEPTANCE.promoLabel })).toHaveAttribute(
+        "href",
+        "/e2e-simple",
+      );
+
+      // On a page the LinkList is a named box of links; one goes to a heading of the page.
+      const links = main.getByRole("navigation", { name: ACCEPTANCE.linksHeading });
+      await expect(links).toHaveAttribute("data-block", "link-list");
+      await expect(links.getByRole("link")).toHaveText([
+        ACCEPTANCE.linkAnchor,
+        ACCEPTANCE.linkCategory,
+        ACCEPTANCE.linkPage,
+      ]);
+      expect(
+        await links
+          .getByRole("link")
+          .evaluateAll((all) => all.map((link) => link.getAttribute("href"))),
+      ).toEqual(["#delivery", "/e2e/types", "/e2e-cms"]);
+      await expect(main.locator("#delivery")).toHaveText(ACCEPTANCE.richTextHeading);
+
+      await expect(block("notice")).toContainText(ACCEPTANCE.noticeText);
+      await expect(
+        block("notice").getByRole("link", { name: ACCEPTANCE.noticeAction }),
+      ).toHaveAttribute("href", "/e2e/paging");
 
       const columns = block("columns");
       await expect(columns).toHaveAttribute("data-layout", "halves");

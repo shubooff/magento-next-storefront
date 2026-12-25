@@ -363,6 +363,8 @@ export async function loadAccountSummary(): Promise<AccountSummary> {
 
 const EXPIRED = { ok: false, reason: "expired" } as const;
 const UNAVAILABLE = { ok: false, reason: "unavailable" } as const;
+/** A cancellation that never left (`CancelOrderResult`). */
+const NOT_SENT = { ok: false, reason: "notSent" } as const;
 
 /** The session ended under an account action: both cookies go, and the browser goes to sign-in. */
 async function expire(): Promise<typeof EXPIRED> {
@@ -607,19 +609,30 @@ export async function cancelOrder(input: unknown): Promise<CancelOrderResult> {
   const parsed = cancelOrderSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   const { number, reason } = parsed.data;
-  return withAccount("the order could not be canceled", async (magento, session) => {
+  // Whether a cancellation of this order may be running in Magento: until one is sent, a failure is
+  // no unknown outcome, and the shopper may simply try again (#710).
+  let sent = false;
+  const result = await withAccount("the order could not be canceled", async (magento, session) => {
     const order = await fetchOrderCancellation(magento, session.token, number);
     if (!order) return { ok: false, reason: "invalid", fields: ["number"] } as const;
+    // Magento answered without the store's settings: that says nothing about the reasons.
+    if (!order.reasons) return UNAVAILABLE;
     if (!order.reasons.includes(reason)) {
       return { ok: false, reason: "invalid", fields: ["reason"] } as const;
     }
-    const answer = await sendCancellationOnce(order.id, () =>
-      fetchCancelOrder(magento, session.token, order.id, reason),
-    );
-    if (!answer) return UNAVAILABLE;
+    const answer = await sendCancellationOnce(order.id, () => {
+      sent = true;
+      return fetchCancelOrder(magento, session.token, order.id, reason);
+    });
+    if (!answer) {
+      // An earlier one is running, or was never answered.
+      sent = true;
+      return UNAVAILABLE;
+    }
     if (answer.refused) {
       return { ok: false, reason: "refused", message: answer.refused } as const;
     }
     return { ok: true, next: `/account/orders/${number}?cancel=sent` } as const;
   });
+  return !result.ok && result.reason === "unavailable" && !sent ? NOT_SENT : result;
 }
