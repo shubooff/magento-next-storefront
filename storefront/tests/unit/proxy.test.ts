@@ -193,17 +193,32 @@ describe("cookie presence (spec 02 check 10)", () => {
   // D-223: a placed card order's payment is finished on the checkout's own address.
   it("hands /checkout?payment= to the finish page, only with the payment's cookie", async () => {
     const address = "/checkout?payment=000000123";
-    expect(await run(address, { sf_payment: "v1.x" })).toMatchObject({
-      rewrite: `/default/checkout/finish?payment=000000123`,
-    });
+    // The order's own cookie, or the one cookie of before D-234, whose order the page reads.
+    for (const name of ["sf_payment_000000123", "sf_payment"]) {
+      expect(await run(address, { [name]: "v1.x" })).toMatchObject({
+        rewrite: `/default/checkout/finish?payment=000000123`,
+      });
+    }
     // No order here, whatever the number and whatever cart the visitor has: one answer.
-    for (const cookies of [undefined, { sf_cart: "v1.x" }]) {
+    const other: (Record<string, string> | undefined)[] = [
+      undefined,
+      { sf_cart: "v1.x" },
+      { sf_payment_000000124: "v1.x" },
+    ];
+    for (const cookies of other) {
       expect(await run(address, cookies)).toMatchObject({ status: 302, redirect: "/cart" });
+    }
+    // A number no order can have never becomes a cookie's name.
+    for (const number of ["", "a;b", "x".repeat(33), "__proto__"]) {
+      const path = `/checkout?payment=${encodeURIComponent(number)}`;
+      expect(
+        await run(path, { [`sf_payment_${number}`]: "v1.x", sf_payment: "v1.x" }),
+      ).toMatchObject({ status: 302, redirect: "/cart" });
     }
     // What Stripe adds to a return address, the client secret among it, goes at once.
     expect(
       await run(`${address}&payment_intent=pi_1&payment_intent_client_secret=pi_1_secret_2`, {
-        sf_payment: "v1.x",
+        sf_payment_000000123: "v1.x",
       }),
     ).toMatchObject({ status: 302, redirect: address });
     // The page has the one address: its route is not reachable by its own path.
