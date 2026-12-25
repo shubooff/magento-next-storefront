@@ -219,7 +219,7 @@ describe("the product carousel", () => {
     let renders = 0;
     render(
       <Profiler id="carousel" onRender={() => renders++}>
-        <CarouselScroller label="Products" previous="Previous" next="Next">
+        <CarouselScroller label="Products" previous="Previous" next="Next" className="">
           <li>One</li>
         </CarouselScroller>
       </Profiler>,

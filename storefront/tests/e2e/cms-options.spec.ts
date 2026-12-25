@@ -366,3 +366,86 @@ test("every block carries its anchor, and a link on the page goes to it", async 
     await page.evaluate(() => scrollTo(0, 0));
   }
 });
+
+// Columns' space and alignment, and the products per row (#332, D-241). The first of each kind has
+// none of the options, as a tree saved before them.
+test.describe("columns and products per row", () => {
+  const ROWS = "/default/e2e/cms-rows.test";
+  type Box = { x: number; y: number; width: number; height: number };
+
+  // A card in view prefetches its product's page, which the fixture origin may have no recording of
+  // (as in fixture-origin/templates.spec.ts); these tests only measure the page itself.
+  test.beforeEach(async ({ page }) => {
+    await page.route("**/*", (route) =>
+      route.request().headers()["next-router-prefetch"] ? route.abort() : route.fallback(),
+    );
+  });
+
+  async function open(page: Page, width: number) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(ROWS);
+    await expect(page.locator('main [data-block="columns"]')).toHaveCount(3);
+    await expect(page.locator('main [data-block^="product-"]')).toHaveCount(6);
+  }
+  const columns = (page: Page) =>
+    page.locator('main [data-block="columns"]').evaluateAll((all) =>
+      all.map((block) =>
+        [...block.children].map((child) => {
+          const { x, y, width, height } = child.getBoundingClientRect();
+          return { x, y, width, height } as Box;
+        }),
+      ),
+    );
+  /** The first card's width in each grid and each carousel. */
+  const cards = (page: Page) =>
+    page
+      .locator('main [data-block^="product-"] li:first-child [data-slot="product-card"]')
+      .evaluateAll((all) => all.map((card) => Math.round(card.getBoundingClientRect().width)));
+
+  test("on a wide screen", async ({ page }) => {
+    await open(page, 1440);
+    const [plain, small, large] = await columns(page);
+    const space = ([first, second]: Box[]) => second!.x - (first!.x + first!.width);
+    expect([plain!, small!, large!].map(space)).toEqual([32, 16, 48]);
+    expect(plain![0]!.y).toBe(plain![1]!.y);
+    const middle = (box: Box) => box.y + box.height / 2;
+    expect(large![0]!.height).toBeLessThan(large![1]!.height);
+    expect(middle(large![0]!)).toBeCloseTo(middle(large![1]!), 0);
+    // 1376 px of column: 4, 3 and 5 to the row, in the grid and in the carousel.
+    const widths = await cards(page);
+    for (const [index, width] of [344, 458, 275, 344, 458, 275].entries()) {
+      expect(Math.abs(widths[index]! - width), `block ${index}`).toBeLessThanOrEqual(1);
+    }
+  });
+
+  test("on a tablet and a phone", async ({ page }) => {
+    await open(page, 1024);
+    // 960 px of column: the grid's three; the carousel's four, or the three it was given.
+    expect(await cards(page)).toEqual([320, 320, 320, 240, 320, 240]);
+    await open(page, 390);
+    const stacked = await columns(page);
+    for (const [first, second] of stacked) {
+      expect(second!.y - (first!.y + first!.height)).toBe(32);
+    }
+    expect(new Set(await cards(page)).size).toBe(1);
+  });
+
+  test("a card's picture asks for a file at least as wide as the card", async ({ page }) => {
+    for (const width of [390, 1024, 1440]) {
+      await open(page, width);
+      const images = page.locator('main [data-block^="product-"] li:first-child picture img');
+      await expect(images).toHaveCount(6);
+      for (const image of await images.all()) {
+        await image.scrollIntoViewIfNeeded();
+        await expect
+          .poll(() => image.evaluate((img: HTMLImageElement) => img.currentSrc))
+          .toMatch(/\/img\/\d+\//);
+        const [file, box] = await image.evaluate((img: HTMLImageElement) => [
+          Number(/\/img\/(\d+)\//.exec(img.currentSrc)![1]),
+          img.getBoundingClientRect().width,
+        ]);
+        expect(file, `${width} px`).toBeGreaterThanOrEqual(box!);
+      }
+    }
+  });
+});
