@@ -3350,7 +3350,7 @@ Rejected: **light tokens in each field** (the next field would be forgotten), **
 
 ## D-235 · 2026-12-25 · Accepted · the coordinator (the cutoff, its price known), Claude (the measurements; #593)
 
-**The product page's image joins the card's morph when the page renders within 250 ms of the click, not 100; the click arms the morph only once the page itself has answered, not its route's tree alone; and the listing's cards are not prefetched one screen ahead.** Amends D-134 (the cutoff, and what counts as an answered prefetch) and settles what D-190 left open. The owner asked on #544 for the animation to run more often; he sees it on staging, and if he says no the number goes back.
+**The product page's image joins the card's morph when the page renders within 250 ms of the click, not 100; the click arms the morph only once the page itself has answered, not its route's tree alone; and the listing's cards are not prefetched one screen ahead.** Amends D-134 (the cutoff, and what counts as an answered prefetch) and settles what D-190 left open. The owner asked on #544 for the animation to run more often. The coordinator told him about the 90 ms below on 2026-12-25; he judges it on staging, and if he says no the number goes back.
 
 - **Why:** on a slow phone the cutoff was what stopped the morph. A page the browser already held rendered 62 to 201 ms after the tap, and one it had to fetch after 700 ms or more, so 250 ms still tells the two apart.
 - **Measured** (fixture-origin build, cloud container's Chromium, Lighthouse's mobile profile, a listing card tapped 0.9 s after the scroll): the morph ran in 12 of 12 taps, 2 of 12 before. No request or byte is added. On a fast phone a held page renders within about 40 ms, so nothing changes.
