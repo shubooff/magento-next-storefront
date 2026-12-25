@@ -57,14 +57,20 @@ const CARD_URL = "https://media.example/img/320/catalog/product/s/k/skirt.jpg";
 function Clicked({
   from,
   image = CARD_IMAGE,
+  ago = 0,
   children,
 }: {
   from: string | null;
   image?: string | null;
+  /** How long before now the click was, in ms. */
+  ago?: number;
   children: ReactNode;
 }) {
   const start = useStartMorph();
-  useEffect(() => start({ name: NAME, at: performance.now(), from, image }), [start, from, image]);
+  useEffect(
+    () => start({ name: NAME, at: performance.now() - ago, from, image }),
+    [start, from, image, ago],
+  );
   return children;
 }
 
@@ -96,6 +102,24 @@ describe("the gallery after the card's morph", () => {
     await act(async () => decoded());
     expect(slot.querySelector('[data-slot="gallery-interim"]')).toBeNull();
     expect(slot.querySelector("picture img")!.className).not.toContain("opacity-0");
+  });
+
+  // D-235: a slow phone renders a page it holds up to about 200 ms after the tap.
+  it.each([
+    [200, true],
+    [300, false],
+  ])("rendered %i ms after the click, the gallery joins: %s", (ago, joins) => {
+    render(
+      <Clicked from={CARD_URL} ago={ago}>
+        {null}
+      </Clicked>,
+    );
+    render(
+      <Clicked from={CARD_URL} ago={ago}>
+        <GalleryView images={IMAGES} label="Images" name="Skirt" preloadFirst morph={NAME} />
+      </Clicked>,
+    );
+    expect(container.querySelector('[data-slot="gallery-interim"]') !== null).toBe(joins);
   });
 
   it("ends the card's picture also when decode() rejects, as its file has loaded", async () => {
