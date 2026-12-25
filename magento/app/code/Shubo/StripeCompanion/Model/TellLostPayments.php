@@ -61,14 +61,18 @@ class TellLostPayments
 
     private function settle(CartWithoutOrder $cart, int $now): void
     {
-        $money = $this->payments->ofCart($cart);
+        $money = $this->payments->ofCart($cart, $now);
         $payment = $money->payment;
+        $told = $cart->told && $payment !== null && $cart->paymentId === $payment->id;
         if ($money->searchError !== null) {
             $this->searchFailed($cart, $now);
+        }
+        // Money that is there is told of all the same; told before, the search is what this look was for.
+        if ($money->searchError !== null && ($payment === null || $told)) {
             throw new SearchFailed('Stripe\'s search did not answer', 0, $money->searchError);
         }
         // Before anything else is decided: from here on a failed search is a new fault, not the old one.
-        if ($cart->failedSearches > 0) {
+        if ($cart->failedSearches > 0 && $money->searchError === null) {
             $this->store->searchesFailed($cart, 0);
         }
         if ($payment === null) {
@@ -77,7 +81,7 @@ class TellLostPayments
                 $this->store->retryAt($cart, $cart->attempts, $now + LostPaymentStore::QUIET_SECONDS);
                 return;
             }
-            if ($money->gone) {
+            if ($money->goneAt !== null) {
                 if (!$cart->goneSaid) {
                     $this->notice->paymentGone($cart);
                 }
@@ -99,7 +103,7 @@ class TellLostPayments
             $this->store->close($cart, 'ordered');
             return;
         }
-        if ($cart->told && $cart->paymentId === $payment->id) {
+        if ($told) {
             $this->store->close($cart, 'told');
             return;
         }
@@ -121,15 +125,19 @@ class TellLostPayments
     {
         $times = $cart->failedSearches + 1;
         $this->store->searchesFailed($cart, $times);
-        if ($times >= CartWithoutOrder::KEEPS_FAILING && !$this->store->shopKnowsOfSearch($now)) {
-            $this->notice->searchKeepsFailing($cart);
+        if ($times >= CartWithoutOrder::KEEPS_FAILING) {
+            if (!$this->store->shopKnowsOfSearch($now)) {
+                $this->notice->searchKeepsFailing($cart);
+            }
+            // On each cart that waits, so that it stays said when the cart that said it is settled.
             $this->store->searchTold($cart, $now);
         }
     }
 
     private function tryAgain(CartWithoutOrder $cart, \Throwable $error, int $now): void
     {
-        $attempts = $cart->attempts + 1;
+        // A search that fails has its own count, which starts again when the cart is touched.
+        $attempts = ($error instanceof SearchFailed ? $cart->failedSearches : $cart->attempts) + 1;
         // The class alone: Stripe's messages name payment and account IDs, a mail server's an address.
         $context = ['cart' => $cart->id, 'attempts' => $attempts, 'error' => $error::class];
         // One error for a cart, and warnings after it: the last word is given with its giving up.

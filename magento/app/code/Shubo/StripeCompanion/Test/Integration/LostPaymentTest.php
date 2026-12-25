@@ -152,6 +152,38 @@ class LostPaymentTest extends TestCase
         $this->assertSame(0, $this->store->find($id)?->failedSearches);
     }
 
+    public function testASettledCartCanBeLookedAtAgainAndKeepsWhatWasTold(): void
+    {
+        $id = $this->cart('shubo-it-reopened', active: true);
+        $cart = $this->store->find($id);
+        $this->assertNotNull($cart);
+        $this->assertFalse($cart->settled);
+        $this->store->found($cart, new LostPayment('pi_1', false, 100, 'USD', $this->now, false));
+        $this->store->shopTold($cart, $this->now);
+        $this->store->close($cart, 'told');
+        $settled = $this->store->find($id);
+        $this->assertTrue($settled?->settled);
+        $this->assertSame([], $this->due());
+        $this->store->lookAgain($settled);
+        $this->assertSame(['shubo-it-reopened'], $this->due());
+        $again = $this->store->find($id);
+        $this->assertSame([false, true, true, 'pi_1'], [$again?->settled, $again?->told, $again?->shopTold, $again?->paymentId]);
+    }
+
+    public function testAnOrderedCartWhoseShopWasNeverToldStillEndsAsAnError(): void
+    {
+        $id = $this->cart('shubo-it-untold', active: true, age: 40 * 86400);
+        $cart = $this->store->find($id);
+        $this->assertNotNull($cart);
+        $this->store->found($cart, new LostPayment('pi_1', false, 100, 'USD', $this->now - 40 * 86400, false));
+        $this->resource->getConnection()->insert(
+            $this->resource->getTableName('sales_order'),
+            ['quote_id' => $id, 'increment_id' => 'shubo-it-untold', 'store_id' => 1]
+        );
+        $this->store->closeOrdered(500);
+        $this->assertContains($id, $this->store->giveUp($this->now, 500));
+    }
+
     public function testAnOldCartNeverSettledIsGivenUpOnce(): void
     {
         $id = $this->cart('shubo-it-old', age: 40 * 86400);

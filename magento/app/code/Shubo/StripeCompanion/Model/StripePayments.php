@@ -67,21 +67,23 @@ class StripePayments implements PaymentsInterface, LostPaymentsInterface
      * use the same numbers, so one that Stripe finds counts only when it names this cart, as the module writes on every
      * payment, and was made after the cart.
      */
-    public function ofCart(CartWithoutOrder $cart): CartMoney
+    public function ofCart(CartWithoutOrder $cart, int $now): CartMoney
     {
         $connection = $this->resource->getConnection();
-        $ids = $connection->fetchCol(
+        // Each payment with the time the module kept it.
+        $kept = $connection->fetchPairs(
             $connection->select()
-                ->from($this->resource->getTableName(self::INTENTS), ['pi_id'])
+                ->from($this->resource->getTableName(self::INTENTS), ['pi_id', 'created_at'])
                 ->where('order_increment_id = ?', $cart->orderNumber)
         );
         if ($cart->paymentId !== null) {
-            $ids[] = $cart->paymentId;
+            $kept += [$cart->paymentId => null];
         }
-        return $this->inStore($cart->storeId, static function (object $intents) use ($cart, $ids): CartMoney {
+        $since = $now - LostPayment::BLOCK_SECONDS;
+        return $this->inStore($cart->storeId, static function (object $intents) use ($cart, $kept, $since): CartMoney {
             $found = [];
-            $gone = false;
-            foreach (array_unique($ids) as $id) {
+            $goneAt = null;
+            foreach ($kept as $id => $createdAt) {
                 try {
                     $found[$id] = $intents->retrieve($id, ['expand' => ['latest_charge']]);
                 } catch (\Throwable $error) {
@@ -89,12 +91,13 @@ class StripePayments implements PaymentsInterface, LostPaymentsInterface
                     if (!method_exists($error, 'getStripeCode') || $error->getStripeCode() !== 'resource_missing') {
                         throw $error;
                     }
-                    $gone = true;
+                    // Magento's connection runs in UTC.
+                    $goneAt = max($goneAt ?? 0, $createdAt === null ? $cart->touchedAt : (int) strtotime($createdAt . ' UTC'));
                 }
             }
-            $kept = self::money(array_values($found));
-            if ($kept !== null) {
-                return new CartMoney($kept, $gone);
+            $known = self::money(array_values($found), $since);
+            if ($known !== null) {
+                return new CartMoney($known, $goneAt);
             }
             try {
                 $search = $intents->search([
@@ -104,8 +107,8 @@ class StripePayments implements PaymentsInterface, LostPaymentsInterface
                 ]);
             } catch (\Throwable $error) {
                 // Throws while Stripe works on a known one: that is no "unpaid".
-                LostPayment::among(array_values($found));
-                return new CartMoney(null, $gone, $error, $found !== [] && !$gone);
+                LostPayment::among(array_values($found), $since);
+                return new CartMoney(LostPayment::among(array_values($found)), $goneAt, $error, $found !== [] && $goneAt === null);
             }
             foreach ($search->data as $intent) {
                 $quote = (string) ($intent->metadata[self::CART_KEY] ?? '');
@@ -113,7 +116,9 @@ class StripePayments implements PaymentsInterface, LostPaymentsInterface
                     $found[$intent->id] ??= $intent;
                 }
             }
-            return new CartMoney(LostPayment::among(array_values($found)), $gone);
+            $all = array_values($found);
+            // An older charge does not hide a newer payment, nor that Stripe works on one.
+            return new CartMoney(LostPayment::among($all, $since) ?? LostPayment::among($all), $goneAt);
         });
     }
 
@@ -122,12 +127,12 @@ class StripePayments implements PaymentsInterface, LostPaymentsInterface
      *
      * @param list<object> $intents
      */
-    private static function money(array $intents): ?LostPayment
+    private static function money(array $intents, int $since): ?LostPayment
     {
         return LostPayment::among(array_values(array_filter(
             $intents,
             static fn (object $intent): bool => $intent->status !== 'processing'
-        )));
+        )), $since);
     }
 
     /**

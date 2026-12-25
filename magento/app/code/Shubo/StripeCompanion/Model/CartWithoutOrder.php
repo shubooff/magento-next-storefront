@@ -30,7 +30,9 @@ final class CartWithoutOrder
         /** How often in a row Stripe's search gave the cron job no answer since this cart was last touched. */
         public readonly int $failedSearches = 0,
         /** The shop was told that a payment of this cart is gone; a cart touched again does not say it again. */
-        public readonly bool $goneSaid = false
+        public readonly bool $goneSaid = false,
+        /** The job is done with the cart as it is now, and looks at it no more. */
+        public readonly bool $settled = false
     ) {
     }
 

@@ -85,6 +85,11 @@ class LostPaymentStore implements LostPaymentStoreInterface
         $this->write($cart, ['attempts' => $attempts, 'next_attempt_at' => $at]);
     }
 
+    public function lookAgain(CartWithoutOrder $cart): void
+    {
+        $this->write($cart, ['seen_at' => 0, 'attempts' => 0, 'next_attempt_at' => 0]);
+    }
+
     public function searchesFailed(CartWithoutOrder $cart, int $times): void
     {
         $this->write($cart, $times === 0 ? self::SEARCH_ANSWERED : ['failed_searches' => $times, 'failed_touched_at' => $cart->touchedAt]);
@@ -121,6 +126,7 @@ class LostPaymentStore implements LostPaymentStoreInterface
                 ->joinLeft(['o' => $orders], 'o.quote_id = l.quote_id', [])
                 ->joinLeft(['n' => $orders], 'n.increment_id = q.reserved_order_id', [])
                 ->where('l.outcome IS NULL')
+                ->where('l.payment_id IS NULL OR l.shop_told_at IS NOT NULL')
                 ->where('o.entity_id IS NOT NULL OR n.entity_id IS NOT NULL')
                 ->limit($limit)
         );
@@ -162,7 +168,7 @@ class LostPaymentStore implements LostPaymentStoreInterface
             ->joinLeft(
                 ['l' => $table(self::TABLE)],
                 'l.quote_id = q.entity_id',
-                ['attempts', 'payment_id', 'shop_told_at', 'outcome', 'failed_searches', 'failed_touched_at']
+                ['attempts', 'payment_id', 'shop_told_at', 'outcome', 'failed_searches', 'failed_touched_at', 'seen_at']
             )
             ->where('p.method = ?', CancellationStore::METHOD)
             // Kept on the cart before the charge, also when the process dies after it (run 51363845595).
@@ -189,7 +195,8 @@ class LostPaymentStore implements LostPaymentStoreInterface
             ($row['outcome'] ?? null) === 'told',
             // Looks from before the cart was last touched say nothing of what was tried from it since.
             (int) ($row['failed_touched_at'] ?? 0) === $touchedAt ? (int) $row['failed_searches'] : 0,
-            ($row['outcome'] ?? null) === 'gone'
+            ($row['outcome'] ?? null) === 'gone',
+            ($row['outcome'] ?? null) !== null && (int) $row['seen_at'] >= $touchedAt
         );
     }
 

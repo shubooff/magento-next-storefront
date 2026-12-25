@@ -6,6 +6,8 @@
 - Both are a line in Magento's log and a message in the admin's inbox. Neither reaches Sentry.
 - A cart that was ordered from after all is closed as `ordered`; its row used to end as an error after 30 days.
 
+**The second review of #718,** asked about double payment, found that a payment of changed keys still freed its cart when the search answered, and that a charge older than 7 days hid a newer payment. Both were older than this change, and both are fixed with tests. So are a settled cart that never got its three looks, a message said again in one outage, and a found payment closed without a word once its cart was ordered from.
+
 **Verified.** The module's unit tests in the cloud session, against stand-ins for Magento's classes, with a test for each case that keeps a cart shut. The integration test of the store against Magento's tables runs in the Magento check, which the pull request links.
 
 **Not verified.** Against Stripe: an account whose search fails cannot be made on demand, and keys were not changed on a real shop. The message in the admin's inbox was not looked at in a browser.

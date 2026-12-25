@@ -12,12 +12,18 @@ final class CartMoney
     public function __construct(
         /** Taken or held, and not given back. */
         public readonly ?LostPayment $payment,
-        /** A payment that was known no longer exists at Stripe: the shop's keys are of another account or mode. */
-        public readonly bool $gone = false,
-        /** Why the search gave no answer; it is asked only when the rows show no money. */
+        /**
+         * When a payment was made that was known and no longer exists at Stripe (the shop's keys are of another account
+         * or mode), the newest of them; null when all still exist. Nobody can say whether it was charged.
+         */
+        public readonly ?int $goneAt = null,
+        /** Why the search gave no answer; it is asked only when the rows show no money of the last days. */
         public readonly ?\Throwable $searchError = null,
-        /** The module has a row of the cart, and Stripe says of each that nothing was taken by it. */
-        public readonly bool $knownUnpaid = false
+        /**
+         * The module has a row of the cart, and Stripe says of each that nothing was taken by it, or longer ago than
+         * LostPayment::BLOCK_SECONDS. Not so beside a payment that is gone.
+         */
+        public readonly bool $knownFree = false
     ) {
     }
 }

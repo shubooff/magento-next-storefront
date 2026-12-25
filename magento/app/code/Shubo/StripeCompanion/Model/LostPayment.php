@@ -9,6 +9,8 @@ namespace Shubo\StripeCompanion\Model;
  */
 final class LostPayment
 {
+    /** How long after a charge its cart cannot be ordered from, unless the money goes back before. */
+    public const BLOCK_SECONDS = 7 * 86400;
     private const ZERO_DECIMAL = [
         'BIF', 'CLP', 'DJF', 'GNF', 'JPY', 'KMF', 'KRW', 'MGA', 'PYG', 'RWF', 'VND', 'VUV', 'XAF', 'XOF', 'XPF',
     ];
@@ -29,9 +31,10 @@ final class LostPayment
      * last.
      *
      * @param list<object> $intents Stripe's payment intents, `latest_charge` expanded
+     * @param int $since money charged before it is left out
      * @throws \RuntimeException when there is none yet, but Stripe is still working on one
      */
-    public static function among(array $intents): ?self
+    public static function among(array $intents, int $since = 0): ?self
     {
         $found = [];
         foreach ($intents as $intent) {
@@ -39,7 +42,7 @@ final class LostPayment
             if (!in_array($intent->status, ['succeeded', 'requires_capture'], true) || ($charge->refunded ?? false)) {
                 continue;
             }
-            $found[] = new self(
+            $one = new self(
                 (string) $intent->id,
                 $intent->status === 'requires_capture',
                 (int) $intent->amount,
@@ -47,6 +50,9 @@ final class LostPayment
                 (int) ($charge->created ?? $intent->created),
                 (bool) $intent->livemode
             );
+            if ($one->createdAt >= $since) {
+                $found[] = $one;
+            }
         }
         if ($found !== []) {
             // By the charge, from which the quiet time and the block are counted, not by the payment's creation.

@@ -35,7 +35,7 @@ class StripePaymentsOfCartTest extends TestCase
      * @param list<object> $kept what the module has a row of
      * @param list<object>|\Throwable $found what Stripe's search answers
      */
-    private function ofCart(array $kept, array|\Throwable $found): CartMoney
+    private function ofCart(array $kept, array|\Throwable $found, int $now = 1000): CartMoney
     {
         $intents = new class ($kept, $found, $this->searched) {
             /**
@@ -84,14 +84,16 @@ class StripePaymentsOfCartTest extends TestCase
         $select->method('where')->willReturnSelf();
         $connection = $this->createStub(AdapterInterface::class);
         $connection->method('select')->willReturn($select);
-        $connection->method('fetchCol')->willReturn(array_column($kept, 'id'));
+        $connection->method('fetchPairs')->willReturn(
+            array_map(static fn (object $one): ?string => $one->created === 0 ? null : gmdate('Y-m-d H:i:s', $one->created), array_column($kept, null, 'id'))
+        );
         $resource = $this->createStub(ResourceConnection::class);
         $resource->method('getConnection')->willReturn($connection);
         $resource->method('getTableName')->willReturnArgument(0);
         $om = $this->createStub(ObjectManagerInterface::class);
         $om->method('create')->willReturn($config);
         $payments = new StripePayments($om, $this->createStub(Manager::class), $resource, $this->createStub(Emulation::class));
-        return $payments->ofCart(new CartWithoutOrder(12, "0000'42", 1, openedAt: 100));
+        return $payments->ofCart(new CartWithoutOrder(12, "0000'42", 1, openedAt: 100, touchedAt: 150), $now);
     }
 
     public function testMoneyTheModuleKnowsOfNeedsNoSearch(): void
@@ -104,7 +106,7 @@ class StripePaymentsOfCartTest extends TestCase
     public function testOfTwoChargesTheNewerIsTheOneLookedAt(): void
     {
         $found = $this->ofCart(
-            [self::intent('pi_first', 'succeeded', created: 200), self::intent('pi_second', 'succeeded', created: 700_000)],
+            [self::intent('pi_first', 'succeeded', created: 200), self::intent('pi_second', 'succeeded', created: 700)],
             []
         );
         $this->assertSame('pi_second', $found->payment?->id);
@@ -134,8 +136,11 @@ class StripePaymentsOfCartTest extends TestCase
     {
         $gone = self::intent('pi_gone', 'missing');
         $found = $this->ofCart([$gone], [self::intent('pi_found', 'succeeded', ['Quote ID' => '12'])]);
-        $this->assertSame(['pi_found', true], [$found->payment?->id, $found->gone]);
-        $this->assertEquals(new CartMoney(null, gone: true), $this->ofCart([$gone], []));
+        $this->assertSame(['pi_found', 200], [$found->payment?->id, $found->goneAt]);
+        $this->assertEquals(new CartMoney(null, goneAt: 200), $this->ofCart([$gone], []));
+        // A row without its time: the cart's own last touch, never the present.
+        $undated = self::intent('pi_undated', 'missing', created: 0);
+        $this->assertEquals(new CartMoney(null, goneAt: 150), $this->ofCart([$undated], []));
     }
 
     public function testAFailedSearchLeavesWhatTheKnownPaymentsSay(): void
@@ -143,11 +148,11 @@ class StripePaymentsOfCartTest extends TestCase
         $down = new \RuntimeException('search is down');
         $unpaid = self::intent('pi_kept', 'requires_payment_method');
         $found = $this->ofCart([$unpaid], $down);
-        $this->assertSame([null, $down, true], [$found->payment, $found->searchError, $found->knownUnpaid]);
+        $this->assertSame([null, $down, true], [$found->payment, $found->searchError, $found->knownFree]);
         // No row, or one that nobody can ask about any more: not known to be unpaid.
-        $this->assertFalse($this->ofCart([], $down)->knownUnpaid);
+        $this->assertFalse($this->ofCart([], $down)->knownFree);
         $gone = $this->ofCart([$unpaid, self::intent('pi_gone', 'missing')], $down);
-        $this->assertSame([false, true], [$gone->knownUnpaid, $gone->gone]);
+        $this->assertSame([false, 200], [$gone->knownFree, $gone->goneAt]);
     }
 
     public function testAKnownPaymentThatCannotBeReadIsNeverUnpaid(): void
@@ -157,6 +162,28 @@ class StripePaymentsOfCartTest extends TestCase
             [self::intent('pi_kept', 'requires_payment_method'), self::intent('pi_unread', 'timeout')],
             new \RuntimeException('search is down')
         );
+    }
+
+    public function testAnOldChargeHidesNoNewerPayment(): void
+    {
+        $now = 1_800_000_000;
+        $old = self::intent('pi_old', 'succeeded', created: $now - 8 * 86400);
+        // The newer one's row is lost: the search is still asked.
+        $new = self::intent('pi_new', 'succeeded', ['Quote ID' => '12'], $now - 60);
+        $this->assertSame('pi_new', $this->ofCart([$old], [$new], $now)->payment?->id);
+        // Nothing newer: the old one is still the answer, for the shop's e-mail.
+        $this->assertSame('pi_old', $this->ofCart([$old], [], $now)->payment?->id);
+        $failed = $this->ofCart([$old], new \RuntimeException('search is down'), $now);
+        $this->assertSame(['pi_old', true], [$failed->payment?->id, $failed->knownFree]);
+        $this->assertNotNull($failed->searchError);
+        foreach ([[], new \RuntimeException('search is down')] as $search) {
+            try {
+                $this->ofCart([$old, self::intent('pi_work', 'processing', created: $now - 60)], $search, $now);
+                $this->fail('A payment in work was hidden by the old charge');
+            } catch (\RuntimeException $error) {
+                $this->assertStringContainsString('still working', $error->getMessage());
+            }
+        }
     }
 
     public function testAPaymentStripeWorksOnIsNeverUnpaid(): void

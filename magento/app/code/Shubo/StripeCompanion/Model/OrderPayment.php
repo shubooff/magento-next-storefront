@@ -17,8 +17,6 @@ class OrderPayment
 {
     /** Magento has saved the order by then, or never will: only the save is left after the charge. */
     private const PLACEMENT_SECONDS = 120;
-    /** How long after a charge its cart cannot be ordered from, unless the money goes back before. */
-    private const BLOCK_SECONDS = 7 * 86400;
 
     public function __construct(
         private readonly PaymentsInterface $payments,
@@ -31,7 +29,7 @@ class OrderPayment
     /**
      * The payment of a cart that has no order (D-225). Stripe is asked once a card order was tried from it. A cart closed
      * a moment ago with none found is not yet called unpaid, and money of a cart still open is not yet called lost: its
-     * placement can still be running. Money older than BLOCK_SECONDS no longer counts: the shop can have
+     * placement can still be running. Money older than LostPayment::BLOCK_SECONDS no longer counts: the shop can have
      * settled it without a refund, by an order made by hand, which nothing ties to this cart.
      *
      * @return array{status: string, order_number: string|null, grand_total: array{value: float, currency: string}|null, billing_country: string|null, shop_told: bool|null, client_secret: string|null}
@@ -44,7 +42,7 @@ class OrderPayment
             return $this->answer('NO_PAYMENT', null);
         }
         try {
-            $money = $this->lost->ofCart($cart);
+            $money = $this->lost->ofCart($cart, $now);
         } catch (\Throwable $error) {
             $this->logger->warning('Shubo_StripeCompanion: Stripe did not answer about a cart without an order', [
                 'cart' => $cart->id,
@@ -54,15 +52,23 @@ class OrderPayment
         }
         $payment = $money->payment;
         // Without the search, nobody can say whether there is a payment the module lost its row of. An open cart does
-        // not wait for that for ever (#713): the module has a row, Stripe says that it is not paid, and the job's looks failed too.
-        if ($money->searchError !== null && !($cart->open && $money->knownUnpaid && $cart->searchKeepsFailing())) {
+        // not wait for that for ever (#713): the module has a row, Stripe says that it holds no recent money, and the job's looks failed too.
+        if ($money->searchError !== null && !($cart->open && $money->knownFree && $cart->searchKeepsFailing())) {
             $this->logger->warning('Shubo_StripeCompanion: Stripe\'s search did not answer about a cart without an order', [
                 'cart' => $cart->id,
                 'error' => $money->searchError::class,
             ]);
+            if ($cart->open && $cart->settled) {
+                $this->carts->lookAgain($cart);
+            }
             return $this->answer('UNKNOWN', null);
         }
-        if ($payment === null || $now - $payment->createdAt > self::BLOCK_SECONDS) {
+        if ($payment === null || $now - $payment->createdAt > LostPayment::BLOCK_SECONDS) {
+            // A payment made under other keys: whether it was charged nobody can say, so for as long as a charge would,
+            // it keeps the cart shut (D-237).
+            if ($money->goneAt !== null && $now - $money->goneAt <= LostPayment::BLOCK_SECONDS) {
+                return $this->answer('UNKNOWN', null);
+            }
             // Stripe's module has its row of a payment even when the process dies right after the charge (run 51363845595): with
             // none found, no card was charged from an open cart, and another may be tried.
             if ($cart->open) {

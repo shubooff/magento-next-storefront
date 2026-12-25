@@ -34,14 +34,14 @@ Beside the status it answers the order's number, its total and the billing addre
 
 | `status` | When |
 |---|---|
-| `NO_PAYMENT` | No card order was tried from the cart, Stripe has no money of an open one (when its search keeps failing: every payment the module has a row of was read and is unpaid), or its order was not paid through Stripe |
+| `NO_PAYMENT` | No card order was tried from the cart, Stripe has no money of an open one (when its search keeps failing: every payment the module has a row of was read and is unpaid, or was charged more than 7 days ago), or its order was not paid through Stripe |
 | `NOTHING_TAKEN` | Magento closed the cart and has no order, and 15 minutes later Stripe still has no money for it |
 | `TAKEN_WITHOUT_ORDER`, `HELD_WITHOUT_ORDER` | Magento has no order of the cart, and Stripe has the money or holds it; `shop_told` says whether the shop's e-mail is out |
 | `UNPAID` | The order is `pending_payment` and its payment is open; the only answer with a `client_secret` |
 | `RECEIVED` | The order is `pending_payment` or `canceled`, and Stripe has the payment paid, held or in work: the webhook will bring it. Nobody is asked to pay again |
 | `PAID` | Magento has the order paid |
 | `CANCELED` | The order, or its payment, is canceled, and Stripe took nothing |
-| `UNKNOWN` | Stripe, or its search, did not answer, or Magento has the order on hold or in review and Stripe has no money for it, or the cart was closed without an order less than 15 minutes ago and no payment is found yet, or an open cart was charged less than two minutes ago |
+| `UNKNOWN` | Stripe, or its search, did not answer, or a payment of the last 7 days is gone after a change of keys, or Magento has the order on hold or in review and Stripe has no money for it, or the cart was closed without an order less than 15 minutes ago and no payment is found yet, or an open cart was charged less than two minutes ago |
 
 Money taken more than 7 days ago no longer counts for a cart without an order, so a cart left open can be ordered from again. The job goes on looking for 30 days, and its errors stay in the log.
 
