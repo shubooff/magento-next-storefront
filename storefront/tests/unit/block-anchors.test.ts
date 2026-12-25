@@ -4,10 +4,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import { BLOCKS } from "@/blocks/registry";
 import { resolvePlacement } from "@/blocks/shared/placement";
-import { anchorProblems, HEADING_PROPS, headingAnchorsOf } from "@/lib/cms/anchors";
+import { anchorProblems, headingAnchorsOf } from "@/lib/cms/anchors";
 import { checkTree } from "@/lib/cms/publish-check";
 import { readTree } from "@/lib/cms/tree";
-import { ANCHOR, isBlockAnchor, RESERVED_ANCHORS } from "@/lib/html/anchor";
+import { ANCHOR, HEADING_PROPS, isBlockAnchor, RESERVED_ANCHORS } from "@/lib/html/anchor";
 
 // The anchor of a block (#332, D-242): its shape, its uniqueness on the page, and the shop's own ids,
 // which it can never take. That each block's root carries it: tests/e2e/cms-options.spec.ts.
@@ -82,6 +82,14 @@ describe("the headings that have an anchor of their own", () => {
         }),
       ),
     ).toEqual(["size-fit", "size-fit-2", "own"]);
+    // An id in the HTML is kept first, whatever its quotes; `data-id` is none; a directive is resolved.
+    expect(
+      headingAnchorsOf(
+        text("t", {
+          body: '<h2>A</h2><h2>A</h2><h2 id=\'a-2\'>B</h2><h2 data-id="x">{{trans "Delivery"}}</h2>',
+        }),
+      ),
+    ).toEqual(["a", "a-3", "a-2", "delivery"]);
   });
 });
 
@@ -121,6 +129,10 @@ describe("a block's anchor", () => {
     ];
     const blocks = read(tree);
     expect(blocks.map((block) => block.props.anchor)).toEqual(["", "", ""]);
+    // The one a heading takes it from does not take it from the heading's own block.
+    expect(
+      errors([text("a", { anchor: "delivery" }), hero("b", "Delivery", { anchor: "delivery" })]),
+    ).toEqual([{ kind: "anchorTaken", block: "a", type: "RichText", anchor: "delivery" }]);
     // The Hero's own heading has the anchor already: the link works, so nothing is wrong.
     expect(errors(tree)).toEqual([
       { kind: "anchorTaken", block: "a", type: "RichText", anchor: "delivery" },
@@ -141,6 +153,13 @@ describe("a block's anchor", () => {
       { kind: "anchorInvalid", block: "c", type: "RichText", anchor: "top" },
       { kind: "anchorInvalid", block: "d", type: "RichText", anchor: "Not One" },
     ]);
+    // A block the page would drop takes nothing, nor do the blocks in it.
+    expect(
+      errors([
+        columns("bad", [text("b1", { anchor: "care" })], { layout: "fifths" }),
+        text("c", { anchor: "care" }),
+      ]).map(({ kind }) => kind),
+    ).toEqual(["invalid"]);
     expect(anchorProblems([text("a"), hero("b", "Same"), hero("c", "Same")]).problems).toEqual([]);
   });
 
@@ -153,5 +172,9 @@ describe("a block's anchor", () => {
     expect(id(undefined)).toBeUndefined();
     expect(id("page", "")).toBeUndefined();
     expect(id("page", "Bad One")).toBeUndefined();
+    // On the canvas, whose props are not read by `readTree`: the block's own heading has it.
+    const banner = { heading: "Care", anchor: "care" };
+    expect(resolvePlacement("Banner", banner, "page").id).toBeUndefined();
+    expect(resolvePlacement("Banner", { ...banner, heading: "Other" }, "page").id).toBe("care");
   });
 });

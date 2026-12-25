@@ -3398,10 +3398,12 @@ Unchanged from D-175: the shop draws the design system's heart, and no board dra
 
 - **Shape:** a heading's anchor (`headingAnchor`), which the field makes from what is typed, so an unusable one cannot be stored there.
 - **The shop's own ids:** every id of ours or of a library on a home or CMS page has an underscore (`page_content`, React's and Base UI's), which the shape cannot hold. The hyphenated ones of other pages are a short refused list, and a unit test compares it with the code.
-- **Unique, and a heading goes first:** links to headings exist already, so a block never takes a heading's anchor. Of two blocks the first keeps it.
+- **Unique in the page's tree, and a heading goes first:** links to headings exist already, so a block never takes a heading's anchor. Of two blocks the first keeps it. The ids of rich text's headings are read from the sanitiser's own output, not worked out a second time.
 - **Refused when publishing, never when showing.** The check before a publish stops on an anchor that is taken or refused. The live page reads such an anchor as none and shows the block: the schema's value falls back to empty instead of failing, since a block that fails its schema is dropped. So a rule that gets stricter later cannot take a block off a published page.
 - **Not in a category's or product's block, the footer or the menu:** several of those can be on one page, so uniqueness could not be promised.
 
 Rejected: **a number added to a repeated anchor** (as rich text's repeated headings have): the editor would have to know which block got it; **a list of the page's anchors in the link field:** more panel for something the field already shows ready to copy.
 
-Known limit: the canvas shows a repeated anchor until the publish; only then is it named.
+Known limits:
+- The canvas shows a repeated anchor until the publish; only then is it named.
+- The footer's rich text is a tree of its own: a heading there can have the same id as a block of the page. A link goes to the page's block, which comes first.

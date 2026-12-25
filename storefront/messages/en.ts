@@ -1028,7 +1028,7 @@ export const en = {
       label: "Anchor for links",
       hint: "A word to link to, such as delivery.",
       link: "Link to it with #{anchor}",
-      reserved: 'The shop uses "{anchor}" itself. Choose another word.',
+      refused: '"{anchor}" cannot be used here. Choose another word.',
     },
     placement: {
       width: "Width",

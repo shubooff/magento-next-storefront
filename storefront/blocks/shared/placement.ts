@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { isBlockAnchor } from "@/lib/html/anchor";
+import { isBlockAnchor, propHeadingAnchor } from "@/lib/html/anchor";
 
 // A top-level block's width and space on a page (#330, D-133; spec 04, section 4.4): choices from the
 // design system, never free values. No React or Puck here: the registry, the server config, the
@@ -158,9 +158,11 @@ export function resolvePlacement(
       : width === "full" && !BANDS.has(type)
         ? "top:page-pad"
         : "";
+  // Its own heading has that id already (the canvas; the live site's tree has none then).
   const { anchor } = own as { anchor?: unknown };
+  const free = isBlockAnchor(anchor) && anchor !== propHeadingAnchor(type, { ...own });
   return {
-    id: isBlockAnchor(anchor) ? anchor : undefined,
+    id: free ? anchor : undefined,
     width,
     above,
     below,

@@ -1,4 +1,7 @@
-import { ANCHOR, headingAnchor, isBlockAnchor } from "@/lib/html/anchor";
+import "server-only";
+
+import { isBlockAnchor, propHeadingAnchor } from "@/lib/html/anchor";
+import { headingIds } from "@/lib/html/sanitize";
 
 // The anchors of a page's blocks (#332, D-242): each unique in the tree, and never the anchor a
 // heading of the page already has. The live site reads one that is taken as none (`readTree`); the
@@ -9,55 +12,10 @@ type AnchoredBlock = {
   readonly props: Readonly<Record<string, unknown>>;
 };
 
-/** The blocks that draw a heading with its anchor (`anchorId`), and the prop that holds its text. */
-export const HEADING_PROPS: Readonly<Record<string, string>> = {
-  Hero: "title",
-  MediaText: "heading",
-  ProductCarousel: "heading",
-  ProductGrid: "heading",
-  CategoryTiles: "heading",
-  SpecTable: "heading",
-  Banner: "heading",
-  Faq: "heading",
-  BrandStrip: "heading",
-};
-
-const RICH_HEADING = /<h[23]\b([^>]*)>([\s\S]*?)<\/h[23]>/gi;
-const ENTITIES: Readonly<Record<string, string>> = {
-  "&amp;": "&",
-  "&lt;": "<",
-  "&gt;": ">",
-  "&quot;": '"',
-  "&#39;": "'",
-  "&nbsp;": " ",
-};
-
-/** The anchors of rich text's headings, as the sanitiser gives them (`lib/html/sanitize.ts`). */
-function richTextAnchors(html: string): string[] {
-  const used = new Set<string>();
-  for (const [, attributes, inner] of html.matchAll(RICH_HEADING)) {
-    const own = /\bid="([^"]*)"/.exec(attributes!)?.[1]?.trim();
-    const anchor =
-      own && ANCHOR.test(own)
-        ? own
-        : headingAnchor(
-            inner!
-              .replace(/<[^>]*>/g, "")
-              .replace(/&(?:amp|lt|gt|quot|nbsp|#39);/g, (entity) => ENTITIES[entity]!),
-          );
-    if (!anchor) continue;
-    let id = anchor;
-    for (let n = 2; used.has(id); n++) id = `${anchor}-${n}`;
-    used.add(id);
-  }
-  return [...used];
-}
-
 /** The anchors a block's own headings carry. */
 export function headingAnchorsOf({ type, props }: AnchoredBlock): string[] {
-  if (type === "RichText") return typeof props.body === "string" ? richTextAnchors(props.body) : [];
-  const prop = Object.hasOwn(HEADING_PROPS, type) ? HEADING_PROPS[type]! : undefined;
-  const anchor = prop === undefined ? "" : headingAnchor(props[prop]);
+  if (type === "RichText") return typeof props.body === "string" ? headingIds(props.body) : [];
+  const anchor = propHeadingAnchor(type, props);
   return anchor ? [anchor] : [];
 }
 
@@ -89,12 +47,9 @@ export function anchorProblems<B extends AnchoredBlock>(
       continue;
     }
     const holders = headings.get(anchor);
-    if (seen.has(anchor) || (holders && !(holders.size === 1 && holders.has(block)))) {
-      problems.push({ block, kind: "taken" });
-    } else if (holders) {
-      own.push(block);
-    }
-    seen.add(anchor);
+    if (holders?.size === 1 && holders.has(block)) own.push(block);
+    else if (holders || seen.has(anchor)) problems.push({ block, kind: "taken" });
+    else seen.add(anchor);
   }
   return { problems, own };
 }

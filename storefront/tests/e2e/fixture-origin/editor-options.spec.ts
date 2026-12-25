@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
 import { en } from "@/messages/en";
-import { ACCEPTANCE } from "@/tests/fixtures/cms/acceptance-tree";
+import { ACCEPTANCE, ACCEPTANCE_TREE } from "@/tests/fixtures/cms/acceptance-tree";
 
 import { failOnCspViolations } from "../support/csp";
 import { editorControls, openAcceptance } from "../support/editor";
@@ -162,7 +162,7 @@ test("a block's anchor takes a heading's shape, shows its link and is kept (#332
 
   await input.fill("Top");
   await expect(input).toHaveAttribute("aria-invalid", "true");
-  await expect(field).toContainText(m.reserved.replace("{anchor}", "top"));
+  await expect(field).toContainText(m.refused.replace("{anchor}", "top"));
   await expect(canvas.locator('[id="wash-guide"], [id="top"]')).toHaveCount(0);
 
   await input.fill("Care tips");
@@ -170,4 +170,27 @@ test("a block's anchor takes a heading's shape, shows its link and is kept (#332
   await page.reload();
   const again = page.frameLocator('[data-slot="editor-canvas"] iframe');
   await expect(again.locator('[id="care-tips"]')).toHaveAttribute("data-block", "rich-text");
+});
+
+test("a stored anchor the rules refuse is shown and can be cleared (#332)", async ({ page }) => {
+  const canvas = await openAcceptance(page, 9227, {
+    ...ACCEPTANCE_TREE,
+    content: ACCEPTANCE_TREE.content.map((block) =>
+      block.type === "RichText" ? { ...block, props: { ...block.props, anchor: "top" } } : block,
+    ),
+  });
+  const m = en.blocks.anchor;
+  await canvas.locator('[data-block="rich-text"]').first().click();
+  const input = page.getByRole("textbox", { name: m.label }).filter({ visible: true });
+  const field = page.locator('[data-field="anchor"]').filter({ visible: true });
+  await expect(input).toHaveValue("top");
+  await expect(input).toHaveAttribute("aria-invalid", "true");
+  await expect(field).toContainText(m.refused.replace("{anchor}", "top"));
+  await input.fill("");
+  await expect(field).toContainText(m.hint);
+  await expect(editorControls(page).saveState).toHaveText(en.editor.allSaved, { timeout: 10_000 });
+  await page.reload();
+  await canvas.locator('[data-block="rich-text"]').first().click();
+  await expect(field).toContainText(m.hint);
+  await expect(input).toHaveValue("");
 });

@@ -64,3 +64,21 @@ export function isBlockAnchor(value: unknown): value is string {
     !RESERVED_ANCHORS.has(value)
   );
 }
+
+/** The blocks that draw a heading with its anchor (`anchorId`), and the prop that holds its text. */
+export const HEADING_PROPS: Readonly<Record<string, string>> = {
+  Hero: "title",
+  MediaText: "heading",
+  ProductCarousel: "heading",
+  ProductGrid: "heading",
+  CategoryTiles: "heading",
+  SpecTable: "heading",
+  Banner: "heading",
+  Faq: "heading",
+  BrandStrip: "heading",
+};
+
+/** The anchor of the heading a block draws from its props; empty for a block that draws none. */
+export function propHeadingAnchor(type: string, props: Readonly<Record<string, unknown>>): string {
+  return Object.hasOwn(HEADING_PROPS, type) ? headingAnchor(props[HEADING_PROPS[type]!]) : "";
+}

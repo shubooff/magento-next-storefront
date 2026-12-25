@@ -77,7 +77,8 @@ export function checkTree(
   if (!migrated.ok) return { errors: [{ kind: "unreadable" }], products, categories };
 
   const read: { type: string; props: Record<string, unknown> }[] = [];
-  const visit = (items: readonly unknown[]) => {
+  // `shown`: inside a block the renderer keeps; the blocks of a dropped one are not on the page.
+  const visit = (items: readonly unknown[], shown = true) => {
     for (const item of items) {
       if (!isRecord(item) || typeof item.type !== "string" || !isRecord(item.props)) {
         errors.push({ kind: "invalid", block: null, type: "" });
@@ -94,15 +95,16 @@ export function checkTree(
       const own: Record<string, unknown> = {};
       for (const [name, value] of Object.entries(props))
         if (!slots.includes(name)) own[name] = value;
-      if (block === null || !definition.schema.safeParse(own).success) {
+      const valid = block !== null && definition.schema.safeParse(own).success;
+      if (!valid) {
         errors.push({ kind: "invalid", block, type });
       } else {
-        read.push({ type, props });
+        if (shown) read.push({ type, props });
         collectReferences(own, { block, type }, products, categories);
       }
       for (const slot of slots) {
         const value = props[slot];
-        if (Array.isArray(value)) visit(value);
+        if (Array.isArray(value)) visit(value, shown && valid);
       }
     }
   };
