@@ -46,9 +46,8 @@ export function FilterDrawer({
   query?: Readonly<Record<string, string>>;
   className?: string;
   /**
-   * The panel (`FilterPanel` with `variant="drawer"`), rendered by the server in its own hole: it
-   * waits for the store config (prices are formatted with it), the button does not, so the button
-   * is in the static shell where the toolbar first paints (#267).
+   * The panel (`ListingFilters` with `variant="drawer"`), rendered by the server. The button does
+   * not wait for it, so the button is in the static shell where the toolbar first paints (#267).
    */
   children: ReactNode;
 }) {
