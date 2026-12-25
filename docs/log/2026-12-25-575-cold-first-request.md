@@ -1,0 +1,8 @@
+### 2026-12-25 — #575 The first request for an unlisted category or product is tested
+
+- **What is tested** (`tests/e2e/fixture-origin/cold-first-request.spec.ts`), as D-193 decided it: on a fresh `next start`, the first request for a category or product that the build did not list gets no byte of the page before it has rendered (Magento's read of it held for 1.5 s), so no placeholder comes first; what comes holds the header or the product's section in place, visible without JavaScript. The next request gets the stored page while that same read is held again.
+- **How a page is unlisted:** the warm-up lists every category and product the recordings hold, so none is unlisted by itself. `tests/e2e/support/cold-build.ts` copies the run's build without the two pages (their entries in the prerender manifest and their stored files) and the test's own server starts on the copy.
+- **The forwarder of `own-server.ts`** can now hold a query sent by GET as well.
+- **No fault found.** Two things measured on the way: the response's headers (status 200) leave at once, 30 to 200 ms after the request, and only the body waits; and the first answer's prelude holds more than the stored one (the buy box and the rails' placeholders, which the stored page streams after it).
+
+**Verified** on the fixture-origin build in a cloud session, with its Chromium 1243 and not Playwright's pinned browser: 8 of 8 runs on two workers; `resilience.spec.ts` and `first-paint.spec.ts`, which share the changed helper or comment, pass. With the product route put back to a placeholder first (a `Suspense` around the product, no `instant = false`), the product's test fails: the page has begun while the read is held.
