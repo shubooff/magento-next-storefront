@@ -274,6 +274,14 @@ test.describe("columns and products per row", () => {
   const ROWS = "/default/e2e/cms-rows.test";
   type Box = { x: number; y: number; width: number; height: number };
 
+  // A card in view prefetches its product's page, which the fixture origin may have no recording of
+  // (as in fixture-origin/templates.spec.ts); these tests only measure the page itself.
+  test.beforeEach(async ({ page }) => {
+    await page.route("**/*", (route) =>
+      route.request().headers()["next-router-prefetch"] ? route.abort() : route.fallback(),
+    );
+  });
+
   async function open(page: Page, width: number) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(ROWS);
