@@ -1,0 +1,11 @@
+### 2026-12-25 — The runners' Magento snapshot starts a new series
+
+- **Why** (the coordinator's account; the run's logs are deleted, so not checked here): a measuring run, 51803663153, printed the GraphQL cache salt and part of the encryption key of the snapshot that GitHub's runners install Magento from. Both were made for the runners' own throwaway Magento: no real data, and nothing of staging, Stripe or Composer. Every run that starts from that snapshot has the same two values, so it is retired.
+- **What:** the series in `.github/actions/magento-stack/action.yml` goes from `magento-stack-v2-` to `magento-stack-v3-`, the only place that names it. No older snapshot matches the new name, so the next batch check installs cold, with new values, and saves the first snapshot of the new series. A comment there and a line in `magento/README.md` say that raising the number retires a snapshot without touching a key.
+- **What it costs:** until that batch check has saved it, every batch check, recording run and Magento check installs cold. On 2026-12-11 the stack step took 42 minutes (batch check 48793632868) and 43 (recording run 48784887779) that way, against 3.3 to 4.7 now, so a Magento check takes about 50 to 55 minutes instead of 10 to 16. The jobs' limits are 180 minutes and the batch check's 240.
+- **Does a cold install still get what it needs?** Read, not run:
+  - the secrets and the variable of the README's list are the ones today's runs use;
+  - `composer.lock` takes its packages from `repo.magento.com` and `api.github.com` alone, the two hosts `COMPOSER_AUTH` has keys for; Stripe's packages, which came after the last cold install found (2026-12-11), are on those two as well and have been installed on the runners since;
+  - `cli/setup` makes `.env` and Magento's keys itself when there are none.
+
+**Not verified:** no cold install ran for this change. The action is taken from `main`, so a branch cannot try it, and a cloud session has no keys. The next batch check is the first.

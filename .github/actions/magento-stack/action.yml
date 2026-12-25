@@ -113,7 +113,11 @@ runs:
         # are no longer restored (Actions caches cannot be overwritten under the same key).
         series="$({ printf '%s\n' "$PUBLIC_KEY"; printf '%s' "$SNAPSHOT_KEY" | sha256sum; } | sha256sum | cut -c1-12)"
         echo "dir=$RUNNER_TEMP/magento-snapshot" >> "$GITHUB_OUTPUT"
-        echo "prefix=magento-stack-v2-$RUNNER_OS-$RUNNER_ARCH-$series-" >> "$GITHUB_OUTPUT"
+        # v3: raising this number retires every snapshot made before it, without touching a key: none
+        # is restored any more, and the next batch check installs cold and saves the first of the new
+        # series. Raised from v2 because a run printed that series' cache salt and part of its
+        # encryption key (docs/log/2026-12-25-snapshot-series-v3.md).
+        echo "prefix=magento-stack-v3-$RUNNER_OS-$RUNNER_ARCH-$series-" >> "$GITHUB_OUTPUT"
 
     - name: Restore the snapshot
       id: restore
