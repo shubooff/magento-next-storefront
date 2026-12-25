@@ -1,0 +1,9 @@
+### 2026-12-25 — #708 A guest who signs in while an order is being confirmed is told of it
+
+Done: the order of a guest's cart whose answer was lost, found after the guest signed in, is told by the customer's next add, in the drawer's line of #74 with the way to see or pay it. The line leaves out "This is a new cart.", because the cart is the account's own (the coordinator, on #708). A sealed cookie, `sf_earlier_order`, carries the guest cart's ID and the customer's from the sign-in to that add (D-233). Another account that signs in in the same browser is told nothing, and its sign-in writes nothing of the order. Specs 05 (sections 2 and 4.3) and 06 (section 5.2) follow.
+
+No order is placed, paid or merged by any of this: the placement and what goes to Magento and Stripe are as they were.
+
+**Verified:** unit tests in `cart-action.test.ts` (found by a page, by the add itself, only once known, once, Redis away, not by a quantity change, never to a second account before or after the order is found, not again after the guest heard of it) and the cookie's schema in `session-cookies.test.ts`; `checkout-card.spec.ts` against the fixture origin with the stand-in for Stripe.js: the answer lost, the sign-in form, an add refused while it is open, the order found, the line, the payment finished, one order, the next add silent. That test fails on `main`, where the line never comes. Run in a cloud session with its Chromium 1243, not Playwright's pinned one; CI runs the pinned one. Not run against a real Magento.
+
+Fixed in review (#728): a checkout page still open from before the sign-in leads to the order, and the drawer then does not tell of it again; an error while telling costs the line and never the add's answer; and a sign-in that finds the merge lock held throughout keeps the cookie of a guest cart whose order may exist (it was dropped before this change too). Each has a unit test that fails without its fix.

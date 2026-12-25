@@ -157,6 +157,35 @@ class CmsBlocksPage
                     'videoId' => 'aqz-KE-bpKQ',
                     'poster' => self::IMAGE,
                 ]],
+                ['type' => 'Image', 'props' => [
+                    'id' => 'acc-image',
+                    'image' => self::IMAGE,
+                    'caption' => 'Linen from the spring edit.',
+                    'link' => ['kind' => 'category'] + $types,
+                ]],
+                ['type' => 'Promo', 'props' => [
+                    'id' => 'acc-promo',
+                    'image' => self::IMAGE,
+                    'label' => 'See the simple product up close',
+                    'link' => ['kind' => 'product', '@product' => 'E2E-SIMPLE'],
+                    'category' => [],
+                ]],
+                ['type' => 'LinkList', 'props' => [
+                    'id' => 'acc-link-list',
+                    'heading' => 'On this page',
+                    'links' => [
+                        ['label' => 'Delivery times', 'link' => ['kind' => 'url', 'url' => '#delivery']],
+                        ['label' => 'All the types', 'link' => ['kind' => 'category'] + $types],
+                        ['label' => 'About the shop', 'link' => ['kind' => 'cms', '@cms' => 'e2e-cms']],
+                    ],
+                    'category' => [],
+                ]],
+                ['type' => 'Notice', 'props' => [
+                    'id' => 'acc-notice',
+                    'text' => 'Orders ship in two days.',
+                    'action' => ['label' => 'See the paging category',
+                        'link' => ['kind' => 'url', 'url' => '/e2e/paging']],
+                ]],
                 ['type' => 'Columns', 'props' => [
                     'id' => 'acc-columns',
                     'layout' => 'halves',

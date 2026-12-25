@@ -8,6 +8,8 @@ export const CART_COOKIE = "sf_cart";
 export const GUEST_ORDER_COOKIE = "sf_guest_order";
 /** `sf_payment`: the visitor's card order whose payment may not be settled yet (D-223). */
 export const PAYMENT_COOKIE = "sf_payment";
+/** `sf_earlier_order`: a guest cart whose order a signed-in customer has not heard of (D-233). */
+export const EARLIER_ORDER_COOKIE = "sf_earlier_order";
 export const EDITOR_COOKIE = "sf_editor";
 /**
  * `sf_cart_lines`: how many lines the visitor's cart had when the browser last knew, a plain number

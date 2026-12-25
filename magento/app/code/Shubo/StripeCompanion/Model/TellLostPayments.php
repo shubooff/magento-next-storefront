@@ -26,6 +26,7 @@ class TellLostPayments
         private readonly LostPaymentsInterface $payments,
         private readonly PaymentsInterface $stripe,
         private readonly LostPaymentMailInterface $mail,
+        private readonly ShopNoticeInterface $notice,
         private readonly LoggerInterface $logger
     ) {
     }
@@ -37,9 +38,15 @@ class TellLostPayments
         }
         $began = time();
         $now ??= $began;
+        try {
+            $this->store->closeOrdered(self::BATCH);
+        } catch (\Throwable $error) {
+            // Only tidying: the carts are looked at all the same.
+            $this->logger->error('Shubo_StripeCompanion: carts that were ordered from could not be closed', ['error' => $error::class]);
+        }
         foreach ($this->store->due($now, self::BATCH) as $cart) {
             try {
-                $this->settle($cart, $now);
+                $this->look($cart, $now);
             } catch (\Throwable $error) {
                 $this->tryAgain($cart, $error, $now + time() - $began);
             }
@@ -52,13 +59,49 @@ class TellLostPayments
         }
     }
 
-    private function settle(CartWithoutOrder $cart, int $now): void
+    /**
+     * One look, and the one rule of the count: a look whose search failed adds one, whatever else goes wrong in it; any
+     * other sets it to 0. (A touch of the cart does too: the store counts from there.)
+     */
+    private function look(CartWithoutOrder $cart, int $now): void
     {
-        $payment = $this->payments->ofCart($cart);
+        $money = null;
+        try {
+            $money = $this->payments->ofCart($cart, $now);
+        } finally {
+            $failed = $money?->searchError === null ? 0 : $cart->failedSearches + 1;
+            $this->store->looked($cart, $failed);
+        }
+        $this->outage($cart, $money, $failed);
+        $goneKey = $money->goneKey();
+        $this->store->goneSince($cart, $goneKey, $now);
+        // Whatever the search says, and whatever else the cart has: this one can be looked for only under the old keys.
+        if ($goneKey !== '' && $goneKey !== $cart->goneSaid) {
+            $this->notice->paymentGone($cart);
+            $this->store->goneIsSaid($cart, $goneKey);
+        }
+        $this->settle($cart, $money, $now);
+    }
+
+    private function settle(CartWithoutOrder $cart, CartMoney $money, int $now): void
+    {
+        $payment = $money->payment;
+        if ($money->inWork) {
+            throw new \RuntimeException('Stripe is still working on the payment');
+        }
+        $told = $cart->told && $payment !== null && $cart->paymentId === $payment->id;
+        // Money that is there is told of all the same; told before, the search is what this look was for.
+        if ($money->searchError !== null && ($payment === null || $told)) {
+            throw new SearchFailed('Stripe\'s search did not answer', 0, $money->searchError);
+        }
         if ($payment === null) {
             // Stripe's search can be behind: nothing found is believed only an hour after the cart was touched.
             if ($cart->paymentId === null && $now - $cart->touchedAt < self::SEARCH_SECONDS) {
                 $this->store->retryAt($cart, $cart->attempts, $now + LostPaymentStore::QUIET_SECONDS);
+                return;
+            }
+            if ($money->gone !== []) {
+                $this->store->close($cart, 'gone');
                 return;
             }
             // One found before was given back meanwhile: the shop was quicker than the e-mail.
@@ -76,7 +119,7 @@ class TellLostPayments
             $this->store->close($cart, 'ordered');
             return;
         }
-        if ($cart->told && $cart->paymentId === $payment->id) {
+        if ($told) {
             $this->store->close($cart, 'told');
             return;
         }
@@ -91,6 +134,18 @@ class TellLostPayments
         }
         $this->mail->toShopper($cart, $payment);
         $this->store->close($cart, 'told');
+    }
+
+    /** The shop hears of an outage of the search once, whatever becomes of the carts that met it. */
+    private function outage(CartWithoutOrder $cart, CartMoney $money, int $failed): void
+    {
+        $said = $this->store->outageSaid($cart->storeId);
+        if ($said && $money->searchAnswered) {
+            $this->store->outageIsOver($cart->storeId);
+        } elseif (!$said && $failed >= CartWithoutOrder::KEEPS_FAILING) {
+            $this->notice->searchKeepsFailing($cart);
+            $this->store->outageIsSaid($cart->storeId);
+        }
     }
 
     private function tryAgain(CartWithoutOrder $cart, \Throwable $error, int $now): void
