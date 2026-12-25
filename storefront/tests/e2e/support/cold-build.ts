@@ -6,11 +6,16 @@ const BUILD = ".next-e2e";
 const COLD = `.next-e2e-cold-${process.pid}`;
 
 /**
+ * The compiler's cache, more than half of the build, which `next start` never reads; and what a running
+ * server stores of the pages it renders (Next.js 16.4), these two included once another spec asked.
+ */
+const NOT_COPIED = [path.join(BUILD, "cache"), path.join(BUILD, "server/route-cache")];
+
+/**
  * A copy of the run's build that lists none of `pages` ("/default/x-product/<key>"), as if
  * generateStaticParams had left them out: the warm-up lists every page the recordings hold, so none is
- * unlisted by itself. What the build stored of them, and of the views under them, goes too, with what
- * the shared server stored meanwhile. Returns the copy's folder, for `NEXT_DIST_DIR`. Ask its server
- * for these pages alone: the shared server may have been writing another one while it was copied.
+ * unlisted by itself. What the build stored of them, and of the views under them, goes too. Returns the
+ * copy's folder, for `NEXT_DIST_DIR`.
  */
 export function coldBuildWithout(pages: readonly string[]): { dir: string; remove: () => void } {
   const remove = () => rmSync(COLD, { recursive: true, force: true });
@@ -19,8 +24,7 @@ export function coldBuildWithout(pages: readonly string[]): { dir: string; remov
     recursive: true,
     // Its links name folders of node_modules.
     verbatimSymlinks: true,
-    // The compiler's cache, more than half of the build: `next start` reads none of it.
-    filter: (source) => source !== path.join(BUILD, "cache"),
+    filter: (source) => !NOT_COPIED.includes(source),
   });
   const file = path.join(COLD, "prerender-manifest.json");
   const manifest = JSON.parse(readFileSync(file, "utf8")) as { routes: Record<string, unknown> };
