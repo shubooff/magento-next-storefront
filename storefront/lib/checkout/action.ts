@@ -594,7 +594,8 @@ export async function finishCardPayment(input: unknown): Promise<CardPaymentResu
     if (!read) return { ok: false, reason: "gone" };
     const { placed, payment } = read;
     // Written only when it says something new: a finished one's half hour is not renewed.
-    const finished = isSettled(payment.status);
+    // Nor is it unfinished again when Magento does not answer once.
+    const finished = isSettled(payment.status) || placed.finished === true;
     if ((reported && !placed.reported) || (finished && !placed.finished)) {
       await writePaymentCookie({ ...placed, reported: placed.reported || reported, finished });
     }

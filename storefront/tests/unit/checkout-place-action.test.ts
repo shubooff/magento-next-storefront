@@ -1220,6 +1220,16 @@ describe("finishCardPayment", () => {
     });
   });
 
+  it("keeps a finished order finished when Magento does not answer once", async () => {
+    await writePaymentCookie(placed);
+    paymentIs("CANCELED");
+    await finish();
+    paymentIs("UNKNOWN");
+    await finish(true);
+    expect(await readPaymentCookie(NUMBER)).toMatchObject({ reported: true, finished: true });
+    expect(jar.get(`sf_payment_${NUMBER}`)?.options?.maxAge).toBe(1800);
+  });
+
   it("keeps a paid or canceled order's cookie half an hour, for Back and a second tab", async () => {
     const cookie = () => jar.get(`sf_payment_${NUMBER}`)?.options?.maxAge;
     for (const state of ["PAID", "CANCELED"] as const) {
