@@ -2598,7 +2598,21 @@ const PRODUCT_UNAVAILABLE: Partial<Board> = (() => {
       extra: [{ page: "status", reason: "the state is announced to assistive technology" }],
     }),
   );
-  return { ...type, regions: type.regions!.filter((region) => region !== PRODUCT_PRICE) };
+  const heading: Region = {
+    ...PRODUCT_HEADING,
+    mask: {
+      board: ["> p:last-child"],
+      page: ["> p:last-child"],
+      reason:
+        'the SKU line: the board prints a stand-in ("[SKU]"), and the test page keeps its product\'s own, by which the shop reads the price and the rails',
+    },
+  };
+  return {
+    ...type,
+    regions: type
+      .regions!.filter((region) => region !== PRODUCT_PRICE)
+      .map((region) => (region === PRODUCT_HEADING ? heading : region)),
+  };
 })();
 
 /** "Product · desktop · full-screen gallery": the gallery opened from the main image. */
