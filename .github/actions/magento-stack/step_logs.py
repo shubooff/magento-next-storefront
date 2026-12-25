@@ -7,7 +7,8 @@ The repository is public, and so is every artifact.
 Taken: check:local's `*.log` files and `summary.md`, and Playwright's `error-context.md` and `trace.zip` of a
 failed test. Symbolic links are not followed.
 
-Removed from the texts: every secret value of magento/.env, storefront/.env.local and Composer's auth.json, where
+Removed from the texts: every secret value of magento/.env, storefront/.env.local, Magento's own keys in
+its app/etc/env.php (env_php.py) and Composer's auth.json, where
 there is one, every key of GitHub or Stripe, and what looks like a token a run makes itself (a JWT, a Bearer value,
 Magento's 32-character tokens and cart IDs). On the runners there is no auth.json, so Composer's keys are not known
 here: they reach only the step that installs Magento, in COMPOSER_AUTH, and neither these logs nor a file.
@@ -18,6 +19,7 @@ key, or that cannot be read, is left out and named. A kept one can hold sessions
 Values are found in any case (`%2f` is `%2F`). When none is known, the step fails with nothing to upload.
 """
 import base64
+import importlib.util
 import io
 import json
 import pathlib
@@ -26,6 +28,11 @@ import shutil
 import sys
 import urllib.parse
 import zipfile
+
+# By its path: the tests load this file from another folder.
+_spec = importlib.util.spec_from_file_location("env_php", pathlib.Path(__file__).with_name("env_php.py"))
+env_php = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(env_php)
 
 SECRET_NAME = re.compile(r"SECRET|PASSWORD|TOKEN|KEY|^ADMIN_FRONTNAME$")
 NOT_SECRET = {"CUSTOMER_TOKEN_MINUTES"}
@@ -64,7 +71,7 @@ def secrets(repo, home):
             key, separator, value = line.partition("=")
             if separator and value and SECRET_NAME.search(key) and key not in NOT_SECRET and (key, value) != DEFAULT_ADMIN_PATH:
                 found.add(value)
-    for value in list(found | composer_keys(home)):
+    for value in list(found | composer_keys(home) | env_php.secrets(repo)):
         found.update({value, urllib.parse.quote(value, safe=""), json.dumps(value)[1:-1], *in_base64(value)})
     return sorted(found, key=len, reverse=True)
 
