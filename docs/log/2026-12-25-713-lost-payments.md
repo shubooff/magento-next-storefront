@@ -2,7 +2,7 @@
 
 **Done** (`Shubo_StripeCompanion`; spec 06 section 5.4).
 - `orderPaymentByCartId` answers `NO_PAYMENT` for an open cart when Stripe's search keeps failing and every payment the module has a row of was read and is unpaid. It answered `UNKNOWN` for ever.
-- The cron job counts the failed searches of each cart since it was last touched (new columns in the module's table) and says it to the shop once. It says once that a payment of changed keys is gone; before, the cart was closed in silence, as `returned` when the payment had been found earlier.
+- The cron job counts the failed searches of each cart since it was last touched (new columns `failed_searches` and `counted_at`) and says it to the shop once. It says once that a payment of changed keys is gone; before, the cart was closed in silence, as `returned` when the payment had been found earlier.
 - Both are a line in Magento's log and a message in the admin's inbox. Neither reaches Sentry.
 - A cart that was ordered from after all is closed as `ordered`; its row used to end as an error after 30 days.
 

@@ -129,7 +129,7 @@ class StripePaymentsOfCartTest extends TestCase
             self::intent('pi_unnamed', 'succeeded'),
             self::intent('pi_early', 'succeeded', ['Quote ID' => '12'], 99),
         ]);
-        $this->assertEquals(new CartMoney(null), $found);
+        $this->assertEquals(new CartMoney(null, searchAnswered: true), $found);
     }
 
     public function testAPaymentOfOtherKeysIsSaidToBeGone(): void
@@ -137,10 +137,12 @@ class StripePaymentsOfCartTest extends TestCase
         $gone = self::intent('pi_gone', 'missing');
         $found = $this->ofCart([$gone], [self::intent('pi_found', 'succeeded', ['Quote ID' => '12'])]);
         $this->assertSame(['pi_found', 200], [$found->payment?->id, $found->goneAt]);
-        $this->assertEquals(new CartMoney(null, goneAt: 200), $this->ofCart([$gone], []));
-        // A row without its time: the cart's own last touch, never the present.
+        $this->assertEquals(new CartMoney(null, goneAt: 200, searchAnswered: true), $this->ofCart([$gone], []));
+        // Charged later than it was made, perhaps with the cart's last touch, and never counted from the present.
+        $early = self::intent('pi_early', 'missing', created: 120);
+        $this->assertSame(150, $this->ofCart([$early], [])->goneAt);
         $undated = self::intent('pi_undated', 'missing', created: 0);
-        $this->assertEquals(new CartMoney(null, goneAt: 150), $this->ofCart([$undated], []));
+        $this->assertEquals(new CartMoney(null, goneAt: 150, searchAnswered: true), $this->ofCart([$undated], []));
     }
 
     public function testAFailedSearchLeavesWhatTheKnownPaymentsSay(): void

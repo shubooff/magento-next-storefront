@@ -5,6 +5,7 @@ namespace Shubo\StripeCompanion\Model;
 
 use Magento\Framework\App\ResourceConnection;
 use Magento\Framework\DB\Select;
+use Magento\Framework\FlagManager;
 
 /**
  * Reads the carts from Magento's own tables; nothing is hooked into a placement.
@@ -16,11 +17,12 @@ class LostPaymentStore implements LostPaymentStoreInterface
     /** Older ones are left: a shop that installs this is not told of its past. */
     private const MAX_AGE_SECONDS = 30 * 86400;
     private const TABLE = 'shubo_stripe_lost_payment';
-    /** Nothing is known any more of a search that failed. */
-    private const SEARCH_ANSWERED = ['failed_searches' => 0, 'failed_touched_at' => 0, 'search_told_at' => null];
+    private const OUTAGE_FLAG = 'shubo_stripe_search_outage_';
 
-    public function __construct(private readonly ResourceConnection $resource)
-    {
+    public function __construct(
+        private readonly ResourceConnection $resource,
+        private readonly FlagManager $flags
+    ) {
     }
 
     public function due(int $now, int $limit): array
@@ -36,7 +38,8 @@ class LostPaymentStore implements LostPaymentStoreInterface
             ->where('q.updated_at > ?', gmdate('Y-m-d H:i:s', $now - self::MAX_AGE_SECONDS))
             // A cart left open can be paid from again: it is looked at anew once it was touched.
             ->where('l.outcome IS NULL OR UNIX_TIMESTAMP(q.updated_at) > l.seen_at')
-            ->where('l.next_attempt_at IS NULL OR l.next_attempt_at <= ?', $now)
+            // A wait that was set before the cart was touched is over: what failed then was about another try.
+            ->where('l.next_attempt_at IS NULL OR l.counted_at <> UNIX_TIMESTAMP(q.updated_at) OR l.next_attempt_at <= ?', $now)
             ->order('q.entity_id ASC')
             ->limit($limit);
         return array_map($this->cart(...), array_values($this->resource->getConnection()->fetchAll($select)));
@@ -77,39 +80,37 @@ class LostPaymentStore implements LostPaymentStoreInterface
 
     public function close(CartWithoutOrder $cart, string $outcome): void
     {
-        $this->write($cart, ['outcome' => $outcome, 'seen_at' => $cart->touchedAt] + self::SEARCH_ANSWERED);
+        $this->write($cart, ['outcome' => $outcome, 'seen_at' => $cart->touchedAt]);
     }
 
-    public function retryAt(CartWithoutOrder $cart, int $attempts, int $at): void
+    public function retryAt(CartWithoutOrder $cart, int $attempts, int $at, int $failedSearches = 0): void
     {
-        $this->write($cart, ['attempts' => $attempts, 'next_attempt_at' => $at]);
+        $this->write($cart, [
+            'attempts' => $attempts,
+            'failed_searches' => $failedSearches,
+            'next_attempt_at' => $at,
+            'counted_at' => $cart->touchedAt,
+        ]);
     }
 
     public function lookAgain(CartWithoutOrder $cart): void
     {
-        $this->write($cart, ['seen_at' => 0, 'attempts' => 0, 'next_attempt_at' => 0]);
+        $this->write($cart, ['seen_at' => 0, 'attempts' => 0, 'failed_searches' => 0, 'next_attempt_at' => 0]);
     }
 
-    public function searchesFailed(CartWithoutOrder $cart, int $times): void
+    public function outageSaid(int $storeId): bool
     {
-        $this->write($cart, $times === 0 ? self::SEARCH_ANSWERED : ['failed_searches' => $times, 'failed_touched_at' => $cart->touchedAt]);
+        return $this->flags->getFlagData(self::OUTAGE_FLAG . $storeId) !== null;
     }
 
-    public function searchTold(CartWithoutOrder $cart, int $at): void
+    public function outageIsSaid(int $storeId): void
     {
-        $this->write($cart, ['search_told_at' => $at]);
+        $this->flags->saveFlag(self::OUTAGE_FLAG . $storeId, true);
     }
 
-    public function shopKnowsOfSearch(int $now): bool
+    public function outageIsOver(int $storeId): void
     {
-        $connection = $this->resource->getConnection();
-        return $connection->fetchOne(
-            $connection->select()
-                ->from($this->resource->getTableName(self::TABLE), ['quote_id'])
-                // With an end, for a row that nothing settles any more (its cart now has another method).
-                ->where('search_told_at > ?', $now - self::MAX_AGE_SECONDS)
-                ->limit(1)
-        ) !== false;
+        $this->flags->deleteFlag(self::OUTAGE_FLAG . $storeId);
     }
 
     public function closeOrdered(int $limit): void
@@ -131,7 +132,7 @@ class LostPaymentStore implements LostPaymentStoreInterface
                 ->limit($limit)
         );
         if ($ids !== []) {
-            $connection->update($table, ['outcome' => 'ordered'] + self::SEARCH_ANSWERED, ['quote_id IN (?)' => $ids]);
+            $connection->update($table, ['outcome' => 'ordered'], ['quote_id IN (?)' => $ids]);
         }
     }
 
@@ -151,7 +152,7 @@ class LostPaymentStore implements LostPaymentStoreInterface
                 ->limit($limit)
         ));
         if ($ids !== []) {
-            $connection->update($table, ['outcome' => 'given_up', 'seen_at' => $now] + self::SEARCH_ANSWERED, ['quote_id IN (?)' => $ids]);
+            $connection->update($table, ['outcome' => 'given_up', 'seen_at' => $now], ['quote_id IN (?)' => $ids]);
         }
         return $ids;
     }
@@ -168,7 +169,7 @@ class LostPaymentStore implements LostPaymentStoreInterface
             ->joinLeft(
                 ['l' => $table(self::TABLE)],
                 'l.quote_id = q.entity_id',
-                ['attempts', 'payment_id', 'shop_told_at', 'outcome', 'failed_searches', 'failed_touched_at', 'seen_at']
+                ['attempts', 'payment_id', 'shop_told_at', 'outcome', 'failed_searches', 'counted_at', 'seen_at']
             )
             ->where('p.method = ?', CancellationStore::METHOD)
             // Kept on the cart before the charge, also when the process dies after it (run 51363845595).
@@ -181,11 +182,14 @@ class LostPaymentStore implements LostPaymentStoreInterface
     private function cart(array $row): CartWithoutOrder
     {
         $touchedAt = (int) strtotime((string) $row['updated_at'] . ' UTC');
+        // Looks from before the cart was last touched say nothing of what was tried from it since.
+        $counts = ($row['outcome'] ?? null) === null || (int) $row['seen_at'] < $touchedAt;
+        $counts = $counts && (int) ($row['counted_at'] ?? 0) === $touchedAt;
         return new CartWithoutOrder(
             (int) $row['entity_id'],
             (string) $row['reserved_order_id'],
             (int) $row['store_id'],
-            (int) ($row['attempts'] ?? 0),
+            $counts ? (int) $row['attempts'] : 0,
             $row['payment_id'] ?? null,
             ($row['shop_told_at'] ?? null) !== null,
             // Magento's connection runs in UTC.
@@ -193,8 +197,7 @@ class LostPaymentStore implements LostPaymentStoreInterface
             $touchedAt,
             (bool) $row['is_active'],
             ($row['outcome'] ?? null) === 'told',
-            // Looks from before the cart was last touched say nothing of what was tried from it since.
-            (int) ($row['failed_touched_at'] ?? 0) === $touchedAt ? (int) $row['failed_searches'] : 0,
+            $counts ? (int) $row['failed_searches'] : 0,
             ($row['outcome'] ?? null) === 'gone',
             ($row['outcome'] ?? null) !== null && (int) $row['seen_at'] >= $touchedAt
         );

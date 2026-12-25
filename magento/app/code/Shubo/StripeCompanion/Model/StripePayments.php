@@ -92,7 +92,7 @@ class StripePayments implements PaymentsInterface, LostPaymentsInterface
                         throw $error;
                     }
                     // Magento's connection runs in UTC.
-                    $goneAt = max($goneAt ?? 0, $createdAt === null ? $cart->touchedAt : (int) strtotime($createdAt . ' UTC'));
+                    $goneAt = max($goneAt ?? 0, $cart->touchedAt, $createdAt === null ? 0 : (int) strtotime($createdAt . ' UTC'));
                 }
             }
             $known = self::money(array_values($found), $since);
@@ -118,7 +118,7 @@ class StripePayments implements PaymentsInterface, LostPaymentsInterface
             }
             $all = array_values($found);
             // An older charge does not hide a newer payment, nor that Stripe works on one.
-            return new CartMoney(LostPayment::among($all, $since) ?? LostPayment::among($all), $goneAt);
+            return new CartMoney(LostPayment::among($all, $since) ?? LostPayment::among($all), $goneAt, searchAnswered: true);
         });
     }
 

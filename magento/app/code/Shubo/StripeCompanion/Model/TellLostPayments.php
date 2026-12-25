@@ -64,16 +64,11 @@ class TellLostPayments
         $money = $this->payments->ofCart($cart, $now);
         $payment = $money->payment;
         $told = $cart->told && $payment !== null && $cart->paymentId === $payment->id;
-        if ($money->searchError !== null) {
-            $this->searchFailed($cart, $now);
-        }
+        $failed = $money->searchError === null ? 0 : $cart->failedSearches + 1;
+        $this->outage($cart, $money, $failed);
         // Money that is there is told of all the same; told before, the search is what this look was for.
         if ($money->searchError !== null && ($payment === null || $told)) {
             throw new SearchFailed('Stripe\'s search did not answer', 0, $money->searchError);
-        }
-        // Before anything else is decided: from here on a failed search is a new fault, not the old one.
-        if ($cart->failedSearches > 0 && $money->searchError === null) {
-            $this->store->searchesFailed($cart, 0);
         }
         if ($payment === null) {
             // Stripe's search can be behind: nothing found is believed only an hour after the cart was touched.
@@ -95,7 +90,7 @@ class TellLostPayments
         // The cart can be old and the payment new: a second attempt need not touch the cart, and its order may be on its way.
         $quietAt = $payment->createdAt + LostPaymentStore::QUIET_SECONDS;
         if ($now < $quietAt) {
-            $this->store->retryAt($cart, $cart->attempts, $quietAt);
+            $this->store->retryAt($cart, $cart->attempts, $quietAt, $failed);
             return;
         }
         // The second look, after Stripe's answer and right before the e-mail.
@@ -120,24 +115,22 @@ class TellLostPayments
         $this->store->close($cart, 'told');
     }
 
-    /** The shop hears once that the search keeps failing, not once for each cart, until no cart waits for it. */
-    private function searchFailed(CartWithoutOrder $cart, int $now): void
+    /** The shop hears of an outage of the search once, whatever becomes of the carts that met it. */
+    private function outage(CartWithoutOrder $cart, CartMoney $money, int $failed): void
     {
-        $times = $cart->failedSearches + 1;
-        $this->store->searchesFailed($cart, $times);
-        if ($times >= CartWithoutOrder::KEEPS_FAILING) {
-            if (!$this->store->shopKnowsOfSearch($now)) {
-                $this->notice->searchKeepsFailing($cart);
-            }
-            // On each cart that waits, so that it stays said when the cart that said it is settled.
-            $this->store->searchTold($cart, $now);
+        $said = $this->store->outageSaid($cart->storeId);
+        if ($said && $money->searchAnswered) {
+            $this->store->outageIsOver($cart->storeId);
+        } elseif (!$said && $failed >= CartWithoutOrder::KEEPS_FAILING) {
+            $this->notice->searchKeepsFailing($cart);
+            $this->store->outageIsSaid($cart->storeId);
         }
     }
 
     private function tryAgain(CartWithoutOrder $cart, \Throwable $error, int $now): void
     {
-        // A search that fails has its own count, which starts again when the cart is touched.
-        $attempts = ($error instanceof SearchFailed ? $cart->failedSearches : $cart->attempts) + 1;
+        $attempts = $cart->attempts + 1;
+        $failedSearches = $cart->failedSearches + ($error instanceof SearchFailed ? 1 : 0);
         // The class alone: Stripe's messages name payment and account IDs, a mail server's an address.
         $context = ['cart' => $cart->id, 'attempts' => $attempts, 'error' => $error::class];
         // One error for a cart, and warnings after it: the last word is given with its giving up.
@@ -147,7 +140,7 @@ class TellLostPayments
             $context
         );
         try {
-            $this->store->retryAt($cart, $attempts, $now + min(self::MAX_DELAY, 60 * 2 ** min($attempts - 1, 10)));
+            $this->store->retryAt($cart, $attempts, $now + min(self::MAX_DELAY, 60 * 2 ** min($attempts - 1, 10)), $failedSearches);
         } catch (\Throwable $failure) {
             $this->logger->error('Shubo_StripeCompanion: the next look could not be recorded', [
                 'cart' => $cart->id,

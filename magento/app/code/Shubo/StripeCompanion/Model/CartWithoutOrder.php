@@ -17,6 +17,7 @@ final class CartWithoutOrder
         public readonly int $id,
         public readonly string $orderNumber,
         public readonly int $storeId,
+        /** Failed looks since the cart was last touched. */
         public readonly int $attempts = 0,
         /** The payment found by an earlier run, whose e-mails are not all out. */
         public readonly ?string $paymentId = null,
