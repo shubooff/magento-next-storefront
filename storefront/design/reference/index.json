@@ -2315,9 +2315,21 @@
    "source": "9931a6e0016dc3ac00c180a51e1c2d81455b80d6bf6837f062859046fbea49d7",
    "files": {
     "board.png": "feadfd7dc6e9228cd2bb8fdd70daea60099d49225bfbabb49509e726a1d482f3",
+    "breadcrumb.png": "814729dc3043d4b494b8f1880b6a438ad8db6eda20813206309de303ee739df7",
+    "buy-box.png": "a5835c5e5f893d947291b693a7dca743a0e1fde821e36211e0d974d241b6d326",
+    "colour-chosen.png": "e3bdb14dcbc165ae4885a1780aa2072257d4c9673517dc4073105bf8a5dbba21",
     "dark/board.png": "a169eebb128b015b7b19ff07c80f9d90274632d7b0c78c1108fd4dc1386367eb",
-    "dark/layout.json": "d21bfa7c095fe524f122570a8ccc6f72e18557e7fac1b3f86cff7d1b530fcadb",
-    "layout.json": "73c38233125841a762316faf0f03e238b5ebf7defc5458ed927b48074114bccf"
+    "dark/breadcrumb.png": "c0cc98558d791086b22bb826e60843ab62baf41e6ec13f6d29cdafc1c6fff30f",
+    "dark/buy-box.png": "84cce98f38f52ee8056307fe33b6bf4c7d5638e56e3e342f5d37a0d7f5302c87",
+    "dark/colour-chosen.png": "13d5aa77c8ffaa6c3cd9f74492767dc73c3689e9058675326dd9c70b2aa21f32",
+    "dark/heading.png": "3521c007f0270583e1fbfbc6abbf0feec1fc029e93a80d6dac755f663e58fe6c",
+    "dark/layout.json": "d6a9af3490588f478bc6ed82fe8feb125a84a796f1e9130d8c097758906bcf8d",
+    "dark/short-description.png": "8babd51a1efa8365272d046b4dbcf06052f645099086cc3e07a47cfddb576854",
+    "dark/sizes.png": "22e17753ec801f960c4e400fe9a9bb45bc6607b58b7d4e466b10f84dee2689d3",
+    "heading.png": "20098e6a1ef2d1ee88a9ea7bf0303772495363042d0b9c159dcd93e2b7bbb231",
+    "layout.json": "81a1d82996efa17752494c6e1bdf6284c5ea9d068ee68a76fcd0c3fbf84f286d",
+    "short-description.png": "05d6a4aa0782da87187248bc1e20f7a237387ae5e63cf53120c9a61063bf67ff",
+    "sizes.png": "d108d305e5f565e7eda7fb90b75c1c996d66c9e8e6ff724b75daa148effe0417"
    }
   },
   "Product-wishlist-error-mobile.dc.html": {
