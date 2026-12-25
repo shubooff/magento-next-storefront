@@ -12,11 +12,18 @@ use Magento\Quote\Model\QuoteFactory;
 use Magento\TestFramework\Helper\Bootstrap;
 use Magento\TestFramework\Mail\Template\TransportBuilderMock;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
+use Shubo\StripeCompanion\Model\CartMoney;
 use Shubo\StripeCompanion\Model\CartWithoutOrder;
 use Shubo\StripeCompanion\Model\LostPayment;
 use Shubo\StripeCompanion\Model\LostPaymentMail;
+use Shubo\StripeCompanion\Model\LostPaymentMailInterface;
+use Shubo\StripeCompanion\Model\LostPaymentsInterface;
 use Shubo\StripeCompanion\Model\LostPaymentStore;
+use Shubo\StripeCompanion\Model\PaymentsInterface;
+use Shubo\StripeCompanion\Model\ShopNoticeInterface;
 use Shubo\StripeCompanion\Model\ShopNotReachable;
+use Shubo\StripeCompanion\Model\TellLostPayments;
 
 /**
  * A payment without an order (D-225) against Magento's own tables and mail: which carts are looked at, and what the two
@@ -96,6 +103,7 @@ class LostPaymentTest extends TestCase
         $cart = $this->store->find($id);
         $this->assertNotNull($cart);
         $this->store->found($cart, new LostPayment('pi_1', false, 100, 'USD', $this->now, false));
+        $this->store->looked($cart, 0);
         $this->store->retryAt($cart, 1, $this->now + 60);
         $this->assertSame([], $this->due());
         $this->assertSame(['shubo-it-told'], $this->due(60));
@@ -121,6 +129,104 @@ class LostPaymentTest extends TestCase
         $this->assertSame(['shubo-it-again'], $this->due());
     }
 
+    public function testAGonePaymentIsRememberedWhenItsCartIsTouched(): void
+    {
+        $id = $this->cart('shubo-it-gone', active: true);
+        $cart = $this->store->find($id);
+        $this->assertNotNull($cart);
+        $this->assertSame('', $cart->goneSaid);
+        $this->store->goneIsSaid($cart, 'one');
+        $this->store->close($cart, 'gone');
+        $this->resource->getConnection()->update(
+            $this->resource->getTableName('quote'),
+            ['updated_at' => gmdate('Y-m-d H:i:s', $this->now - 950)],
+            ['entity_id = ?' => $id]
+        );
+        $this->assertSame(['shubo-it-gone'], $this->due());
+        $this->assertSame('one', $this->store->find($id)?->goneSaid);
+    }
+
+    public function testWhatFailedBeforeTheCartWasTouchedDoesNotCount(): void
+    {
+        $id = $this->cart('shubo-it-retried', active: true);
+        $cart = $this->store->find($id);
+        $this->assertNotNull($cart);
+        $this->store->looked($cart, 5);
+        $this->store->retryAt($cart, 9, $this->now + 3600);
+        $again = $this->store->find($id);
+        $this->assertSame([9, 5, true], [$again?->attempts, $again?->failedSearches, $again?->searchKeepsFailing()]);
+        $this->assertSame([], $this->due());
+        $this->resource->getConnection()->update(
+            $this->resource->getTableName('quote'),
+            ['updated_at' => gmdate('Y-m-d H:i:s', $this->now - 950)],
+            ['entity_id = ?' => $id]
+        );
+        $again = $this->store->find($id);
+        $this->assertSame([0, 0], [$again?->attempts, $again?->failedSearches]);
+        // Nor does the wait.
+        $this->assertSame(['shubo-it-retried'], $this->due());
+        // The next look counts from 0, and does not bring the old attempts back.
+        $this->assertNotNull($again);
+        $this->store->looked($again, 1);
+        $again = $this->store->find($id);
+        $this->assertSame([0, 1], [$again?->attempts, $again?->failedSearches]);
+    }
+
+    public function testAGonePaymentCountsFromTheFirstLookThatFoundItGone(): void
+    {
+        $id = $this->cart('shubo-it-keys', active: true);
+        $since = function (string $key, int $later) use ($id): ?int {
+            $cart = $this->store->find($id);
+            $this->assertNotNull($cart);
+            $at = $this->store->goneSince($cart, $key, $this->now + $later);
+            return $at === null ? null : $at - $this->now;
+        };
+        $this->assertNull($since('', 0));
+        $this->assertSame(10, $since('one', 10));
+        $this->resource->getConnection()->update(
+            $this->resource->getTableName('quote'),
+            ['updated_at' => gmdate('Y-m-d H:i:s', $this->now)],
+            ['entity_id = ?' => $id]
+        );
+        $this->assertSame(10, $since('one', 500));
+        // Another one, and one that was there again meanwhile, count anew.
+        $this->assertSame(600, $since('one and two', 600));
+        $this->assertNull($since('', 700));
+        $this->assertSame(800, $since('one and two', 800));
+    }
+
+    public function testASettledCartCanBeLookedAtAgainAndKeepsWhatWasTold(): void
+    {
+        $id = $this->cart('shubo-it-reopened', active: true);
+        $cart = $this->store->find($id);
+        $this->assertNotNull($cart);
+        $this->assertFalse($cart->settled);
+        $this->store->found($cart, new LostPayment('pi_1', false, 100, 'USD', $this->now, false));
+        $this->store->shopTold($cart, $this->now);
+        $this->store->close($cart, 'told');
+        $settled = $this->store->find($id);
+        $this->assertTrue($settled?->settled);
+        $this->assertSame([], $this->due());
+        $this->store->lookAgain($settled);
+        $this->assertSame(['shubo-it-reopened'], $this->due());
+        $again = $this->store->find($id);
+        $this->assertSame([false, true, true, 'pi_1'], [$again?->settled, $again?->told, $again?->shopTold, $again?->paymentId]);
+    }
+
+    public function testAnOrderedCartWhoseShopWasNeverToldStillEndsAsAnError(): void
+    {
+        $id = $this->cart('shubo-it-untold', active: true, age: 40 * 86400);
+        $cart = $this->store->find($id);
+        $this->assertNotNull($cart);
+        $this->store->found($cart, new LostPayment('pi_1', false, 100, 'USD', $this->now - 40 * 86400, false));
+        $this->resource->getConnection()->insert(
+            $this->resource->getTableName('sales_order'),
+            ['quote_id' => $id, 'increment_id' => 'shubo-it-untold', 'store_id' => 1]
+        );
+        $this->store->closeOrdered(500);
+        $this->assertContains($id, $this->store->giveUp($this->now, 500));
+    }
+
     public function testAnOldCartNeverSettledIsGivenUpOnce(): void
     {
         $id = $this->cart('shubo-it-old', age: 40 * 86400);
@@ -129,6 +235,55 @@ class LostPaymentTest extends TestCase
         $this->store->retryAt($cart, 9, $this->now);
         $this->assertContains($id, $this->store->giveUp($this->now, 500));
         $this->assertNotContains($id, $this->store->giveUp($this->now, 500));
+    }
+
+    public function testAnOutageOfTheSearchIsSaidOnceThoughTheCartThatSaidItIsOrdered(): void
+    {
+        $ids = array_map($this->cart(...), ['shubo-it-first', 'shubo-it-second']);
+        // Stripe's search never answers, and each cart's own payment is unpaid.
+        $stripe = $this->createStub(LostPaymentsInterface::class);
+        $answers = true;
+        $stripe->method('ofCart')->willReturnCallback(static function () use (&$answers): CartMoney {
+            return $answers
+                ? new CartMoney(searchAnswered: true)
+                : new CartMoney(hasRow: true, searchError: new \RuntimeException('down'));
+        });
+        $module = $this->createStub(PaymentsInterface::class);
+        $module->method('available')->willReturn(true);
+        $notice = $this->createMock(ShopNoticeInterface::class);
+        $notice->expects($this->exactly(2))->method('searchKeepsFailing');
+        $job = new TellLostPayments($this->store, $stripe, $module, $this->createStub(LostPaymentMailInterface::class), $notice, new NullLogger());
+        $job->run($this->now); // the search answers: no outage from before
+        $looks = function (int $id) use ($job): void {
+            $later = $this->now + 100_000;
+            for ($n = 0; $n < 4; $n++) {
+                $job->run($later += 4000);
+            }
+            $this->assertTrue($this->store->find($id)?->searchKeepsFailing());
+        };
+        $touch = fn (int $id) => $this->resource->getConnection()->update(
+            $this->resource->getTableName('quote'),
+            ['updated_at' => gmdate('Y-m-d H:i:s', $this->now + 1)],
+            ['entity_id = ?' => $id]
+        );
+
+        $answers = false;
+        $touch($ids[0]);
+        $looks($ids[0]);
+        $this->resource->getConnection()->insert(
+            $this->resource->getTableName('sales_order'),
+            ['quote_id' => $ids[0], 'increment_id' => 'shubo-it-other', 'store_id' => 1]
+        );
+        // The second cart meets the same outage after the first is ordered from: nothing more is said.
+        $touch($ids[1]);
+        $looks($ids[1]);
+
+        // Answered once, then another outage: said once more.
+        $answers = true;
+        $job->run($this->now + 200_000);
+        $third = $this->cart('shubo-it-third');
+        $answers = false;
+        $looks($third);
     }
 
     /** A closed cart with one line, as a failed placement leaves it. */

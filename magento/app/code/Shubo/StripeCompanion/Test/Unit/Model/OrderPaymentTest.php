@@ -9,6 +9,7 @@ use Magento\Sales\Api\Data\OrderPaymentInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use Shubo\StripeCompanion\Model\CartMoney;
 use Shubo\StripeCompanion\Model\CartWithoutOrder;
 use Shubo\StripeCompanion\Model\LostPayment;
 use Shubo\StripeCompanion\Model\LostPaymentsInterface;
@@ -60,14 +61,16 @@ class OrderPaymentTest extends TestCase
     private function reader(
         PaymentsInterface $stripe,
         ?CartWithoutOrder $cart = null,
-        LostPayment|\Throwable|null $lost = null,
+        LostPayment|CartMoney|\Throwable|null $lost = null,
         bool $ordered = false
     ): OrderPayment {
         $carts = $this->createStub(LostPaymentStoreInterface::class);
         $carts->method('find')->willReturn($cart);
         $carts->method('hasOrder')->willReturn($ordered);
         $payments = $this->createStub(LostPaymentsInterface::class);
-        $payments->method('ofCart')->willReturnCallback(static fn () => $lost instanceof \Throwable ? throw $lost : $lost);
+        $payments->method('ofCart')->willReturnCallback(
+            static fn () => $lost instanceof \Throwable ? throw $lost : ($lost instanceof CartMoney ? $lost : new CartMoney($lost, hasRow: true, searchAnswered: true))
+        );
         return new OrderPayment($stripe, new NullLogger(), $carts, $payments);
     }
 
@@ -136,6 +139,60 @@ class OrderPaymentTest extends TestCase
         $stripe->method('available')->willReturn(true);
         $cart = new CartWithoutOrder(12, '000000042', 1, touchedAt: $now, open: true);
         $this->assertSame($status, $this->reader($stripe, $cart, $lost)->readWithoutOrder(12, $now)['status']);
+    }
+
+    /**
+     * @return array<string, array{bool, bool, int, string}>
+     */
+    public static function failedSearches(): array
+    {
+        return [
+            'open, all known unpaid, the job failed three times too' => [true, true, 3, 'NO_PAYMENT'],
+            'the search may answer in a moment' => [true, true, 2, 'UNKNOWN'],
+            'the module has no row' => [true, false, 9, 'UNKNOWN'],
+            // Stripe's module closes a cart when Magento fails after the charge.
+            'a closed cart' => [false, true, 9, 'UNKNOWN'],
+        ];
+    }
+
+    #[DataProvider('failedSearches')]
+    public function testAnOpenCartDoesNotWaitForEverForASearchThatKeepsFailing(bool $open, bool $unpaid, int $times, string $status): void
+    {
+        $now = 1_800_000_000;
+        $stripe = $this->createStub(PaymentsInterface::class);
+        $stripe->method('available')->willReturn(true);
+        $cart = new CartWithoutOrder(12, '000000042', 1, touchedAt: $now - 5000, open: $open, failedSearches: $times);
+        $money = new CartMoney(hasRow: $unpaid, searchError: new \RuntimeException('down'));
+        $this->assertSame($status, $this->reader($stripe, $cart, $money)->readWithoutOrder(12, $now)['status']);
+    }
+
+    public function testASettledCartThatMeetsAFailedSearchIsLookedAtAgain(): void
+    {
+        $now = 1_800_000_000;
+        $stripe = $this->createStub(PaymentsInterface::class);
+        $stripe->method('available')->willReturn(true);
+        $lost = $this->createStub(LostPaymentsInterface::class);
+        $lost->method('ofCart')->willReturn(new CartMoney(hasRow: true, searchError: new \RuntimeException('down')));
+        foreach ([[true, true, 1], [true, false, 0], [false, true, 0]] as [$open, $settled, $times]) {
+            $carts = $this->createMock(LostPaymentStoreInterface::class);
+            $carts->method('find')->willReturn(new CartWithoutOrder(12, '000000042', 1, touchedAt: $now, open: $open, settled: $settled));
+            $carts->expects($this->exactly($times))->method('lookAgain');
+            $answer = (new OrderPayment($stripe, new NullLogger(), $carts, $lost))->readWithoutOrder(12, $now);
+            $this->assertSame('UNKNOWN', $answer['status']);
+        }
+    }
+
+    public function testAnOldChargeDoesNotBlockAnOpenCartWhileTheSearchKeepsFailing(): void
+    {
+        $now = 1_800_000_000;
+        $stripe = $this->createStub(PaymentsInterface::class);
+        $stripe->method('available')->willReturn(true);
+        $old = new LostPayment('pi', false, 6000, 'USD', $now - 8 * 86400, false);
+        $money = new CartMoney($old, hasRow: true, searchError: new \RuntimeException('down'));
+        foreach ([3 => 'NO_PAYMENT', 2 => 'UNKNOWN'] as $times => $status) {
+            $cart = new CartWithoutOrder(12, '000000042', 1, touchedAt: $now, open: true, failedSearches: $times);
+            $this->assertSame($status, $this->reader($stripe, $cart, $money)->readWithoutOrder(12, $now)['status']);
+        }
     }
 
     public function testASecondChargeOfTheSameCartIsInTheWayAgainAndNotYetTold(): void

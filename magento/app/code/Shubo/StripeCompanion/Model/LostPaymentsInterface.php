@@ -9,9 +9,11 @@ namespace Shubo\StripeCompanion\Model;
 interface LostPaymentsInterface
 {
     /**
-     * The money Stripe has for the cart: taken or held, and not given back. Null when there is none.
+     * The money Stripe has for the cart, the newest; one charged longer than LostPayment::BLOCK_SECONDS ago only when
+     * nothing newer is there or in work. A search that fails is part of the answer, not an exception: what the known
+     * payments say is still worth something then.
      *
-     * @throws \Throwable when Stripe does not answer, or is still working on a payment of the cart
+     * @throws \Throwable when Stripe does not answer about a known payment
      */
-    public function ofCart(CartWithoutOrder $cart): ?LostPayment;
+    public function ofCart(CartWithoutOrder $cart, int $now): CartMoney;
 }

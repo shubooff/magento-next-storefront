@@ -5,4 +5,5 @@
     <preference for="Shubo\StripeCompanion\Model\LostPaymentsInterface" type="Shubo\StripeCompanion\Model\StripePayments"/>
     <preference for="Shubo\StripeCompanion\Model\LostPaymentStoreInterface" type="Shubo\StripeCompanion\Model\LostPaymentStore"/>
     <preference for="Shubo\StripeCompanion\Model\LostPaymentMailInterface" type="Shubo\StripeCompanion\Model\LostPaymentMail"/>
+    <preference for="Shubo\StripeCompanion\Model\ShopNoticeInterface" type="Shubo\StripeCompanion\Model\ShopNotice"/>
 </config>

@@ -106,7 +106,7 @@ There is no logo. The name is set as a wordmark in the heading style: Archivo at
 
 ### States
 
-- Hover: ghost and outline controls take `accent`; the vermilion button shifts 10 % toward `foreground`.
+- Hover: ghost and outline controls take `accent`; the vermilion button shifts 10 % toward `foreground`; a text link's underline thickens to 2 px.
 - Disabled: 50 % opacity and `cursor: not-allowed`; never the only cue that something is unavailable (a sold-out size also says so).
 - Invalid: a 2 px `destructive` border plus the error line (icon and words) under the field, linked with `aria-describedby`.
 - Loading: a skeleton with the exact dimensions of what it replaces, or a `Spinner` with a label for an action the shopper started. Unknown text is `SkeletonText`: one line of the element's own type, with a thin bar (`0.6em`, round ends) centred in it, so it reads as text and never as a block the size of the font. Repeated items take the widths 9, 7, 11, 6 and 8 characters in turn, so a list never reads as identical boxes. An unknown count is `SkeletonCount`, a pill in the count's own box, never "0". The product card's skeleton keeps its bars (`ProductCardSkeleton`). The pulse starts after 300 ms; under reduced motion it stands still.

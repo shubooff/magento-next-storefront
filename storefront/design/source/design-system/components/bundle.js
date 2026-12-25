@@ -114,7 +114,7 @@
       "button",
       Object.assign({ type: p.type || "button", className: cx("nl-btn", "nl-btn--" + variant, "nl-btn--size-" + size, p.className) }, rest),
       p.icon ? h(Icon, { name: p.icon }) : null,
-      size === "icon" ? null : h("span", { className: "nl-btn-label" }, p.children),
+      size === "icon" || p.children == null ? null : h("span", { className: "nl-btn-label" }, p.children),
       p.iconEnd ? h(Icon, { name: p.iconEnd }) : null,
     );
   }
