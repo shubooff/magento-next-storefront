@@ -458,6 +458,20 @@ describe("Hero, layout overlay (D-196)", () => {
   });
 });
 
+describe("Hero, the side of its words (#332, D-241)", () => {
+  it("stores the start by default, so an older tree renders as before, and refuses another value", () => {
+    const parse = (props: object) =>
+      BLOCKS.Hero!.schema.safeParse({ id: "h", title: "T", subtitle: "", ...props });
+    expect(parse({}).data).toMatchObject({ wordsSide: "start" });
+    expect(parse({ wordsSide: "end" }).success).toBe(true);
+    expect(parse({ wordsSide: "center" }).success).toBe(false);
+    // The canvas draws a block saved before it, whose props have none.
+    expect(html(<HeroView title="T" subtitle="" wordsSide={undefined} />)).toBe(
+      html(<HeroView title="T" subtitle="" wordsSide="start" />),
+    );
+  });
+});
+
 describe("Banner, size large (D-196)", () => {
   const action = { label: "Shop the sale", href: "/sale" };
 

@@ -29,6 +29,7 @@ export async function HeroServer({
   headingAlign,
   layout,
   phoneImage,
+  wordsSide,
 }: ServerBlockProps<HeroProps>) {
   const store = storeOf(puck);
   const withVideo = Boolean(video && image && layout !== "overlay");
@@ -49,6 +50,7 @@ export async function HeroServer({
       subtitle={subtitle}
       image={blockImage(image, env.magentoMediaOrigin)}
       layout={layout}
+      wordsSide={wordsSide}
       phoneImage={blockImage(phoneImage, env.magentoMediaOrigin)}
       primary={main}
       secondary={second}

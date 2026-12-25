@@ -6,7 +6,7 @@ import type { ResolvedAction } from "@/blocks/shared/action-link";
 import { BlockImageView } from "@/blocks/shared/block-image";
 import { LazyHeroVideo } from "@/blocks/Hero/lazy";
 import { HERO_ASPECTS } from "@/blocks/Hero/schema";
-import type { HeroLayout } from "@/blocks/Hero/schema";
+import type { HeroLayout, HeroSide } from "@/blocks/Hero/schema";
 import { MEDIA } from "@/lib/hooks/queries";
 import { ASPECTS, chosenFrame, coverSizes } from "@/blocks/shared/media";
 import type { BlockImage } from "@/blocks/shared/media";
@@ -30,7 +30,9 @@ import { BLOCK_COLUMN, BLOCK_EDGE_GUTTER } from "@/blocks/shared/styles";
  * the block's box in its frame (21:9, or the editor's 16:9) from md, the words in a panel over its
  * lower start corner; on phones the image at its own proportions (`phoneImage` when the editor gave
  * an upright one) and the words under it. The overlay plays no background video: no approved board
- * draws one there, and its Pause control would sit under the panel.
+ * draws one there, and its Pause control would sit under the panel. `wordsSide` "end" (#332, D-241):
+ * from md the words' column, or the overlay's panel, at the other side; the page's order, and phones,
+ * stay the same.
  */
 export function HeroView({
   eyebrow = "",
@@ -46,6 +48,7 @@ export function HeroView({
   placement,
   layout = "split",
   phoneImage = null,
+  wordsSide = "start",
 }: {
   eyebrow?: string;
   title: string;
@@ -60,12 +63,14 @@ export function HeroView({
   placement?: BlockPlacement;
   layout?: HeroLayout;
   phoneImage?: BlockImage | null;
+  wordsSide?: HeroSide | undefined;
 }) {
   // Its heading carries its anchor (D-108), so "#…" links land on it; the band is named by the
   // heading\'s text, never by an id that another heading of the same text could share.
   const headingId = anchorId(title);
   const Heading = level === 1 ? "h1" : heading.level;
   const centred = heading.align === "center";
+  const atEnd = wordsSide === "end";
   const frame = chosenFrame(image, HERO_ASPECTS);
   // The overlay's title is the display step (D-196): a plain class string, never through cn(),
   // which reads text-display as a colour (spec 07 section 3).
@@ -140,6 +145,7 @@ export function HeroView({
               data-slot="hero-panel"
               className={cn(
                 "flex flex-col gap-5 bg-background px-4 pt-6 pb-8 md:max-w-150 md:border md:p-8",
+                atEnd && "md:ms-auto",
                 centred && "items-center text-center",
               )}
             >
@@ -159,17 +165,25 @@ export function HeroView({
       aria-label={title || undefined}
       className={cn(placement?.className, "border-b")}
     >
-      <div className={cn(BLOCK_COLUMN, "flex flex-wrap-reverse items-stretch md:flex-nowrap")}>
+      <div
+        className={cn(
+          BLOCK_COLUMN,
+          "flex flex-wrap-reverse items-stretch md:flex-nowrap",
+          atEnd && "md:flex-row-reverse",
+        )}
+      >
         <div
           className={cn(
-            "flex min-w-0 flex-[1_1_420px] flex-col justify-center gap-5 py-10 edge:ps-4 md:pr-12 md:edge:ps-8",
+            "flex min-w-0 flex-[1_1_420px] flex-col justify-center gap-5 py-10",
+            // The gutter to the window when edge to edge, and 48 px to the image.
+            atEnd ? "max-md:edge:ps-4 md:ps-12 md:edge:pe-8" : "edge:ps-4 md:pr-12 md:edge:ps-8",
             centred && "items-center text-center",
           )}
         >
           {words}
         </div>
         {image ? (
-          <div className="min-w-0 flex-[1_1_640px] md:border-l">
+          <div className={cn("min-w-0 flex-[1_1_640px]", atEnd ? "md:border-e" : "md:border-l")}>
             <div
               data-slot="hero-image"
               className={cn(

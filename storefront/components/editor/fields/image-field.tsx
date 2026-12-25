@@ -100,10 +100,14 @@ export function ImageField({
   readOnly?: boolean | undefined;
   /** The block crops its image: the editor picks the point the crop keeps. */
   focus?: boolean;
-  /** The block's own frame, and the others it offers. */
+  /**
+   * The block's own frame, and the frames it stores. One equal to its own is kept as stored and
+   * shown as the own frame (the Hero's 21:9 in its overlay layout, #332).
+   */
   frame?: ImageAspect | undefined;
   aspects?: readonly ImageAspect[];
 }) {
+  const offered = aspects.filter((aspect) => aspect !== frame);
   const image = useMemo(() => imageOf(value, { focus, aspects }), [value, focus, aspects]);
   const point = image?.focus ?? { x: 50, y: 50 };
   const mediaOrigin = useMediaOrigin();
@@ -261,7 +265,7 @@ export function ImageField({
                 <NativeSelect
                   id={`${id}-aspect`}
                   size="sm"
-                  value={image.aspect ?? ""}
+                  value={image.aspect && image.aspect !== frame ? image.aspect : ""}
                   disabled={readOnly}
                   onChange={(event) =>
                     onChange(withAspect(image, (event.target.value as ImageAspect) || null))
@@ -270,7 +274,7 @@ export function ImageField({
                   <NativeSelectOption value="">
                     {t("blocks.options.frameOwn", { aspect: frame })}
                   </NativeSelectOption>
-                  {aspects.map((aspect) => (
+                  {offered.map((aspect) => (
                     <NativeSelectOption key={aspect} value={aspect}>
                       {aspect}
                     </NativeSelectOption>

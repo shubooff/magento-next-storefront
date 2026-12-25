@@ -145,6 +145,38 @@ test("an image's frame and focal point redraw the crop and are kept", async ({ p
   await expect(kept.locator("img")).toHaveCSS("object-position", "50% 50%");
 });
 
+// #332, D-241: the panel asks only for what the layout draws, and names the frame it draws; what is
+// stored for the other layout is kept.
+test("the Hero's layout decides its fields, and its words change sides", async ({ page }) => {
+  const canvas = await openAcceptance(page, 9222);
+  const m = en.blocks.hero;
+  const hero = canvas.locator('[data-block="hero"]');
+  await hero.getByRole("heading", { name: ACCEPTANCE.heroTitle }).click();
+  const field = (name: string) => page.getByText(name, { exact: true }).filter({ visible: true });
+  // Puck's radio input is hidden behind its label.
+  const choose = (name: string) =>
+    page.locator("label").filter({ hasText: name }).filter({ visible: true }).last().click();
+
+  await expect(field(m.video)).toHaveCount(1);
+  await expect(field(m.phoneImage)).toHaveCount(0);
+  await select(page, o.frame).selectOption({ label: "21:9" });
+  await choose(m.sides.end);
+  const row = hero.locator('[data-slot="hero-image"]').locator("xpath=../..");
+  await expect(row).toHaveCSS("flex-direction", "row-reverse");
+
+  await choose(m.layouts.overlay);
+  await expect(hero).toHaveAttribute("data-layout", "overlay");
+  await expect(field(m.video)).toHaveCount(0);
+  await expect(field(m.phoneImage)).toHaveCount(1);
+  await expect.poll(() => labels(page, o.frame)).toEqual(["As designed (21:9)", "16:9"]);
+  await expect(select(page, o.frame)).toHaveValue("");
+  await expect(hero.locator('[data-slot="hero-panel"]')).toHaveClass(/md:ms-auto/);
+
+  await choose(m.layouts.split);
+  await expect(select(page, o.frame)).toHaveValue("21:9");
+  await expect(field(m.video)).toHaveCount(1);
+});
+
 test("a block's anchor takes a heading's shape, shows its link and is kept (#332)", async ({
   page,
 }) => {

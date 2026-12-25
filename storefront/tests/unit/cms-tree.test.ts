@@ -42,6 +42,7 @@ const hero = (id: string, title: unknown = "Hello") => ({
     video: null,
     layout: "split",
     phoneImage: null,
+    wordsSide: "start",
     headingLevel: "h2",
     headingAlign: "start",
     width: "auto",
