@@ -6,10 +6,11 @@ import type { ComponentConfig } from "@puckeditor/core";
 
 import { categoryPickerField, imageField, linkField } from "@/blocks/fields/editor";
 import type { PromoProps } from "@/blocks/Promo/schema";
-import { PAGE_PROMO_SIZES, PromoView } from "@/blocks/Promo/view";
+import { PromoView } from "@/blocks/Promo/view";
 import { blockImage } from "@/blocks/shared/media";
 import { EditorEmpty, editorMetadata, previewAction } from "@/blocks/shared/preview.editor";
 import type { Placed } from "@/blocks/shared/placement.editor";
+import { IMAGE_SIZES } from "@/lib/image/sizes";
 import { en } from "@/messages/en";
 
 const m = en.blocks.promo;
@@ -34,7 +35,7 @@ export const promoEditor: ComponentConfig<Placed<Omit<PromoProps, "id">>> = {
         <PromoView image={picture} action={action} />
       </div>
     ) : (
-      <PromoView image={picture} action={action} sizes={PAGE_PROMO_SIZES} placement={placement} />
+      <PromoView image={picture} action={action} sizes={IMAGE_SIZES.block} placement={placement} />
     );
   },
 };
