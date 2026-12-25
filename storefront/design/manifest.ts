@@ -2537,12 +2537,6 @@ const PRODUCT_SOLD_OUT: Partial<Board> = {
         reason:
           "the stock badge, the button and the note; the board's delivery note below them is P3-9's block, after the box in the shop",
       },
-      mask: {
-        board: ["p.wf-muted"],
-        page: ['[data-slot="stock-note"]'],
-        reason:
-          'the board names the options ("Every colour and size"), which Magento\'s labels cannot be turned into in every language: the shop says "Every option"',
-      },
     },
   ],
 };

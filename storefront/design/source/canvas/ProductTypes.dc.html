@@ -23,7 +23,7 @@
 <x-import component-from-global-scope="NorthLoom.Breadcrumbs" label="Breadcrumb" items="{{crumbs}}"></x-import>
 <header style="display: flex; flex-direction: column; gap: 6px;">
 <p class="wf-muted" style="margin: 0; font-size: 13px; line-height: 18px;">{{brand}}</p>
-<h1 class="heading h-page" style="margin: 0; font-size: 44px; line-height: 48px;">{{name}}</h1>
+<h1 class="heading h-page" style="margin: 0; font-size: 44px; line-height: 48px; overflow-wrap: anywhere;">{{name}}</h1>
 <p class="wf-muted" style="margin: 0; font-size: 12px; line-height: 16px;">SKU <span class="figure">{{sku}}</span></p>
 </header>
 <x-import component-from-global-scope="NorthLoom.Price" price="{{price}}" prefix="{{prefix}}" size="lg"></x-import>
