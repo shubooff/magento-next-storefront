@@ -159,3 +159,33 @@ test("the products per row redraw the grid and are kept (#332)", async ({ page }
   await expect(kept).toHaveClass(/md:grid-cols-3/);
   await expect(kept).not.toHaveClass(/xl:grid-cols/);
 });
+
+test("the carousel's products per row, and the Columns' space and alignment, are kept (#332)", async ({
+  page,
+}) => {
+  const canvas = await openAcceptance(page, 9226);
+  const c = en.blocks.columns;
+  const carousel = canvas.locator('[data-block="product-carousel"]').first();
+  await carousel.getByRole("heading").first().click();
+  await select(page, o.perRow).selectOption({ label: "5" });
+  await expect(carousel.locator('[data-slot="carousel-list"]')).toHaveClass(/xl:auto-cols-\[20%\]/);
+
+  // Between its two columns, so the click is on the Columns block itself.
+  const columns = canvas.locator('[data-block="columns"]');
+  await columns.click();
+  const p = en.blocks.placement;
+  await expect.poll(() => labels(page, c.gap)).toEqual([p.m, p.s, p.l]);
+  await expect.poll(() => labels(page, c.align)).toEqual([c.aligns.start, c.aligns.center]);
+  await select(page, c.gap).selectOption({ label: p.l });
+  await select(page, c.align).selectOption({ label: c.aligns.center });
+  await expect(columns).toHaveClass(/md:gap-12/);
+  await expect(columns).toHaveClass(/md:items-center/);
+
+  await expect(editorControls(page).saveState).toHaveText(en.editor.allSaved, { timeout: 10_000 });
+  await page.reload();
+  const again = page.frameLocator('[data-slot="editor-canvas"] iframe');
+  await expect(again.locator('[data-block="columns"]')).toHaveClass(/md:gap-12.*md:items-center/);
+  await expect(again.locator('[data-slot="carousel-list"]').first()).toHaveClass(
+    /xl:auto-cols-\[20%\]/,
+  );
+});
