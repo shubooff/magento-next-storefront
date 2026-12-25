@@ -548,6 +548,23 @@ test("the full-page preview's static shell is the shop's frame, without the draf
   await expect(page.locator('[data-slot="header"]')).toBeVisible();
   await expect(page.locator('[data-slot="footer"]')).toBeAttached();
   await expect(page.locator('[data-slot="preview-skeleton"]')).toBeAttached();
+  // #578: each line that waits is painted in another colour than what it stands on, the bar's too.
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    const lines = await page
+      .locator('[data-slot="preview-skeleton"] [data-slot="placeholder"] > span')
+      .evaluateAll((bars) =>
+        bars.map((bar) => {
+          let under = bar.parentElement;
+          const fill = (element: Element, pseudo?: string) =>
+            getComputedStyle(element, pseudo).backgroundColor;
+          while (under && fill(under) === "rgba(0, 0, 0, 0)") under = under.parentElement;
+          return { line: fill(bar, "::before"), under: under ? fill(under) : "none" };
+        }),
+      );
+    expect(lines).toHaveLength(6);
+    for (const { line, under } of lines) expect(line, colorScheme).not.toBe(under);
+  }
   await expect(page.locator('[data-slot="preview-bar"]')).toHaveCount(0);
   await expect(page.locator('main[data-template="editor-preview"]')).toHaveCount(0);
   await request.dispose();
