@@ -19,6 +19,7 @@
             <module name="Magento_QuoteGraphQl"/>
             <module name="Magento_Sales"/>
             <module name="Magento_SalesGraphQl"/>
+            <module name="Magento_Shipping"/>
         </sequence>
     </module>
 </config>
