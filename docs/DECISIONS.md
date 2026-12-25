@@ -52,6 +52,7 @@ Format: ID · date · status · who.
 | D-060 (pull-request previews build against staging Magento on every push), D-157 (pull-request previews and `main` build on Vercel) | D-179 |
 | D-123 (the browser writes `sf_cart_lines` for every new count, a first 0 included) | D-181 |
 | D-134 (the gallery's image while its own file loads, after the morph) | D-190 |
+| D-134 (the morph's 100 ms cutoff), D-190 (the prefetch ahead left open) | D-235 |
 | D-185 and spec 11 section 8 step 1 (the owner edits the artifact) | D-187 |
 | D-061 (content written out of place is as instant as the rest, with JavaScript), D-062 (its fallback without JavaScript accepted, for the category frame and the product section), D-123 (an unrendered category's frame and product page as placeholders) | D-193 |
 | D-087 (the drawer's optimistic line), D-112 (the badge's read) | D-194 |
@@ -3346,3 +3347,18 @@ Known limits: nothing on GitHub holds any of this; the coordinator, the sessions
 - **The fill (#578).** `background` on `muted` is the normal placeholder's pair reversed: equally quiet in light and dark, and no new token. It is for that bar only (`Placeholder`'s `onMuted`).
 
 Rejected: **light tokens in each field** (the next field would be forgotten), **a scheme on the whole editor page** (it changes the header and the revision preview, which nobody asked for), and **`border` as the fill** (stronger in light, nearly invisible in dark).
+
+## D-235 · 2026-12-25 · Accepted · the coordinator (the cutoff, its price known), Claude (the measurements; #593)
+
+**The product page's image joins the card's morph when the page renders within 250 ms of the click, not 100, and the listing's cards are not prefetched one screen ahead.** Amends D-134 (the cutoff) and settles what D-190 left open. The owner asked on #544 for the animation to run more often; he sees it on staging, and if he says no the number goes back.
+
+- **Why:** on a slow phone the cutoff was what stopped the morph. A page the browser already held rendered 62 to 201 ms after the tap, and one it had to fetch after 700 ms or more, so 250 ms still tells the two apart.
+- **Measured** (fixture-origin build, cloud container's Chromium, Lighthouse's mobile profile, a listing card tapped 0.9 s after the scroll): the morph ran in 12 of 12 taps, 2 of 12 before. No request or byte is added. On a fast phone a held page renders within about 40 ms, so nothing changes.
+- **The price:** where the morph now runs, the product page is in place about 90 ms later on that slow phone (485 ms against 394, medians), because the browser takes its snapshots first. The tap's own response is the same (96 ms against 92).
+- **Unchanged:** the click still arms the morph only after a prefetch has answered, and nothing runs under reduced motion.
+
+Known limit: the route's tree alone still counts as an answer. On a fast connection a page that then arrives within 250 ms joins, and the picture moves a little late.
+
+Rejected:
+- **Prefetching the cards one screen ahead.** On the slow phone, tapped 0.5 s after the scroll, the morph ran in 0 of 10 taps with the full page ahead and 1 of 10 with the route's tree ahead, against 5 of 10 without: the neighbouring cards' requests go out before the tapped card's own. The failure D-190 records for a fast connection (1 to 2 of 18) no longer happens, on today's code or on that day's; what caused it was not found.
+- **Counting only the page's own segment as an answer.** Resource Timing shows it under the same path as the tree, and only the sizes differ.
