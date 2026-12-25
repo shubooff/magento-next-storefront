@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { boardByFile } from "@/design/manifest";
+
 import { setCartCookie } from "../support/cart";
 import { focusFailures } from "../../design/interactions/controls";
 import { SETUP } from "../../design/interactions/setup";
@@ -13,19 +15,22 @@ import { SETUP } from "../../design/interactions/setup";
 /** After the setup's blur (some 50 ms after the error shows), before the check's first Tab. */
 const LATE_MS = 150;
 
-test.use({ viewport: { width: 1440, height: 1250 } });
+const board = boardByFile("Checkout.dc.html")!;
+const region = board.regions!.find(({ name }) => name === "address")!;
+
+test.use({ viewport: { width: board.width, height: board.height } });
 
 test("a refused form's late second focus does not move the Tab order's start", async ({
   page,
   context,
 }) => {
-  await setCartCookie(context, "e2e-board-cart");
+  await setCartCookie(context, board.cart!);
   await page.addInitScript((late) => {
     const setTimeoutNow = window.setTimeout.bind(window);
     window.setTimeout = ((run: TimerHandler, delay = 0, ...rest: unknown[]) =>
       setTimeoutNow(run, Math.max(delay, late), ...rest)) as typeof window.setTimeout;
   }, LATE_MS);
-  await page.goto("/checkout");
+  await page.goto(board.route!);
   await SETUP["fill-checkout-address"]!(page);
-  expect(await focusFailures(page, '[data-slot="checkout-step"][data-step="contact"]')).toEqual([]);
+  expect(await focusFailures(page, region.page)).toEqual([]);
 });
