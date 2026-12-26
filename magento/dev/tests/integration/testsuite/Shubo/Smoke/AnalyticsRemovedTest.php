@@ -60,7 +60,7 @@ final class AnalyticsRemovedTest extends TestCase
         $other = $this->integration('Warehouse', ['Magento_Sales::sales']);
         $this->insert('core_config_data', ['path' => 'analytics/subscription/enabled', 'value' => '1']);
         $this->insert('core_config_data', ['path' => 'analytics/general/token', 'value' => 'a-token']);
-        $schedule = 'crontab/default/jobs/analytics_subscribe/schedule/cron_expr';
+        $schedule = 'crontab/analytics/jobs/analytics_subscribe/schedule/cron_expr';
         $this->insert('core_config_data', ['path' => $schedule, 'value' => '0 * * * *']);
         $this->insert('core_config_data', ['path' => 'google/analytics/active', 'value' => '0']);
         $this->insert('flag', ['flag_code' => 'analytics_link_attempts_reverse_counter', 'flag_data' => '24']);
@@ -78,9 +78,9 @@ final class AnalyticsRemovedTest extends TestCase
         self::assertStringNotContainsString('a-token', $done);
         self::assertSame([0, 0, 0, 0], $this->traces($analytics));
         self::assertSame([1, 1, 1, 1], $this->traces($other));
-        self::assertSame(1, $this->count('core_config_data', 'path', 'google/analytics/active'));
-        self::assertSame(1, $this->count('flag', 'flag_code', 'another_flag'));
-        self::assertSame(1, $this->count('cron_schedule', 'job_code', 'another_job'));
+        self::assertSame(1, $this->rows('core_config_data', 'path', 'google/analytics/active'));
+        self::assertSame(1, $this->rows('flag', 'flag_code', 'another_flag'));
+        self::assertSame(1, $this->rows('cron_schedule', 'job_code', 'another_job'));
         self::assertFalse($this->media->isExist('analytics'));
 
         self::assertSame([], shubo_remove_magento_analytics($this->objects), 'A second run has nothing to do.');
@@ -122,9 +122,12 @@ final class AnalyticsRemovedTest extends TestCase
                 ->where('user_type = 1')->where('user_id = ?', $id)
         );
         self::assertNotFalse($role);
-        $db->delete($this->resource->getTableName('authorization_rule'), ['role_id = ?' => $role]);
-        // Core gives every role the first of these.
-        foreach (['Magento_Backend::admin', ...$allowed] as $resource) {
+        // Only the one right asked for is exchanged: what core adds to every role by itself stays.
+        $db->delete(
+            $this->resource->getTableName('authorization_rule'),
+            ['role_id = ?' => $role, 'resource_id = ?' => 'Magento_Sales::sales']
+        );
+        foreach ($allowed as $resource) {
             $this->insert('authorization_rule', ['role_id' => $role, 'resource_id' => $resource, 'permission' => 'allow']);
         }
         return [$id, $consumer];
@@ -141,14 +144,14 @@ final class AnalyticsRemovedTest extends TestCase
         $role = $db->select()->from($this->resource->getTableName('authorization_role'), 'COUNT(*)')
             ->where('user_type = 1')->where('user_id = ?', $id);
         return [
-            $this->count('integration', 'integration_id', $id),
-            $this->count('oauth_consumer', 'entity_id', $consumer),
-            $this->count('oauth_token', 'consumer_id', $consumer),
+            $this->rows('integration', 'integration_id', $id),
+            $this->rows('oauth_consumer', 'entity_id', $consumer),
+            $this->rows('oauth_token', 'consumer_id', $consumer),
             (int) $db->fetchOne($role),
         ];
     }
 
-    private function count(string $table, string $column, int|string $value): int
+    private function rows(string $table, string $column, int|string $value): int
     {
         $db = $this->resource->getConnection();
         return (int) $db->fetchOne(

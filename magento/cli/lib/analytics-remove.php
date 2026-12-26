@@ -85,11 +85,14 @@ function shubo_remove_magento_analytics(ObjectManagerInterface $objects): array
             'analytics/general/token',
             'analytics/general/vertical',
             'analytics/general/collection_time',
+            // The group is "analytics" in 2.4.9 and was "default" before.
+            ...array_map(fn ($job) => "crontab/analytics/jobs/$job/schedule/cron_expr", $jobs),
             ...array_map(fn ($job) => "crontab/default/jobs/$job/schedule/cron_expr", $jobs),
         ]],
         'flag(s)' => ['flag', 'flag_code', [
             'analytics_file_info',
             'analytics_link_attempts_reverse_counter',
+            'analytics_link_subscription_update_reverse_counter',
             'analytics_previous_base_url',
         ]],
         'scheduled cron job(s)' => ['cron_schedule', 'job_code', $jobs],
