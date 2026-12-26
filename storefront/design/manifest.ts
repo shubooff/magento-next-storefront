@@ -984,6 +984,40 @@ function guestCancellation(
   };
 }
 
+/**
+ * "Shipment tracking" (P6-11, #73, D-245): the page the shipment e-mail's link opens, with one
+ * number answered for the link's hash (`tracking`), or a link Magento does not take
+ * (`tracking-invalid`).
+ */
+function shipmentTracking(account: "tracking" | "tracking-invalid"): Partial<Board> {
+  return {
+    status: "active",
+    route: "/shipping/tracking/popup?hash=c2hpcF9pZDo0MjplMmUtYm9hcmQ~",
+    origin: "fixtures",
+    account,
+    regions: [
+      ...shellRegions(),
+      {
+        name: "tracking",
+        board: "main section:has(> h1)",
+        page: 'main[data-template="tracking"] [data-slot="tracking"]',
+        owner: P6_11,
+        status: "enforced",
+        ...(account === "tracking-invalid" && {
+          pairs: [
+            {
+              board: 'button "Find a guest order"',
+              page: 'link "Find a guest order"',
+              reason: "it goes to the guest order lookup: a link drawn as the board's button",
+            },
+          ],
+        }),
+      },
+      ...shellRegions({ header: false, footer: true }),
+    ],
+  };
+}
+
 /** "Account · overview" (`Account`): the greeting row, the menu and the three sections. */
 function accountOverviewBoard(phone: boolean): Partial<Board> {
   const section = (name: string, board: string, page: string, mask?: Region["mask"]): Region => ({
@@ -1224,8 +1258,7 @@ function accountOrderBoard(phone: boolean): Partial<Board> {
       board: `${BOARD_CONTENT} > section`,
       page: `${PAGE_CONTENT} [data-slot="order-shipment"]`,
       owner: P6_11,
-      status: "expected-fail",
-      issue: 73,
+      status: "enforced",
     },
     {
       name: "lines",
@@ -4797,31 +4830,6 @@ const EMAIL_RESET: Partial<Region> = {
     reason: 'the board writes "[1 day]", the e-mail "after a short time" (D-214)',
   },
 };
-/**
- * The tracking page is later work (#73): until then the shipment's button opens the order page
- * (D-214), so the board's button and the link under it are not compared: the content is compared
- * down to the tracking number, and the lines and the last sentence as regions of their own.
- */
-const EMAIL_SHIPMENT_TOP: Partial<Region> = {
-  crop: { height: 219, reason: "the button under it opens the tracking page on the board (#73)" },
-};
-const EMAIL_SHIPMENT_REST: Region[] = [
-  {
-    name: "items",
-    board: `${BOARD_EMAIL} > div:nth-of-type(2) > div:nth-of-type(2)`,
-    page: ".nl-items",
-    owner: P6_16,
-    status: "enforced",
-    extra: LAYOUT_TABLES,
-  },
-  {
-    name: "outro",
-    board: `${BOARD_EMAIL} > div:nth-of-type(2) > p:last-of-type`,
-    page: ".nl-content > p:last-of-type",
-    owner: P6_16,
-    status: "enforced",
-  },
-];
 function emailBoard(
   email: string,
   content: Partial<Region> = {},
@@ -6031,6 +6039,39 @@ export const BOARDS: Board[] = [
     guestCancellation("guest-cancellation-closed"),
   ),
   board(
+    "Account-tracking.dc.html",
+    "account",
+    "Shipment tracking · desktop · the link opened",
+    P6_11,
+    1440,
+    900,
+    "light",
+    true,
+    shipmentTracking("tracking"),
+  ),
+  board(
+    "Account-tracking-mobile.dc.html",
+    "account",
+    "Shipment tracking · mobile · the link opened",
+    P6_11,
+    390,
+    1240,
+    "light",
+    true,
+    shipmentTracking("tracking"),
+  ),
+  board(
+    "Account-tracking-invalid-mobile.dc.html",
+    "account",
+    "Shipment tracking · mobile · link does not work",
+    P6_11,
+    390,
+    1240,
+    "light",
+    true,
+    shipmentTracking("tracking-invalid"),
+  ),
+  board(
     "Account-forgot-mobile.dc.html",
     "account",
     "Password · mobile · forgot password, sent",
@@ -6141,7 +6182,7 @@ export const BOARDS: Board[] = [
     1000,
     "light",
     true,
-    emailBoard("shipment", EMAIL_SHIPMENT_TOP, EMAIL_SHIPMENT_REST),
+    emailBoard("shipment"),
   ),
   board(
     "Email-refund.dc.html",

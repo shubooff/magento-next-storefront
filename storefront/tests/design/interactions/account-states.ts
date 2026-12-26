@@ -2,6 +2,7 @@ import type { BrowserContext } from "@playwright/test";
 
 import { injectData, removeInjection } from "../../e2e/support/fixture-origin";
 import { holdBoardOrder, offerCancellation } from "../../e2e/support/guest-order";
+import { answerTracking, BOARD_HASH, refuseTracking } from "../../e2e/support/tracking";
 import { setSessionCookie } from "../../e2e/support/session";
 import { customerWishlist, WISHLIST_PAGE } from "../../e2e/support/wishlist";
 import type { WishlistProduct } from "../../e2e/support/wishlist";
@@ -298,6 +299,16 @@ export const ACCOUNT_STATES: Record<string, (context: BrowserContext) => Promise
   /** … or has shipped. */
   "guest-cancellation-closed": async () => {
     await offerCancellation("shipped");
+  },
+  /** "Shipment tracking" (P6-11): one number behind the link, … */
+  tracking: async () => {
+    await answerTracking(BOARD_HASH, [
+      [{ title: "[Carrier title]", number: "[1Z 999 AA1 01 2345 6784]" }],
+    ]);
+  },
+  /** … or a link Magento does not take. */
+  "tracking-invalid": async () => {
+    await refuseTracking(BOARD_HASH);
   },
   /** "Account · overview": two recent orders, the two default addresses, subscribed. */
   overview: async (context) => {

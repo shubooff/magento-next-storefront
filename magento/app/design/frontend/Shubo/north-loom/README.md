@@ -12,7 +12,7 @@ Magento's customer e-mails in North Loom's look (P6-16, #223, D-214; the canvas'
 | File | E-mail |
 |---|---|
 | `Magento_Email/email/header.html`, `footer.html` | Every customer e-mail; the header's `<style>` also dresses those without a board (invoice, updates), whose bodies stay Magento's |
-| `Magento_Sales/email/` `order_new`, `shipment_new`, `creditmemo_new`, each with `_guest` | Order confirmation, shipment, refund. A customer's button opens `/account/orders/<number>`, a guest's `/sales/guest/view` |
+| `Magento_Sales/email/` `order_new`, `shipment_new`, `creditmemo_new`, each with `_guest` | Order confirmation, shipment, refund. A customer's button opens `/account/orders/<number>`, a guest's `/sales/guest/view`. The shipment's opens Magento's tracking link while it has a number (`shubo_email/shipment_head.phtml`, P6-11) |
 | `Magento_Customer/email/` | Welcome (three cases), confirm account, password reset |
 | `Magento_Newsletter/email/subscr_confirm.html` | Newsletter confirmation |
 | `Magento_Sales/layout/shubo_email_*.xml`, `templates/shubo_email/` | The parts with data: lines, totals, tracking, payment. They extend Magento's own layouts under handles of their own, so a stock template still gets stock's table |

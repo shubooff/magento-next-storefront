@@ -94,6 +94,7 @@ type Documents = {
     "\n  query GuestOrderLookup($number: String!, $email: String!, $lastname: String!) {\n    guestOrder(input: { number: $number, email: $email, lastname: $lastname }) {\n      number\n      token\n    }\n  }\n": typeof types.GuestOrderLookupDocument,
     "\n  query CustomerOrderConfirmation($number: String!) {\n    customer {\n      orders(filter: { number: { eq: $number } }, pageSize: 1) {\n        items {\n          ...OrderDetailFields\n          ...OrderConfirmationFields\n        }\n      }\n    }\n  }\n": typeof types.CustomerOrderConfirmationDocument,
     "\n  query OrderPaymentStatus($cartId: String!) {\n    orderPaymentByCartId(cart_id: $cartId) {\n      status\n      order_number\n    }\n  }\n": typeof types.OrderPaymentStatusDocument,
+    "\n  query ShipmentTracking($hash: String!) {\n    shipmentTrackingByHash(hash: $hash) {\n      shipments {\n        tracking {\n          title\n          number\n        }\n      }\n    }\n  }\n": typeof types.ShipmentTrackingDocument,
     "\n  mutation RequestGuestOrderCancel($input: GuestOrderCancelInput!) {\n    requestGuestOrderCancel(input: $input) {\n      error\n      errorV2 {\n        code\n        message\n      }\n      order {\n        number\n      }\n    }\n  }\n": typeof types.RequestGuestOrderCancelDocument,
     "\n  query GuestCancellationOrder($token: String!) {\n    guestOrderByToken(input: { token: $token }) {\n      id\n      ...OrderDetailFields\n    }\n  }\n": typeof types.GuestCancellationOrderDocument,
     "\n  mutation ConfirmGuestOrderCancel($input: ConfirmCancelOrderInput!) {\n    confirmCancelOrder(input: $input) {\n      error\n      errorV2 {\n        code\n        message\n      }\n      order {\n        number\n      }\n    }\n  }\n": typeof types.ConfirmGuestOrderCancelDocument,
@@ -193,6 +194,7 @@ const documents: Documents = {
     "\n  query GuestOrderLookup($number: String!, $email: String!, $lastname: String!) {\n    guestOrder(input: { number: $number, email: $email, lastname: $lastname }) {\n      number\n      token\n    }\n  }\n": types.GuestOrderLookupDocument,
     "\n  query CustomerOrderConfirmation($number: String!) {\n    customer {\n      orders(filter: { number: { eq: $number } }, pageSize: 1) {\n        items {\n          ...OrderDetailFields\n          ...OrderConfirmationFields\n        }\n      }\n    }\n  }\n": types.CustomerOrderConfirmationDocument,
     "\n  query OrderPaymentStatus($cartId: String!) {\n    orderPaymentByCartId(cart_id: $cartId) {\n      status\n      order_number\n    }\n  }\n": types.OrderPaymentStatusDocument,
+    "\n  query ShipmentTracking($hash: String!) {\n    shipmentTrackingByHash(hash: $hash) {\n      shipments {\n        tracking {\n          title\n          number\n        }\n      }\n    }\n  }\n": types.ShipmentTrackingDocument,
     "\n  mutation RequestGuestOrderCancel($input: GuestOrderCancelInput!) {\n    requestGuestOrderCancel(input: $input) {\n      error\n      errorV2 {\n        code\n        message\n      }\n      order {\n        number\n      }\n    }\n  }\n": types.RequestGuestOrderCancelDocument,
     "\n  query GuestCancellationOrder($token: String!) {\n    guestOrderByToken(input: { token: $token }) {\n      id\n      ...OrderDetailFields\n    }\n  }\n": types.GuestCancellationOrderDocument,
     "\n  mutation ConfirmGuestOrderCancel($input: ConfirmCancelOrderInput!) {\n    confirmCancelOrder(input: $input) {\n      error\n      errorV2 {\n        code\n        message\n      }\n      order {\n        number\n      }\n    }\n  }\n": types.ConfirmGuestOrderCancelDocument,
@@ -529,6 +531,10 @@ export function graphql(source: "\n  query CustomerOrderConfirmation($number: St
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  query OrderPaymentStatus($cartId: String!) {\n    orderPaymentByCartId(cart_id: $cartId) {\n      status\n      order_number\n    }\n  }\n"): typeof import('./graphql').OrderPaymentStatusDocument;
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query ShipmentTracking($hash: String!) {\n    shipmentTrackingByHash(hash: $hash) {\n      shipments {\n        tracking {\n          title\n          number\n        }\n      }\n    }\n  }\n"): typeof import('./graphql').ShipmentTrackingDocument;
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

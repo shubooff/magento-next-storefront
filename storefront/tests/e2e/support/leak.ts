@@ -210,6 +210,11 @@ export const ROUTES: readonly LeakRoute[] = [
     file: `${SHOP}/sales/guest/cancel/page.tsx`,
     probes: [requestTime("/sales/guest/view/?action=cancel"), requestTime("/sales/guest/cancel")],
   },
+  // The page Magento's tracking link opens (D-245); a link that is not whole asks Magento nothing.
+  {
+    file: `${SHOP}/shipping/tracking/popup/page.tsx`,
+    probes: [requestTime("/shipping/tracking/popup")],
+  },
   {
     file: `${SHOP}/downloadable/download/[...link]/route.ts`,
     probes: [

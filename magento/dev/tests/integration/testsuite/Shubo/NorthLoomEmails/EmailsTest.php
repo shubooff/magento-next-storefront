@@ -3,12 +3,16 @@ declare(strict_types=1);
 
 namespace Shubo\NorthLoomEmails\Test\Integration;
 
+use Magento\Backend\Model\UrlInterface as BackendUrl;
 use Magento\Customer\Api\CustomerRepositoryInterface;
 use Magento\Customer\Model\CustomerRegistry;
 use Magento\Customer\Model\EmailNotificationInterface;
 use Magento\Framework\App\Config\MutableScopeConfigInterface;
+use Magento\Framework\App\ResourceConnection;
 use Magento\Framework\Component\ComponentRegistrar;
 use Magento\Framework\ObjectManagerInterface;
+use Magento\Framework\Url as FrontendUrl;
+use Magento\Framework\UrlInterface;
 use Magento\Framework\View\DesignInterface;
 use Magento\Newsletter\Model\SubscriberFactory;
 use Magento\Sales\Api\Data\CreditmemoInterface;
@@ -20,6 +24,7 @@ use Magento\Sales\Model\Order\Email\Sender\OrderSender;
 use Magento\Sales\Model\Order\Email\Sender\ShipmentSender;
 use Magento\Sales\Model\Order\Shipment\TrackFactory;
 use Magento\Sales\Model\OrderFactory;
+use Magento\Shipping\Helper\Data as ShippingHelper;
 use Magento\Store\Model\ScopeInterface;
 use Magento\TestFramework\Helper\Bootstrap;
 use Magento\TestFramework\Mail\Template\TransportBuilderMock;
@@ -145,6 +150,83 @@ final class EmailsTest extends TestCase
     }
 
     /**
+     * The shipment's button opens the tracking page while it has a number; without one, the order, as before P6-11.
+     *
+     * @magentoDataFixture Magento/Sales/_files/order_with_invoice_shipment_creditmemo.php
+     */
+    #[DataProvider('shipments')]
+    public function testAShipmentsButton(bool $guest, ?string $number, string $words, string $path): void
+    {
+        $this->assertShipmentButton($guest, $number, $words, $path);
+    }
+
+    /**
+     * A shipment is usually saved in the admin, whose own URL model answers the admin's addresses: the button's is the
+     * storefront's there too.
+     *
+     * @magentoAppArea adminhtml
+     * @magentoDataFixture Magento/Sales/_files/order_with_invoice_shipment_creditmemo.php
+     */
+    #[DataProvider('shipments')]
+    public function testAShipmentsButtonFromTheAdmin(bool $guest, ?string $number, string $words, string $path): void
+    {
+        self::assertInstanceOf(BackendUrl::class, $this->objects->get(UrlInterface::class));
+        $this->assertShipmentButton($guest, $number, $words, $path);
+    }
+
+    /**
+     * @return array<string, array{bool, string|null, string, string}> whether the order is a guest's, the track's number
+     *     (null: no track), and the button's words and address, up to a tracking link's hash
+     */
+    public static function shipments(): array
+    {
+        return [
+            'a guest, no track' => [true, null, 'View your order', 'sales/guest/view'],
+            'a guest, a blank number' => [true, ' ', 'View your order', 'sales/guest/view'],
+            'a customer, no track' => [false, null, 'View your order', 'account/orders/100000111'],
+            'a customer, a number' => [false, 'HP-42', 'Track your parcel', 'shipping/tracking/popup?hash='],
+        ];
+    }
+
+    /** One e-mail a test: Magento's repositories keep the order and the shipment they first loaded. */
+    private function assertShipmentButton(bool $guest, ?string $number, string $words, string $path): void
+    {
+        $this->selectTheme();
+        $resource = $this->objects->get(ResourceConnection::class);
+        $resource->getConnection()->update(
+            $resource->getTableName('sales_order'),
+            ['customer_is_guest' => (int) $guest],
+            ['increment_id = ?' => '100000111']
+        );
+        $shipment = $this->order('100000111')->getShipmentsCollection()->getFirstItem();
+        if ($number !== null) {
+            $shipment->addTrack($this->objects->get(TrackFactory::class)->create()
+                ->setTitle('Harbour Post')->setNumber($number)->setCarrierCode('custom'))->save();
+        }
+        self::assertTrue($this->objects->create(ShipmentSender::class)->send($shipment, true));
+        $html = $this->sent();
+        $this->assertOurs($html, 'Your order 100000111 is on its way');
+
+        // The button, and the address written under it (the footer links to the lookup too).
+        self::assertSame(1, preg_match('~<a href="([^"]+)"[^>]*>(View your order|Track your parcel)</a>~', $html, $button));
+        self::assertSame(1, preg_match('~Copy this link:\s*<span[^>]*>([^<]+)</span>~', $html, $under));
+        $address = html_entity_decode($button[1]);
+        self::assertSame($words, $button[2]);
+        self::assertSame($address, html_entity_decode($under[1]));
+        // The storefront's URL model, as the e-mails' own directives use it.
+        $expected = $this->objects->create(FrontendUrl::class)->setScope('default')->getDirectUrl($path, ['_nosid' => true]);
+        if (str_ends_with($path, '=')) {
+            self::assertStringStartsWith($expected, $address);
+        } else {
+            self::assertSame($expected, $address);
+        }
+        self::assertSame(
+            $words === 'Track your parcel',
+            str_contains($html, 'Track the parcel with the number below.')
+        );
+    }
+
+    /**
      * @magentoDataFixture Magento/Sales/_files/order_with_invoice_shipment_creditmemo.php
      */
     public function testAShipmentARefundAndAnInvoice(): void
@@ -162,7 +244,12 @@ final class EmailsTest extends TestCase
         self::assertStringContainsString('Track the parcel with the number below.', $html);
         self::assertStringContainsString('Harbour Post', $html);
         self::assertStringContainsString('HP-42', $html);
-        self::assertStringNotContainsString('shipping/tracking', $html);
+        // The button and the address under it are core's own link for this shipment (P6-11).
+        $link = $this->objects->get(ShippingHelper::class)->getTrackingPopupUrlBySalesModel($shipment);
+        self::assertStringContainsString('/shipping/tracking/popup?hash=', $link);
+        self::assertSame(2, substr_count(html_entity_decode($html), $link));
+        self::assertStringContainsString('Track your parcel', $html);
+        self::assertStringNotContainsString('View your order', $html);
         self::assertStringContainsString('Test item', $html);
 
         /** @var CreditmemoInterface&Order\Creditmemo $creditmemo */

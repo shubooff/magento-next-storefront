@@ -50,6 +50,7 @@ describe("the account's headers", () => {
     expect(header("/customer/account/createPassword/:rest*", "Referrer-Policy")).toBe(
       "no-referrer",
     );
+    expect(header("/shipping/tracking/:rest*", "Referrer-Policy")).toBe("no-referrer");
   });
 });
 

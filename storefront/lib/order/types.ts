@@ -1,4 +1,4 @@
-import type { OrderAddress, OrderDetail } from "@/lib/customer/types";
+import type { OrderAddress, OrderDetail, OrderTracking } from "@/lib/customer/types";
 
 // Guest orders and the order confirmation (spec 06 section 7; spec 05 section 3, P6-9).
 
@@ -85,6 +85,15 @@ export type CancellationRead =
   | { readonly kind: "open"; readonly number: string; readonly link: CancellationLink }
   | { readonly kind: "canceled"; readonly number: string }
   | { readonly kind: "invalid" };
+
+/**
+ * What a tracking link shows (D-245): each shipment's tracks; a link Magento does not take, whichever
+ * way it is wrong; or Magento gave no answer.
+ */
+export type TrackingRead =
+  | { readonly kind: "shipments"; readonly shipments: readonly (readonly OrderTracking[])[] }
+  | { readonly kind: "invalid" }
+  | { readonly kind: "unavailable" };
 
 /** The button's answer: canceled, Magento's refusal of the link, or no answer. */
 export type ConfirmCancellationResult =

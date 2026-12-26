@@ -12,8 +12,17 @@ if (!$order || !$shipment) {
     return;
 }
 $tracks = $shipment->getTracksCollection()->getItems();
+$numbered = array_filter($tracks, static fn ($track): bool => trim((string) $track->getTrackNumber()) !== '');
+// Core's own link to the tracking page (P6-11), with every number of this shipment. Without a number there is nothing to
+// track: the order's page then, a customer's in the account, a guest's by the lookup. That address is the store's own link
+// address and the path: `Store::getUrl()` answers the admin's when the shipment is saved there, where core gives only the
+// shipping helper the storefront's URL model.
+$url = $numbered
+    ? $this->helper(\Magento\Shipping\Helper\Data::class)->getTrackingPopupUrlBySalesModel($shipment)
+    : $order->getStore()->getBaseUrl()
+        . ($order->getCustomerIsGuest() ? 'sales/guest/view' : 'account/orders/' . $order->getIncrementId());
 ?>
-<p style="margin: 0 0 16px; font-family: Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 15px; line-height: 22px; color: #12161b;"><?= $escaper->escapeHtml($tracks ? __('These items have shipped. Track the parcel with the number below.') : __('These items have shipped.')) ?></p>
+<p style="margin: 0 0 16px; font-family: Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 15px; line-height: 22px; color: #12161b;"><?= $escaper->escapeHtml($numbered ? __('These items have shipped. Track the parcel with the number below.') : __('These items have shipped.')) ?></p>
 <p style="margin: 0 0 16px; font-family: Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 14px; line-height: 20px; color: #12161b;"><?= $escaper->escapeHtml(__('Order')) ?> <span style="font-family: 'JetBrains Mono', Menlo, Consolas, 'Courier New', monospace; font-weight: 500;"><?= $escaper->escapeHtml($order->getIncrementId()) ?></span> · <span style="font-family: 'JetBrains Mono', Menlo, Consolas, 'Courier New', monospace;"><?= $escaper->escapeHtml($block->formatDate($order->getCreatedAt(), \IntlDateFormatter::MEDIUM, false, $order->getStore()->getConfig('general/locale/timezone'))) ?></span></p>
 <?php foreach ($tracks as $track): ?>
 <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="margin: 0 0 16px;">
@@ -25,3 +34,11 @@ $tracks = $shipment->getTracksCollection()->getItems();
     </tr>
 </table>
 <?php endforeach; ?>
+<table role="presentation" border="0" cellspacing="0" cellpadding="0" style="margin: 0 0 16px;">
+    <tr>
+        <td bgcolor="#cf3b1d" style="border-radius: 3px; background-color: #cf3b1d;">
+            <a href="<?= $escaper->escapeUrl($url) ?>" target="_blank" style="display: inline-block; gap: 8px; padding: 10px 20px; border: 1px solid transparent; border-radius: 3px; background-color: #cf3b1d; font-family: Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 500; line-height: 22px; color: #fefbfa; text-decoration: none;"><?= $escaper->escapeHtml($numbered ? __('Track your parcel') : __('View your order')) ?></a>
+        </td>
+    </tr>
+</table>
+<p style="margin: 0 0 16px; font-family: Archivo, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 12px; line-height: 16px; color: #565b63;"><?= $escaper->escapeHtml(__('Button not working? Copy this link:')) ?> <span style="font-family: 'JetBrains Mono', Menlo, Consolas, 'Courier New', monospace; overflow-wrap: anywhere; word-break: break-word;"><?= $escaper->escapeHtml($url) ?></span></p>

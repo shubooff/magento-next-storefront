@@ -420,6 +420,19 @@ test("the guest cancellation's static shell holds its placeholder", async ({ pag
   ).toHaveCount(1);
 });
 
+// Magento's tracking link (D-245): the heading is the same for every link, the rest is the hole's.
+test("the tracking page's static shell holds its heading and placeholder", async ({
+  page,
+  request,
+}) => {
+  await loadStaticShell(page, request, "/shipping/tracking/popup");
+  const view = page.locator('main[data-template="tracking"] [data-slot="tracking"]');
+  await expect(
+    view.getByRole("heading", { level: 1, name: en.accountPages.trackingTitle }),
+  ).toBeVisible();
+  await expect(view).toHaveAttribute("aria-busy", "true");
+});
+
 // A query's results are its route's request-time hole (D-078): the shell is the heading, the empty
 // box and the results' placeholder: the frame with a page of placeholder cards (D-123).
 test("a search's static shell holds its heading, search box and the results' placeholder", async ({

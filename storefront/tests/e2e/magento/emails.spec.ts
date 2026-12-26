@@ -5,6 +5,8 @@ import { gzipSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 
+import { en } from "@/messages/en";
+
 import { PASSWORD, uniqueEmail } from "../support/account";
 import {
   mailLostPayment,
@@ -15,6 +17,7 @@ import {
 } from "../support/emails";
 import type { StoreSettings } from "../support/emails";
 import { testEnv } from "../support/env";
+import { hydrated } from "../support/hydration";
 import {
   ACCOUNT_CONFIRMATION_TTL_MS,
   fixtures,
@@ -109,6 +112,40 @@ test("the order and shipment e-mails", async ({ page }) => {
   expect(shipment.HTML).toContain("1Z999AA10123456784");
   expect(shipment.HTML).not.toContain("Merino Hiking Socks");
   await check(page, "shipment", shipment, number);
+
+  // Spec 06 section 9, check 3: the number is on the page the e-mail opens, which shows nothing else
+  // of the order, and on the guest's order page.
+  const opened = links(shipment).filter((href) => href.includes("/shipping/tracking/popup"));
+  expect(new Set(opened).size, "one tracking link").toBe(1);
+  const link = new URL(opened[0]!);
+  await page.goto(`${link.pathname}${link.search}`);
+  const tracking = page.locator('[data-slot="tracking"]:not([aria-busy])');
+  await expect(tracking).toContainText("E2E Carrier · 1Z999AA10123456784");
+  await expect(page.locator("main")).not.toContainText(number);
+  // One character of the key changed: the same page, and no number.
+  const [kind, id, code] = Buffer.from(
+    link.searchParams.get("hash")!.replaceAll("~", "="),
+    "base64url",
+  )
+    .toString()
+    .split(":");
+  expect(kind).toBe("ship_id");
+  const wrong = `${kind}:${id}:${code!.startsWith("0") ? "1" : "0"}${code!.slice(1)}`;
+  const forged = Buffer.from(wrong).toString("base64url");
+  await page.goto(`/shipping/tracking/popup?hash=${forged}`);
+  await expect(tracking.getByRole("alert")).toHaveText(en.accountPages.trackingInvalid);
+
+  await page.goto("/sales/guest/view");
+  const lookup = page.locator('[data-slot="guest-order-lookup"]:visible');
+  const find = lookup.getByRole("button", { name: en.account.lookupSubmit });
+  await hydrated(find);
+  await lookup.getByRole("textbox", { name: en.account.lookupNumber }).fill(number);
+  await lookup.getByRole("textbox", { name: en.account.email }).fill(email);
+  await lookup.getByRole("textbox", { name: en.account.lookupLastName }).fill("Berg");
+  await find.click();
+  await expect(
+    page.locator('main[data-template="guest-order"] [data-slot="order-shipment"]'),
+  ).toContainText("E2E Carrier · 1Z999AA10123456784");
 });
 
 test("the e-mails about a payment without an order (D-225)", async ({ page }) => {

@@ -10,7 +10,7 @@ import { toOrderDetail } from "@/lib/customer/account";
 import { cancellationOutcome, offersCancellation } from "@/lib/customer/cancellation";
 import { fetchCancellationReasons } from "@/lib/customer/operations";
 import type { CustomerAccess } from "@/lib/customer/operations";
-import type { OrderAddress } from "@/lib/customer/types";
+import type { OrderAddress, OrderTracking } from "@/lib/customer/types";
 import {
   magento,
   MagentoForbidden,
@@ -84,6 +84,19 @@ const ORDER_PAYMENT_STATUS_DOCUMENT = graphql(`
     orderPaymentByCartId(cart_id: $cartId) {
       status
       order_number
+    }
+  }
+`);
+
+const SHIPMENT_TRACKING_DOCUMENT = graphql(`
+  query ShipmentTracking($hash: String!) {
+    shipmentTrackingByHash(hash: $hash) {
+      shipments {
+        tracking {
+          title
+          number
+        }
+      }
     }
   }
 `);
@@ -364,6 +377,29 @@ export async function fetchCancellationOrder(
     open,
     canceled: !open && detail.shipments.length === 0 && cancellationOutcome(detail) === "done",
   };
+}
+
+/**
+ * The tracks behind a tracking link's hash, by shipment (`shipmentTrackingByHash`, D-245); null when
+ * Magento does not take the hash.
+ */
+export async function fetchShipmentTracking(
+  access: CustomerAccess,
+  hash: string,
+): Promise<OrderTracking[][] | null> {
+  try {
+    const { data } = await magento(
+      SHIPMENT_TRACKING_DOCUMENT,
+      { hash },
+      { store: access.store, method: "POST" },
+    );
+    return data.shipmentTrackingByHash.shipments.map((shipment) =>
+      shipment.tracking.map((track) => ({ title: track.title, number: track.number ?? null })),
+    );
+  } catch (error) {
+    if (isNoSuchEntity(error)) return null;
+    throw error;
+  }
 }
 
 /** How long `confirmCancelOrder` may take: a paid order's refund runs within it (D-182). */

@@ -95,6 +95,7 @@ test("no template reports a violation after a client navigation", async ({ page,
     "/forgot-password",
     "/sales/guest/view",
     "/sales/guest/cancel",
+    "/shipping/tracking/popup",
     "/",
   ]) {
     await page.evaluate((href) => {

@@ -3497,3 +3497,15 @@ Known limits:
 Known limits: the first step follows the width of Stripe's labels. At a form 286 px wide (a window of 422 px) Stripe took five rows in one load and four in another, and what is below then moves up by a row, 77.5 px; not at 390, 412, 414 or 430 px. The rows were measured in English: in another language that step can lie elsewhere. Stripe can change its form; the browser test uses a stand-in that copies these heights and would not notice.
 
 Rejected: **the font without its width axis** (35 KB instead of 90, for a second file and a second declaration of the same font to keep apart).
+
+## D-245 · 2026-12-25 · Accepted · the coordinator (as recommended on #73: the order boards corrected, the tracking page's boards and words, no carrier links), Claude (how it is built)
+
+**A shipment shows its carrier and number, on the order page and on the page the shipment e-mail opens; no progress bar and no link to a carrier until a shipping adapter supplies them.** Supersedes D-214 where the shipment e-mail's button opened the order page.
+
+- **No progress bar.** The order boards drew Ordered, Packed, Shipped and Delivered. Magento knows neither packing nor delivery, so the bar would have stood at "Shipped" for ever, also for a parcel already received. The two boards now draw carrier and number; the bar and "Track the parcel" are drawn again with the first adapter that has them.
+- **No links to the usual carriers.** Their addresses are theirs to change, and a number typed by hand is stored under the carrier "Custom Value", which no link can be made from. The page says instead: "Enter this number on the carrier's website to follow the parcel."
+- **The tracking page is `/shipping/tracking/popup`,** Magento's own address, so stock's e-mails work too. It shows a box for each shipment the link names, numbered only when there are several: the link of one shipment does not know how many its order has. No order number, address or item, because the link is all it takes to open it.
+- **The e-mail's button uses core's link for the shipment,** not one per number as stock's e-mail does, so one button shows every number of that parcel. Without a number, a blank one included, the button is "View your order", as before; that address is the store's own also when the shipment is saved in the admin.
+- **Two different failures.** A link Magento does not take, whichever way it is wrong, says "This tracking link does not work." and leads to the order lookup. Magento not answering says to try again in a few minutes. Both are status 200: the page exists.
+
+Known limits: Magento gives tracking links no expiry, so an old e-mail shows its numbers for as long as the shipment exists. The link holds the order's protect code, as stock's does; the page sends no `Referer`, is never cached, and the log never names the hash.

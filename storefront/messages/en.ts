@@ -591,6 +591,12 @@ export const en = {
     placed: "Placed {date}",
     shipmentOf: "Shipment {index} of {count}",
     noTracking: "Shipped without a tracking number.",
+    trackingTitle: "Track your parcel",
+    trackingHelp: "Enter this number on the carrier's website to follow the parcel.",
+    trackingHelpMany: "Enter these numbers on the carrier's website to follow the parcels.",
+    trackingInvalid:
+      "This tracking link does not work. Check that you copied the whole link, or find your order to see its shipments.",
+    trackingUnavailable: "We cannot show the tracking right now. Try again in a few minutes.",
     sku: "SKU {sku}",
     quantity: "Qty",
     each: "each",

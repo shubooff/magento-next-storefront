@@ -87,6 +87,11 @@ function responseHeaders(phase: string): NonNullable<NextConfig["headers"]> {
         source: "/sales/guest/:rest*",
         headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
       },
+      // And its tracking links, with the order's protect code (D-245).
+      {
+        source: "/shipping/tracking/:rest*",
+        headers: [{ key: "Referrer-Policy", value: "no-referrer" }],
+      },
     ];
     // Spec 09, section 5: every response outside production carries noindex (staging is public).
     // Evaluated when the build runs, where Vercel sets VERCEL_TARGET_ENV and the branch.
