@@ -230,7 +230,9 @@ test("a sorted category view is noindex, follow, keeping the category's title", 
   expect(html).not.toMatch(/<link\b[^>]*\brel="canonical"/);
 });
 
-test("the home page's shell has valid Organization and WebSite data", async ({ request }, testInfo) => {
+test("the home page's shell has valid Organization and WebSite data", async ({
+  request,
+}, testInfo) => {
   const { html } = await readStaticShell(request, "/", { postponed: false });
   expect(new URL(canonical(html) ?? "").pathname).toBe("/");
   const items = await validStructuredData(html);
