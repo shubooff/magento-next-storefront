@@ -7,3 +7,7 @@
 **Changed checks:** the snapshot `cms-unchanged.html` has the new class on its six Hero pictures.
 
 Two expectations of `cms-options.test.tsx` have the new class too.
+
+**Found in the review of #799, fixed here:** the phone's own image, now cropped in a short window, took the wide image's focal point. It has its own, the centre when none is stored. The new browser test in `hero-window.spec.ts` failed before the fix (`20% 90%` where the centre belongs) and passes with it. Its two cases are two more Heroes on the test page `cms-hero-sides.test`, so `cms-options.spec.ts` counts 7 there in place of 5.
+
+**Later:** the editor offers no focal point for the phone's image, so an editor cannot choose what a short window keeps of it.

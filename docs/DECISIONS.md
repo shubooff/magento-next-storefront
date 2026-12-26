@@ -3576,7 +3576,7 @@ Rejected, from reading and not tried: **one boundary in the layout for both view
 
 **Below `md` the Hero's picture is no higher than the window leaves beside the headline.** At 200 % zoom on a 1440 × 900 screen the window is 720 × 450 px: the upright picture was 900 px high there and the headline started at 1058 px.
 
-- **The limit** is the window's height less the header (98 px), the space over the words, the eyebrow and a headline of one line: 204 px in the overlay, 212 px in the split layout, whose words have more space above them. Never under 128 px, so a very short window still shows a strip. The picture covers its box around its focal point, as from `md`.
+- **The limit** is the window's height less the header (98 px), the space over the words, the eyebrow and a headline of one line: 204 px in the overlay, 212 px in the split layout, whose words have more space above them. Never under 128 px, so a very short window still shows a strip. The picture covers its box around its focal point, as from `md`; a phone image of its own is cropped around its own point, the centre when it has none, never the wide image's.
 - **Both layouts:** below `md` each has the picture over the words. What a page puts between its header and the Hero (a heading, a block's space above) comes on top and is not counted.
 - **No board changes.** At 390 × 844 and at 1440 × 900 the picture keeps its proportions. A phone of 390 px whose browser bars leave less than 692 px gets a picture a little lower than 4:5 (`svh`, the height with the bars shown, so the picture does not change size while scrolling).
 
