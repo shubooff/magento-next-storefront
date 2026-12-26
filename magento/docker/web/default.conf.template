@@ -13,14 +13,33 @@ server {
     include /var/www/html/nginx.conf.sample;
 }
 
-# The admin listener, published directly on the host and bypassing edge and Varnish.
-# It never serves the APIs (GraphQL, REST, SOAP), which must always pass the secret check.
-# (nginx.conf.sample's error_page turns the 403 into Magento's 404 page.)
+# The admin listener, published directly on the host and bypassing edge and Varnish. The admin host
+# serves only plain admin addresses; GraphQL, REST and SOAP are served only through the API host's
+# secret check. Hardening. No plain admin address is a bare graphql, rest or soap segment, so the
+# admin is unaffected; a blocked request gets nginx's 403.
 server {
     listen 8081;
     server_name _;
     set $MAGE_ROOT /var/www/html;
-    if ($uri ~* "^/(index\.php/)?(graphql|rest|soap)(/|$)") {
+    # Judged on the address as sent, before its query, so it cannot differ from what Magento routes on:
+    # no fragment marker, no dot segment, the front controller only as the sole first segment, and no
+    # graphql/rest/soap first or second (also behind the front controller or a store code).
+    if ($request_uri ~* "^[^?]*#") {
+        return 403;
+    }
+    if ($request_uri ~* "^[^?]*/(\.|%2e){1,2}(/|\?|$)") {
+        return 403;
+    }
+    if ($request_uri ~* "^(?!/+index(\.|%2e)php(/|\?|$))[^?]*index(\.|%2e)php") {
+        return 403;
+    }
+    if ($request_uri ~* "^[^?]*index(\.|%2e)php[^?]*index(\.|%2e)php") {
+        return 403;
+    }
+    if ($request_uri ~* "^/+(index(\.|%2e)php/+)?([^/?]+/+)?(graphql|rest|soap)(/|\?|$)") {
+        return 403;
+    }
+    if ($uri ~* "^/+(index\.php/+)?([a-z][a-z0-9_]*/+)?(graphql|rest|soap)(/|$)") {
         return 403;
     }
     include /var/www/html/nginx.conf.sample;
