@@ -1,5 +1,6 @@
 import { FinishPayment } from "@/components/checkout/card/finish-payment";
 import { Placeholder } from "@/components/ui/placeholder";
+import { SentenceFigure } from "@/components/ui/sentence-figure";
 import type { CardOrder } from "@/lib/checkout/types";
 import { formatMoney } from "@/lib/format/money";
 import type { MoneyFormat } from "@/lib/format/money";
@@ -12,7 +13,7 @@ function WithFigure({ text, figure }: { text: string; figure: string }) {
   return (
     <>
       {before}
-      <span className="figure font-medium">{figure}</span>
+      <SentenceFigure className="font-medium">{figure}</SentenceFigure>
       {after}
     </>
   );
