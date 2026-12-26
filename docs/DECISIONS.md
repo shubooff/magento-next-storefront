@@ -3525,6 +3525,18 @@ Rejected: **a label beside the stage's milestone** (the owner wants a milestone)
 
 Known limits: nothing on GitHub holds these steps; the sessions and the coordinator do. The hold's check was tried from the Mac with and without the label and with a page that does not answer, not yet in a run; it reads GitHub's page, and a change of that page stops the runs until the check is corrected.
 
+## D-247 · 2026-12-26 · Accepted · the coordinator (nothing is built, as recommended on #176), Claude (measured)
+
+**Magento gets no further limit on nested product lists. When anything besides the storefront is given GraphQL, one shared count is built first: a list of products may hold another list of products, not a third.** The rule on related, upsell and cross-sell products (#149, 2 levels) stays as it is.
+
+- **Only a category's `products` inside a product grows without bound.** Measured on a runner's Magento with the demo catalogue: two lists deep at most 2.0 s with only the SKU (2.9 s with every variant's name, image and price), three deep 11.7 s at 20 a page, four deep the memory is exhausted. Variants, bundle and grouped items do not nest further and stay cheap. Core's own limits do not multiply by the page size (spec 08, section 2.3; the table is on #176).
+- **Why nothing now:** `/graphql` answers only a request with the origin secret, none of the storefront's 86 operations nests this way, and whoever held the secret could overload Magento with ordinary queries too.
+- **The later limit** counts `products` (the query's and a category's) with the three linked lists, in `Shubo_HeadlessGraphQl`'s `LinkedProductDepth`. It would refuse related products of related products, which today's rule allows, and it refuses queries stock Magento answers, so building it needs the owner's yes.
+
+Rejected: **adding only a category's `products` to today's count** (the top list is not counted, so three lists would still pass). **A cost by page size** (more code that has to read page sizes from variables, and a wrong budget refuses honest large pages).
+
+Known limits: one very large page is not capped by a count, and on a large catalogue two lists can already be heavy. Magento's own maximum page size is off by default, and whether it reaches a nested list was not tried. Each document was measured once.
+
 ## D-249 · 2026-12-26 · Accepted · the owner ("I think magento analytics should be disabled. we might add custom analytics later", #459), Claude (how it is built)
 
 **Magento's Advanced Reporting is off in every shop, and what it left in an existing one is removed.** It collects the shop's customers, orders, products, carts, reviews and wishlists and sends them to Adobe, for reports the shop does not use. Every install also got an integration with an access token for it. Turning it off is a change of core behaviour, which the owner approved for this alone; the tracking of the admin's use, below, has a yes of its own.
@@ -3536,3 +3548,14 @@ Known limits: nothing on GitHub holds these steps; the sessions and the coordina
 - **Analytics of our own does not need these modules:** the Analytics pack (P6-10, #72; D-037) brings its own.
 
 Known limit: the records that these modules' set-up patches ran stay in Magento's tables. A shop that switched the modules on again would have to turn Advanced Reporting on in the admin's settings.
+
+## D-250 · 2026-12-26 · Accepted · Owner (#80: the check runs at every release instead of every night), Claude (written down)
+
+**The contract check against staging runs at every release, not nightly.** The owner on 2026-12-26 ("Yes to all three", in the coordinator's chat), closing #80's open half (the nightly run against staging was never built).
+
+- **What runs, and where:** `pnpm schema:diff` (spec 10 section 3) compares the committed `schema.graphql` with a running Magento and reports only the changes that touch a document the storefront sends. The batch check runs it on its own Magento before each release (#769), and the coordinator runs it against staging after each deploy (`docs/WORKFLOW.md` section 3, step 7). A field, argument or value the storefront uses that changed fails it; its unit test and today's real case (#768) show it catches one.
+- **No nightly run, no environment and no secret on GitHub.** The nightly run against staging proposed on #80 (2026-12-23) is dropped; a per-release check needs no scheduled workflow and no staging credentials in Actions.
+- **The contract suite's own specs** stay where they are: the Magento check and the batch check (local-Magento), not a separate staging run.
+
+Supersedes P7-6's "Done when" (nightly) in `docs/ROADMAP.md` and the "nightly" wording in spec 10 section 3.
+
