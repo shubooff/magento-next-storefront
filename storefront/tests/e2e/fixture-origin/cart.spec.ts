@@ -285,14 +285,20 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     const runs = () =>
       page.evaluate(() => (window as unknown as { __runs: string[] }).__runs.splice(0).toSorted());
     const moves = reducedMotion === "reduce" ? [] : ["opacity from 0", "translate from 40px"];
+    // While recording, each add finds the cart's own two lines: only two of this dress are in stock,
+    // so Magento refuses a third, and every add of it answers alike whichever test sent it last.
+    const add = async () => {
+      if (recording()) await fixtures.resetCarts(["e2e-board-drawer"]);
+      await addFromBuyBox(page);
+    };
     await page.goto(DRESS);
-    await addFromBuyBox(page);
+    await add();
     await page.waitForTimeout(400);
     expect(await runs(), "the first opening").toEqual(moves);
     await page.keyboard.press("Escape");
     await expect(drawer(page)).toHaveCount(0);
     await runs();
-    await addFromBuyBox(page);
+    await add();
     await page.waitForTimeout(400);
     expect(await runs(), "the second opening").toEqual(moves);
   });

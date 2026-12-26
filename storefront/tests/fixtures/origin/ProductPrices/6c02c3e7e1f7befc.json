@@ -12,7 +12,7 @@
         "items": [
           {
             "__typename": "GroupedProduct",
-            "uid": "OTM3",
+            "uid": "OTM4",
             "sku": "E2E-GROUPED",
             "price_range": {
               "minimum_price": {
@@ -33,7 +33,7 @@
             "items": [
               {
                 "product": {
-                  "uid": "OTMw",
+                  "uid": "OTMx",
                   "sku": "E2E-PART-A",
                   "price_range": {
                     "minimum_price": {
@@ -50,7 +50,7 @@
               },
               {
                 "product": {
-                  "uid": "OTMx",
+                  "uid": "OTMy",
                   "sku": "E2E-PART-B",
                   "price_range": {
                     "minimum_price": {

@@ -8,6 +8,7 @@ import type {
   CatalogImage,
   CategoryListing,
   CategoryTile,
+  ChosenSwatch,
   ListingParams,
   ListingSort,
   NavCategory,
@@ -25,6 +26,7 @@ import {
   toBreadcrumbs,
   toProductListing,
 } from "@/lib/catalog/listing";
+import { inChosenColour } from "@/lib/catalog/chosen-colour";
 import { toMagentoFilter, toMagentoSort } from "@/lib/catalog/listing-url";
 import { toNavCategories } from "@/lib/catalog/navigation";
 import { readListingPage } from "@/lib/catalog/page-range";
@@ -240,6 +242,36 @@ const CATEGORY_PRODUCTS_DOCUMENT = graphql(`
   ) {
     products(filter: $filter, sort: $sort, pageSize: $pageSize, currentPage: $currentPage) {
       ...ProductListing
+    }
+  }
+`);
+
+// The same page filtered by one colour, with each configurable product's variants, whose pictures its
+// cards show (#786, D-255). A document of its own, so every other listing asks for what it needs only.
+const CATEGORY_PRODUCTS_IN_COLOUR_DOCUMENT = graphql(`
+  query CategoryProductsInColour(
+    $filter: ProductAttributeFilterInput!
+    $sort: ProductAttributeSortInput!
+    $pageSize: Int!
+    $currentPage: Int!
+  ) {
+    products(filter: $filter, sort: $sort, pageSize: $pageSize, currentPage: $currentPage) {
+      ...ProductListing
+      items {
+        ... on ConfigurableProduct {
+          variants {
+            attributes {
+              code
+              value_index
+            }
+            product {
+              small_image {
+                url
+              }
+            }
+          }
+        }
+      }
     }
   }
 `);
@@ -889,26 +921,32 @@ const CATEGORY_SORT: ListingSort = { field: CATEGORY_DEFAULT_SORT, direction: "A
 /**
  * One page of a category's listing for the given filters, sort and page. A page beyond the last
  * keeps the listing's count, facets and sorts without products (`readListingPage`), so the view
- * shows its empty state with page links back.
+ * shows its empty state with page links back. With `chosen`, its products are shown in it.
  */
 export async function fetchCategoryProducts(
   store: StoreContext,
   uid: string,
   params: ListingParams,
+  chosen: readonly ChosenSwatch[] = [],
 ): Promise<ProductListing> {
   const filter = toMagentoFilter(params, { category_uid: { eq: uid } });
   const sort = toMagentoSort(params.sort, CATEGORY_SORT);
   return readListingPage(params.page, async (currentPage) => {
-    const { data } = await magento(
-      CATEGORY_PRODUCTS_DOCUMENT,
-      {
-        filter: filter as ProductAttributeFilterInput,
-        sort: sort as ProductAttributeSortInput,
-        pageSize: LISTING_PAGE_SIZE,
-        currentPage,
-      },
-      { store, method: "GET" },
-    );
+    const variables = {
+      filter: filter as ProductAttributeFilterInput,
+      sort: sort as ProductAttributeSortInput,
+      pageSize: LISTING_PAGE_SIZE,
+      currentPage,
+    };
+    if (chosen.length > 0) {
+      const { data } = await magento(CATEGORY_PRODUCTS_IN_COLOUR_DOCUMENT, variables, {
+        store,
+        method: "GET",
+      });
+      const listing = toProductListing(data.products, LISTING_PAGE_SIZE);
+      return inChosenColour(listing, data.products?.items, chosen);
+    }
+    const { data } = await magento(CATEGORY_PRODUCTS_DOCUMENT, variables, { store, method: "GET" });
     return toProductListing(data.products, LISTING_PAGE_SIZE);
   });
 }

@@ -12,7 +12,7 @@
         "items": [
           {
             "__typename": "DownloadableProduct",
-            "uid": "OTI5",
+            "uid": "OTMw",
             "sku": "E2E-DOWNLOAD",
             "stock_status": "IN_STOCK",
             "only_x_left_in_stock": null

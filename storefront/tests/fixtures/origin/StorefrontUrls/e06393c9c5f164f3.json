@@ -11,55 +11,55 @@
   "response": {
     "data": {
       "storefrontUrls": {
-        "last_id": 215,
+        "last_id": 216,
         "has_more": false,
         "items": [
           {
             "id": 2,
             "relative_url": "home",
-            "updated_at": "2026-12-11T13:41:55Z",
+            "updated_at": "2026-12-25T22:49:27Z",
             "is_home": true
           },
           {
             "id": 5,
             "relative_url": "about-us",
-            "updated_at": "2026-12-11T13:41:55Z",
+            "updated_at": "2026-12-25T22:49:27Z",
             "is_home": false
           },
           {
             "id": 6,
             "relative_url": "customer-service",
-            "updated_at": "2026-12-11T13:41:55Z",
+            "updated_at": "2026-12-25T22:49:27Z",
             "is_home": false
           },
           {
             "id": 7,
             "relative_url": "privacy-policy",
-            "updated_at": "2026-12-11T13:41:55Z",
+            "updated_at": "2026-12-25T22:49:27Z",
             "is_home": false
           },
           {
             "id": 8,
             "relative_url": "lookbook",
-            "updated_at": "2026-12-11T13:41:55Z",
+            "updated_at": "2026-12-25T22:49:28Z",
             "is_home": false
           },
           {
             "id": 143,
             "relative_url": "terms-and-conditions",
-            "updated_at": "2026-12-11T14:18:10Z",
-            "is_home": false
-          },
-          {
-            "id": 214,
-            "relative_url": "e2e-cms",
-            "updated_at": "2026-12-11T14:18:18Z",
+            "updated_at": "2026-12-25T23:20:35Z",
             "is_home": false
           },
           {
             "id": 215,
+            "relative_url": "e2e-cms",
+            "updated_at": "2026-12-25T23:20:45Z",
+            "is_home": false
+          },
+          {
+            "id": 216,
             "relative_url": "e2e-cms-blocks",
-            "updated_at": "2026-12-11T14:18:18Z",
+            "updated_at": "2026-12-25T23:20:45Z",
             "is_home": false
           }
         ]

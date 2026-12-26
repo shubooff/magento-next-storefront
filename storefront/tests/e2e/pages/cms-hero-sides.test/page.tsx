@@ -12,12 +12,20 @@ import { ACCEPTANCE_TREE } from "@/tests/fixtures/cms/acceptance-tree";
 // D-241), rendered as the CMS route renders a page (tests/e2e/cms-options.spec.ts).
 
 const HERO = ACCEPTANCE_TREE.content.find((block) => block.type === "Hero")!;
+const IMAGE = HERO.props.image as Record<string, unknown>;
 const VARIANTS = [
   { layout: "split", wordsSide: "start" },
   { layout: "split", wordsSide: "end" },
   { layout: "split", wordsSide: "end", width: "bleed" },
   { layout: "overlay", wordsSide: "start" },
   { layout: "overlay", wordsSide: "end" },
+  // A focal point for the wide image, and a phone image without one, then with its own (#790).
+  { layout: "overlay", image: { ...IMAGE, focus: { x: 20, y: 90 } }, phoneImage: IMAGE },
+  {
+    layout: "overlay",
+    image: { ...IMAGE, focus: { x: 20, y: 90 } },
+    phoneImage: { ...IMAGE, focus: { x: 40, y: 10 } },
+  },
 ];
 
 const PAGE: PublishedCmsPage = {

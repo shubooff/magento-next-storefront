@@ -3571,3 +3571,26 @@ Supersedes P7-6's "Done when" (nightly) in `docs/ROADMAP.md` and the "nightly" w
 Known limits: the address changes when the results come, as it did for every later filter. The chips' row comes with them and moves the grid down by its height, where the placeholder used to reserve it. A click before the first listing has hydrated its state still shows the placeholder.
 
 Rejected, from reading and not tried: **one boundary in the layout for both views** (its fallback would be in every category's static shell, and cannot tell a filtered URL from the default one there). **The default view through the refine route** (the default view is static, D-193). **A grid kept as a copy in the placeholder** (it mounts every card again, pictures included, twice).
+
+## D-253 · 2026-12-26 · Accepted · the coordinator (that the picture is limited, #790), Claude (how)
+
+**Below `md` the Hero's picture is no higher than the window leaves beside the headline.** At 200 % zoom on a 1440 × 900 screen the window is 720 × 450 px: the upright picture was 900 px high there and the headline started at 1058 px.
+
+- **The limit** is the window's height less the header (98 px), the space over the words, the eyebrow and a headline of one line: 204 px in the overlay, 212 px in the split layout, whose words have more space above them. Never under 128 px, so a very short window still shows a strip. The picture covers its box around its focal point, as from `md`; a phone image of its own is cropped around its own point, the centre when it has none, never the wide image's.
+- **Both layouts:** below `md` each has the picture over the words. What a page puts between its header and the Hero (a heading, a block's space above) comes on top and is not counted.
+- **No board changes.** At 390 × 844 and at 1440 × 900 the picture keeps its proportions. A phone of 390 px whose browser bars leave less than 692 px gets a picture a little lower than 4:5 (`svh`, the height with the bars shown, so the picture does not change size while scrolling).
+
+Rejected: **a limit from `md` too:** there the words stand over the picture or beside it. **A share of the window's height:** one low enough for 450 px (55 %) would cut the picture on the boards' phone.
+
+## D-255 · 2026-12-26 · Accepted · the coordinator (#786: core's variants, only with one colour chosen, the link carrying it, at most 150 ms more in Magento), Claude (measured, and how)
+
+**With one colour chosen in a listing, each card shows its product in that colour, and its link opens it.** Changes spec 03 section 3.1, where a tile has one picture whatever the filter.
+
+- **Why:** filtered by Black, `/women/clothing/dresses` showed grey, blue, ivory and sand dresses, as if the filter were broken.
+- **From core's `variants`,** in a query of its own that only such a listing sends, so Magento is not changed and no other listing pays. Measured on a runner's Magento, past Varnish, medians of 25: a page of 24 with 252 variants takes 435 ms instead of 356, 79 ms more; Black, with 201 variants, 356 instead of 290. The Black answer grows from 31 to 93 KB, uncompressed. The page to the shopper keeps one picture for each card.
+- **Which facet is "colour"** is decided by its swatches and the product's variants, not by a code (D-036): the first facet with colour or image swatches and one chosen value that the variants come in. So a swatch attribute no variant has, such as a finish, does not hide the colour.
+- **Two colours:** the cards stay as they were, since one picture cannot show both.
+
+Rejected: **a field of our own on the product** (a smaller answer, but a module to keep for a cost that is inside the limit).
+
+Known limits: a product with very many variants makes the answer longer; those measured had 10 to 16. The time on staging's server was not measured.

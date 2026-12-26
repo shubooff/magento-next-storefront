@@ -570,6 +570,43 @@ test.describe("with the app's bundle", () => {
   });
 });
 
+// #786, D-255: the demo's product photos carry the colour in their file name ("…-black-front-…").
+test("a listing filtered by one colour shows its products in it, and their links open it", async ({
+  page,
+}) => {
+  await page.goto("/women/clothing?color=4");
+  const cards = grid(page).locator('[data-slot="product-card"]');
+  await expect(cards).toHaveCount(16);
+  const shown = await cards.evaluateAll((nodes) =>
+    nodes.map((node) => ({
+      image: node.querySelector('[data-slot="product-card-image"] img')?.getAttribute("src") ?? "",
+      href: node.querySelector("a")?.getAttribute("href") ?? "",
+    })),
+  );
+  for (const { image, href } of shown) {
+    expect(image, href).toMatch(/-black-front-/);
+    expect(href).toMatch(/^\/[\w-]+\?color=4$/);
+  }
+
+  await cards.first().getByRole("link").click();
+  await expect(page).toHaveURL((url) => url.search === "?color=4");
+  const summary = page.locator('[data-slot="product-summary"]').filter({ visible: true });
+  await expect(
+    summary.locator('[data-option="color"] [data-slot="option-value"][data-value="4"]'),
+  ).toHaveAttribute("aria-pressed", "true");
+});
+
+test("with two colours chosen the cards keep their products' own pictures", async ({ page }) => {
+  await page.goto("/women/clothing?color=4,5");
+  const links = grid(page).locator('[data-slot="product-card"] a');
+  await expect(links.first()).toBeVisible();
+  for (const href of await links.evaluateAll((nodes) =>
+    nodes.map((it) => it.getAttribute("href")),
+  )) {
+    expect(href).not.toContain("?");
+  }
+});
+
 test("a filtered page is noindex; an unfiltered page after the first is canonical to itself (spec 03, 3.3)", async ({
   page,
 }) => {
