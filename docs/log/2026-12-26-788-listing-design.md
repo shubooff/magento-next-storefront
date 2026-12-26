@@ -7,4 +7,4 @@ Five findings of the QA agent (D-246), decided by the coordinator. D-254 has the
 
 **Verified:** on the fixture origin with `next start`, in this session's container (Chromium 159, not the build Playwright 1.65 pins): the new tests in `listing-canvas.spec.ts` and `keyboard.spec.ts`, and the `static-shell` and `first-paint` specs. Unit tests for the breadcrumb's widths and the new colour's contrast. The boards, the byte budgets and the whole browser suite are CI's.
 
-**Later:** the editor's canvas shows a category's leading image uncropped; an editor sees the 320 px only on the page.
+**Later:** the editor's canvas shows a category's leading image uncropped; an editor sees the 320 px in the full-page preview (tested in `editor-preview.spec.ts`; without the change it drew 688 px at 1440) and on the page.

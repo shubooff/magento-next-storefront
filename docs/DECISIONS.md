@@ -3602,7 +3602,7 @@ Rejected: **a limit from `md` too:** there the words stand over the picture or b
 - **The breadcrumb (#791):** the server cannot measure text, so it estimates each part's width, rather too wide, and gives each part a container query at which it leaves for the "…". On some trails a part leaves slightly early. A part that left is not read out either, at that width.
 - **Colour dots (#792):** a colour of its own, `swatch-ring`: as `input` in light mode, 7.8 to 1 on the card in dark mode instead of 3.7. Every dot gets it, since around a light one it hardly shows. A black dot on a nearly black card still does not look filled, whatever the ring.
 
-Known limit: the editor's canvas draws a category's leading image at its full height, not cropped as the shop does.
+Known limit: the editor's canvas draws a category's leading image at its full height; the full-page preview crops it as the shop does.
 
 ## D-255 · 2026-12-26 · Accepted · the coordinator (#786: core's variants, only with one colour chosen, the link carrying it, at most 150 ms more in Magento), Claude (measured, and how)
 

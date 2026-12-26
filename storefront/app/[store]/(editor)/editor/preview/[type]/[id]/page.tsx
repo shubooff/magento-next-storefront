@@ -7,6 +7,7 @@ import { serverConfig } from "@/blocks/config.server";
 import { LinkListView } from "@/blocks/LinkList/view";
 import { NoticeText, NoticeView } from "@/blocks/Notice/view";
 import { PromoView } from "@/blocks/Promo/view";
+import { CATEGORY_BLOCK } from "@/components/category/layout";
 import { cmsPageSource } from "@/components/cms/cms-body";
 import { CmsPageView } from "@/components/cms/cms-page";
 import {
@@ -271,7 +272,8 @@ function PreviewContent({
   const place = blockPlace(document.usedOn);
   return place ? (
     <BlockOnItsPage place={place}>
-      <div className={PLACED_BLOCKS}>{blocks}</div>
+      {/* A category's as its page lays it out: a leading image is the banner, cropped (#788). */}
+      <div className={place.kind === "category" ? CATEGORY_BLOCK : PLACED_BLOCKS}>{blocks}</div>
     </BlockOnItsPage>
   ) : (
     <div className={CMS_PAGE_MAIN}>

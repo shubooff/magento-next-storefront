@@ -185,6 +185,32 @@ for (const { id, usedOn, kind, name, others } of [
   });
 }
 
+// #788, D-254: on a category's page the image that leads its block is a banner of 320 px from `lg`; the
+// preview shows it so, and at its own proportions where the shop does.
+test("a category's leading image is cropped in the preview as on its page", async ({ page }) => {
+  const id = 9308;
+  const image = { path: "wysiwyg/storefront/demo/banner.png", width: 2400, height: 1200, alt: "" };
+  const tree = {
+    root: { props: {} },
+    content: [{ type: "Image", props: { id: "banner", image, caption: "", link: null } }],
+    zones: {},
+  };
+  const used = [{ kind: "category" as const, count: 1, names: ["Sale"] }];
+  await fixtureBlock.draft(id, JSON.stringify(tree), used);
+  await page.goto(`/editor/enter?code=${await fixtureBlock.code(id)}`);
+  await expect(page).toHaveURL(new RegExp(`/editor/cms-block/${id}$`));
+  const banner = page.locator('[data-frame="category"] [data-block="image"] img');
+  for (const [width, height] of [
+    [1440, 320],
+    [768, 352],
+  ] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`/editor/preview/cms-block/${id}`);
+    await expect(banner).toBeVisible();
+    expect((await banner.boundingBox())!.height).toBe(height);
+  }
+});
+
 // The review of #286: the bar says whether the preview is the draft or the published content.
 // #354: a global slot's block is drawn in its place on the shop, with the live page's boxes, on the
 // canvas and in the preview. The draft is the tree the live page shows, from the same recordings.
