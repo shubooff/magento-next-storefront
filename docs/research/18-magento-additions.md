@@ -242,7 +242,7 @@ By `Shubo_DemoContent`, only where the demo's content is installed: free shippin
 
 ### A12. Magento's Advanced Reporting is off (2026-12-26; #459, D-249)
 
-- **Stock 2.4.9:** `Magento_Analytics` and nine modules that feed it collect the shop's data and send it to Adobe. At install they make the integration "Magento Analytics user" with an access token, and their cron jobs.
+- **Stock 2.4.9:** `Magento_Analytics` and nine modules that feed it collect the shop's data and send it to Adobe. They bring three cron jobs, one of which soon after the install makes the integration "Magento Analytics user" with an access token.
 - **Ours:** the ten modules are 0 in the committed `config.php`, and `cli/setup` removes what an earlier install left (`cli/lib/analytics-remove.php`).
 - **Runs on:** every shop. The owner said yes on 2026-12-26.
 - **Upgrade risk:** low. A new `Magento_*Analytics` module in a later version comes in switched on; a test (`Smoke/ModulesTest.php`) names it.
