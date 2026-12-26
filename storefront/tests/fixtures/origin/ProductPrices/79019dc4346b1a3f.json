@@ -12,7 +12,7 @@
         "items": [
           {
             "__typename": "SimpleProduct",
-            "uid": "OTkx",
+            "uid": "OTI4",
             "sku": "E2E-BACKORDER",
             "price_range": {
               "minimum_price": {

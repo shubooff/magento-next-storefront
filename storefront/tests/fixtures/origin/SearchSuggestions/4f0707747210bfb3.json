@@ -14,62 +14,62 @@
       "products": {
         "items": [
           {
-            "uid": "OTM3",
+            "uid": "OTM4",
             "sku": "E2E-GROUPED",
             "name": "E2E Grouped",
             "url_key": "e2e-grouped",
             "small_image": {
-              "url": "http://api.shop.test:8180/static/version1797973024/frontend/Shubo/north-loom/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "url": "http://api.shop.test:8180/static/version1798238929/frontend/Shubo/north-loom/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
               "label": "E2E Grouped"
             }
           },
           {
-            "uid": "OTM2",
+            "uid": "OTM3",
             "sku": "E2E-CONFIG",
             "name": "E2E Configurable",
             "url_key": "e2e-config",
             "small_image": {
-              "url": "http://api.shop.test:8180/static/version1797973024/frontend/Shubo/north-loom/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "url": "http://api.shop.test:8180/static/version1798238929/frontend/Shubo/north-loom/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
               "label": "E2E Configurable"
             }
           },
           {
-            "uid": "OTM4",
+            "uid": "OTM5",
             "sku": "E2E-BUNDLE",
             "name": "E2E Bundle",
             "url_key": "e2e-bundle",
             "small_image": {
-              "url": "http://api.shop.test:8180/static/version1797973024/frontend/Shubo/north-loom/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "url": "http://api.shop.test:8180/static/version1798238929/frontend/Shubo/north-loom/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
               "label": "E2E Bundle"
             }
           },
           {
-            "uid": "OTI5",
+            "uid": "OTMw",
             "sku": "E2E-DOWNLOAD",
             "name": "E2E Downloadable",
             "url_key": "e2e-download",
             "small_image": {
-              "url": "http://api.shop.test:8180/static/version1797973024/frontend/Shubo/north-loom/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "url": "http://api.shop.test:8180/static/version1798238929/frontend/Shubo/north-loom/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
               "label": "E2E Downloadable"
             }
           },
           {
-            "uid": "OTI4",
+            "uid": "OTI5",
             "sku": "E2E-VIRTUAL",
             "name": "E2E Virtual",
             "url_key": "e2e-virtual",
             "small_image": {
-              "url": "http://api.shop.test:8180/static/version1797973024/frontend/Shubo/north-loom/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "url": "http://api.shop.test:8180/static/version1798238929/frontend/Shubo/north-loom/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
               "label": "E2E Virtual"
             }
           },
           {
-            "uid": "OTkx",
+            "uid": "OTI4",
             "sku": "E2E-BACKORDER",
             "name": "E2E Backorder",
             "url_key": "e2e-backorder",
             "small_image": {
-              "url": "http://api.shop.test:8180/static/version1797973024/frontend/Shubo/north-loom/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "url": "http://api.shop.test:8180/static/version1798238929/frontend/Shubo/north-loom/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
               "label": "E2E Backorder"
             }
           }
@@ -78,12 +78,12 @@
       "skuMatch": {
         "items": [
           {
-            "uid": "OTM3",
+            "uid": "OTM4",
             "sku": "E2E-GROUPED",
             "name": "E2E Grouped",
             "url_key": "e2e-grouped",
             "small_image": {
-              "url": "http://api.shop.test:8180/static/version1797973024/frontend/Shubo/north-loom/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+              "url": "http://api.shop.test:8180/static/version1798238929/frontend/Shubo/north-loom/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
               "label": "E2E Grouped"
             }
           }
