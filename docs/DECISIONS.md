@@ -3535,3 +3535,13 @@ Known limits: nothing on GitHub holds these steps; the sessions and the coordina
 - **Analytics of our own does not need these modules:** the Analytics pack (P6-10, #72; D-037) brings its own.
 
 Known limit: the records that these modules' set-up patches ran stay in Magento's tables. A shop that switched the modules on again would have to turn Advanced Reporting on in the admin's settings.
+
+## D-253 · 2026-12-26 · Accepted · the coordinator (that the picture is limited, #790), Claude (how)
+
+**Below `md` the Hero's picture is no higher than the window leaves beside the headline.** At 200 % zoom on a 1440 × 900 screen the window is 720 × 450 px: the upright picture was 900 px high there and the headline started at 1058 px.
+
+- **The limit** is the window's height less 204 px: the header (98), the panel's padding, the eyebrow and a headline of one line. Never under 128 px, so a very short window still shows a strip. The picture covers its box around its focal point, as from `md`.
+- **Both layouts,** overlay and split: below `md` each has the picture over the words.
+- **No board changes.** At 390 × 844 and at 1440 × 900 the picture keeps its proportions. A phone of 390 px whose browser bars leave less than 692 px gets a picture a little lower than 4:5 (`svh`, the height with the bars shown, so the picture does not change size while scrolling).
+
+Rejected: **a limit from `md` too:** there the words stand over the picture or beside it. **A share of the window's height:** one low enough for 450 px (55 %) would cut the picture on the boards' phone.

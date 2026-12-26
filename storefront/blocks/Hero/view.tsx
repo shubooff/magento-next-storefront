@@ -122,7 +122,7 @@ export function HeroView({
             exactSizes={overlaySizes(image, frame, across)}
             preload={preload}
             inFlow
-            className="block h-auto w-full md:absolute md:inset-0 md:h-full"
+            className={cn("block h-auto w-full md:absolute md:inset-0 md:h-full", SHORT_WINDOW)}
             art={
               phoneImage
                 ? {
@@ -190,6 +190,7 @@ export function HeroView({
                 "relative",
                 ASPECTS[frame ?? "4:3"].className,
                 "h-full w-full bg-muted",
+                SHORT_WINDOW,
               )}
             >
               <BlockImageView
@@ -226,6 +227,13 @@ export function overlaySizes(image: BlockImage, frame: ImageAspect | undefined, 
     .map((entry) => (entry.startsWith("(") ? entry : `(min-width: 768px) ${entry}`));
   return [...fromMd, "100vw"].join(", ");
 }
+
+/**
+ * Below md the picture stands over the words, and is no higher than what the window leaves beside the
+ * header, the eyebrow and a one-line headline (204 px), so that a short window, such as a desktop's
+ * at 200 % zoom, opens with the headline (#790, D-253). Never under 128 px. It covers its box.
+ */
+const SHORT_WINDOW = "max-md:max-h-[max(8rem,calc(100svh-12.75rem))]";
 
 /** The overlay's frame from md (literal classes, so Tailwind sees them); on phones, none. */
 const OVERLAY_FRAMES: Readonly<Record<(typeof HERO_ASPECTS)[number], string>> = {
