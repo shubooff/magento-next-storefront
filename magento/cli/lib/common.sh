@@ -80,11 +80,12 @@ reload_varnish_vcl() {
 # Recreates web and edge when the config they run differs from the file on disk. Both configs are
 # single-file bind mounts (compose.yaml). For web we compare the rendered /etc/nginx/conf.d/default.conf
 # (envsubst leaves our template's nginx variables untouched, so it equals the template when in sync),
-# so an in-place edit is noticed as well as a git update. A `compose up -d` leaves a running container
-# as it is, a `restart` does not recreate it (a single-file mount keeps the inode it was bound to at
-# create, and nginx -s reload rereads that same file), so only --force-recreate picks up a changed
-# file. When the running file cannot be read, recreate rather than skip. Addresses are fixed
-# (compose.yaml), so a recreated container keeps its address and its neighbours reconnect.
+# so an in-place edit is noticed as well as a git update. A running container keeps the inode such a
+# mount was bound to at start, so a file replaced under the same name (as `git` does on a deploy) is
+# not seen until the container starts afresh: `compose up -d` with no change does not restart it, and
+# `nginx -s reload` only rereads the same file, so we --force-recreate (which, like a restart,
+# re-binds the path). When the running file cannot be read, recreate rather than skip. Addresses are
+# fixed (compose.yaml), so a recreated container keeps its address and its neighbours reconnect.
 renew_nginx_config() {
     local svc path file running changed=()
     for pair in \
@@ -102,6 +103,7 @@ renew_nginx_config() {
     info "Renewing the web server's rules"
     compose up -d --wait --force-recreate "${changed[@]}" >/dev/null
 }
+
 # Reads a value from .env without sourcing it.
 env_value() {
     local line
