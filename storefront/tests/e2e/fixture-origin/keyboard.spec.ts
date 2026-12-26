@@ -7,7 +7,13 @@ import type { BrowserContext, Page } from "@playwright/test";
 import { en } from "@/messages/en";
 
 import { setCartCookie } from "../support/cart";
-import { injectData, injectErrors, removeInjection, requestCount } from "../support/fixture-origin";
+import {
+  configurableValueUids,
+  injectData,
+  injectErrors,
+  removeInjection,
+  requestCount,
+} from "../support/fixture-origin";
 import {
   CANCELLATION_NUMBER,
   cancellationInput,
@@ -32,9 +38,19 @@ function recorded(operation: string, file: string): Record<string, unknown> {
 }
 
 const DRESS = "W-DRS-01";
-const OLIVE = "Y29uZmlndXJhYmxlLzkzLzEw";
-const SAND = "Y29uZmlndXJhYmxlLzkzLzc=";
-const SIZE_S = "Y29uZmlndXJhYmxlLzEzOC8zMQ==";
+// The dress's option value UIDs, read by label so a catalogue reinstall cannot break the match (#800).
+let OLIVE: string;
+let SAND: string;
+let SIZE_S: string;
+
+test.beforeAll(async () => {
+  const options = await configurableValueUids("linen-wrap-dress");
+  const colour = options.get("Colour");
+  OLIVE = colour?.get("Olive") ?? "";
+  SAND = colour?.get("Sand") ?? "";
+  SIZE_S = options.get("Size")?.get("S") ?? "";
+  if (!OLIVE || !SAND || !SIZE_S) throw new Error("the dress's Olive, Sand or S option is missing");
+});
 
 const injected: [string, Record<string, unknown>][] = [];
 

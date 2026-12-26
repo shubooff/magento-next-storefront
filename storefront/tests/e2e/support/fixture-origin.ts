@@ -1,6 +1,9 @@
 // The fixture origin's control endpoints (tests/fixtures/server.mjs). Only for "fixture-origin".
 // Tests run in parallel against one origin, so they count and inject per operation and variables.
 
+import { ProductDocument } from "@/lib/graphql/graphql";
+import { testEnv } from "./env";
+
 function origin(): string {
   const value = process.env.FIXTURES_ORIGIN;
   if (!value)
@@ -148,4 +151,56 @@ export async function injectCouponRefusal(cartId: string, code: string): Promise
       extensions: { category: "graphql-no-such-entity" },
     },
   ]);
+}
+
+/**
+ * The configurable option value UIDs of a product, by option label then value label, read from the
+ * same `Product` request the storefront sends — its recording in replay, Magento while recording — so
+ * a catalogue reinstall that renumbers the options cannot break the tests (#800). No option UID is
+ * written into a test; it is always looked up by its human label.
+ */
+export async function configurableValueUids(
+  urlKey: string,
+): Promise<Map<string, Map<string, string>>> {
+  const response = await fetch(`${origin()}/graphql`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Store: "default",
+      "Content-Currency": testEnv("STORE_CURRENCY", "USD"),
+    },
+    body: JSON.stringify({
+      query: ProductDocument.toString(),
+      variables: { urlKey },
+    }),
+  });
+  if (!response.ok)
+    throw new Error(`Product ${urlKey}: ${response.status} ${await response.text()}`);
+  const body = (await response.json()) as {
+    data?: { products?: { items?: ConfigurableItem[] } };
+  };
+  const product = (body.data?.products?.items ?? []).find((item) =>
+    Array.isArray(item.configurable_options),
+  );
+  if (!product?.configurable_options) throw new Error(`no configurable options for ${urlKey}`);
+  return new Map(
+    product.configurable_options.map((option) => [
+      option.label,
+      new Map(option.values.map((value) => [value.label, value.uid])),
+    ]),
+  );
+}
+
+type ConfigurableItem = {
+  configurable_options?: { label: string; values: { label: string; uid: string }[] }[];
+};
+
+/** The Linen Wrap Dress's selected-options UIDs for a colour and size, in the order the buy box sends (size, colour). */
+export async function dressSelection(colour: string, size = "S"): Promise<string[]> {
+  const options = await configurableValueUids("linen-wrap-dress");
+  const sizeUid = options.get("Size")?.get(size);
+  const colourUid = options.get("Colour")?.get(colour);
+  if (!sizeUid || !colourUid)
+    throw new Error(`dress option missing: Colour ${colour}, Size ${size}`);
+  return [sizeUid, colourUid];
 }

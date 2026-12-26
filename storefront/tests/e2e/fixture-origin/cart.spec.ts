@@ -8,7 +8,12 @@ import { en } from "@/messages/en";
 
 import { setCartCookie } from "../support/cart";
 import { failOnCspViolations } from "../support/csp";
-import { injectCouponRefusal, injectData, injectErrors } from "../support/fixture-origin";
+import {
+  dressSelection,
+  injectCouponRefusal,
+  injectData,
+  injectErrors,
+} from "../support/fixture-origin";
 import { hydrated } from "../support/hydration";
 import { fixtures, recording } from "../support/magento";
 
@@ -334,22 +339,18 @@ for (const [name, options] of [
   });
 }
 
-/** The board cart's add of the dress (Olive, S), as the buy box sends it. */
-const DRESS_ADD = {
-  cartId: "e2e-board-drawer",
-  items: [
-    {
-      sku: "W-DRS-01",
-      quantity: 1,
-      selected_options: ["Y29uZmlndXJhYmxlLzEzOC8zMQ==", "Y29uZmlndXJhYmxlLzkzLzEw"],
-    },
-  ],
-};
+/** The board cart's add of the dress (Olive, S), as the buy box sends it; the option UIDs are read by label (#800). */
+async function dressAdd() {
+  return {
+    cartId: "e2e-board-drawer",
+    items: [{ sku: "W-DRS-01", quantity: 1, selected_options: await dressSelection("Olive") }],
+  };
+}
 
 /** Magento's refusal of the dress's add for stock, the board cart as it was (a refusal is never recorded). */
 async function injectAddRefusal() {
   const cart = recordedCart("b4aaaf2f022ef7f2.json");
-  await injectData("AddToCart", DRESS_ADD, {
+  await injectData("AddToCart", await dressAdd(), {
     addProductsToCart: {
       user_errors: [{ code: "INSUFFICIENT_STOCK", message: "The requested qty is not available" }],
       cart,
@@ -422,7 +423,7 @@ test("a refused add before the page has read the cart shows its line and View ca
     return route.fallback();
   });
   try {
-    await injectErrors("AddToCart", DRESS_ADD, [{ message: "Internal server error" }]);
+    await injectErrors("AddToCart", await dressAdd(), [{ message: "Internal server error" }]);
     await page.goto(DRESS);
     await page.locator('[data-slot="add-to-cart"]:visible').click();
     const unknown = drawer(page).locator('[data-slot="cart-drawer-unknown"]');

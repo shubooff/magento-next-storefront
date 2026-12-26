@@ -58,9 +58,27 @@ function recorded(operation: string, file: string): Record<string, unknown> {
 /** Magento's refusal of a new choice it has no stock for (#547), as 2.4.9 words it. */
 const NO_STOCK = { code: "INSUFFICIENT_STOCK", message: "The requested qty is not available" };
 
-/** The Linen Wrap Dress's Sand and S (the demo catalogue's value UIDs). */
-const SAND = "Y29uZmlndXJhYmxlLzkzLzc=";
-const SIZE_S = "Y29uZmlndXJhYmxlLzEzOC8zMQ==";
+/** A configurable value's UID, read by label from the product's recording, so a catalogue reinstall cannot break it (#800). */
+function dressValue(option: string, value: string): string {
+  const items = (
+    recorded("Product", "402469dd2609dcb1").products as {
+      items: {
+        configurable_options?: { label: string; values: { label: string; uid: string }[] }[];
+      }[];
+    }
+  ).items;
+  const product = items.find((item) => Array.isArray(item.configurable_options));
+  const uid = product?.configurable_options
+    ?.find((o) => o.label === option)
+    ?.values.find((v) => v.label === value)?.uid;
+  if (!uid) throw new Error(`the dress's ${option} ${value} is missing from its recording`);
+  return uid;
+}
+
+/** The Linen Wrap Dress's value UIDs, by label (#800). */
+const SAND = dressValue("Colour", "Sand");
+const SIZE_S = dressValue("Size", "S");
+const OLIVE = dressValue("Colour", "Olive");
 
 /** The address the account boards draw. */
 const BOARD_EMAIL = "anna.berg@example.com";
@@ -405,7 +423,7 @@ export const SETUP: Record<string, (page: Page) => Promise<void>> = {
           {
             sku: "W-DRS-01",
             quantity: 1,
-            selected_options: ["Y29uZmlndXJhYmxlLzEzOC8zMQ==", "Y29uZmlndXJhYmxlLzkzLzEw"],
+            selected_options: [SIZE_S, OLIVE],
           },
         ],
       },
