@@ -9,6 +9,8 @@ import { en } from "@/messages/en";
 import { setCartCookie } from "../support/cart";
 import {
   configurableValueUids,
+  recordedCartAdd,
+  withProductOptionUids,
   injectData,
   injectErrors,
   removeInjection,
@@ -42,13 +44,14 @@ const DRESS = "W-DRS-01";
 let OLIVE: string;
 let SAND: string;
 let SIZE_S: string;
+let dressOptions: Map<string, Map<string, string>>;
 
 test.beforeAll(async () => {
-  const options = await configurableValueUids("linen-wrap-dress");
-  const colour = options.get("Colour");
+  dressOptions = await configurableValueUids("linen-wrap-dress");
+  const colour = dressOptions.get("Colour");
   OLIVE = colour?.get("Olive") ?? "";
   SAND = colour?.get("Sand") ?? "";
-  SIZE_S = options.get("Size")?.get("S") ?? "";
+  SIZE_S = dressOptions.get("Size")?.get("S") ?? "";
   if (!OLIVE || !SAND || !SIZE_S) throw new Error("the dress's Olive, Sand or S option is missing");
 });
 
@@ -98,8 +101,8 @@ async function openCart(context: BrowserContext, data: unknown, count: number): 
 const boardCart = () => recorded("Cart", "8f4ccb9bf2047be2").cart as CartData;
 /** The drawer's board cart before the add of the dress, and after it. */
 const drawerCart = () => recorded("Cart", "b4aaaf2f022ef7f2").cart as CartData;
-const drawerCartWithDress = () =>
-  (recorded("AddToCart", "b9118bfbf17c6471").addProductsToCart as { cart: CartData }).cart;
+const drawerCartWithDress = (): CartData =>
+  recordedCartAdd("e2e-board-drawer", "W-DRS-01", [SIZE_S, OLIVE], dressOptions) as CartData;
 
 for (const [label, viewport] of [
   ["desktop", { width: 1280, height: 900 }],
@@ -162,7 +165,10 @@ for (const place of ["the cart page", "the drawer"] as const) {
   test.describe(`a line's editor in ${place}`, () => {
     /** The first line's Edit pressed; answers the lines, that button and the editor. */
     async function openEditor(page: Page, context: BrowserContext) {
-      const cart = place === "the cart page" ? boardCart() : drawerCartWithDress();
+      const cart =
+        place === "the cart page"
+          ? withProductOptionUids(boardCart(), "W-DRS-01", dressOptions)
+          : drawerCartWithDress();
       let cartId: string;
       let lines = page.locator('main [data-slot="cart-line"]');
       if (place === "the cart page") {

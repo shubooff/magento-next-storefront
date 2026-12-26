@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 
 import type { Locator, Page } from "@playwright/test";
@@ -79,6 +79,55 @@ function dressValue(option: string, value: string): string {
 const SAND = dressValue("Colour", "Sand");
 const SIZE_S = dressValue("Size", "S");
 const OLIVE = dressValue("Colour", "Olive");
+
+type DressLine = {
+  product?: { sku?: string };
+  not_available_message?: string | null;
+  configurable_options?: {
+    option_label: string;
+    value_label: string;
+    configurable_product_option_value_uid: string;
+  }[];
+};
+
+/** The board drawer's recorded add of the dress, found by content (its file name hashes the option UIDs a reinstall renumbers) with the dress line's option UIDs set to the current ones (#800). */
+function dressDrawerCart(): unknown {
+  const dir = path.resolve("tests/fixtures/origin/AddToCart");
+  const carts = readdirSync(dir)
+    .map(
+      (file) =>
+        JSON.parse(readFileSync(path.join(dir, file), "utf8")) as {
+          variables?: { cartId?: string };
+          response?: {
+            data?: { addProductsToCart?: { cart?: { itemsV2?: { items?: DressLine[] } } } };
+          };
+        },
+    )
+    .map((rec) =>
+      rec.variables?.cartId === "e2e-board-drawer"
+        ? rec.response?.data?.addProductsToCart?.cart
+        : undefined,
+    )
+    .filter((cart): cart is { itemsV2?: { items?: DressLine[] } } =>
+      Boolean(cart?.itemsV2?.items?.some((l) => l.product?.sku === "W-DRS-01")),
+    );
+  const cart =
+    carts.find((c) => {
+      const line = c.itemsV2?.items?.find((l) => l.product?.sku === "W-DRS-01");
+      return line && !("not_available_message" in line);
+    }) ?? carts[0];
+  if (!cart) throw new Error("no board drawer add of the dress in the recordings");
+  const copy = structuredClone(cart);
+  for (const line of copy.itemsV2?.items ?? []) {
+    if (line.product?.sku !== "W-DRS-01") continue;
+    for (const option of line.configurable_options ?? [])
+      option.configurable_product_option_value_uid = dressValue(
+        option.option_label,
+        option.value_label,
+      );
+  }
+  return copy;
+}
 
 /** The address the account boards draw. */
 const BOARD_EMAIL = "anna.berg@example.com";
@@ -563,9 +612,7 @@ export const SETUP: Record<string, (page: Page) => Promise<void>> = {
   "edit-save-refused": async (page) => {
     const drawer = await page.locator('[data-slot="cart-drawer"]').isVisible();
     const cartId = drawer ? "e2e-board-drawer" : "e2e-board-cart";
-    const cart = drawer
-      ? (recorded("AddToCart", "b9118bfbf17c6471").addProductsToCart as { cart: unknown }).cart
-      : recorded("Cart", "8f4ccb9bf2047be2").cart;
+    const cart = drawer ? dressDrawerCart() : recorded("Cart", "8f4ccb9bf2047be2").cart;
     if (drawer) await injectData("Cart", { cartId }, { cart });
     for (const selected of [
       [SAND, SIZE_S],
