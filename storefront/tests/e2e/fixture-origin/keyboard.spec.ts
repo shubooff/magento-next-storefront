@@ -7,7 +7,15 @@ import type { BrowserContext, Page } from "@playwright/test";
 import { en } from "@/messages/en";
 
 import { setCartCookie } from "../support/cart";
-import { injectData, injectErrors, removeInjection, requestCount } from "../support/fixture-origin";
+import {
+  configurableValueUids,
+  recordedCartAdd,
+  withProductOptionUids,
+  injectData,
+  injectErrors,
+  removeInjection,
+  requestCount,
+} from "../support/fixture-origin";
 import {
   CANCELLATION_NUMBER,
   cancellationInput,
@@ -32,9 +40,20 @@ function recorded(operation: string, file: string): Record<string, unknown> {
 }
 
 const DRESS = "W-DRS-01";
-const OLIVE = "Y29uZmlndXJhYmxlLzkzLzEw";
-const SAND = "Y29uZmlndXJhYmxlLzkzLzc=";
-const SIZE_S = "Y29uZmlndXJhYmxlLzEzOC8zMQ==";
+// The dress's option value UIDs, read by label so a catalogue reinstall cannot break the match (#800).
+let OLIVE: string;
+let SAND: string;
+let SIZE_S: string;
+let dressOptions: Map<string, Map<string, string>>;
+
+test.beforeAll(async () => {
+  dressOptions = await configurableValueUids("linen-wrap-dress");
+  const colour = dressOptions.get("Colour");
+  OLIVE = colour?.get("Olive") ?? "";
+  SAND = colour?.get("Sand") ?? "";
+  SIZE_S = dressOptions.get("Size")?.get("S") ?? "";
+  if (!OLIVE || !SAND || !SIZE_S) throw new Error("the dress's Olive, Sand or S option is missing");
+});
 
 const injected: [string, Record<string, unknown>][] = [];
 
@@ -82,8 +101,8 @@ async function openCart(context: BrowserContext, data: unknown, count: number): 
 const boardCart = () => recorded("Cart", "8f4ccb9bf2047be2").cart as CartData;
 /** The drawer's board cart before the add of the dress, and after it. */
 const drawerCart = () => recorded("Cart", "b4aaaf2f022ef7f2").cart as CartData;
-const drawerCartWithDress = () =>
-  (recorded("AddToCart", "b9118bfbf17c6471").addProductsToCart as { cart: CartData }).cart;
+const drawerCartWithDress = (): CartData =>
+  recordedCartAdd("e2e-board-drawer", "W-DRS-01", [SIZE_S, OLIVE], dressOptions) as CartData;
 
 for (const [label, viewport] of [
   ["desktop", { width: 1280, height: 900 }],
@@ -146,7 +165,10 @@ for (const place of ["the cart page", "the drawer"] as const) {
   test.describe(`a line's editor in ${place}`, () => {
     /** The first line's Edit pressed; answers the lines, that button and the editor. */
     async function openEditor(page: Page, context: BrowserContext) {
-      const cart = place === "the cart page" ? boardCart() : drawerCartWithDress();
+      const cart =
+        place === "the cart page"
+          ? withProductOptionUids(boardCart(), "W-DRS-01", dressOptions)
+          : drawerCartWithDress();
       let cartId: string;
       let lines = page.locator('main [data-slot="cart-line"]');
       if (place === "the cart page") {

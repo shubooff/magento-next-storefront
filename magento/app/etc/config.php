@@ -3,7 +3,7 @@ return [
     'modules' => [
         'Magento_Csp' => 1,
         'Magento_Store' => 1,
-        'Magento_AdminAnalytics' => 1,
+        'Magento_AdminAnalytics' => 0,
         'Magento_Directory' => 1,
         'Magento_AdminNotification' => 1,
         'Magento_AdobeIms' => 1,
@@ -301,7 +301,7 @@ return [
         'Magento_ReviewGraphQl' => 1,
         'Magento_AwsS3' => 1,
         'Magento_Rss' => 1,
-        'Magento_PageBuilderAdminAnalytics' => 1,
+        'Magento_PageBuilderAdminAnalytics' => 0,
         'Magento_ServicesIdGraphQlServer' => 1,
         'Magento_ConfigurableProductSales' => 1,
         'Magento_SalesAnalytics' => 0,
