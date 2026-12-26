@@ -85,7 +85,16 @@ describe("FigureText", () => {
       </p>,
     );
     expect(markup).toBe(
-      '<p>Free shipping over <span class="figure">$100</span>. Ships in 2–3 days; <span class="figure">20 €</span> back.</p>',
+      '<p>Free shipping over <span class="figure">$100</span>. Ships in 2–3 days; <span class="figure">20<span class="font-sans"> </span>€</span> back.</p>',
+    );
+  });
+
+  it("gives a space inside an amount the text's width, not a digit's (#781)", () => {
+    expect(html(<FigureText text="Up to 40 % off" />)).toBe(
+      'Up to <span class="figure">40<span class="font-sans"> </span>%</span> off',
+    );
+    expect(html(<FigureText text="Up to 40% off" />)).toBe(
+      'Up to <span class="figure">40%</span> off',
     );
   });
 });

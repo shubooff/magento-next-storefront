@@ -140,7 +140,7 @@ class Definition
             'sale-landing' => $this->tree([
                 $image('sale-landing-image', 'cms-sale-landing-1'),
                 ['type' => 'RichText', 'props' => ['id' => 'sale-landing-text',
-                    'body' => '<h2>Sale: up to 40 % off</h2><p>Last pieces of the season, while they last.</p>']],
+                    'body' => '<h2>Sale: up to 40% off</h2><p>Last pieces of the season, while they last.</p>']],
             ]),
             'collections-landing' => $this->tree([
                 $image('collections-landing-image', 'cms-collections-landing-1'),
@@ -212,7 +212,7 @@ class Definition
             ['type' => 'Banner', 'props' => [
                 'id' => 'home-sale',
                 'heading' => 'Sale',
-                'text' => 'Up to 40 % off selected styles, while stock lasts.',
+                'text' => 'Up to 40% off selected styles, while stock lasts.',
                 'action' => $this->link('Shop the sale', $this->category('sale')),
                 'tone' => 'inverse',
                 'size' => 'large',
