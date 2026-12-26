@@ -3588,7 +3588,7 @@ Rejected: **a limit from `md` too:** there the words stand over the picture or b
 
 - **Why:** filtered by Black, `/women/clothing/dresses` showed grey, blue, ivory and sand dresses, as if the filter were broken.
 - **From core's `variants`,** in a query of its own that only such a listing sends, so Magento is not changed and no other listing pays. Measured on a runner's Magento, past Varnish, medians of 25: a page of 24 with 252 variants takes 435 ms instead of 356, 79 ms more; Black, with 201 variants, 356 instead of 290. The Black answer grows from 31 to 93 KB, uncompressed. The page to the shopper keeps one picture for each card.
-- **Which facet is "colour"** is decided by its swatches, not by a code: the first with colour or image swatches (D-036).
+- **Which facet is "colour"** is decided by its swatches and the product's variants, not by a code (D-036): the first facet with colour or image swatches and one chosen value that the variants come in. So a swatch attribute no variant has, such as a finish, does not hide the colour.
 - **Two colours:** the cards stay as they were, since one picture cannot show both.
 
 Rejected: **a field of our own on the product** (a smaller answer, but a module to keep for a cost that is inside the limit).

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { chosenSwatch, inChosenColour } from "@/lib/catalog/chosen-colour";
+import { chosenSwatches, inChosenColour } from "@/lib/catalog/chosen-colour";
 import { DEFAULT_LISTING_PARAMS } from "@/lib/catalog/listing";
-import type { Facet, ProductListing, ProductTile } from "@/lib/catalog/types";
+import type { ChosenSwatch, Facet, ProductListing, ProductTile } from "@/lib/catalog/types";
 
 // A listing filtered by one colour shows its products in it (#786, D-255).
 
@@ -25,17 +25,28 @@ const params = (filters: Record<string, readonly string[]>) => ({
   filters,
 });
 
-describe("chosenSwatch", () => {
+describe("chosenSwatches", () => {
   it("is the one chosen value of the facet with swatches, whatever its code", () => {
-    expect(chosenSwatch(params({ size: ["35"], shade: ["4"] }), FACETS)).toEqual({
-      code: "shade",
-      value: "4",
-    });
+    expect(chosenSwatches(params({ size: ["35"], shade: ["4"] }), FACETS)).toEqual([
+      { code: "shade", value: "4" },
+    ]);
+  });
+
+  it("is each such value when two facets have swatches", () => {
+    const pattern = { code: "pattern", label: "Pattern", options: FACETS[1]!.options };
+    const both = [pattern, ...FACETS];
+    expect(chosenSwatches(params({ pattern: ["5"], shade: ["4"] }), both)).toEqual([
+      { code: "pattern", value: "5" },
+      { code: "shade", value: "4" },
+    ]);
+    expect(chosenSwatches(params({ pattern: ["4", "5"], shade: ["4"] }), both)).toEqual([
+      { code: "shade", value: "4" },
+    ]);
   });
 
   it("is none without a colour, and with two", () => {
-    expect(chosenSwatch(params({ size: ["35"] }), FACETS)).toBeNull();
-    expect(chosenSwatch(params({ shade: ["4", "5"] }), FACETS)).toBeNull();
+    expect(chosenSwatches(params({ size: ["35"] }), FACETS)).toEqual([]);
+    expect(chosenSwatches(params({ shade: ["4", "5"] }), FACETS)).toEqual([]);
   });
 });
 
@@ -57,11 +68,14 @@ describe("inChosenColour", () => {
     ],
     product: { small_image: { url } },
   });
-  const show = (variants?: ReturnType<typeof variant>[]) =>
+  const show = (
+    variants?: ReturnType<typeof variant>[],
+    chosen: ChosenSwatch[] = [{ code: "shade", value: "4" }],
+  ) =>
     inChosenColour(
       { products: [tile("a")] } as unknown as ProductListing,
       [null, { uid: "a", variants }],
-      { code: "shade", value: "4" },
+      chosen,
     ).products[0]!;
 
   it("shows the first picture of a variant in that colour, named as the product", () => {
@@ -79,6 +93,18 @@ describe("inChosenColour", () => {
       "https://m/static/version1/Magento_Catalog/images/product/placeholder/small_image.jpg";
     const shown = show([variant(4, placeholder)]);
     expect(shown.image?.url).toBe("https://m/own.jpg");
+    expect(shown.chosen).toEqual({ code: "shade", value: "4" });
+  });
+
+  it("takes the chosen value the variants come in, not one of another attribute", () => {
+    const shown = show(
+      [variant(4, "https://m/black.jpg")],
+      [
+        { code: "pattern", value: "9" },
+        { code: "shade", value: "4" },
+      ],
+    );
+    expect(shown.image?.url).toBe("https://m/black.jpg");
     expect(shown.chosen).toEqual({ code: "shade", value: "4" });
   });
 
