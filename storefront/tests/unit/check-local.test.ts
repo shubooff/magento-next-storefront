@@ -6,6 +6,7 @@ import { isBuildInput } from "../../scripts/build-stamp.mjs";
 import {
   ciDesignArgs,
   deferredSection,
+  forcedSteps,
   originRepository,
   parseArgs,
   plan,
@@ -356,24 +357,36 @@ describe("check:local levels", () => {
   });
 
   it("compares the schema with Magento's when the diff can move them apart, and in every batch (#768)", () => {
+    const runs = (change: string, level: string) => forcedSteps([change], level).schemaDiff;
+    for (const change of [
+      "magento/app/code/Shubo/HeadlessGraphQl/etc/schema.graphqls",
+      "magento/app/etc/config.php",
+      "magento/composer.lock",
+      "magento/patches/example.patch",
+    ])
+      for (const level of ["local", "pr"])
+        expect(runs(change, level), `${change} ${level}`).toBe(true);
     for (const change of [
       "storefront/schema.graphql",
-      "magento/app/code/Shubo/HeadlessGraphQl/etc/schema.graphqls",
-      "magento/composer.lock",
+      "storefront/lib/graphql/graphql.ts",
+      "storefront/scripts/schema-changes.mjs",
     ]) {
-      for (const level of ["local", "pr", "batch", "release"] as const)
-        expect(taken([change], level)["schema-diff"], `${change} ${level}`).toBe("all");
-      expect(taken([change], "commit")["schema-diff"], change).toBe("skip");
+      expect(runs(change, "local"), change).toBe(true);
+      // `--ci-fallback` stands in for CI, which has no Magento.
+      expect(runs(change, "pr"), change).toBe(false);
     }
-    const other = ["storefront/lib/cms/operations.ts", "magento/README.md"];
-    expect(taken(other, "local")["schema-diff"]).toBe("skip");
-    expect(taken(other, "batch")["schema-diff"]).toBe("all");
-    // It asks Magento: with none answering, the run says so and does not pass over it.
-    const step = plan(["storefront/schema.graphql"], {
-      level: "local",
-      selection: selection(["storefront/schema.graphql"], "local"),
-    }).find((entry: { id: string }) => entry.id === "schema-diff") as { magento?: boolean };
-    expect(step.magento).toBe(true);
+    for (const change of ["storefront/components/ui/button.tsx", "magento/README.md"]) {
+      expect(runs(change, "local"), change).toBe(false);
+      for (const level of ["batch", "release"]) expect(runs(change, level), level).toBe(true);
+    }
+    expect(runs("storefront/schema.graphql", "commit")).toBe(false);
+    // It asks Magento: with none answering, the run says so and is not green.
+    const changes = ["storefront/schema.graphql"];
+    const steps = plan(changes, { level: "local", selection: selection(changes, "local") });
+    expect(steps.find((step: { id: string }) => step.id === "schema-diff")).toMatchObject({
+      run: true,
+      magento: true,
+    });
   });
 
   it("runs every local-Magento spec the batch selects, with no budget", () => {

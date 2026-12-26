@@ -428,11 +428,13 @@ const BUILD_FIXTURE_INPUTS =
   /^(tests\/fixtures\/build\/|app\/\[store\]\/layout\.tsx|lib\/session\/|scripts\/(check-build-fixtures|next-build-rewrites)\.mjs$)/;
 
 /**
- * What can move Magento's schema and the committed copy apart (#768): the copy, a module's own schema
- * file, or the Magento packages installed.
+ * The storefront's half of `schema:diff`, which runs for it and for any change to Magento's code (#768):
+ * the committed copy, the operations codegen wrote (only what they use is compared), and the
+ * comparison itself. Which of Magento's files move its schema is not listed: a module's schema, but
+ * also a patch, a module turned off or an enum's mapping in di.xml.
  */
-const SCHEMA_INPUTS =
-  /^(storefront\/schema\.graphql|magento\/composer\.(json|lock)|magento\/.*\/schema\.graphqls)$/;
+const SCHEMA_DIFF_INPUTS =
+  /^storefront\/(schema\.graphql|lib\/graphql\/.*|scripts\/(schema-diff|schema-changes|introspect-schema)\.mjs)$/;
 
 /**
  * The steps a level and a diff run whatever the budget: { buildInputs, buildFixtures, magento,
@@ -448,11 +450,14 @@ export function forcedSteps(changes, level) {
     buildInputs: browser ? storefront.filter(isBuildInput) : [],
     buildFixtures: browser && (every || storefront.some((f) => BUILD_FIXTURE_INPUTS.test(f))),
     magento: level !== "commit" && (every || magentoCode),
-    // Every batch and release: they are the runs on a real Magento that every change passes.
+    // Every batch and release: they are the runs on a real Magento that every change passes. The
+    // storefront's half alone selects it only at the local level: `--ci-fallback` stands in for CI,
+    // which has no Magento.
     schemaDiff:
       level === "batch" ||
       every ||
-      (level !== "commit" && changes.some((f) => SCHEMA_INPUTS.test(f))),
+      (level !== "commit" && magentoCode) ||
+      (level === "local" && changes.some((f) => SCHEMA_DIFF_INPUTS.test(f))),
   };
 }
 
@@ -785,7 +790,7 @@ export function plan(changes, { level, selection }) {
       skip:
         level === "commit"
           ? "per-commit level: needs a running Magento"
-          : "no change to schema.graphql, a module's schema.graphqls or Magento's packages",
+          : "no change to magento/, schema.graphql or the storefront's operations",
     },
     {
       id: "build-fixtures",
@@ -1485,7 +1490,7 @@ async function main(argv) {
     const elsewhere = step.magentoCode && otherMagento;
     const result =
       status !== 0
-        ? `**FAIL** (exit ${status})`
+        ? `**FAIL** (exit ${status})${elsewhere ? ` with \`${stackHead}\`'s Magento code, not this head's` : ""}`
         : elsewhere
           ? `**not this head's Magento code** (ok on \`${stackHead}\`)`
           : "ok";
