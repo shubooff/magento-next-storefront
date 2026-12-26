@@ -43,7 +43,7 @@ export function ProductPriceView(
       <div aria-busy="true" data-slot="product-price" className="flex flex-col gap-2">
         <p className="figure flex flex-wrap items-baseline gap-x-2 gap-y-1">
           {display === "from" && (
-            <span className="font-sans text-[12px] text-muted-foreground">
+            <span className="font-sans text-[12px] leading-[14px] text-muted-foreground">
               {t("product.priceFrom")}
             </span>
           )}
@@ -72,7 +72,7 @@ export function ProductPriceView(
         ) : (
           <>
             {range && (
-              <span className="font-sans text-[12px] text-muted-foreground">
+              <span className="font-sans text-[12px] leading-[14px] text-muted-foreground">
                 {t("product.priceFrom")}
               </span>
             )}

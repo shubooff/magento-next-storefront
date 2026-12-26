@@ -426,3 +426,13 @@ test("the toolbar's one live region announces the count after a filter, and only
   ).toBe(true);
   await settled();
 });
+
+// #782, D-254: the same on the product page, whose figures stand on a 24 px line.
+test('a product\'s price with "From" is no higher than its figure', async ({ page }) => {
+  await refusePrefetches(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/sock-trio");
+  const price = page.locator('[data-slot="product-price"] p').filter({ visible: true });
+  await expect(price).toContainText("From");
+  expect((await price.boundingBox())!.height).toBe(24);
+});
