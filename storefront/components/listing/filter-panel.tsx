@@ -269,9 +269,11 @@ function FacetOptionRow({
     return <span className="flex">{text}</span>;
   }
   const active = isFilterActive(params, facet.code, value);
+  const toggled = toggleFilter(params, facet.code, value);
   return (
     <ListingLink
-      href={buildListingUrl(path, toggleFilter(params, facet.code, value), query)}
+      href={buildListingUrl(path, toggled, query)}
+      params={toggled}
       aria-current={active ? "true" : undefined}
       data-active={active ? "" : undefined}
       data-slot="filter-option"

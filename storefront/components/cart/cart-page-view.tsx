@@ -1,7 +1,7 @@
 "use client";
 
 import { ShoppingBagIcon, TriangleAlertIcon } from "lucide-react";
-import { useLayoutEffect, useState, useSyncExternalStore } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 
 import { CartLineItem, CartLinePlaceholder } from "@/components/cart/cart-line";
@@ -61,7 +61,9 @@ export function CartPageView({
   const current = snapshot.cart ?? cart;
   const lines = viewLines({ ...snapshot, cart: current });
   const updating = isUpdating(snapshot);
-  if (lines.length === 0) return <>{empty}</>;
+  const isEmpty = lines.length === 0;
+  const listFocus = useFocusWhenEmptied(isEmpty);
+  if (isEmpty) return <>{empty}</>;
   // A line Magento marks (its own messages), not one whose last change it refused.
   const attention = lines.some((line) => line.errors.length > 0 && line.failure === null);
   return (
@@ -80,6 +82,7 @@ export function CartPageView({
         <ul
           data-slot="cart-lines"
           tabIndex={-1}
+          {...listFocus}
           className="m-0 outline-none list-none border-t p-0"
         >
           {lines.map((line) => (
@@ -90,7 +93,7 @@ export function CartPageView({
       <aside
         aria-labelledby="cart-summary-title"
         data-slot="cart-summary"
-        className="flex min-w-0 flex-[0_1_400px] flex-col gap-3.5 border bg-card p-5"
+        className="flex min-w-0 flex-[0_1_400px] flex-col gap-3.5 border bg-card p-5 max-[280px]:p-3"
       >
         <h2 id="cart-summary-title" className="heading m-0 text-lg leading-7">
           {t("cart.summary")}
@@ -117,6 +120,27 @@ export function CartPageView({
       </aside>
     </div>
   );
+}
+
+/**
+ * When the last line goes, the list that held the keyboard's focus goes with it: the focus moves to
+ * the empty cart's message, so a screen reader reads it and the next Tab goes on from there (#785).
+ * Only when the list held it: a cart the page draws from memory can also turn out empty when the
+ * page's read arrives, and nothing takes the focus then. Returns the list's handlers. React sends no
+ * blur for what it removes itself, so the note outlives the list.
+ */
+function useFocusWhenEmptied(isEmpty: boolean) {
+  const held = useRef(false);
+  useLayoutEffect(() => {
+    if (!isEmpty || !held.current) return;
+    held.current = false;
+    if (document.activeElement !== document.body) return;
+    document.querySelector<HTMLElement>('[data-slot="cart-empty-title"]')?.focus();
+  }, [isEmpty]);
+  return {
+    onFocus: () => void (held.current = true),
+    onBlur: () => void (held.current = false),
+  };
 }
 
 /**
@@ -212,7 +236,7 @@ export function CartPagePlaceholder({ lines }: { lines: number }) {
       <aside
         aria-labelledby="cart-summary-title"
         data-slot="cart-summary"
-        className="flex min-w-0 flex-[0_1_400px] flex-col gap-3.5 border bg-card p-5"
+        className="flex min-w-0 flex-[0_1_400px] flex-col gap-3.5 border bg-card p-5 max-[280px]:p-3"
       >
         <h2 id="cart-summary-title" className="heading m-0 text-lg leading-7">
           {t("cart.summary")}
