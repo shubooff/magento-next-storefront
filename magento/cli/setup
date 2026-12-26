@@ -477,6 +477,10 @@ else
         "$(env_value ADMIN_USER)" "$(env_value ADMIN_TOTP_SECRET)"
 fi
 
+# Before cron starts again. A shop installed with the modules off has nothing to remove.
+info "Magento Analytics (Advanced Reporting): off (D-249); removing what an earlier install left"
+php_exec php -d memory_limit=-1 cli/lib/analytics-remove.php || die "removing Magento Analytics' data failed (above). It is safe to run cli/setup again."
+
 # --- 6b. Demo catalogue (spec 08, section 7; D-044) -------------------------------------------------
 if [ "$SHOP_CONTENT" = demo ]; then
     # Idempotent: a run with unchanged data changes nothing. The demo customers' password comes from .env.
@@ -549,6 +553,7 @@ quiet magento cache:flush
 info "Starting web, Varnish, edge and cron"
 compose up -d --wait web varnish img edge cron
 reload_varnish_vcl
+renew_nginx_config
 if [ "$PATCHES_CHANGED" = 1 ]; then
     # nginx read nginx.conf.sample at start, and a patch can change it.
     compose exec -T web nginx -s reload >/dev/null 2>&1 || compose restart web >/dev/null
