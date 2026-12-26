@@ -138,6 +138,69 @@ test("the command palette suggests products and opens one with the keyboard", as
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
+test("the palette tells a screen reader how many suggestions there are, or that there are none (#771)", async ({
+  page,
+}) => {
+  const product = (index: number) => ({
+    uid: `p${index}`,
+    sku: `S-${index}`,
+    name: `Shirt ${index}`,
+    // A recorded product: the palette prefetches what it lists.
+    path: "/e2e-download",
+    image: null,
+  });
+  const found: Record<string, number> = { shirts: 3, shirtsleeve: 1, blouses: 3, qqzzxx: 0 };
+  await page.route("**/api/search/suggest?*", (route) => {
+    const query = new URL(route.request().url()).searchParams.get("q") ?? "";
+    const products = Array.from({ length: found[query] ?? 0 }, (_, index) => product(index));
+    return route.fulfill({ json: { query, skuMatch: null, products, categories: [] } });
+  });
+  await page.goto("/");
+  await expect(async () => {
+    await page.keyboard.press("ControlOrMeta+k");
+    await expect(page.getByRole("dialog")).toBeVisible({ timeout: 500 });
+  }).toPass();
+  const dialog = page.getByRole("dialog");
+  const input = dialog.getByRole("combobox", { name: en.search.label });
+  // The region is there before anything is in it: one that arrives with its text may go unread.
+  const status = dialog.locator('[data-slot="search-palette-status"]');
+  await expect(status).toHaveRole("status");
+  await expect(status).toBeEmpty();
+  // Every text it has held, so that the same number after another query is seen to be said again.
+  await status.evaluate((region) => {
+    const said: string[] = [];
+    (window as unknown as { said: string[] }).said = said;
+    new MutationObserver(() => said.push(region.textContent ?? "")).observe(region, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
+  });
+
+  const many = fill(en.search.suggestionCountOther, { count: "3" });
+  await input.fill("shirts");
+  await expect(status).toHaveText(many);
+  await input.fill("blouses");
+  await expect(dialog.getByRole("option", { name: /blouses/ })).toBeVisible();
+  await expect(status).toHaveText(many);
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { said: string[] }).said))
+    .toEqual([many, "", many]);
+  await input.fill("shirtsleeve");
+  await expect(status).toHaveText(fill(en.search.suggestionCountOne, { count: "1" }));
+
+  const none = fill(en.search.noSuggestions, { query: "qqzzxx" });
+  await input.fill("qqzzxx");
+  await expect(status).toHaveText(none);
+  // Drawn as before, and read once.
+  await expect(dialog.locator("p:visible", { hasText: none }).first()).toHaveAttribute(
+    "aria-hidden",
+    "true",
+  );
+  await input.fill("");
+  await expect(status).toBeEmpty();
+});
+
 test("the palette shows each product's thumbnail, a category's parent and the keyboard hints", async ({
   page,
 }) => {

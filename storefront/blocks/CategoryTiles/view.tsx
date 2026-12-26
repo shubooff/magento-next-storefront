@@ -62,7 +62,9 @@ export function CategoryTilesView({
             <li key={category.uid} className="border-r border-b bg-card">
               <Link
                 href={category.path}
-                className="group flex flex-col outline-none focus-visible:focus-ring"
+                // Over its neighbours while it has the focus: they are drawn after it, and would
+                // cover its frame (#784).
+                className="group flex flex-col outline-none focus-visible:relative focus-visible:z-1 focus-visible:focus-ring"
               >
                 <span
                   data-slot="category-tile-image"

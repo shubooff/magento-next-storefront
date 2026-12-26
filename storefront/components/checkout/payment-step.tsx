@@ -20,6 +20,7 @@ import { FieldError } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import { Link } from "@/components/ui/link";
 import { RadioGroupItem } from "@/components/ui/radio-group";
+import { SentenceFigure } from "@/components/ui/sentence-figure";
 import { checkoutPlacementStatus, placeCheckoutOrder } from "@/lib/checkout/action";
 import type { PaymentFormData, PaymentFormHandle } from "@/lib/checkout/payment/types";
 import type { CheckoutState, PlacementResult } from "@/lib/checkout/types";
@@ -162,7 +163,7 @@ export function WithTotal({ text, total }: { text: string; total: string }) {
   return (
     <>
       {before}
-      <span className="figure">{total}</span>
+      <SentenceFigure>{total}</SentenceFigure>
       {after}
     </>
   );

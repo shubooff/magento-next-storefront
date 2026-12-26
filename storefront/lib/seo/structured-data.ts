@@ -9,6 +9,7 @@ import type {
   WithContext,
 } from "schema-dts";
 
+import { productBrands } from "@/lib/catalog/product";
 import type { CategoryLink, Product, ProductPrices, StockState } from "@/lib/catalog/types";
 import { imageUrl } from "@/lib/image/url";
 import { absoluteUrl, SOCIAL_IMAGE_WIDTH } from "@/lib/seo/metadata";
@@ -26,7 +27,8 @@ export type StructuredData =
  * A product with its guest price: an `Offer` for one price, an `AggregateOffer` with the low and
  * high price when its variants or options differ (a configurable product's range). Its
  * availability is the product's own state in the stock entry, the one its stock badge shows
- * (#563); without stock (its read failed) the offer has none.
+ * (#563); without stock (its read failed) the offer has none. Its brand is the one the page shows
+ * above the name (#773).
  */
 export function productJsonLd({
   origin,
@@ -65,12 +67,16 @@ export function productJsonLd({
           ...(availability !== null && { availability }),
           url,
         };
+  const brands = productBrands(product.attributes).map(
+    (brand) => ({ "@type": "Brand", name: brand }) as const,
+  );
   return {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
     sku: product.sku,
     url,
+    ...(brands.length > 0 && { brand: brands.length === 1 ? brands[0] : brands }),
     ...(product.summary && { description: product.summary }),
     ...(product.gallery.length > 0 && {
       image: product.gallery.map((image) => imageUrl(image.url, SOCIAL_IMAGE_WIDTH)),
