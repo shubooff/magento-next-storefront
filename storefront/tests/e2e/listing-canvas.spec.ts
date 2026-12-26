@@ -343,6 +343,27 @@ for (const [width, path, parts, cut] of [
   });
 }
 
+// The review of #805: an estimate that is too narrow (another script, a fallback font) costs the
+// ancestors their letters, never the page's whole name.
+test("the page keeps about eight letters of its name when the parts are wider than estimated", async ({
+  page,
+}) => {
+  await refusePrefetches(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/linen-chore-jacket");
+  const trail = page.locator('main nav[aria-label="Breadcrumb"]').filter({ visible: true });
+  await expect(trail).toHaveCount(1);
+  await hydrated(trail.getByRole("link").first());
+  const name = trail.locator('[data-slot="breadcrumb-page"]');
+  const width = await trail.evaluate((nav) => {
+    nav.querySelector<HTMLElement>("li:nth-last-child(2) a")!.style.letterSpacing = "20px";
+    return nav.querySelector('[data-slot="breadcrumb-page"]')!.getBoundingClientRect().width;
+  });
+  expect(width).toBeGreaterThanOrEqual(55);
+  const [box, line] = [await name.boundingBox(), await trail.boundingBox()];
+  expect(box!.x + box!.width).toBeLessThanOrEqual(line!.x + line!.width + 1);
+});
+
 // #782, D-254: "From" beside a price does not make its line higher.
 test("the lines above the prices of one row are at one height, with and without From", async ({
   page,

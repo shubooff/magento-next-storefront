@@ -37,7 +37,36 @@ describe("fitTrail", () => {
     expect(below(short.ancestors[0]!)).toBeLessThan(below(long.ancestors[0]!));
   });
 
+  it("never lets a part leave before the one in front of it", () => {
+    // "A" is narrower than the "…" that would stand for it.
+    for (const last of [
+      "Clothing",
+      "Clothing and",
+      "Outdoor clothing",
+      "Shoes",
+      "Everything for men",
+    ])
+      for (const current of ["Tee", "Linen Dress"]) {
+        const { ancestors, more } = fitTrail("Home", ["A", last], current);
+        expect(below(ancestors[1]!)).toBeLessThanOrEqual(below(ancestors[0]!));
+        expect(more).toBe(`@max-[${below(ancestors[0]!)}px]:inline-flex`);
+      }
+  });
+
+  it("still lets parts leave on a line wider than 1024 px", () => {
+    const names = Array.from({ length: 5 }, () => "Workwear and safety clothing");
+    expect(below(fitTrail("Home", names, "A long product name").ancestors[0]!)).toBeGreaterThan(
+      1024,
+    );
+  });
+
+  it("keeps about eight letters of the page's name, and all of a shorter one", () => {
+    expect(fitTrail("Home", ["Women"], "A long product name").current).toContain("min-w-14");
+    expect(fitTrail("Home", ["Women"], undefined).current).toContain("min-w-14");
+    expect(fitTrail("Home", ["Women"], "Tee").current).toBe("shrink-0");
+  });
+
   it("has no … without ancestors", () => {
-    expect(fitTrail("Home", [], "Sale")).toEqual({ ancestors: [], more: null });
+    expect(fitTrail("Home", [], "Sale")).toMatchObject({ ancestors: [], more: null });
   });
 });

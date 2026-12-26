@@ -18,7 +18,7 @@ const OTHER_SCRIPT = 9;
 const SEPARATOR = 22;
 const ELLIPSIS = 13;
 /** What the current page keeps before a part gives way: about eight letters. */
-const KEPT = 56;
+const KEPT = 56; // `min-w-14`
 
 function letterWidth(letter: string): number {
   if (/[MWmw@%]/.test(letter)) return WIDE;
@@ -54,19 +54,26 @@ const STEPS = [
   [704, "@max-[704px]:hidden", "@max-[704px]:inline-flex"],
   [832, "@max-[832px]:hidden", "@max-[832px]:inline-flex"],
   [1024, "@max-[1024px]:hidden", "@max-[1024px]:inline-flex"],
+  [1216, "@max-[1216px]:hidden", "@max-[1216px]:inline-flex"],
+  [1440, "@max-[1440px]:hidden", "@max-[1440px]:inline-flex"],
 ] as const;
 
 const stepFor = (width: number) => STEPS.find(([below]) => below >= width) ?? STEPS.at(-1)!;
 
 /**
  * The classes of a trail's ancestors, in their order, and of the "…" that stands for those that
- * left. `current` is the page's name; undefined while it is read.
+ * left; and of the page's own part, which keeps its floor whatever the estimates miss: from there on
+ * the ancestors are cut. `current` is the page's name; undefined while it is read.
  */
 export function fitTrail(
   home: string,
   ancestors: readonly string[],
   current: string | undefined,
-): { readonly ancestors: readonly string[]; readonly more: string | null } {
+): {
+  readonly ancestors: readonly string[];
+  readonly more: string | null;
+  readonly current: string;
+} {
   const kept = current === undefined ? KEPT : Math.min(KEPT, textWidth(current));
   const start = textWidth(home) + SEPARATOR + kept;
   // The line's width with the ancestors from `index` on.
@@ -76,8 +83,12 @@ export function fitTrail(
       (index > 0 ? ELLIPSIS + SEPARATOR : 0) +
       ancestors.slice(index).reduce((sum, name) => sum + textWidth(name) + SEPARATOR, 0),
   );
+  // No part leaves before the one in front of it: one narrower than the "…" would ask for that, and
+  // a level would be missing with no "…" to say so.
+  const steps = needed.map((_, index) => stepFor(Math.min(...needed.slice(0, index + 1))));
   return {
-    ancestors: needed.map((width) => stepFor(width)[1]),
-    more: needed[0] === undefined ? null : stepFor(needed[0])[2],
+    ancestors: steps.map((step) => step[1]),
+    more: steps[0]?.[2] ?? null,
+    current: kept < KEPT ? "shrink-0" : "min-w-14 shrink-[9999]",
   };
 }

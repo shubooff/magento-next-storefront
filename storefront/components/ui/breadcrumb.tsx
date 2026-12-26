@@ -139,10 +139,10 @@ function BreadcrumbTrail({
     <Breadcrumb label={label} className={cn("@container", className)}>
       {/* One line whatever the font: a trail that wraps could wrap differently once the web font
           replaces its fallback, and move the page below it after first paint (DS-7: 0.23 on a
-          product). Too long for the line, the current page is cut first, all of it before anything
-          else: it is the page's heading too. Before it gets unreadable, the first ancestors leave as
-          a whole for a "…" (`fitTrail`, #791). The ancestors could still be cut, so that a name
-          wider than estimated never widens the page. */}
+          product). Too long for the line, the current page is cut first, down to about eight
+          letters: it is the page's heading too. Before that, the first ancestors leave as a whole for
+          a "…" (`fitTrail`, #791). The ancestors could still be cut, so that a name wider than
+          estimated neither widens the page nor takes the current page's last letters. */}
       <BreadcrumbList className="flex-nowrap">
         <BreadcrumbItem className="shrink-0">{link(home, "/")}</BreadcrumbItem>
         {fit.more && (
@@ -160,7 +160,7 @@ function BreadcrumbTrail({
             {link(crumb.name, crumb.path)}
           </BreadcrumbItem>
         ))}
-        <BreadcrumbItem className="shrink-[9999]">
+        <BreadcrumbItem className={fit.current}>
           <BreadcrumbPage className="truncate">{current}</BreadcrumbPage>
         </BreadcrumbItem>
       </BreadcrumbList>
