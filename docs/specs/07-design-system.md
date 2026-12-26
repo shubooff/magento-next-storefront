@@ -18,7 +18,7 @@ The product ships in English first (D-036). Fonts are set through the token laye
 
 | Role | Font | Notes |
 |---|---|---|
-| Interface and body | Archivo (variable: weight and width axes) | Loaded with `next/font/google` in `app/styles/fonts.ts` (subsets `latin` and `latin-ext`, the `wdth` axis), as `--font-archivo`. Confirmed in P1-10 over Geist, which has no width axis (D-051). |
+| Interface and body | Archivo (variable: weight and width axes) | Loaded with `next/font/google` in `app/styles/fonts.ts` (the `wdth` axis), as `--font-archivo`. Only the subset `latin` is preloaded; `latin-ext` is in the stylesheet with its `unicode-range` and loads where a page has a letter such as "ł" (#772). A shop whose language needs those letters lists it in `subsets` again. Confirmed in P1-10 over Geist, which has no width axis (D-051). |
 | Headings | The same family at a narrower width and heavier weight | Gives the condensed, technical feel without a second family. The `heading` utility: `--heading-stretch` and `--heading-weight`. |
 | Data: prices, SKUs, spec values, quantities | JetBrains Mono | Only digits and codes are set in the mono face, never running text (the `figure` utility and its sizes: mono, tabular figures, no hyphenation). Tabular figures everywhere numbers align. |
 | Per locale | Set in the token layer | A locale whose script the families lack sets `--font-locale-sans` and `--font-locale-mono` (for example under `:lang(ka)`); `font-sans` and `font-mono` use them first. |

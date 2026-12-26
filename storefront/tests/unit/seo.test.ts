@@ -235,6 +235,18 @@ describe("structured data", () => {
     expect(invalid(await validateJsonLd([data]))).toEqual([]);
   });
 
+  it("names the brand the page shows, and none for a product without one (#773)", async () => {
+    const offer = { origin: ORIGIN, prices: prices(89), currency: "USD", stock };
+    const branded: Product = {
+      ...product,
+      attributes: [{ code: "brand", value: { kind: "options", labels: ["Atelier Vale"] } }],
+    };
+    const data = productJsonLd({ ...offer, product: branded });
+    expect(data.brand).toEqual({ "@type": "Brand", name: "Atelier Vale" });
+    expect(invalid(await validateJsonLd([data]))).toEqual([]);
+    expect(productJsonLd({ ...offer, product })).not.toHaveProperty("brand");
+  });
+
   it("takes its availability from the stock entry, not the product document (#563)", async () => {
     const stale = { ...product, stockStatus: "out-of-stock" } as const;
     const data = productJsonLd({
