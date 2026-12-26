@@ -104,8 +104,11 @@ function paymentQuote(
   };
 }
 
-function itemCount(t: Translate, quantity: number, locale: string): string {
-  const key = pluralCategory(quantity, locale) === "one" ? "cart.countOne" : "cart.countOther";
+function itemCount(t: Translate, quantity: number): string {
+  const key =
+    pluralCategory(quantity, t("catalogue.language")) === "one"
+      ? "cart.countOne"
+      : "cart.countOther";
   return t(key, { count: quantity });
 }
 
@@ -128,9 +131,7 @@ function SummaryBar({
     >
       <DisclosureTrigger className="flex items-center gap-2 px-3.5 py-3 font-medium">
         <ShoppingBagIcon aria-hidden="true" className="size-4 shrink-0" />
-        <span>
-          {t("checkout.summaryBar", { count: itemCount(t, cart.quantity, money.locale) })}
-        </span>
+        <span>{t("checkout.summaryBar", { count: itemCount(t, cart.quantity) })}</span>
         <span className="figure ml-auto">
           {cart.total === null ? null : formatMoney(cart.total, money)}
         </span>

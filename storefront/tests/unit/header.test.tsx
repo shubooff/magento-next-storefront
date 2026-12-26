@@ -129,13 +129,13 @@ describe("CartLink", () => {
     expect(html).toMatch(/data-slot="cart-count"[^>]*class="[^"]*bg-muted/);
   });
 
-  it("shows the count, 0 for an empty cart, and names it in the locale's plural form", () => {
+  it("shows the count, 0 for an empty cart, and names it in its messages' plural form", () => {
     for (const [locale, itemCount, label] of [
       ["en-US", 0, "Cart, 0 items"],
       ["en-US", 1, "Cart, 1 item"],
       ["en-US", 3, "Cart, 3 items"],
-      // French counts 0 as singular. There is no French catalogue, so the words are English.
-      ["fr-FR", 0, "Cart, 0 item"],
+      // French counts 0 as singular, but without a French catalogue the words, so the form, are English.
+      ["fr-FR", 0, "Cart, 0 items"],
     ] as const) {
       // A promise React already sees as fulfilled, so the badge renders without suspending.
       const summary = Object.assign(Promise.resolve({ itemCount, lineCount: itemCount }), {

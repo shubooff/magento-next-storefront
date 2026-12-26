@@ -1,4 +1,9 @@
 export const en = {
+  catalogue: {
+    // Not copy: the language of this file's messages (BCP 47). It chooses their plural forms
+    // (`pluralCategory`), so a store shown these as its fallback gets this language's plurals.
+    language: "en",
+  },
   header: {
     home: "Home",
     homeLink: "{name}, home",

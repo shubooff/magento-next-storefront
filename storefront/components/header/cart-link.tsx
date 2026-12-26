@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { cn } from "cn";
 
 import { useCartSummary, useOptionalCartSnapshot } from "@/components/cart/cart-provider";
-import { useLocale, useTranslator } from "@/components/shell/locale-provider";
+import { useTranslator } from "@/components/shell/locale-provider";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Link } from "@/components/ui/link";
 import { PlaceholderCount } from "@/components/ui/placeholder";
@@ -20,7 +20,6 @@ import { pluralCategory } from "@/lib/format/number";
  */
 export function CartBadge({ count }: { count: number | null }) {
   const t = useTranslator();
-  const locale = useLocale();
   return (
     <>
       {count === null ? (
@@ -38,7 +37,7 @@ export function CartBadge({ count }: { count: number | null }) {
         {count === null
           ? t("header.cart")
           : t(
-              pluralCategory(count, locale) === "one"
+              pluralCategory(count, t("catalogue.language")) === "one"
                 ? "header.cartCountOne"
                 : "header.cartCountOther",
               { count },
