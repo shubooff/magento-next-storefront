@@ -1,26 +1,47 @@
+import net from "node:net";
+
 import { expect, test } from "@playwright/test";
 
 import { testEnv } from "../support/env";
 
-// The admin host serves only plain admin addresses (#770, D-247 is unrelated; the admin-host
-// hardening): GraphQL, REST and SOAP reach Magento only through the API host's secret check. These
-// run against the runner's (or local) stack admin listener, which is published without the secret
-// check (magento/docker/web/default.conf.template). They never use the admin front name, so nothing
-// secret appears in the public job log.
+// The admin host serves only plain admin addresses (#770): GraphQL, REST and SOAP reach Magento only
+// through the API host's secret check. These run against the runner's (or local) stack admin
+// listener, published without that check (magento/docker/web/default.conf.template). The request
+// target is sent on a raw socket, byte for byte, because fetch()/URL would normalise away the dot
+// segments and fragment the guards exist to catch. No admin front name is used, so nothing secret
+// reaches the public job log.
 
-const admin = `http://${testEnv("ADMIN_HOST", "admin.shop.test")}:${testEnv("ADMIN_PORT", "8181")}`;
+const host = testEnv("ADMIN_HOST", "admin.shop.test");
+const port = Number(testEnv("ADMIN_PORT", "8181"));
 
-async function status(pathAndQuery: string): Promise<number> {
-  // One redirect is Magento's own (a trailing slash, the base URL); never follow, so nginx's verdict
-  // is what we read.
-  const response = await fetch(admin + pathAndQuery, { redirect: "manual" });
-  await response.body?.cancel();
-  return response.status;
+/** The HTTP status for a request target sent exactly as written (no client-side normalisation). */
+function status(target: string): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const socket = net.connect(port, host);
+    let data = "";
+    socket.setTimeout(30_000, () => socket.destroy(new Error(`timeout for ${target}`)));
+    socket.on("connect", () =>
+      socket.write(`GET ${target} HTTP/1.1\r\nHost: ${host}\r\nConnection: close\r\n\r\n`),
+    );
+    socket.on("data", (chunk) => {
+      data += chunk;
+      const match = /^HTTP\/1\.[01] (\d{3})/.exec(data);
+      if (match) {
+        resolve(Number(match[1]));
+        socket.destroy();
+      }
+    });
+    socket.on("end", () => {
+      const match = /^HTTP\/1\.[01] (\d{3})/.exec(data);
+      if (match) resolve(Number(match[1]));
+      else reject(new Error(`no status line for ${target}`));
+    });
+    socket.on("error", reject);
+  });
 }
 
-// Addresses that must be refused before they reach PHP: the API front names first or behind one
-// segment, with dot segments, misplaced or glued index.php, a store code, and a fragment. nginx
-// answers these 403 (or 400 for a malformed request); none reaches Magento.
+// Dressed-up API addresses that must be refused before they reach PHP: nginx answers 403, or 400 for
+// a malformed request; none reaches Magento.
 const REFUSED = [
   "/graphql",
   "/graphql/",
@@ -46,9 +67,8 @@ const REFUSED = [
   "//#/index.php/graphql",
 ];
 
-// Plain admin-shaped addresses that must still reach Magento (it answers them itself — a redirect or
-// a 404 — never nginx's 403). No admin front name is used, so these never sign in; they only show
-// that nginx passed the request on.
+// Plain admin-shaped addresses that must still reach Magento (it answers them — a redirect or a 404 —
+// never nginx's 403). No admin front name, so these never sign in; they only show nginx passed them.
 const PASSED = [
   "/catalog/product/index",
   "/catalog/product/index/key/rest/",
@@ -60,22 +80,27 @@ const PASSED = [
 ];
 
 test("the admin host refuses the storefront APIs, however the address is dressed up", async () => {
-  for (const path of REFUSED) {
-    const code = await status(path);
-    expect([400, 403], `admin ${path}`).toContain(code);
+  for (const target of REFUSED) {
+    const code = await status(target);
+    expect([400, 403], `admin ${target}`).toContain(code);
   }
 });
 
 test("the admin host still passes plain admin addresses to Magento", async () => {
-  for (const path of PASSED) {
-    const code = await status(path);
-    expect(code, `admin ${path}`).not.toBe(403);
+  for (const target of PASSED) {
+    const code = await status(target);
+    expect(code, `admin ${target}`).not.toBe(403);
   }
 });
 
-test("media and static stay public on the admin host", async () => {
-  for (const path of ["/media/", "/static/"]) {
-    const code = await status(path);
-    expect(code, `admin ${path}`).not.toBe(403);
+test("public files are not caught by the API guard on the admin host", async () => {
+  // Real file paths, not the directories (a directory is nginx's own 403, unrelated to the guard):
+  // the media and static handlers answer them (200, or 404 when the file is absent), never 403.
+  for (const target of [
+    "/media/catalog/product/placeholder/image.jpg",
+    "/static/version1/frontend/Magento/blank/en_US/mage/calendar.css",
+  ]) {
+    const code = await status(target);
+    expect(code, `admin ${target}`).not.toBe(403);
   }
 });
