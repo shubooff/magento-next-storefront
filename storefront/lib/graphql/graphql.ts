@@ -2985,7 +2985,7 @@ export type ShipmentTrackingQueryVariables = Exact<{
 }>;
 
 
-export type ShipmentTrackingQuery = { shipmentTrackingByHash: { shipments: Array<{ tracking: Array<{ title: string, number: string | null }> }> } };
+export type ShipmentTrackingQuery = { shipmentTrackingByHash: { shipments: Array<{ tracking: Array<{ title: string, number: string | null } | null> } | null> } };
 
 export type RequestGuestOrderCancelMutationVariables = Exact<{
   input: GuestOrderCancelInput;

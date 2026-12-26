@@ -7,9 +7,9 @@ For every issue of the repository (pull requests are skipped):
       project's "Item added" workflow would give it Todo, and Done is never set by hand;
   (b) an open issue's Status becomes In review when an open pull request closes it, otherwise
       Todo when it belongs to the current stage and Backlog when it does not. The stage is the
-      milestones "Bug fixes and improvements", "Phase 3 — CMS" and "Phase 4 — Design" (WORKED in
-      tools/sync_roadmap_issues.py), and a "Batch check: …" or "Release check: …" issue with no
-      milestone, as the checks file it: a bug of `main`. Only an empty, Backlog or
+      milestones "Bug fixes and improvements", "Phase 3 — CMS", "Phase 4 — Design" and
+      "QA agent findings" (WORKED in tools/sync_roadmap_issues.py), and a "Batch check: …" or
+      "Release check: …" issue with no milestone, as the checks file it: a bug of `main`. Only an empty, Backlog or
       Todo Status is rewritten: In progress and In review are a session's or the owner's call and
       are kept (an In review with no open pull request closing it is listed). Done is never set:
       the project's own workflow sets it when an issue closes, and setting it by hand closes it;

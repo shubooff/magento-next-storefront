@@ -9049,13 +9049,13 @@ The shipments of a tracking link. Nothing else of the order is answered.
 """
 type ShipmentTrackingByHashOutput {
   """In the order they were made; never empty."""
-  shipments: [ShipmentTrackingByHashShipment!]!
+  shipments: [ShipmentTrackingByHashShipment]!
 }
 
 """One shipment of a tracking link."""
 type ShipmentTrackingByHashShipment {
   """Its tracks; empty for a shipment without one."""
-  tracking: [ShipmentTracking!]!
+  tracking: [ShipmentTracking]!
 }
 
 """Defines a single shipping address."""

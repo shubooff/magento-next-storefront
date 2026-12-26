@@ -19,6 +19,7 @@ import type { CheckoutCart } from "@/lib/checkout/types";
 import type { AccountAddress } from "@/lib/customer/types";
 import { formatMoney } from "@/lib/format/money";
 import type { MoneyFormat } from "@/lib/format/money";
+import { pluralCategory } from "@/lib/format/number";
 import type { Translate } from "@/lib/i18n/messages";
 import type { PaymentSettings, StripeSettings } from "@/lib/settings/types";
 import type { AddressFormConfig } from "@/lib/store/types";
@@ -104,7 +105,11 @@ function paymentQuote(
 }
 
 function itemCount(t: Translate, quantity: number): string {
-  return t(quantity === 1 ? "cart.countOne" : "cart.countOther", { count: quantity });
+  const key =
+    pluralCategory(quantity, t("catalogue.language")) === "one"
+      ? "cart.countOne"
+      : "cart.countOther";
+  return t(key, { count: quantity });
 }
 
 /** The phone's summary bar: "Order summary · 4 items" and the total; opened, the lines and totals. */
