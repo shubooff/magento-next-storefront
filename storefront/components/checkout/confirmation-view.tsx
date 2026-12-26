@@ -8,6 +8,7 @@ import { buttonVariants } from "@/components/ui/button-variants";
 import { Link } from "@/components/ui/link";
 import { Placeholder } from "@/components/ui/placeholder";
 import { textLinkVariants } from "@/components/ui/text-link-variants";
+import { discountLabel } from "@/lib/cart/discount-label";
 import type { AccountMoney, OrderAddress, OrderLine } from "@/lib/customer/types";
 import type { Translate } from "@/lib/i18n/messages";
 import { finishPaymentPath, GUEST_ORDER_PAGE } from "@/lib/order/paths";
@@ -277,7 +278,7 @@ function Totals({
       {totals?.discounts.map((discount, index) => (
         <Total
           key={index}
-          label={t("cart.discount", { label: discount.label })}
+          label={discountLabel(discount.label, t)}
           value={t("cart.discountAmount", { amount: money(discount.amount, locale) })}
         />
       ))}

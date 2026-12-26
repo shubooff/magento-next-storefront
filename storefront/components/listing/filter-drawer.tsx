@@ -93,7 +93,8 @@ export function FilterDrawer({
         {/* The same element on every render (a prop), so opening and closing the drawer never
             renders the panel again; it renders when the listing store changes. */}
         <div className="min-h-0 flex-1 overflow-y-auto px-4">{children}</div>
-        <SheetFooter className="mt-0 flex-row gap-2 border-t px-4 py-3">
+        {/* The buttons never shrink: in a narrow window (#783) the second takes its own row. */}
+        <SheetFooter className="mt-0 flex-row flex-wrap gap-2 border-t px-4 py-3">
           {active > 0 ? (
             <ListingLink
               href={buildListingUrl(path, clearFilters(params), query)}

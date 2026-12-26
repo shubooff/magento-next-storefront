@@ -242,6 +242,40 @@ test("Remove on the cart page keeps the focus in the list", async ({ page, conte
   await expect.poll(() => requestCount("RemoveCartLine", { cartId, uid: first!.uid })).toBe(1);
 });
 
+test("Remove of the last line on the cart page gives the focus to the empty cart's message (#785)", async ({
+  page,
+  context,
+}) => {
+  const cart = boardCart();
+  const [only] = cart.itemsV2.items;
+  const having = (items: unknown[]) => ({ ...cart, itemsV2: { ...cart.itemsV2, items } });
+  const cartId = await openCart(context, having([only]), 1);
+  await answer(
+    "RemoveCartLine",
+    { cartId, uid: only!.uid },
+    { removeItemFromCart: { cart: having([]) } },
+  );
+  await page.goto("/cart");
+  const remove = page.locator('main [data-slot="cart-line"]').getByRole("button", {
+    name: /^Remove /,
+  });
+  await expect(remove).toBeEnabled();
+  await hydrated(remove);
+  await tabTo(page, remove);
+  await page.keyboard.press("Enter");
+  const message = page
+    .locator('main [data-slot="cart-empty"]')
+    .getByRole("heading", { name: en.cart.empty });
+  await expect(message).toBeFocused();
+  await expect.poll(() => requestCount("RemoveCartLine", { cartId, uid: only!.uid })).toBe(1);
+  await expect(message).toBeFocused();
+  // The next Tab goes on from there: the sign-in link under the message.
+  await page.keyboard.press("Tab");
+  await expect(
+    page.locator('main [data-slot="cart-empty"]').getByRole("link", { name: en.cart.signIn }),
+  ).toBeFocused();
+});
+
 test("a guest cancels an order: no answer keeps the focus on the button, the answer takes it", async ({
   page,
 }) => {

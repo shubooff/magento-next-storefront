@@ -113,6 +113,30 @@ test("an applied coupon shows its code and Magento's lower total", async ({ page
   await expect(page.locator('[data-slot="coupon-chip"]')).toContainText("WELCOME10");
 });
 
+test('a discount Magento names only "Discount" is called that once (#780)', async ({
+  page,
+  context,
+}) => {
+  // A cart of this test's own, so its answer needs no removing.
+  const cartId = `e2e-discount-${crypto.randomUUID()}`;
+  const cart = recordedCart("8f4ccb9bf2047be2.json") as {
+    prices: { discounts: { label: string }[] };
+  };
+  const [discount] = cart.prices.discounts;
+  const discounts = [{ ...discount, label: "Discount" }];
+  await injectData(
+    "Cart",
+    { cartId },
+    { cart: { ...cart, prices: { ...cart.prices, discounts } } },
+    20,
+  );
+  await setCartCookie(context, cartId);
+  await page.goto("/cart");
+  const totals = page.locator('[data-slot="cart-totals"]:visible');
+  await expect(totals).toContainText("−$24.40");
+  await expect(totals.getByText(en.cart.discountUnnamed)).toHaveText("Discount");
+});
+
 test("an empty discount code says so under the field and sends nothing (#348)", async ({
   page,
   context,
@@ -229,6 +253,45 @@ test("removing the last line leaves the empty drawer", async ({ page }) => {
   await expect(drawer(page).getByRole("heading", { name: en.cart.empty })).toBeVisible();
   await expect(drawer(page).locator('[data-slot="cart-drawer-count"]')).toHaveText("0 items");
 });
+
+for (const reducedMotion of ["no-preference", "reduce"] as const) {
+  test(`the drawer's first opening moves as every later one (${reducedMotion}) (#779)`, async ({
+    page,
+    context,
+  }) => {
+    await page.emulateMedia({ reducedMotion });
+    await setCartCookie(context, "e2e-board-drawer");
+    await page.addInitScript(() => {
+      const runs: string[] = [];
+      Object.assign(window, { __runs: runs });
+      document.addEventListener("transitionrun", (event) => {
+        const target = event.target as Element;
+        if (target.getAttribute("data-slot") !== "cart-drawer") return;
+        for (const animation of target.getAnimations() as CSSTransition[]) {
+          if (animation.transitionProperty !== event.propertyName) continue;
+          const effect = animation.effect as KeyframeEffect;
+          const from = String(effect.getKeyframes()[0]![event.propertyName]);
+          // Under reduced motion a transition lasts 0.01 ms: no movement is seen.
+          if (Number(effect.getTiming().duration) > 0.01)
+            runs.push(`${event.propertyName} from ${from}`);
+        }
+      });
+    });
+    const runs = () =>
+      page.evaluate(() => (window as unknown as { __runs: string[] }).__runs.splice(0).toSorted());
+    const moves = reducedMotion === "reduce" ? [] : ["opacity from 0", "translate from 40px"];
+    await page.goto(DRESS);
+    await addFromBuyBox(page);
+    await page.waitForTimeout(400);
+    expect(await runs(), "the first opening").toEqual(moves);
+    await page.keyboard.press("Escape");
+    await expect(drawer(page)).toHaveCount(0);
+    await runs();
+    await addFromBuyBox(page);
+    await page.waitForTimeout(400);
+    expect(await runs(), "the second opening").toEqual(moves);
+  });
+}
 
 /** The layout-shift budget (spec 07 section 7). */
 const SHIFT_BUDGET = 0.01;

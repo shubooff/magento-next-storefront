@@ -1,7 +1,7 @@
 "use client";
 
 import { ShoppingBagIcon, TriangleAlertIcon } from "lucide-react";
-import { useLayoutEffect, useState, useSyncExternalStore } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 
 import { CartLineItem, CartLinePlaceholder } from "@/components/cart/cart-line";
@@ -61,7 +61,9 @@ export function CartPageView({
   const current = snapshot.cart ?? cart;
   const lines = viewLines({ ...snapshot, cart: current });
   const updating = isUpdating(snapshot);
-  if (lines.length === 0) return <>{empty}</>;
+  const isEmpty = lines.length === 0;
+  useFocusWhenEmptied(isEmpty);
+  if (isEmpty) return <>{empty}</>;
   // A line Magento marks (its own messages), not one whose last change it refused.
   const attention = lines.some((line) => line.errors.length > 0 && line.failure === null);
   return (
@@ -90,7 +92,7 @@ export function CartPageView({
       <aside
         aria-labelledby="cart-summary-title"
         data-slot="cart-summary"
-        className="flex min-w-0 flex-[0_1_400px] flex-col gap-3.5 border bg-card p-5"
+        className="flex min-w-0 flex-[0_1_400px] flex-col gap-3.5 border bg-card p-5 max-[280px]:p-3"
       >
         <h2 id="cart-summary-title" className="heading m-0 text-lg leading-7">
           {t("cart.summary")}
@@ -117,6 +119,25 @@ export function CartPageView({
       </aside>
     </div>
   );
+}
+
+/**
+ * When the last line goes, the list that held the keyboard's focus goes with it: the focus moves to
+ * the empty cart's message, so a screen reader reads it and the next Tab goes on from there (#785).
+ * Not on a cart that was empty from the start, nor when the focus is elsewhere.
+ */
+function useFocusWhenEmptied(isEmpty: boolean) {
+  const hadLines = useRef(false);
+  useLayoutEffect(() => {
+    if (!isEmpty) {
+      hadLines.current = true;
+      return;
+    }
+    if (!hadLines.current) return;
+    hadLines.current = false;
+    if (document.activeElement !== document.body) return;
+    document.querySelector<HTMLElement>('[data-slot="cart-empty-title"]')?.focus();
+  }, [isEmpty]);
 }
 
 /**
@@ -212,7 +233,7 @@ export function CartPagePlaceholder({ lines }: { lines: number }) {
       <aside
         aria-labelledby="cart-summary-title"
         data-slot="cart-summary"
-        className="flex min-w-0 flex-[0_1_400px] flex-col gap-3.5 border bg-card p-5"
+        className="flex min-w-0 flex-[0_1_400px] flex-col gap-3.5 border bg-card p-5 max-[280px]:p-3"
       >
         <h2 id="cart-summary-title" className="heading m-0 text-lg leading-7">
           {t("cart.summary")}

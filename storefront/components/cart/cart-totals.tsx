@@ -2,6 +2,7 @@ import { Figure } from "@/components/cart/cart-line";
 import { useTranslator } from "@/components/shell/locale-provider";
 import { Placeholder } from "@/components/ui/placeholder";
 import type { Cart } from "@/lib/cart/types";
+import { discountLabel } from "@/lib/cart/discount-label";
 import { formatMoney } from "@/lib/format/money";
 import type { MoneyFormat } from "@/lib/format/money";
 
@@ -27,7 +28,11 @@ export function CartTotals({
   const rule = page ? "border-t pt-2" : "border-t pt-1.5";
   return (
     // gap-x-4 is the Total amount's -ms-4 ps-4: the two change together, or the rule splits (#545).
-    <dl data-slot="cart-totals" className="m-0 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5">
+    // Under 280 px (a phone zoomed to 200 %, #783) each amount stands under its name.
+    <dl
+      data-slot="cart-totals"
+      className="m-0 grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5 max-[280px]:grid-cols-1 max-[280px]:[&_dd]:ms-0 max-[280px]:[&_dd]:border-0 max-[280px]:[&_dd]:p-0 max-[280px]:[&_dd]:text-left"
+    >
       <dt>{t("cart.subtotal")}</dt>
       <dd className="figure m-0 text-right">
         {cart ? (
@@ -64,7 +69,7 @@ function DiscountRow({ label, children }: { label: string; children: React.React
   const t = useTranslator();
   return (
     <>
-      <dt>{t("cart.discount", { label })}</dt>
+      <dt>{discountLabel(label, t)}</dt>
       <dd className="figure m-0 text-right">{children}</dd>
     </>
   );
