@@ -28,10 +28,7 @@ $print = static function (string $class, string $method): void {
         echo "\n--- $class::$method\n", implode('', array_slice(file($m->getFileName()), $m->getStartLine() - 1, min(60, $m->getEndLine() - $m->getStartLine() + 1)));
     } catch (\Throwable $e) { echo "\n--- $class::$method: ", $e->getMessage(), "\n"; }
 };
-$print(\Magento\Framework\GraphQl\Query\QueryProcessor::class, 'process');
-$print(\Magento\Framework\GraphQl\Query\QueryComplexityLimiter::class, 'execute');
-$print(\Magento\CatalogGraphQl\Model\Resolver\Category\Products::class, 'resolve');
-$print(\Magento\CatalogGraphQl\Model\Resolver\Products::class, 'validateInput');
+foreach (['validateFieldCount', 'validateAliasCount', 'getRules'] as $method) { $print(\Magento\Framework\GraphQl\Query\QueryComplexityLimiter::class, $method); }
 echo "\n--- where a page size limit is read or applied\n";
 echo shell_exec('grep -rlE "maximum_page_size|maximum_alias_allowed|PageSizeValidator|SearchCriteriaValidator|input_limit_enabled|InputLimit" vendor/magento --include=*.php --include=*.xml | grep -v /Test/ | head -20 | tr "\\n" " "');
 foreach (explode("\n", trim((string) shell_exec('grep -rlE "maximum_page_size|MAXIMUM_PAGE_SIZE" vendor/magento --include=*.php | grep -v /Test/ | head -6'))) as $file) {

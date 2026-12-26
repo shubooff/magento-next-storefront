@@ -28,12 +28,8 @@ $finish = static function (string $end) use (&$out, &$db, &$start, &$sqlBefore, 
 };
 register_shutdown_function(static function () use ($finish): void {
     $error = error_get_last();
-    $finish($error && str_contains($error['message'], 'Allowed memory size') ? 'memory exhausted' : 'died: ' . substr($error['message'] ?? '', 0, 200));
+    $finish($error && str_contains($error['message'], 'Allowed memory size') ? 'memory exhausted' : ($error && str_contains($error['message'], 'Maximum execution time') ? 'stopped at the time limit' : 'died: ' . substr($error['message'] ?? '', 0, 200)));
 });
-if (function_exists('pcntl_async_signals')) {
-    pcntl_async_signals(true);
-    pcntl_signal(SIGALRM, static function () use ($finish): void { $finish('stopped at the time limit'); exit; });
-}
 
 require 'app/bootstrap.php';
 $om = \Magento\Framework\App\Bootstrap::create(BP, $server)->getObjectManager();
@@ -50,18 +46,17 @@ $ask = static function (string $query) use ($om): string {
 };
 $searchBefore = 0;
 $sqlBefore = 0;
-// The schema, the configuration and the resolvers' classes are loaded first, so only the document counts.
-$ask('{ storeConfig { store_code } products(filter: { sku: { eq: "E2E-SIMPLE" } }) { items { sku } } }');
 $out['mode'] = $om->get(\Magento\Framework\App\State::class)->getMode();
 gc_collect_cycles();
 $out['beforeMb'] = (int) round(memory_get_usage(true) / 1048576);
 memory_reset_peak_usage();
 $searchBefore = $searches();
 $sqlBefore = (int) $db->fetchRow("SHOW SESSION STATUS LIKE 'Questions'")['Value'];
-if (function_exists('pcntl_alarm')) { pcntl_alarm((int) $run['seconds']); }
+// CPU time, so an answer that waits for the database can take longer.
+set_time_limit((int) $run['seconds']);
 $start = hrtime(true);
 $answer = $ask($run['query']);
-if (function_exists('pcntl_alarm')) { pcntl_alarm(0); }
+set_time_limit(0);
 $data = json_decode($answer, true);
 $out['kb'] = (int) round(strlen($answer) / 1024);
 $out['products'] = substr_count($answer, '"sku":');

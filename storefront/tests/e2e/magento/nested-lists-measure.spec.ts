@@ -70,7 +70,16 @@ async function measure(id: string, query: string, mode = "developer"): Promise<R
     ? (JSON.parse(line.slice(7)) as Result)
     : { id, mode, end: `no result: ${said.trim().slice(-300)}`, ms: -1 };
 
-  log(JSON.stringify(result));
+  // The same document over HTTP, as a client sends it (developer mode, opcache on).
+  const http: { status?: number; httpMs?: number } = {};
+  if (mode === "developer" && !result.error && !result.end.startsWith("stopped")) {
+    const from = Date.now();
+    const response = await graphqlPostResponse(query, {});
+    await response.text();
+    http.status = response.status;
+    http.httpMs = Date.now() - from;
+  }
+  log(JSON.stringify({ ...result, ...http }));
   return result;
 }
 
@@ -95,6 +104,7 @@ const grouped = (fields: string): string =>
 test.describe.configure({ timeout: 20 * 60_000 });
 
 test("category products", async () => {
+  await measure("baseline", "{ storeConfig { store_code } }");
   const category = await largestCategory();
   log(`category ${category}`);
   for (const size of [5, 20, 100]) {
@@ -103,7 +113,7 @@ test("category products", async () => {
         `category products, size ${size}, levels ${levels}`,
         nested(category, levels, size),
       );
-      if (result.end !== "answered") break;
+      if (result.end !== "answered" || result.error) break;
     }
   }
   report();
@@ -117,12 +127,12 @@ test("tiles and variants under category products", async () => {
       `tiles, size 20, levels ${levels}`,
       nested(category, levels, 20, TILE),
     );
-    if (tile.end !== "answered") break;
+    if (tile.end !== "answered" || tile.error) break;
     const deep = await measure(
       `variants' tiles, size 20, levels ${levels}`,
       nested(category, levels, 20, `sku ${variants(TILE)}`),
     );
-    if (deep.end !== "answered") break;
+    if (deep.end !== "answered" || deep.error) break;
   }
   report();
 });
@@ -164,31 +174,9 @@ test("production mode", async () => {
   report();
 });
 
-test("over HTTP", async () => {
-  const category = await largestCategory();
-  log(`category ${category}`);
-  for (const [id, query] of [
-    ["category products, size 20, levels 2", nested(category, 2, 20)],
-    ["variants, size 1000", all(1000, `sku ${variants(TILE)}`)],
-  ] as const) {
-    const from = Date.now();
-    const response = await graphqlPostResponse(query, {});
-    const body = await response.text();
-    log(
-      JSON.stringify({
-        id,
-        status: response.status,
-        ms: Date.now() - from,
-        kb: Math.round(body.length / 1024),
-      }),
-    );
-  }
-  report();
-});
-
-for (let part = 0; part < 4; part++)
+for (let part = 0; part < 3; part++)
   test(`facts ${part}`, async () => {
     const text = (await facts()).split("\n").filter((line) => line.trim() !== "");
-    log(text.slice(part * 36, (part + 1) * 36).join("\n"));
+    log(text.slice(10 + part * 36, 10 + (part + 1) * 36).join("\n"));
     report();
   });
