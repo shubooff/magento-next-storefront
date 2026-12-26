@@ -3517,9 +3517,10 @@ Known limits: Magento gives tracking links no expiry, so an old e-mail shows its
 - **The agent files nothing.** A Claude Code session tries each finding again and compares it with the specs, the decisions and the issues; only a confirmed one becomes an issue. In the first run (2026-12-25) one of 7 reported bugs was intended and one was known already.
 - **Part of the stage,** because an issue has one milestone: outside the stage, a bug the agent finds would wait while the same bug found by a session is fixed.
 - **Bugs and design problems get issues, ideas do not,** as D-229 has it for every session.
-- **A run and a retry ask the coordinator for a time on staging,** because both wake it and add to carts. A session that did not ask disturbed #706's measurement on 2026-12-26.
+- **Every day, at most $100 a month** (the owner, 2026-12-26: "every day once at least to run. Max limit 100 $ monthly"). One area a day with a limit for each run, because the platform limits a run and not a month; the month's limit is the owner's setting in his account. On 2026-12-26 the daily run is built and its schedule is off.
+- **The daily run has a fixed time and a hold, the branch `claude/qa-hold`;** any other run, and a retry, asks the coordinator for a time on staging. All of them wake it and add to carts. A session that did not ask disturbed #706's measurement on 2026-12-26.
 - **The steps** are in `docs/WORKFLOW.md`, section 11. `tools/sync_roadmap_issues.py` (`WORKED`) and `tools/project_housekeeping.py` give the milestone's issues Todo.
 
 Rejected: **a label beside the stage's milestone** (the owner wants a milestone). **The agent opening issues itself:** unconfirmed findings would be public and take a session's time each.
 
-Known limits: nothing on GitHub holds these steps; the sessions and the coordinator do.
+Known limits: nothing on GitHub holds these steps; the sessions and the coordinator do. The hold has not been tried yet.
