@@ -3,7 +3,8 @@
 //
 // Compares the committed schema.graphql with the schema a running Magento answers and reports only
 // the changes that affect the documents the storefront sends (spec 10, section 3): run it after a
-// Magento upgrade and before a release. It writes nothing. `pnpm schema:pull` updates the file.
+// Magento upgrade and before a release. check:local runs it against its own Magento (#768). It writes
+// nothing. `pnpm schema:pull` updates the file.
 //
 // Magento is MAGENTO_GRAPHQL_URL (default: local Magento) with ORIGIN_SECRET, both from the
 // environment or else from .env.local; the secret is sent, never printed. Without one no header is
