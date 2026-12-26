@@ -3525,16 +3525,39 @@ Rejected: **a label beside the stage's milestone** (the owner wants a milestone)
 
 Known limits: nothing on GitHub holds these steps; the sessions and the coordinator do. The hold's check was tried from the Mac with and without the label and with a page that does not answer, not yet in a run; it reads GitHub's page, and a change of that page stops the runs until the check is corrected.
 
+## D-247 · 2026-12-26 · Accepted · the coordinator (nothing is built, as recommended on #176), Claude (measured)
+
+**Magento gets no further limit on nested product lists. When anything besides the storefront is given GraphQL, one shared count is built first: a list of products may hold another list of products, not a third.** The rule on related, upsell and cross-sell products (#149, 2 levels) stays as it is.
+
+- **Only a category's `products` inside a product grows without bound.** Measured on a runner's Magento with the demo catalogue: two lists deep at most 2.0 s with only the SKU (2.9 s with every variant's name, image and price), three deep 11.7 s at 20 a page, four deep the memory is exhausted. Variants, bundle and grouped items do not nest further and stay cheap. Core's own limits do not multiply by the page size (spec 08, section 2.3; the table is on #176).
+- **Why nothing now:** `/graphql` answers only a request with the origin secret, none of the storefront's 86 operations nests this way, and whoever held the secret could overload Magento with ordinary queries too.
+- **The later limit** counts `products` (the query's and a category's) with the three linked lists, in `Shubo_HeadlessGraphQl`'s `LinkedProductDepth`. It would refuse related products of related products, which today's rule allows, and it refuses queries stock Magento answers, so building it needs the owner's yes.
+
+Rejected: **adding only a category's `products` to today's count** (the top list is not counted, so three lists would still pass). **A cost by page size** (more code that has to read page sizes from variables, and a wrong budget refuses honest large pages).
+
+Known limits: one very large page is not capped by a count, and on a large catalogue two lists can already be heavy. Magento's own maximum page size is off by default, and whether it reaches a nested list was not tried. Each document was measured once.
+
 ## D-249 · 2026-12-26 · Accepted · the owner ("I think magento analytics should be disabled. we might add custom analytics later", #459), Claude (how it is built)
 
-**Magento's Advanced Reporting is off in every shop, and what it left in an existing one is removed.** It collects the shop's customers, orders, products, carts, reviews and wishlists and sends them to Adobe, for reports the shop does not use. Every install also got an integration with an access token for it. Turning it off is a change of core behaviour, which the owner approved for this alone.
+**Magento's Advanced Reporting is off in every shop, and what it left in an existing one is removed.** It collects the shop's customers, orders, products, carts, reviews and wishlists and sends them to Adobe, for reports the shop does not use. Every install also got an integration with an access token for it. Turning it off is a change of core behaviour, which the owner approved for this alone; the tracking of the admin's use, below, has a yes of its own.
 
 - **Ten modules are 0 in `app/etc/config.php`:** `Magento_Analytics`, `Magento_CatalogAnalytics`, `Magento_CustomerAnalytics`, `Magento_QuoteAnalytics`, `Magento_ReviewAnalytics`, `Magento_SalesAnalytics`, `Magento_WishlistAnalytics`, `Magento_PageBuilderAnalytics`, `Magento_CmsPageBuilderAnalytics` and `Magento_CatalogPageBuilderAnalytics`. Nothing outside the ten needs one of them but the packages that only list modules, and Stripe's module needs none (`composer.lock`). The setting `analytics/subscription/enabled` alone would have left the integration, the menu and the jobs.
 - **`cli/setup` removes what an earlier install left,** on every run, because switching a module off removes nothing it wrote: the integration "Magento Analytics user" with its consumer, token and role, its settings, flags and scheduled jobs, and `media/analytics`. One of the settings is a cron schedule, which would keep a job without code in Magento's schedule. An integration of that name with an endpoint or other rights is kept and named.
-- **Not touched:** `Magento_AdminAnalytics` with `Magento_PageBuilderAdminAnalytics` (Adobe's tracking of how the admin is used, a separate question for the owner) and `Magento_GoogleAnalytics`.
+- **Adobe's tracking of how the admin is used is off too,** later the same day, in every shop: `Magento_AdminAnalytics` and `Magento_PageBuilderAdminAnalytics` are 0 as well. The owner was asked "stop Adobe from tracking how you use the Magento admin?" and answered "Yes to all three"; this supersedes his choice of 2026-11-20 to leave it on. It gave a script of Adobe's the admin's address, the shop's name and, for the person signed in, a hash of their e-mail address, their role and sign-in times. The modules are off rather than the setting `admin/usage/enabled` (the coordinator's choice), so that the module's own question to the admin, which does not look at the setting, cannot turn it on again.
+- **Not touched:** `Magento_GoogleAnalytics`, which sends nothing until a shop sets it up.
 - **Analytics of our own does not need these modules:** the Analytics pack (P6-10, #72; D-037) brings its own.
 
 Known limit: the records that these modules' set-up patches ran stay in Magento's tables. A shop that switched the modules on again would have to turn Advanced Reporting on in the admin's settings.
+
+## D-250 · 2026-12-26 · Accepted · Owner (#80: the check runs at every release instead of every night), Claude (written down)
+
+**The contract check against staging runs at every release, not nightly.** The owner on 2026-12-26 ("Yes to all three", in the coordinator's chat), closing #80's open half (the nightly run against staging was never built).
+
+- **What runs, and where:** `pnpm schema:diff` (spec 10 section 3) compares the committed `schema.graphql` with a running Magento and reports only the changes that touch a document the storefront sends. The batch check runs it on its own Magento before each release (#769), and the coordinator runs it against staging after each deploy (`docs/WORKFLOW.md` section 3, step 7). A field, argument or value the storefront uses that changed fails it; its unit test and today's real case (#768) show it catches one.
+- **No nightly run, no environment and no secret on GitHub.** The nightly run against staging proposed on #80 (2026-12-23) is dropped; a per-release check needs no scheduled workflow and no staging credentials in Actions.
+- **The contract suite's own specs** stay where they are: the Magento check and the batch check (local-Magento), not a separate staging run.
+
+Supersedes P7-6's "Done when" (nightly) in `docs/ROADMAP.md` and the "nightly" wording in spec 10 section 3.
 
 ## D-251 · 2026-12-26 · Accepted · the coordinator (the products stay and the box is ticked at once, in the brief on #778), Claude (how)
 
@@ -3563,7 +3586,7 @@ Rejected: **the groups at 600**, the desktop panel's weight: in the drawer that 
 
 **Below `md` the Hero's picture is no higher than the window leaves beside the headline.** At 200 % zoom on a 1440 × 900 screen the window is 720 × 450 px: the upright picture was 900 px high there and the headline started at 1058 px.
 
-- **The limit** is the window's height less the header (98 px), the space over the words, the eyebrow and a headline of one line: 204 px in the overlay, 212 px in the split layout, whose words have more space above them. Never under 128 px, so a very short window still shows a strip. The picture covers its box around its focal point, as from `md`.
+- **The limit** is the window's height less the header (98 px), the space over the words, the eyebrow and a headline of one line: 204 px in the overlay, 212 px in the split layout, whose words have more space above them. Never under 128 px, so a very short window still shows a strip. The picture covers its box around its focal point, as from `md`; a phone image of its own is cropped around its own point, the centre when it has none, never the wide image's.
 - **Both layouts:** below `md` each has the picture over the words. What a page puts between its header and the Hero (a heading, a block's space above) comes on top and is not counted.
 - **No board changes.** At 390 × 844 and at 1440 × 900 the picture keeps its proportions. A phone of 390 px whose browser bars leave less than 692 px gets a picture a little lower than 4:5 (`svh`, the height with the bars shown, so the picture does not change size while scrolling).
 
@@ -3587,7 +3610,7 @@ Known limit: the editor's canvas draws a category's leading image at its full he
 
 - **Why:** filtered by Black, `/women/clothing/dresses` showed grey, blue, ivory and sand dresses, as if the filter were broken.
 - **From core's `variants`,** in a query of its own that only such a listing sends, so Magento is not changed and no other listing pays. Measured on a runner's Magento, past Varnish, medians of 25: a page of 24 with 252 variants takes 435 ms instead of 356, 79 ms more; Black, with 201 variants, 356 instead of 290. The Black answer grows from 31 to 93 KB, uncompressed. The page to the shopper keeps one picture for each card.
-- **Which facet is "colour"** is decided by its swatches, not by a code: the first with colour or image swatches (D-036).
+- **Which facet is "colour"** is decided by its swatches and the product's variants, not by a code (D-036): the first facet with colour or image swatches and one chosen value that the variants come in. So a swatch attribute no variant has, such as a finish, does not hide the colour.
 - **Two colours:** the cards stay as they were, since one picture cannot show both.
 
 Rejected: **a field of our own on the product** (a smaller answer, but a module to keep for a cost that is inside the limit).

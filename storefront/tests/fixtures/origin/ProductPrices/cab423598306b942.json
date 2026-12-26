@@ -12,7 +12,7 @@
         "items": [
           {
             "__typename": "SimpleProduct",
-            "uid": "OTM5",
+            "uid": "OTQw",
             "sku": "E2E-CUSTOM",
             "price_range": {
               "minimum_price": {

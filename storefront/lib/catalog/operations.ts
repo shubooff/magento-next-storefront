@@ -921,13 +921,13 @@ const CATEGORY_SORT: ListingSort = { field: CATEGORY_DEFAULT_SORT, direction: "A
 /**
  * One page of a category's listing for the given filters, sort and page. A page beyond the last
  * keeps the listing's count, facets and sorts without products (`readListingPage`), so the view
- * shows its empty state with page links back. With `chosen`, its products are shown in that colour.
+ * shows its empty state with page links back. With `chosen`, its products are shown in it.
  */
 export async function fetchCategoryProducts(
   store: StoreContext,
   uid: string,
   params: ListingParams,
-  chosen: ChosenSwatch | null = null,
+  chosen: readonly ChosenSwatch[] = [],
 ): Promise<ProductListing> {
   const filter = toMagentoFilter(params, { category_uid: { eq: uid } });
   const sort = toMagentoSort(params.sort, CATEGORY_SORT);
@@ -938,7 +938,7 @@ export async function fetchCategoryProducts(
       pageSize: LISTING_PAGE_SIZE,
       currentPage,
     };
-    if (chosen) {
+    if (chosen.length > 0) {
       const { data } = await magento(CATEGORY_PRODUCTS_IN_COLOUR_DOCUMENT, variables, {
         store,
         method: "GET",

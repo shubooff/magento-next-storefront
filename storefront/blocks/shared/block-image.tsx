@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 import { cn } from "cn";
 import { Image } from "@/components/ui/image";
 import type { ImageArt } from "@/components/ui/image";
@@ -15,7 +17,8 @@ import type { ImageFamily } from "@/lib/image/sizes";
  * preload, which takes the `<img>`'s own srcset and sizes, asks for the same file. `inFlow`: the
  * image keeps its own proportions in the flow instead of filling a frame (the overlay Hero below md,
  * D-196), its classes placing it from md; `art`, another file for some windows (`Image`'s art
- * direction).
+ * direction), and `artPosition`, that file's focal point as `--art-position`, for the caller's classes
+ * to draw in those windows: an inline style knows none.
  */
 export function BlockImageView({
   image,
@@ -25,6 +28,7 @@ export function BlockImageView({
   frame,
   inFlow = false,
   art,
+  artPosition,
   exactSizes,
 }: {
   image: BlockImage;
@@ -35,10 +39,15 @@ export function BlockImageView({
   frame?: ImageAspect | undefined;
   inFlow?: boolean;
   art?: ImageArt | undefined;
+  artPosition?: string | undefined;
   /** A `sizes` the caller worked out itself (the overlay Hero's, D-196), used as it is. */
   exactSizes?: string | undefined;
 }) {
   const size = inFlow ? { width: image.width, height: image.height } : { fill: true as const };
+  const style: CSSProperties & { "--art-position"?: string } = {
+    ...(image.position ? { objectPosition: image.position } : {}),
+    ...(artPosition ? { "--art-position": artPosition } : {}),
+  };
   return (
     <Image
       src={image.src}
@@ -48,7 +57,7 @@ export function BlockImageView({
       sizes={exactSizes ?? coverSizes(IMAGE_SIZES[sizes], image, frame)}
       preload={preload}
       className={cn("object-cover", className)}
-      style={image.position ? { objectPosition: image.position } : undefined}
+      style={Object.keys(style).length > 0 ? style : undefined}
     />
   );
 }

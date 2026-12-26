@@ -125,7 +125,10 @@ export function HeroView({
             className={cn(
               "block h-auto w-full md:absolute md:inset-0 md:h-full",
               SHORT_WINDOW.overlay,
+              // Its own point, the centre without one: never the wide image's inline style (#790).
+              phoneImage && "max-md:object-[var(--art-position,center)]!",
             )}
+            artPosition={phoneImage?.position}
             art={
               phoneImage
                 ? {

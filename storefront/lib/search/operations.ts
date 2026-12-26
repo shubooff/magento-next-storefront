@@ -152,13 +152,13 @@ function toSuggestedProduct(item: SuggestedItem | null | undefined): SuggestedPr
  * of `params` (spec 03, section 5). Without a sort Magento orders by relevance; filters and sort are
  * left out of the variables when there are none, so the plain search is one Varnish entry. A page
  * beyond the last keeps the search's count, facets and sorts without products (`readListingPage`).
- * With `chosen`, its products are shown in that colour.
+ * With `chosen`, its products are shown in it.
  */
 export async function fetchSearchResults(
   store: StoreContext,
   query: string,
   params: ListingParams = DEFAULT_LISTING_PARAMS,
-  chosen: ChosenSwatch | null = null,
+  chosen: readonly ChosenSwatch[] = [],
 ): Promise<SearchResults> {
   const filtered = Object.keys(params.filters).length > 0;
   const listing = await readListingPage(params.page, async (currentPage) => {
@@ -171,7 +171,7 @@ export async function fetchSearchResults(
       pageSize: LISTING_PAGE_SIZE,
       currentPage,
     };
-    if (chosen) {
+    if (chosen.length > 0) {
       const { data } = await magento(SEARCH_RESULTS_IN_COLOUR_DOCUMENT, variables, {
         store,
         method: "GET",

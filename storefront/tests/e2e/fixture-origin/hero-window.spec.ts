@@ -50,3 +50,17 @@ test("on the boards' phone and desktop the picture keeps its proportions", async
   const desktop = await hero(page, "/", { width: 1440, height: 900 });
   expect(desktop.picture.height).toBeCloseTo(1440 / (21 / 9), 0);
 });
+
+test("a cropped phone picture keeps its own focal point, never the wide one's", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 720, height: 450 });
+  await page.goto("/default/e2e/cms-hero-sides.test");
+  const image = (index: number) =>
+    page.locator('main [data-block="hero"]').nth(index).locator('[data-slot="hero-image"] img');
+  await expect(image(5)).toHaveCSS("object-position", "50% 50%");
+  await expect(image(6)).toHaveCSS("object-position", "40% 10%");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(image(5)).toHaveCSS("object-position", "20% 90%");
+  await expect(image(6)).toHaveCSS("object-position", "20% 90%");
+});

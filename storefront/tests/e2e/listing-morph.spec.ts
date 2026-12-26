@@ -138,153 +138,189 @@ function answered(page: Page, path: string) {
   );
 }
 
-test("after the morph the product page shows the card's picture at once, then its own, with no frame between", async ({
-  page,
-  request,
-}) => {
-  expect((await request.get(LISTING)).ok()).toBe(true);
-  let clicked = false;
-  await serveImages(page, () => clicked);
-  await page.goto(LISTING, { waitUntil: "load" });
-  const link = page.locator(`article[data-slot="product-card"] a[href="${PRODUCT}"]`).first();
-  const path = PRODUCT;
-  // Warm, as instant navigation assumes (link-prefetch.spec.ts): a product page never rendered
-  // answers its first prefetch with the route's shell only while it renders.
-  expect((await request.get(path)).ok()).toBe(true);
-  expect((await request.get(path)).ok()).toBe(true);
-  await page.reload({ waitUntil: "load" });
-  // The card's image must be on screen: the link arms the morph only for a visible card.
-  await link.scrollIntoViewIfNeeded();
-  // The hover's full prefetch, down to the page's own segment: a response for the route's tree alone
-  // already counts as answered, and the page would then come too late to join the morph (#593).
-  const pageSegment = page.waitForResponse(
-    (response) =>
-      new URL(response.url()).pathname === path &&
-      (response.request().headers()["next-router-segment-prefetch"] ?? "").endsWith("/__PAGE__"),
-  );
-  await link.hover();
-  await pageSegment;
-  await page.waitForLoadState("networkidle");
-  expect(await answered(page, path)).toBe(true);
-  // The card's copy of its image, laid over it on hover, must have loaded: the morph runs only then.
-  await expect(
-    page.locator(
-      `article[data-slot="product-card"]:has(a[href="${PRODUCT}"]) [data-slot="product-card-image"] span[aria-hidden="true"] img`,
-    ),
-  ).toHaveJSProperty("complete", true);
-
-  // From the click on, each animation frame: the box's size, which images it shows (complete, with
-  // pixels, not transparent) and their opacities. Also whether the gallery's own image had decoded
-  // when the card's picture went: a `decode()` asked for at its `load`, before the gallery's own
-  // handler (a capturing listener on the document runs first). This cannot miss a frame, as the
-  // screencast below can.
-  await page.evaluate(() => {
-    const w = window as unknown as {
-      __states: string[];
-      __decoded: boolean;
-      __transitions: number;
-      __morphDone: boolean;
-    };
-    w.__states = [];
-    w.__decoded = false;
-    w.__transitions = 0;
-    w.__morphDone = false;
-    const start = document.startViewTransition.bind(document);
-    document.startViewTransition = ((...args: Parameters<typeof start>) => {
-      w.__transitions++;
-      const transition = start(...args);
-      void transition.finished.finally(() => (w.__morphDone = true));
-      return transition;
-    }) as typeof document.startViewTransition;
-    document.addEventListener(
-      "load",
-      (event) => {
-        const image = event.target;
-        if (
-          image instanceof HTMLImageElement &&
-          image.dataset.slot === undefined &&
-          image.closest('main[data-template="product"] [data-slot="gallery-image"]')
-        ) {
-          image.decode().then(
-            () => (w.__decoded = true),
-            () => {},
-          );
-        }
-      },
-      true,
+// From a listing filtered by one colour too, whose card and link carry it (#786).
+for (const [name, listing, href] of [
+  ["a search", LISTING, PRODUCT],
+  ["a listing filtered by one colour", "/women/clothing?color=4", `${PRODUCT}?color=4`],
+] as const) {
+  test(`after the morph from ${name} the product page shows the card's picture at once, then its own, with no frame between`, async ({
+    page,
+    request,
+  }) => {
+    expect((await request.get(listing)).ok()).toBe(true);
+    let clicked = false;
+    // Only this card's product page is asked for: the others in view need not be recorded.
+    await page.route(
+      (url) => url.searchParams.has("_rsc") && url.pathname !== PRODUCT,
+      (route) => route.abort(),
     );
-    const tick = () => {
-      const box = document.querySelector(
-        'main[data-template="product"] [data-slot="gallery-image"]',
-      );
-      if (box) {
-        const { width, height } = box.getBoundingClientRect();
-        const images = [...box.querySelectorAll("img")];
-        const shown = images.filter(
-          (image) =>
-            image.complete && image.naturalWidth > 0 && getComputedStyle(image).opacity !== "0",
-        );
-        const kind =
-          shown.length === 0
-            ? "empty"
-            : shown.some((image) => image.dataset.slot === "gallery-interim")
-              ? "card"
-              : `own decoded=${w.__decoded}`;
-        const opacities = images
-          .map((image) => `${image.dataset.slot ?? "own"}@${getComputedStyle(image).opacity}`)
-          .join(",");
-        const state = `${Math.round(width)}x${Math.round(height)} ${kind} ${opacities}`;
-        if (w.__states.at(-1) !== state) w.__states.push(state);
-      }
-      requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  });
-  clicked = true;
-  // A real click, as the design system's morph check makes: the morph also ran for it there.
-  await link.click();
-  await page.waitForURL((url) => url.pathname === path);
-  // The morph ran (fails fast if it did not start), and has ended.
-  await expect
-    .poll(
-      () => page.evaluate(() => (window as unknown as { __transitions: number }).__transitions),
-      { timeout: 5000 },
-    )
-    .toBe(1);
-  await page.waitForFunction(() => (window as unknown as { __morphDone: boolean }).__morphDone);
-  const box = page.locator('main[data-template="product"] [data-slot="gallery-image"]');
-  await expect(box.locator('[data-slot="gallery-interim"]')).toHaveCount(1);
+    await serveImages(page, () => clicked);
+    await page.goto(listing, { waitUntil: "load" });
+    const link = page.locator(`article[data-slot="product-card"] a[href="${href}"]`).first();
+    const path = PRODUCT;
+    // Warm, as instant navigation assumes (link-prefetch.spec.ts): a product page never rendered
+    // answers its first prefetch with the route's shell only while it renders.
+    expect((await request.get(path)).ok()).toBe(true);
+    expect((await request.get(path)).ok()).toBe(true);
+    await page.reload({ waitUntil: "load" });
+    // The card's image must be on screen: the link arms the morph only for a visible card.
+    await link.scrollIntoViewIfNeeded();
+    // The hover's full prefetch, down to the page's own segment: a response for the route's tree alone
+    // already counts as answered, and the page would then come too late to join the morph (#593).
+    const pageSegment = page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname === path &&
+        (response.request().headers()["next-router-segment-prefetch"] ?? "").endsWith("/__PAGE__"),
+    );
+    await link.hover();
+    await pageSegment;
+    await page.waitForLoadState("networkidle");
+    expect(await answered(page, path)).toBe(true);
+    // The card's copy of its image, laid over it on hover, must have loaded: the morph runs only then.
+    await expect(
+      page.locator(
+        `article[data-slot="product-card"]:has(a[href="${href}"]) [data-slot="product-card-image"] span[aria-hidden="true"] img`,
+      ),
+    ).toHaveJSProperty("complete", true);
 
-  // From the end of the morph until the gallery's own file has replaced the card's picture: every
-  // frame the browser paints (its screencast, #606).
-  const painted = await recordPaints(page);
-  await expect(box.locator('[data-slot="gallery-interim"]')).toHaveCount(0, {
-    timeout: GALLERY_DELAY_MS + 10_000,
+    // From the click on, each animation frame: the box's size, which images it shows (complete, with
+    // pixels, not transparent) and their opacities. Also whether the gallery's own image had decoded
+    // when the card's picture went: a `decode()` asked for at its `load`, before the gallery's own
+    // handler (a capturing listener on the document runs first). This cannot miss a frame, as the
+    // screencast below can.
+    await page.evaluate(() => {
+      const w = window as unknown as {
+        __states: string[];
+        __decoded: boolean;
+        __transitions: number;
+        __morphDone: boolean;
+      };
+      w.__states = [];
+      w.__decoded = false;
+      w.__transitions = 0;
+      w.__morphDone = false;
+      const start = document.startViewTransition.bind(document);
+      document.startViewTransition = ((...args: Parameters<typeof start>) => {
+        w.__transitions++;
+        const transition = start(...args);
+        void transition.finished.finally(() => (w.__morphDone = true));
+        return transition;
+      }) as typeof document.startViewTransition;
+      document.addEventListener(
+        "load",
+        (event) => {
+          const image = event.target;
+          if (
+            image instanceof HTMLImageElement &&
+            image.dataset.slot === undefined &&
+            image.closest('main[data-template="product"] [data-slot="gallery-image"]')
+          ) {
+            image.decode().then(
+              () => (w.__decoded = true),
+              () => {},
+            );
+          }
+        },
+        true,
+      );
+      const tick = () => {
+        const box = document.querySelector(
+          'main[data-template="product"] [data-slot="gallery-image"]',
+        );
+        if (box) {
+          const { width, height } = box.getBoundingClientRect();
+          const images = [...box.querySelectorAll("img")];
+          const shown = images.filter(
+            (image) =>
+              image.complete && image.naturalWidth > 0 && getComputedStyle(image).opacity !== "0",
+          );
+          const kind =
+            shown.length === 0
+              ? "empty"
+              : shown.some((image) => image.dataset.slot === "gallery-interim")
+                ? "card"
+                : `own decoded=${w.__decoded}`;
+          const opacities = images
+            .map((image) => `${image.dataset.slot ?? "own"}@${getComputedStyle(image).opacity}`)
+            .join(",");
+          const state = `${Math.round(width)}x${Math.round(height)} ${kind} ${opacities}`;
+          if (w.__states.at(-1) !== state) w.__states.push(state);
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    clicked = true;
+    // A real click, as the design system's morph check makes: the morph also ran for it there.
+    await link.click();
+    await page.waitForURL((url) => url.pathname === path);
+    // The morph ran (fails fast if it did not start), and has ended.
+    await expect
+      .poll(
+        () => page.evaluate(() => (window as unknown as { __transitions: number }).__transitions),
+        { timeout: 5000 },
+      )
+      .toBe(1);
+    await page.waitForFunction(() => (window as unknown as { __morphDone: boolean }).__morphDone);
+    const box = page.locator('main[data-template="product"] [data-slot="gallery-image"]');
+    await expect(box.locator('[data-slot="gallery-interim"]')).toHaveCount(1);
+
+    // From the end of the morph until the gallery's own file has replaced the card's picture: every
+    // frame the browser paints (its screencast, #606).
+    const painted = await recordPaints(page);
+    await expect(box.locator('[data-slot="gallery-interim"]')).toHaveCount(0, {
+      timeout: GALLERY_DELAY_MS + 10_000,
+    });
+    // A few frames more, so the frame after the swap is in the record.
+    await page.waitForTimeout(500);
+    const frames = await painted.stop(await box.boundingBox());
+    const states = await page.evaluate(
+      () => (window as unknown as { __states: string[] }).__states,
+    );
+    // From the click on, the box keeps its size and goes from the card's picture, the gallery's image
+    // transparent over it, straight to the gallery's image, decoded: never empty.
+    const size = states[0]?.split(" ")[0];
+    expect(size).toMatch(/^\d+x\d+$/);
+    expect(states).toEqual([
+      `${size} card gallery-interim@1,own@0`,
+      `${size} own decoded=true own@1`,
+    ]);
+    // Every painted frame of the box is the card's picture (the first) or the gallery's own (the
+    // last), never anything between: no frame without a picture, and no fade.
+    expect(frames.length).toBeGreaterThanOrEqual(2);
+    const first = frames[0]!;
+    const last = frames.at(-1)!;
+    expect(difference(first, last)).toBeGreaterThan(SAME);
+    const between = frames.filter(
+      (frame) => difference(frame, first) > SAME && difference(frame, last) > SAME,
+    );
+    expect(between.map((frame) => describeFrame(frame))).toEqual([]);
+    await expect(box.locator("picture img")).not.toHaveClass(/opacity-0/);
+
+    // Back: the listing as it was, the card with its picture in its place, and no second transition
+    // (only a card's click starts one).
+    await page.goBack();
+    await page.waitForURL((url) => url.pathname + url.search === listing);
+    const picture = page
+      .locator(`article[data-slot="product-card"]:has(a[href="${href}"])`)
+      .filter({ visible: true })
+      .first()
+      .locator('[data-slot="product-card-image"]');
+    await expect(picture).toBeInViewport();
+    await expect(picture.locator("picture img")).toHaveJSProperty("complete", true);
+    await expect(picture.locator("picture img")).toHaveCSS("opacity", "1");
+    expect(
+      await page.evaluate(() => (window as unknown as { __transitions: number }).__transitions),
+    ).toBe(1);
+    // And forward again, by the browser: the product in the colour the card had, without one either.
+    await page.goForward();
+    await page.waitForURL((url) => url.pathname + url.search === href);
+    await expect(box.locator("picture img").first()).toBeVisible();
+    expect(
+      await page.evaluate(() => (window as unknown as { __transitions: number }).__transitions),
+    ).toBe(1);
   });
-  // A few frames more, so the frame after the swap is in the record.
-  await page.waitForTimeout(500);
-  const frames = await painted.stop(await box.boundingBox());
-  const states = await page.evaluate(() => (window as unknown as { __states: string[] }).__states);
-  // From the click on, the box keeps its size and goes from the card's picture, the gallery's image
-  // transparent over it, straight to the gallery's image, decoded: never empty.
-  const size = states[0]?.split(" ")[0];
-  expect(size).toMatch(/^\d+x\d+$/);
-  expect(states).toEqual([
-    `${size} card gallery-interim@1,own@0`,
-    `${size} own decoded=true own@1`,
-  ]);
-  // Every painted frame of the box is the card's picture (the first) or the gallery's own (the
-  // last), never anything between: no frame without a picture, and no fade.
-  expect(frames.length).toBeGreaterThanOrEqual(2);
-  const first = frames[0]!;
-  const last = frames.at(-1)!;
-  expect(difference(first, last)).toBeGreaterThan(SAME);
-  const between = frames.filter(
-    (frame) => difference(frame, first) > SAME && difference(frame, last) > SAME,
-  );
-  expect(between.map((frame) => describeFrame(frame))).toEqual([]);
-  await expect(box.locator("picture img")).not.toHaveClass(/opacity-0/);
-});
+}
 
 // The morph runs only for a page the browser already holds (spec 11 section 1.1, D-134). Here only
 // the route's tree has answered at the click, and the page itself comes soon enough after it to
