@@ -389,10 +389,22 @@ if [ -n "$(env_value STORE_NAME)" ]; then
     config -- general/store_information/name "$(env_value STORE_NAME)"
     # The home page's title (#774). Unlike the two above, written only while it is empty or stock's own: a shop
     # words this title for its search results, so one it saved at the default scope too is never overwritten.
-    # config:show fails on an empty value.
-    title="$(magento config:show design/head/default_title 2>/dev/null)" || title=""
-    case "$title" in
-        "" | "Magento Commerce") config -- design/head/default_title "$(env_value STORE_NAME)" ;;
+    # Read from its own row: no row is stock's title, and a failed read must not pass for an empty one.
+    title="$(php_exec php -r '
+        require "app/bootstrap.php";
+        $resource = \Magento\Framework\App\Bootstrap::create(BP, $_SERVER)->getObjectManager()
+            ->get(\Magento\Framework\App\ResourceConnection::class);
+        $db = $resource->getConnection();
+        echo "title=", trim((string) $db->fetchOne(
+            $db->select()->from($resource->getTableName("core_config_data"), "value")
+                ->where("path = ?", "design/head/default_title")->where("scope = ?", "default")
+        ));')" || die "could not read the home page's title: $title"
+    case "${title##*title=}" in
+        "" | "Magento Commerce")
+            config -- design/head/default_title "$(env_value STORE_NAME)"
+            info "The home page's title: STORE_NAME"
+            ;;
+        *) info "The home page's title: kept as it is saved in Magento" ;;
     esac
 fi
 
