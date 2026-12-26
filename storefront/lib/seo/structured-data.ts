@@ -9,7 +9,7 @@ import type {
   WithContext,
 } from "schema-dts";
 
-import { productBrand } from "@/lib/catalog/product";
+import { productBrands } from "@/lib/catalog/product";
 import type { CategoryLink, Product, ProductPrices, StockState } from "@/lib/catalog/types";
 import { imageUrl } from "@/lib/image/url";
 import { absoluteUrl, SOCIAL_IMAGE_WIDTH } from "@/lib/seo/metadata";
@@ -67,14 +67,16 @@ export function productJsonLd({
           ...(availability !== null && { availability }),
           url,
         };
-  const brand = productBrand(product.attributes);
+  const brands = productBrands(product.attributes).map(
+    (brand) => ({ "@type": "Brand", name: brand }) as const,
+  );
   return {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
     sku: product.sku,
     url,
-    ...(brand !== null && { brand: { "@type": "Brand", name: brand } }),
+    ...(brands.length > 0 && { brand: brands.length === 1 ? brands[0] : brands }),
     ...(product.summary && { description: product.summary }),
     ...(product.gallery.length > 0 && {
       image: product.gallery.map((image) => imageUrl(image.url, SOCIAL_IMAGE_WIDTH)),

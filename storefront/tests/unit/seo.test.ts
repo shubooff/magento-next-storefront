@@ -245,6 +245,20 @@ describe("structured data", () => {
     expect(data.brand).toEqual({ "@type": "Brand", name: "Atelier Vale" });
     expect(invalid(await validateJsonLd([data]))).toEqual([]);
     expect(productJsonLd({ ...offer, product })).not.toHaveProperty("brand");
+
+    // A multiselect's labels are brands of their own, not one with a joined name.
+    const two = productJsonLd({
+      ...offer,
+      product: {
+        ...product,
+        attributes: [{ code: "brand", value: { kind: "options", labels: ["A", "B"] } }],
+      },
+    });
+    expect(two.brand).toEqual([
+      { "@type": "Brand", name: "A" },
+      { "@type": "Brand", name: "B" },
+    ]);
+    expect(invalid(await validateJsonLd([two]))).toEqual([]);
   });
 
   it("takes its availability from the stock entry, not the product document (#563)", async () => {

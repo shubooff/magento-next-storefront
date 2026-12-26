@@ -173,18 +173,22 @@ export function toAttributeInputs(
  */
 export const BRAND_ATTRIBUTE = "brand";
 
-/** The product's brand, as Magento stores it in `BRAND_ATTRIBUTE`; null when it has none. */
-export function productBrand(attributes: readonly ProductAttributeInput[]): string | null {
+/** The product's brands, as Magento stores them in `BRAND_ATTRIBUTE`: several in a multiselect. */
+export function productBrands(attributes: readonly ProductAttributeInput[]): readonly string[] {
   const attribute = attributes.find((item) => item.code === BRAND_ATTRIBUTE);
-  if (!attribute) return null;
-  if (attribute.value.kind === "options") return attribute.value.labels.join(", ") || null;
+  if (!attribute) return [];
+  if (attribute.value.kind === "options") return attribute.value.labels.filter(Boolean);
   // A text attribute may hold HTML (a textarea): its text only, the tags dropped.
-  return (
-    attribute.value.raw
-      .replace(/<[^>]*>/g, " ")
-      .replace(/\s+/g, " ")
-      .trim() || null
-  );
+  const text = attribute.value.raw
+    .replace(/<[^>]*>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return text ? [text] : [];
+}
+
+/** The brand line above the product's name; null when it has none. */
+export function productBrand(attributes: readonly ProductAttributeInput[]): string | null {
+  return productBrands(attributes).join(", ") || null;
 }
 
 /**

@@ -8,9 +8,17 @@ const LATIN_EXT = "U+100-2BA";
 test("a page preloads the two latin font files, and loads latin-ext only for its letters", async ({
   page,
 }) => {
-  await page.goto("/terms-and-conditions");
-  // As a header on a prerendered page or as links in the head: either way the browser has fetched them.
-  await page.evaluate(() => document.fonts.ready);
+  const response = await page.goto("/terms-and-conditions");
+  // Next.js names them in a header on a prerendered page, in the head otherwise.
+  const header = (response!.headers().link ?? "")
+    .split(/,\s*(?=<)/)
+    .filter((link) => /rel=preload/.test(link) && /as="?font/.test(link))
+    .map((link) => link.slice(1, link.indexOf(">")));
+  const head = await page
+    .locator('link[rel="preload"][as="font"]')
+    .evaluateAll((links) => links.map((link) => link.getAttribute("href")!));
+  expect([...new Set([...header, ...head])]).toHaveLength(2);
+
   const files = () =>
     page.evaluate(() =>
       performance
@@ -18,7 +26,7 @@ test("a page preloads the two latin font files, and loads latin-ext only for its
         .map(({ name }) => name)
         .filter((name) => name.endsWith(".woff2")),
     );
-  expect(await files()).toHaveLength(2);
+  await expect.poll(files).toHaveLength(2);
 
   const extended = () =>
     page.evaluate(

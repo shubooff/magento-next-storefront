@@ -8,7 +8,7 @@ import type { KeyboardEvent, MouseEvent } from "react";
 
 import { cn } from "cn";
 
-import { useTranslator } from "@/components/shell/locale-provider";
+import { useLocale, useTranslator } from "@/components/shell/locale-provider";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -26,7 +26,7 @@ import {
   suggestQuery,
 } from "@/lib/search/request";
 import type { CatalogImage } from "@/lib/catalog/types";
-import { pluralCategory } from "@/lib/format/number";
+import { formatNumber, pluralCategory } from "@/lib/format/number";
 import type { ClientTranslate } from "@/lib/i18n/translate";
 import type { Suggestions } from "@/lib/search/types";
 
@@ -191,15 +191,18 @@ function Thumbnail({ image }: { image: CatalogImage | null }) {
 }
 
 /** What the palette found: "6 suggestions", or that there are none for the query. */
-function suggestionsText(count: number, query: string, t: ClientTranslate): string {
+function suggestionsText(count: number, query: string, locale: string, t: ClientTranslate): string {
   if (count === 0) return t("search.noSuggestions", { query });
   const one = pluralCategory(count, t("catalogue.language")) === "one";
-  return t(one ? "search.suggestionCountOne" : "search.suggestionCountOther", { count });
+  return t(one ? "search.suggestionCountOne" : "search.suggestionCountOther", {
+    count: formatNumber(count, locale),
+  });
 }
 
 /** The palette's input and suggestions; mounted while the dialog is open, so each opening starts empty. */
 function PaletteSearch({ close }: { close: () => void }) {
   const t = useTranslator();
+  const locale = useLocale();
   const router = useRouter();
   const listId = useId();
   const fieldId = useId();
@@ -378,7 +381,7 @@ function PaletteSearch({ close }: { close: () => void }) {
       {/* The answer for a screen reader (WCAG 4.1.3, #771). In the palette from the start and empty
           while an answer is on its way, so the same number after another query is said again. */}
       <p role="status" data-slot="search-palette-status" className="sr-only">
-        {current && suggestionsText(matches, normaliseQuery(typed), t)}
+        {current && suggestionsText(matches, normaliseQuery(typed), locale, t)}
       </p>
       <div
         id={listId}
