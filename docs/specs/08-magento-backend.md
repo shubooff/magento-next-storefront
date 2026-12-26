@@ -80,6 +80,7 @@ Why: e-mail links, `getUrl()` in modules, and payment-provider and carrier callb
 | Store settings | `bin/magento config:set` in `magento/cli/setup`, from the deployment's environment | Country, currency, locale, weight unit, timezone, whether the postcode is optional (D-036: never hard-coded) |
 | `design/header/logo_alt` | `STORE_NAME` from the deployment's environment, at the default scope (the demo: "North Loom", #165) | The shop's name in the storefront's header, footer and Open Graph site name (spec 03, section 1). Set by `cli/setup` when `STORE_NAME` is not empty; a value the shop saves for a website or store view in Content > Design > Configuration still wins there |
 | `general/store_information/name` | `STORE_NAME`, at the default scope (#223) | The shop's name in Magento's e-mails, which otherwise say "Main Website Store". Set by `cli/setup` when `STORE_NAME` is not empty; a value saved for a website or store view still wins there |
+| `design/head/default_title` | `STORE_NAME`, at the default scope, only while it is empty or stock's "Magento Commerce" (#774) | The home page's title, in the browser's tab and in search results. A title the shop saved in Content > Design > Configuration, at any scope, is never overwritten, unlike the two rows above; so a later change of `STORE_NAME` does not change it either. `default_description` is left alone: every page without a description of its own would show it |
 
 ### 2.3 GraphQL limits and facts the storefront must respect
 

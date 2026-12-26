@@ -240,6 +240,9 @@ test("the home page's shell has valid Organization and WebSite data", async ({ r
     target: { urlTemplate: expect.stringMatching(/\/search\?q=\{search_term_string\}$/) },
   });
   expect(items.some((item) => item["@type"] === "Organization")).toBe(true);
+  // cli/setup gives the home page the shop's name in place of stock's "Magento Commerce" (#774).
+  expect(website?.name).toBeTruthy();
+  expect(html).toContain(`<title>${String(website?.name)}</title>`);
 });
 
 test("the search page is noindex, follow, without a canonical URL", async ({ request }) => {
