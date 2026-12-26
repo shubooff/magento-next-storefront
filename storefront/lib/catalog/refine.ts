@@ -2,6 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 
+import { chosenSwatch } from "@/lib/catalog/chosen-colour";
 import { CATEGORY_DEFAULT_SORT, panelFacets, readFacetCounts } from "@/lib/catalog/listing";
 import {
   buildListingUrl,
@@ -102,6 +103,7 @@ const refinedListing = cache(
     const store = storeFromCode(code);
     const category = await getCategoryListing(store, uid);
     const params = categoryParams(category, new URLSearchParams(query.slice(1)));
-    return hasActiveListingParams(params) ? fetchCategoryProducts(store, uid, params) : null;
+    if (!hasActiveListingParams(params)) return null;
+    return fetchCategoryProducts(store, uid, params, chosenSwatch(params, category.listing.facets));
   },
 );

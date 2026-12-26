@@ -3535,3 +3535,16 @@ Known limits: nothing on GitHub holds these steps; the sessions and the coordina
 - **Analytics of our own does not need these modules:** the Analytics pack (P6-10, #72; D-037) brings its own.
 
 Known limit: the records that these modules' set-up patches ran stay in Magento's tables. A shop that switched the modules on again would have to turn Advanced Reporting on in the admin's settings.
+
+## D-255 · 2026-12-26 · Accepted · the coordinator (#786: core's variants, only with one colour chosen, the link carrying it, at most 150 ms more in Magento), Claude (measured, and how)
+
+**With one colour chosen in a listing, each card shows its product in that colour, and its link opens it.** Changes spec 03 section 3.1, where a tile has one picture whatever the filter.
+
+- **Why:** filtered by Black, `/women/clothing/dresses` showed grey, blue, ivory and sand dresses, as if the filter were broken.
+- **From core's `variants`,** in a query of its own that only such a listing sends, so Magento is not changed and no other listing pays. Measured on a runner's Magento, past Varnish, medians of 25: a page of 24 with 252 variants takes 435 ms instead of 356, 79 ms more; Black, with 201 variants, 356 instead of 290. The Black answer grows from 31 to 93 KB, uncompressed. The page to the shopper keeps one picture for each card.
+- **Which facet is "colour"** is decided by its swatches, not by a code: the first with colour or image swatches (D-036).
+- **Two colours:** the cards stay as they were, since one picture cannot show both.
+
+Rejected: **a field of our own on the product** (a smaller answer, but a module to keep for a cost that is inside the limit).
+
+Known limits: a product with very many variants makes the answer longer; those measured had 10 to 16. The time on staging's server was not measured.

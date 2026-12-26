@@ -1930,6 +1930,31 @@ export type CategoryProductsQuery = { products: { total_count: number | null, pa
       | { uid: string, sku: string | null, name: string | null, url_key: string | null, listing_attributes: Array<{ code: string, label: string, value: string } | null>, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { regular_price: { value: number | null }, final_price: { value: number | null }, discount: { percent_off: number | null } | null }, maximum_price: { final_price: { value: number | null } } | null } }
      | null> | null } | null };
 
+export type CategoryProductsInColourQueryVariables = Exact<{
+  filter: ProductAttributeFilterInput;
+  sort: ProductAttributeSortInput;
+  pageSize: number;
+  currentPage: number;
+}>;
+
+
+export type CategoryProductsInColourQuery = { products: { total_count: number | null, items: Array<
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, listing_attributes: Array<{ code: string, label: string, value: string } | null>, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { regular_price: { value: number | null }, final_price: { value: number | null }, discount: { percent_off: number | null } | null }, maximum_price: { final_price: { value: number | null } } | null } }
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, variants: Array<{ attributes: Array<{ code: string | null, value_index: number | null } | null> | null, product: { small_image: { url: string | null } | null } | null } | null> | null, configurable_options: Array<{ attribute_code: string | null, label: string | null, position: number | null, values: Array<{ uid: string | null, label: string | null, swatch_data:
+              | { __typename: 'ColorSwatchData', value: string | null }
+              | { __typename: 'ImageSwatchData', thumbnail: string | null, value: string | null }
+              | { __typename: 'TextSwatchData', value: string | null }
+             | null } | null> | null } | null> | null, listing_attributes: Array<{ code: string, label: string, value: string } | null>, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { regular_price: { value: number | null }, final_price: { value: number | null }, discount: { percent_off: number | null } | null }, maximum_price: { final_price: { value: number | null } } | null } }
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, listing_attributes: Array<{ code: string, label: string, value: string } | null>, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { regular_price: { value: number | null }, final_price: { value: number | null }, discount: { percent_off: number | null } | null }, maximum_price: { final_price: { value: number | null } } | null } }
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, listing_attributes: Array<{ code: string, label: string, value: string } | null>, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { regular_price: { value: number | null }, final_price: { value: number | null }, discount: { percent_off: number | null } | null }, maximum_price: { final_price: { value: number | null } } | null } }
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, listing_attributes: Array<{ code: string, label: string, value: string } | null>, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { regular_price: { value: number | null }, final_price: { value: number | null }, discount: { percent_off: number | null } | null }, maximum_price: { final_price: { value: number | null } } | null } }
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, listing_attributes: Array<{ code: string, label: string, value: string } | null>, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { regular_price: { value: number | null }, final_price: { value: number | null }, discount: { percent_off: number | null } | null }, maximum_price: { final_price: { value: number | null } } | null } }
+     | null> | null, page_info: { current_page: number | null, page_size: number | null, total_pages: number | null } | null, sort_fields: { default: string | null, options: Array<{ label: string | null, value: string | null } | null> | null } | null, aggregations: Array<{ attribute_code: string, label: string | null, options: Array<{ label: string | null, value: string, count: number | null, swatch_data:
+          | { __typename: 'ColorSwatchData', value: string | null }
+          | { __typename: 'ImageSwatchData', thumbnail: string | null, value: string | null }
+          | { __typename: 'TextSwatchData', value: string | null }
+         | null } | null> | null } | null> | null } | null };
+
 export type ProductsBySkuQueryVariables = Exact<{
   skus: Array<string> | string;
   pageSize: number;
@@ -3066,6 +3091,32 @@ export type SearchResultsQuery = { products: { total_count: number | null, page_
       | { uid: string, sku: string | null, name: string | null, url_key: string | null, listing_attributes: Array<{ code: string, label: string, value: string } | null>, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { regular_price: { value: number | null }, final_price: { value: number | null }, discount: { percent_off: number | null } | null }, maximum_price: { final_price: { value: number | null } } | null } }
       | { uid: string, sku: string | null, name: string | null, url_key: string | null, listing_attributes: Array<{ code: string, label: string, value: string } | null>, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { regular_price: { value: number | null }, final_price: { value: number | null }, discount: { percent_off: number | null } | null }, maximum_price: { final_price: { value: number | null } } | null } }
      | null> | null } | null };
+
+export type SearchResultsInColourQueryVariables = Exact<{
+  search: string;
+  filter?: ProductAttributeFilterInput | null | undefined;
+  sort?: ProductAttributeSortInput | null | undefined;
+  pageSize: number;
+  currentPage: number;
+}>;
+
+
+export type SearchResultsInColourQuery = { products: { total_count: number | null, items: Array<
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, listing_attributes: Array<{ code: string, label: string, value: string } | null>, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { regular_price: { value: number | null }, final_price: { value: number | null }, discount: { percent_off: number | null } | null }, maximum_price: { final_price: { value: number | null } } | null } }
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, variants: Array<{ attributes: Array<{ code: string | null, value_index: number | null } | null> | null, product: { small_image: { url: string | null } | null } | null } | null> | null, configurable_options: Array<{ attribute_code: string | null, label: string | null, position: number | null, values: Array<{ uid: string | null, label: string | null, swatch_data:
+              | { __typename: 'ColorSwatchData', value: string | null }
+              | { __typename: 'ImageSwatchData', thumbnail: string | null, value: string | null }
+              | { __typename: 'TextSwatchData', value: string | null }
+             | null } | null> | null } | null> | null, listing_attributes: Array<{ code: string, label: string, value: string } | null>, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { regular_price: { value: number | null }, final_price: { value: number | null }, discount: { percent_off: number | null } | null }, maximum_price: { final_price: { value: number | null } } | null } }
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, listing_attributes: Array<{ code: string, label: string, value: string } | null>, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { regular_price: { value: number | null }, final_price: { value: number | null }, discount: { percent_off: number | null } | null }, maximum_price: { final_price: { value: number | null } } | null } }
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, listing_attributes: Array<{ code: string, label: string, value: string } | null>, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { regular_price: { value: number | null }, final_price: { value: number | null }, discount: { percent_off: number | null } | null }, maximum_price: { final_price: { value: number | null } } | null } }
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, listing_attributes: Array<{ code: string, label: string, value: string } | null>, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { regular_price: { value: number | null }, final_price: { value: number | null }, discount: { percent_off: number | null } | null }, maximum_price: { final_price: { value: number | null } } | null } }
+      | { uid: string, sku: string | null, name: string | null, url_key: string | null, listing_attributes: Array<{ code: string, label: string, value: string } | null>, small_image: { url: string | null, label: string | null } | null, price_range: { minimum_price: { regular_price: { value: number | null }, final_price: { value: number | null }, discount: { percent_off: number | null } | null }, maximum_price: { final_price: { value: number | null } } | null } }
+     | null> | null, page_info: { current_page: number | null, page_size: number | null, total_pages: number | null } | null, sort_fields: { default: string | null, options: Array<{ label: string | null, value: string | null } | null> | null } | null, aggregations: Array<{ attribute_code: string, label: string | null, options: Array<{ label: string | null, value: string, count: number | null, swatch_data:
+          | { __typename: 'ColorSwatchData', value: string | null }
+          | { __typename: 'ImageSwatchData', thumbnail: string | null, value: string | null }
+          | { __typename: 'TextSwatchData', value: string | null }
+         | null } | null> | null } | null> | null } | null };
 
 export type SearchSuggestionsQueryVariables = Exact<{
   search: string;
@@ -5967,6 +6018,117 @@ fragment ProductListing on Products {
     ...ProductTile
   }
 }`) as unknown as TypedDocumentString<CategoryProductsQuery, CategoryProductsQueryVariables>;
+export const CategoryProductsInColourDocument = new TypedDocumentString(`
+    query CategoryProductsInColour($filter: ProductAttributeFilterInput!, $sort: ProductAttributeSortInput!, $pageSize: Int!, $currentPage: Int!) {
+  products(
+    filter: $filter
+    sort: $sort
+    pageSize: $pageSize
+    currentPage: $currentPage
+  ) {
+    ...ProductListing
+    items {
+      ... on ConfigurableProduct {
+        variants {
+          attributes {
+            code
+            value_index
+          }
+          product {
+            small_image {
+              url
+            }
+          }
+        }
+      }
+    }
+  }
+}
+    fragment ProductTile on ProductInterface {
+  uid
+  sku
+  name
+  url_key
+  listing_attributes {
+    code
+    label
+    value
+  }
+  small_image {
+    url
+    label
+  }
+  price_range {
+    minimum_price {
+      regular_price {
+        value
+      }
+      final_price {
+        value
+      }
+      discount {
+        percent_off
+      }
+    }
+    maximum_price {
+      final_price {
+        value
+      }
+    }
+  }
+  ... on ConfigurableProduct {
+    configurable_options {
+      attribute_code
+      label
+      position
+      values {
+        uid
+        label
+        swatch_data {
+          __typename
+          value
+          ... on ImageSwatchData {
+            thumbnail
+          }
+        }
+      }
+    }
+  }
+}
+fragment ProductListing on Products {
+  total_count
+  page_info {
+    current_page
+    page_size
+    total_pages
+  }
+  sort_fields {
+    default
+    options {
+      label
+      value
+    }
+  }
+  aggregations(filter: { category: { includeDirectChildrenOnly: true } }) {
+    attribute_code
+    label
+    options {
+      label
+      value
+      count
+      swatch_data {
+        __typename
+        value
+        ... on ImageSwatchData {
+          thumbnail
+        }
+      }
+    }
+  }
+  items {
+    ...ProductTile
+  }
+}`) as unknown as TypedDocumentString<CategoryProductsInColourQuery, CategoryProductsInColourQueryVariables>;
 export const ProductsBySkuDocument = new TypedDocumentString(`
     query ProductsBySku($skus: [String!]!, $pageSize: Int!) {
   products(filter: { sku: { in: $skus } }, pageSize: $pageSize, currentPage: 1) {
@@ -8070,6 +8232,118 @@ fragment ProductListing on Products {
     ...ProductTile
   }
 }`) as unknown as TypedDocumentString<SearchResultsQuery, SearchResultsQueryVariables>;
+export const SearchResultsInColourDocument = new TypedDocumentString(`
+    query SearchResultsInColour($search: String!, $filter: ProductAttributeFilterInput, $sort: ProductAttributeSortInput, $pageSize: Int!, $currentPage: Int!) {
+  products(
+    search: $search
+    filter: $filter
+    sort: $sort
+    pageSize: $pageSize
+    currentPage: $currentPage
+  ) {
+    ...ProductListing
+    items {
+      ... on ConfigurableProduct {
+        variants {
+          attributes {
+            code
+            value_index
+          }
+          product {
+            small_image {
+              url
+            }
+          }
+        }
+      }
+    }
+  }
+}
+    fragment ProductTile on ProductInterface {
+  uid
+  sku
+  name
+  url_key
+  listing_attributes {
+    code
+    label
+    value
+  }
+  small_image {
+    url
+    label
+  }
+  price_range {
+    minimum_price {
+      regular_price {
+        value
+      }
+      final_price {
+        value
+      }
+      discount {
+        percent_off
+      }
+    }
+    maximum_price {
+      final_price {
+        value
+      }
+    }
+  }
+  ... on ConfigurableProduct {
+    configurable_options {
+      attribute_code
+      label
+      position
+      values {
+        uid
+        label
+        swatch_data {
+          __typename
+          value
+          ... on ImageSwatchData {
+            thumbnail
+          }
+        }
+      }
+    }
+  }
+}
+fragment ProductListing on Products {
+  total_count
+  page_info {
+    current_page
+    page_size
+    total_pages
+  }
+  sort_fields {
+    default
+    options {
+      label
+      value
+    }
+  }
+  aggregations(filter: { category: { includeDirectChildrenOnly: true } }) {
+    attribute_code
+    label
+    options {
+      label
+      value
+      count
+      swatch_data {
+        __typename
+        value
+        ... on ImageSwatchData {
+          thumbnail
+        }
+      }
+    }
+  }
+  items {
+    ...ProductTile
+  }
+}`) as unknown as TypedDocumentString<SearchResultsInColourQuery, SearchResultsInColourQueryVariables>;
 export const SearchSuggestionsDocument = new TypedDocumentString(`
     query SearchSuggestions($search: String!, $skus: [String!]!, $productCount: Int!, $categoryCount: Int!) {
   products(search: $search, pageSize: $productCount) {

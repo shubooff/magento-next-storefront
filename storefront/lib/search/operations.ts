@@ -1,10 +1,11 @@
 import "server-only";
 
 import { DEFAULT_LISTING_PARAMS, LISTING_PAGE_SIZE, toProductListing } from "@/lib/catalog/listing";
+import { inChosenColour } from "@/lib/catalog/chosen-colour";
 import { toMagentoFilter, toMagentoSort } from "@/lib/catalog/listing-url";
 import { readListingPage } from "@/lib/catalog/page-range";
 import { isPlaceholder } from "@/lib/catalog/product";
-import type { ListingParams } from "@/lib/catalog/types";
+import type { ChosenSwatch, ListingParams } from "@/lib/catalog/types";
 import { graphql } from "@/lib/graphql/gql";
 import type {
   ProductAttributeFilterInput,
@@ -44,6 +45,42 @@ const SEARCH_RESULTS_DOCUMENT = graphql(`
       currentPage: $currentPage
     ) {
       ...ProductListing
+    }
+  }
+`);
+
+// With each configurable product's variants, for a search filtered by one colour (#786, D-255).
+const SEARCH_RESULTS_IN_COLOUR_DOCUMENT = graphql(`
+  query SearchResultsInColour(
+    $search: String!
+    $filter: ProductAttributeFilterInput
+    $sort: ProductAttributeSortInput
+    $pageSize: Int!
+    $currentPage: Int!
+  ) {
+    products(
+      search: $search
+      filter: $filter
+      sort: $sort
+      pageSize: $pageSize
+      currentPage: $currentPage
+    ) {
+      ...ProductListing
+      items {
+        ... on ConfigurableProduct {
+          variants {
+            attributes {
+              code
+              value_index
+            }
+            product {
+              small_image {
+                url
+              }
+            }
+          }
+        }
+      }
     }
   }
 `);
@@ -115,27 +152,34 @@ function toSuggestedProduct(item: SuggestedItem | null | undefined): SuggestedPr
  * of `params` (spec 03, section 5). Without a sort Magento orders by relevance; filters and sort are
  * left out of the variables when there are none, so the plain search is one Varnish entry. A page
  * beyond the last keeps the search's count, facets and sorts without products (`readListingPage`).
+ * With `chosen`, its products are shown in that colour.
  */
 export async function fetchSearchResults(
   store: StoreContext,
   query: string,
   params: ListingParams = DEFAULT_LISTING_PARAMS,
+  chosen: ChosenSwatch | null = null,
 ): Promise<SearchResults> {
   const filtered = Object.keys(params.filters).length > 0;
   const listing = await readListingPage(params.page, async (currentPage) => {
-    const { data } = await magento(
-      SEARCH_RESULTS_DOCUMENT,
-      {
-        search: query,
-        ...(filtered ? { filter: toMagentoFilter(params) as ProductAttributeFilterInput } : {}),
-        ...(params.sort
-          ? { sort: toMagentoSort(params.sort, params.sort) as ProductAttributeSortInput }
-          : {}),
-        pageSize: LISTING_PAGE_SIZE,
-        currentPage,
-      },
-      { store, method: "GET" },
-    );
+    const variables = {
+      search: query,
+      ...(filtered ? { filter: toMagentoFilter(params) as ProductAttributeFilterInput } : {}),
+      ...(params.sort
+        ? { sort: toMagentoSort(params.sort, params.sort) as ProductAttributeSortInput }
+        : {}),
+      pageSize: LISTING_PAGE_SIZE,
+      currentPage,
+    };
+    if (chosen) {
+      const { data } = await magento(SEARCH_RESULTS_IN_COLOUR_DOCUMENT, variables, {
+        store,
+        method: "GET",
+      });
+      const found = toProductListing(data.products, LISTING_PAGE_SIZE);
+      return inChosenColour(found, data.products?.items, chosen);
+    }
+    const { data } = await magento(SEARCH_RESULTS_DOCUMENT, variables, { store, method: "GET" });
     return toProductListing(data.products, LISTING_PAGE_SIZE);
   });
   return { query, listing };
