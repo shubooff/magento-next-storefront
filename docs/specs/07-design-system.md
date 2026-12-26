@@ -210,6 +210,7 @@ From Baymard, NN/g and performance studies cited in `research/08-design-ux.md`:
 - Focus is always visible. Drawers and dialogs trap and restore focus. All interactions work by keyboard.
 - A control that is `disabled` while it sends gets the focus back when the send ends (`lib/hooks/use-keep-focus.ts`, in both form hooks; #82).
 - Every shop page starts with "Skip to content" (`components/shell/skip-link.tsx`, #82): hidden until it has the focus, then the outline button over the header. No board draws it. The checkout has none: its header holds two links.
+- A category or a search with products has "Skip to products" (`SkipToProducts`, #789, D-254), which looks and hides the same. It is the first thing in a category's content and stands before a search's results, after its box, and leads past the sort control and the filters. Its target has an ID of its own for each listing, because the router keeps the listings visited before in the document, hidden.
 - Status is never conveyed by colour alone (stock, option availability, form errors).
 - Touch targets at least 24 × 24 CSS pixels, 44 where space allows.
 - Automated accessibility checks (axe) run in the browser tests for every page template.
