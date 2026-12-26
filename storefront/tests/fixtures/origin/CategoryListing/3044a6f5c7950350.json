@@ -420,7 +420,7 @@
                 "position": 0,
                 "values": [
                   {
-                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zMQ==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0Ni8zMQ==",
                     "label": "S",
                     "swatch_data": {
                       "__typename": "TextSwatchData",
@@ -428,7 +428,7 @@
                     }
                   },
                   {
-                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zMg==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0Ni8zMg==",
                     "label": "M",
                     "swatch_data": {
                       "__typename": "TextSwatchData",
@@ -436,7 +436,7 @@
                     }
                   },
                   {
-                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zMw==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0Ni8zMw==",
                     "label": "L",
                     "swatch_data": {
                       "__typename": "TextSwatchData",
@@ -444,7 +444,7 @@
                     }
                   },
                   {
-                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zNA==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0Ni8zNA==",
                     "label": "XL",
                     "swatch_data": {
                       "__typename": "TextSwatchData",
@@ -474,7 +474,7 @@
             ],
             "small_image": {
               "url": "http://api.shop.test:8180/media/catalog/product/cache/74c1057f7991b4edb2bc7bdaa94de933/p/-/p-m-out-03-sand-front-16c94463_4.jpg",
-              "label": "Harrington Jacket, sand, front view"
+              "label": "Harrington Jacket"
             },
             "price_range": {
               "minimum_price": {
@@ -524,7 +524,7 @@
                 "position": 0,
                 "values": [
                   {
-                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zMQ==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0Ni8zMQ==",
                     "label": "S",
                     "swatch_data": {
                       "__typename": "TextSwatchData",
@@ -532,7 +532,7 @@
                     }
                   },
                   {
-                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zMg==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0Ni8zMg==",
                     "label": "M",
                     "swatch_data": {
                       "__typename": "TextSwatchData",
@@ -540,7 +540,7 @@
                     }
                   },
                   {
-                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zMw==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0Ni8zMw==",
                     "label": "L",
                     "swatch_data": {
                       "__typename": "TextSwatchData",
@@ -548,7 +548,7 @@
                     }
                   },
                   {
-                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zNA==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0Ni8zNA==",
                     "label": "XL",
                     "swatch_data": {
                       "__typename": "TextSwatchData",
@@ -628,7 +628,7 @@
                 "position": 0,
                 "values": [
                   {
-                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zMQ==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0Ni8zMQ==",
                     "label": "S",
                     "swatch_data": {
                       "__typename": "TextSwatchData",
@@ -636,7 +636,7 @@
                     }
                   },
                   {
-                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zMg==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0Ni8zMg==",
                     "label": "M",
                     "swatch_data": {
                       "__typename": "TextSwatchData",
@@ -644,7 +644,7 @@
                     }
                   },
                   {
-                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zMw==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0Ni8zMw==",
                     "label": "L",
                     "swatch_data": {
                       "__typename": "TextSwatchData",
@@ -652,7 +652,7 @@
                     }
                   },
                   {
-                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zNA==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0Ni8zNA==",
                     "label": "XL",
                     "swatch_data": {
                       "__typename": "TextSwatchData",
@@ -732,7 +732,7 @@
                 "position": 0,
                 "values": [
                   {
-                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zMQ==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0Ni8zMQ==",
                     "label": "S",
                     "swatch_data": {
                       "__typename": "TextSwatchData",
@@ -740,7 +740,7 @@
                     }
                   },
                   {
-                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zMg==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0Ni8zMg==",
                     "label": "M",
                     "swatch_data": {
                       "__typename": "TextSwatchData",
@@ -748,7 +748,7 @@
                     }
                   },
                   {
-                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zMw==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0Ni8zMw==",
                     "label": "L",
                     "swatch_data": {
                       "__typename": "TextSwatchData",
@@ -756,7 +756,7 @@
                     }
                   },
                   {
-                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zNA==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0Ni8zNA==",
                     "label": "XL",
                     "swatch_data": {
                       "__typename": "TextSwatchData",

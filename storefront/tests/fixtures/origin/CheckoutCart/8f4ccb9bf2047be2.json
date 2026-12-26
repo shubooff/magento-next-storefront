@@ -45,7 +45,7 @@
                   "value_label": "Olive"
                 },
                 {
-                  "configurable_product_option_value_uid": "Y29uZmlndXJhYmxlLzEzOC8zMQ==",
+                  "configurable_product_option_value_uid": "Y29uZmlndXJhYmxlLzE0Ni8zMQ==",
                   "option_label": "Size",
                   "value_label": "S"
                 }
@@ -87,7 +87,7 @@
                   "value_label": "Charcoal"
                 },
                 {
-                  "configurable_product_option_value_uid": "Y29uZmlndXJhYmxlLzEzOC8zMg==",
+                  "configurable_product_option_value_uid": "Y29uZmlndXJhYmxlLzE0Ni8zMg==",
                   "option_label": "Size",
                   "value_label": "M"
                 }
@@ -114,7 +114,7 @@
                 "name": "E2E Low stock",
                 "url_key": "e2e-lowstock",
                 "small_image": {
-                  "url": "http://api.shop.test:8180/static/version1797973024/frontend/Shubo/north-loom/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
+                  "url": "http://api.shop.test:8180/static/version1798238929/frontend/Shubo/north-loom/en_US/Magento_Catalog/images/product/placeholder/small_image.jpg",
                   "label": "E2E Low stock"
                 }
               },

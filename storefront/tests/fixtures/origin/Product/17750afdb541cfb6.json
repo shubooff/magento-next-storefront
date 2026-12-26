@@ -224,7 +224,7 @@
                 "position": 0,
                 "values": [
                   {
-                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zMA==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0Ni8zMA==",
                     "label": "XS",
                     "swatch_data": {
                       "__typename": "TextSwatchData",
@@ -232,7 +232,7 @@
                     }
                   },
                   {
-                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zMQ==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0Ni8zMQ==",
                     "label": "S",
                     "swatch_data": {
                       "__typename": "TextSwatchData",
@@ -240,7 +240,7 @@
                     }
                   },
                   {
-                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zMg==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0Ni8zMg==",
                     "label": "M",
                     "swatch_data": {
                       "__typename": "TextSwatchData",
@@ -248,7 +248,7 @@
                     }
                   },
                   {
-                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zMw==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0Ni8zMw==",
                     "label": "L",
                     "swatch_data": {
                       "__typename": "TextSwatchData",
@@ -256,7 +256,7 @@
                     }
                   },
                   {
-                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zNA==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0Ni8zNA==",
                     "label": "XL",
                     "swatch_data": {
                       "__typename": "TextSwatchData",
@@ -276,7 +276,7 @@
                   },
                   {
                     "code": "size",
-                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zMA==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0Ni8zMA==",
                     "value_index": 30
                   }
                 ],
@@ -298,7 +298,7 @@
                   },
                   {
                     "code": "size",
-                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zMQ==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0Ni8zMQ==",
                     "value_index": 31
                   }
                 ],
@@ -320,7 +320,7 @@
                   },
                   {
                     "code": "size",
-                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zMg==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0Ni8zMg==",
                     "value_index": 32
                   }
                 ],
@@ -342,7 +342,7 @@
                   },
                   {
                     "code": "size",
-                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zMw==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0Ni8zMw==",
                     "value_index": 33
                   }
                 ],
@@ -364,7 +364,7 @@
                   },
                   {
                     "code": "size",
-                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zNA==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0Ni8zNA==",
                     "value_index": 34
                   }
                 ],
@@ -386,7 +386,7 @@
                   },
                   {
                     "code": "size",
-                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zMA==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0Ni8zMA==",
                     "value_index": 30
                   }
                 ],
@@ -408,7 +408,7 @@
                   },
                   {
                     "code": "size",
-                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zMQ==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0Ni8zMQ==",
                     "value_index": 31
                   }
                 ],
@@ -430,7 +430,7 @@
                   },
                   {
                     "code": "size",
-                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zMg==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0Ni8zMg==",
                     "value_index": 32
                   }
                 ],
@@ -452,7 +452,7 @@
                   },
                   {
                     "code": "size",
-                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zMw==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0Ni8zMw==",
                     "value_index": 33
                   }
                 ],
@@ -474,7 +474,7 @@
                   },
                   {
                     "code": "size",
-                    "uid": "Y29uZmlndXJhYmxlLzEzOC8zNA==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0Ni8zNA==",
                     "value_index": 34
                   }
                 ],
