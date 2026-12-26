@@ -3537,6 +3537,17 @@ Rejected: **adding only a category's `products` to today's count** (the top list
 
 Known limits: one very large page is not capped by a count, and on a large catalogue two lists can already be heavy. Magento's own maximum page size is off by default, and whether it reaches a nested list was not tried. Each document was measured once.
 
+## D-249 · 2026-12-26 · Accepted · the owner ("I think magento analytics should be disabled. we might add custom analytics later", #459), Claude (how it is built)
+
+**Magento's Advanced Reporting is off in every shop, and what it left in an existing one is removed.** It collects the shop's customers, orders, products, carts, reviews and wishlists and sends them to Adobe, for reports the shop does not use. Every install also got an integration with an access token for it. Turning it off is a change of core behaviour, which the owner approved for this alone.
+
+- **Ten modules are 0 in `app/etc/config.php`:** `Magento_Analytics`, `Magento_CatalogAnalytics`, `Magento_CustomerAnalytics`, `Magento_QuoteAnalytics`, `Magento_ReviewAnalytics`, `Magento_SalesAnalytics`, `Magento_WishlistAnalytics`, `Magento_PageBuilderAnalytics`, `Magento_CmsPageBuilderAnalytics` and `Magento_CatalogPageBuilderAnalytics`. Nothing outside the ten needs one of them but the packages that only list modules, and Stripe's module needs none (`composer.lock`). The setting `analytics/subscription/enabled` alone would have left the integration, the menu and the jobs.
+- **`cli/setup` removes what an earlier install left,** on every run, because switching a module off removes nothing it wrote: the integration "Magento Analytics user" with its consumer, token and role, its settings, flags and scheduled jobs, and `media/analytics`. One of the settings is a cron schedule, which would keep a job without code in Magento's schedule. An integration of that name with an endpoint or other rights is kept and named.
+- **Not touched:** `Magento_AdminAnalytics` with `Magento_PageBuilderAdminAnalytics` (Adobe's tracking of how the admin is used, a separate question for the owner) and `Magento_GoogleAnalytics`.
+- **Analytics of our own does not need these modules:** the Analytics pack (P6-10, #72; D-037) brings its own.
+
+Known limit: the records that these modules' set-up patches ran stay in Magento's tables. A shop that switched the modules on again would have to turn Advanced Reporting on in the admin's settings.
+
 ## D-250 · 2026-12-26 · Accepted · Owner (#80: the check runs at every release instead of every night), Claude (written down)
 
 **The contract check against staging runs at every release, not nightly.** The owner on 2026-12-26 ("Yes to all three", in the coordinator's chat), closing #80's open half (the nightly run against staging was never built).
@@ -3546,3 +3557,4 @@ Known limits: one very large page is not capped by a count, and on a large catal
 - **The contract suite's own specs** stay where they are: the Magento check and the batch check (local-Magento), not a separate staging run.
 
 Supersedes P7-6's "Done when" (nightly) in `docs/ROADMAP.md` and the "nightly" wording in spec 10 section 3.
+
