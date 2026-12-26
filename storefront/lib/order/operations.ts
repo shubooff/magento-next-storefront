@@ -393,8 +393,15 @@ export async function fetchShipmentTracking(
       { hash },
       { store: access.store, method: "POST" },
     );
-    return data.shipmentTrackingByHash.shipments.map((shipment) =>
-      shipment.tracking.map((track) => ({ title: track.title, number: track.number ?? null })),
+    // Magento's schema allows a null in either list; it never answers one.
+    return data.shipmentTrackingByHash.shipments.flatMap((shipment) =>
+      shipment
+        ? [
+            shipment.tracking.flatMap((track) =>
+              track ? [{ title: track.title, number: track.number ?? null }] : [],
+            ),
+          ]
+        : [],
     );
   } catch (error) {
     if (isNoSuchEntity(error)) return null;

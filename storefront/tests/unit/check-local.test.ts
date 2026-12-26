@@ -78,6 +78,7 @@ const STATIC = [
 ];
 const SUITES = [
   "harness-plan",
+  "schema-diff",
   "build-fixtures",
   "e2e-fixtures",
   "design",
@@ -352,6 +353,27 @@ describe("check:local levels", () => {
       "all",
     );
     expect(taken(["storefront/app/[store]/layout.tsx"], "local")["build-fixtures"]).toBe("skip");
+  });
+
+  it("compares the schema with Magento's when the diff can move them apart, and in every batch (#768)", () => {
+    for (const change of [
+      "storefront/schema.graphql",
+      "magento/app/code/Shubo/HeadlessGraphQl/etc/schema.graphqls",
+      "magento/composer.lock",
+    ]) {
+      for (const level of ["local", "pr", "batch", "release"] as const)
+        expect(taken([change], level)["schema-diff"], `${change} ${level}`).toBe("all");
+      expect(taken([change], "commit")["schema-diff"], change).toBe("skip");
+    }
+    const other = ["storefront/lib/cms/operations.ts", "magento/README.md"];
+    expect(taken(other, "local")["schema-diff"]).toBe("skip");
+    expect(taken(other, "batch")["schema-diff"]).toBe("all");
+    // It asks Magento: with none answering, the run says so and does not pass over it.
+    const step = plan(["storefront/schema.graphql"], {
+      level: "local",
+      selection: selection(["storefront/schema.graphql"], "local"),
+    }).find((entry: { id: string }) => entry.id === "schema-diff") as { magento?: boolean };
+    expect(step.magento).toBe(true);
   });
 
   it("runs every local-Magento spec the batch selects, with no budget", () => {
