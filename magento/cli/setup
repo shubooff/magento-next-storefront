@@ -478,8 +478,12 @@ else
 fi
 
 # Before cron starts again. A shop installed with the modules off has nothing to remove.
+source cli/lib/probe.sh
+if [ -z "${PROBE_INNER:-}" ]; then probe_source || true; fi
+probe_rows before || true
 info "Magento Analytics (Advanced Reporting): off (D-249); removing what an earlier install left"
 php_exec php -d memory_limit=-1 cli/lib/analytics-remove.php || die "removing Magento Analytics' data failed (above). It is safe to run cli/setup again."
+probe_rows after || true
 
 # --- 6b. Demo catalogue (spec 08, section 7; D-044) -------------------------------------------------
 if [ "$SHOP_CONTENT" = demo ]; then
@@ -613,6 +617,7 @@ else ADMIN_SIGNIN="user, password and TOTP secret in .env, as set at install"; f
 # --- 9. Summary --------------------------------------------------------------------------------
 # The last line of every summary: Magento is up, but a Stripe set-up that failed fails the run.
 finish() {
+    probe_rehearse
     [ "$STRIPE_FAILED" = 0 ] || die "Magento is up, but Stripe's keys or webhook are not set up (above): a card order with 3-D Secure would stay unpaid. Run cli/setup again."
     exit 0
 }
