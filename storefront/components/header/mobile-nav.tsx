@@ -45,14 +45,10 @@ function MenuIcon() {
 }
 
 /**
- * The links under a top category: each child, and after a child with children its own children,
- * so every category in the menu stays reachable on phones. The board draws a child with children
- * by its children alone; the link stays (#271, D-097; spec 11 section 1, item 4).
+ * An open entry of the menu: "All {category}" and its extra links, then each child by name, with its
+ * own children indented under it, as the desktop panel groups them (#793). A child with children is
+ * a link too, so every category in the menu stays reachable on phones (#271, D-097).
  */
-export function drawerLinks(category: NavCategory): NavCategory[] {
-  return category.children.flatMap((child) => [child, ...child.children]);
-}
-
 function Entry({
   category,
   extraLinks,
@@ -96,19 +92,32 @@ function Entry({
             </Link>
           </li>
         ))}
-        {drawerLinks(category).map((link) => (
-          <li
-            key={link.uid}
-            data-slot={link.children.length > 0 ? "drawer-parent-link" : undefined}
-          >
+        {category.children.map((child) => (
+          <li key={child.uid}>
             <Link
-              href={link.path}
+              href={child.path}
               prefetch="hover"
               onClick={close}
-              className={cn(SUBLINK, "text-muted-foreground")}
+              className={cn(SUBLINK, "font-medium")}
             >
-              {link.name}
+              {child.name}
             </Link>
+            {child.children.length > 0 && (
+              <ul className="flex flex-col gap-2.5 pt-2.5 pl-3">
+                {child.children.map((link) => (
+                  <li key={link.uid}>
+                    <Link
+                      href={link.path}
+                      prefetch="hover"
+                      onClick={close}
+                      className={cn(SUBLINK, "text-muted-foreground")}
+                    >
+                      {link.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </li>
         ))}
       </ul>
@@ -266,13 +275,13 @@ export function MobileNav({
         aria-label={t("header.menu")}
         className="gap-0 data-[side=left]:w-[88%] data-[side=left]:max-w-90 data-[side=left]:border-r-0 data-[side=left]:sm:max-w-90"
       >
-        <div className="flex items-center gap-2 border-b py-2.5 pr-3 pl-4">
+        <div className="flex items-center gap-2 border-b px-4 py-2.5">
           {shopName && (
             <span className="min-w-0 truncate">
               <Wordmark>{shopName}</Wordmark>
             </span>
           )}
-          <SheetCloseButton label={t("header.closeMenu")} />
+          <SheetCloseButton label={t("header.closeMenu")} className="ml-auto" />
         </div>
         <nav
           aria-label={t("header.navigation")}
