@@ -1,19 +1,21 @@
-# TEMPORARY (#459): what the module writes, read on the runner; removed before the pull request's last head.
-probe_source() {
-    info "PROBE source"
-    php_exec sh -c 'cd vendor/magento
-        cat module-analytics/etc/config.xml module-analytics/etc/crontab.xml module-analytics/etc/module.xml | grep -v "^ \*"
-        grep -rnE "_CODE *=|_PATH *=|PATH *=|flagCode|integration_name|setup_type|SubdirectoryPath|archiveName|cron_expr" module-analytics --include=*.php --exclude-dir=Test
-        sed -n "/class /,\$p" module-analytics/Model/IntegrationManager.php
-        ls module-analytics/Setup/Patch/Data module-analytics/etc module-analytics/etc/adminhtml
-        for f in module-analytics/Setup/Patch/Data/*.php; do sed -n "/function apply/,/^    }/p" $f; done
-        ls -d module-*analytics*
-        for m in module-*analytics*; do ls $m/etc/db_schema.xml 2>/dev/null; done
-        grep -rlE "Magento.Analytics.|Magento_Analytics|Magento_(Catalog|Customer|Quote|Review|Sales|Wishlist|PageBuilder|CmsPageBuilder|CatalogPageBuilder)Analytics" . ../stripe ../shubo --include=*.php --include=*.xml --include=*.phtml --include=*.js --include=*.json 2>/dev/null | grep -vE "^\./module-[a-z-]*analytics/|/Test/|i18n" | head -40
-        echo "--- admin analytics"; cat module-admin-analytics/etc/config.xml | tail -20; find module-admin-analytics -name "*.phtml" -o -name "Metadata.php" -o -name "*.xml" | grep -v Test
-        cat module-admin-analytics/view/adminhtml/templates/tracking.phtml; sed -n "/class /,\$p" module-admin-analytics/ViewModel/Metadata.php
-        echo "--- integration"; sed -n "/function delete/,/^    }/p" module-integration/Model/IntegrationService.php module-integration/Model/Plugin/Integration.php
-        grep -n "function deleteConsumer" -A25 module-integration/Model/OauthService.php'
+# TEMPORARY (#459): the module makes its integration itself, then cli/setup's script removes it.
+probe_real() {
+    local on=(Analytics CatalogAnalytics CustomerAnalytics QuoteAnalytics ReviewAnalytics SalesAnalytics WishlistAnalytics PageBuilderAnalytics CmsPageBuilderAnalytics CatalogPageBuilderAnalytics)
+    cp app/etc/config.php /tmp/probe-config.php
+    info "PROBE: modules on"
+    magento module:enable "${on[@]/#/Magento_}" | tail -2 || true
+    magento cache:flush >/dev/null || true
+    php_exec php -d memory_limit=-1 -r '
+        require "app/bootstrap.php";
+        $om = \Magento\Framework\App\Bootstrap::create(BP, $_SERVER)->getObjectManager();
+        $om->get(\Magento\Framework\App\State::class)->setAreaCode("crontab");
+        echo "PROBE token made: ", $om->get(\Magento\Analytics\Model\IntegrationManager::class)->generateToken() ? "yes" : "no", "\n";' || true
+    cat /tmp/probe-config.php >app/etc/config.php
+    magento cache:flush >/dev/null || true
+    probe_rows "made by the module" || true
+    php_exec php -d memory_limit=-1 cli/lib/analytics-remove.php || true
+    probe_rows "after removal" || true
+    echo "PROBE second run: $(php_exec php cli/lib/analytics-remove.php)"
 }
 probe_rows() {
     info "PROBE rows ($1): names only"
@@ -32,11 +34,4 @@ probe_rows() {
             "SELECT module FROM setup_module WHERE module LIKE \"%Analytics\"",
         ] as $q) { echo "> ", substr($q, 0, 70), "\n"; foreach ($db->fetchAll($q) as $row) echo "  ", json_encode($row), "\n"; }'
     php_exec sh -c 'ls -R pub/media/analytics 2>/dev/null | sed -E "s/[0-9a-f]{20,}/<hash>/g" || true'
-}
-probe_rehearse() {
-    [ -z "${PROBE_INNER:-}" ] || return 0
-    info "PROBE rehearsal: a cold install and an update, in production mode"
-    compose down >/dev/null 2>&1
-    (PROBE_INNER=1 cli/production/rehearse) && echo "PROBE rehearsal passed" || echo "PROBE rehearsal FAILED"
-    compose up -d --wait >/dev/null 2>&1 || true
 }
