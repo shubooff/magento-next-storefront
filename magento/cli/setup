@@ -633,6 +633,23 @@ else ADMIN_SIGNIN="user, password and TOTP secret in .env, as set at install"; f
 # --- 9. Summary --------------------------------------------------------------------------------
 # The last line of every summary: Magento is up, but a Stripe set-up that failed fails the run.
 finish() {
+    # TEMPORARY probe (#774)
+    echo "PROBE title now: $(magento config:show design/head/default_title)"
+    php_exec php -r '
+        require "app/bootstrap.php";
+        $r = \Magento\Framework\App\Bootstrap::create(BP, $_SERVER)->getObjectManager()->get(\Magento\Framework\App\ResourceConnection::class);
+        $db = $r->getConnection();
+        echo "PROBE tables: ", json_encode($db->fetchCol("SHOW TABLES LIKE \"%analytics%\"")), "\n";
+        foreach ($db->fetchCol("SHOW TABLES LIKE \"%analytics%\"") as $t) echo "PROBE rows in $t: ", $db->fetchOne("SELECT COUNT(*) FROM $t"), "\n";
+        echo "PROBE settings: ", json_encode($db->fetchCol("SELECT path FROM core_config_data WHERE path LIKE \"admin/usage%\"")), "\n";
+        echo "PROBE modules in setup_module: ", json_encode($db->fetchCol("SELECT module FROM setup_module WHERE module LIKE \"%AdminAnalytics\"")), "\n";'
+    php_exec sh -c 'cat vendor/magento/module-admin-analytics/etc/db_schema.xml vendor/magento/module-admin-analytics/etc/module.xml vendor/magento/module-admin-analytics/view/adminhtml/layout/default.xml vendor/magento/module-admin-analytics/view/adminhtml/layout/adminhtml_dashboard_index.xml | grep -v "^ \*"; sed -n "/function isVisible/,/^    }/p" vendor/magento/module-admin-analytics/Model/Condition/CanViewNotification.php; cat vendor/magento/module-admin-analytics/etc/csp_whitelist.xml vendor/magento/module-admin-analytics/etc/adminhtml/csp_whitelist.xml | grep "<value"; grep -rlE "AdminAnalytics" vendor/magento vendor/stripe vendor/shubo --include=*.php --include=*.xml --include=*.js --include=*.phtml | grep -vE "module-(page-builder-)?admin-analytics/|/dev/tests/|coding-standard" | head'
+    if [ -z "${PROBE_INNER:-}" ]; then
+        config -- design/head/default_title "The shop's own title"
+        set_env ADMIN_TWO_FACTOR off
+        PROBE_INNER=1 cli/setup
+        exit $?
+    fi
     [ "$STRIPE_FAILED" = 0 ] || die "Magento is up, but Stripe's keys or webhook are not set up (above): a card order with 3-D Secure would stay unpaid. Run cli/setup again."
     exit 0
 }
