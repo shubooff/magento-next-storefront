@@ -240,7 +240,7 @@ The roadmap is a guide, not a script. Duet chooses the most valuable next work i
 **The current stage (D-229): "Bug fixes and improvements".** The owner, 2026-12-25: "From this point our next stage is Bug fix and Improvements", and "I want also all bugs to be completed and fixed". Work is chosen from the open issues of the milestones "Bug fixes and improvements", "Phase 3 — CMS", "Phase 4 — Design" and "QA agent findings" (section 11); section 8 has the calls that list them. "Production" and "Unscheduled" are not worked on until he says so.
 - **Bugs first,** every one of them; then the improvements, and what is left of CMS and Design, whose milestones are closed once they are empty. `STATUS.md` "Next" sets the order. An issue blocked on the owner is skipped until his answer.
 - **Close first.** Each free slot goes to an open issue of the stage before anything new.
-- **New work.** A bug a session finds is filed straight into "Bug fixes and improvements" ("Production" when it only concerns going live), and the coordinator checks the milestone, and sets it on each "Batch check: …" and "Release check: …" issue (`check:local` files them with none). A new task goes there too. Anything else a session finds goes under "Later" in its pull request and its log entry, and the coordinator adds it to the ideas in `docs/ROADMAP.md`, "Later", in its next STATUS pull request; it becomes an issue when the coordinator or the owner chooses it. A new product feature stays a proposal to the owner (above). The coordinator corrects the milestone of a newly filed bug; an issue already placed in "Production" or "Unscheduled" is moved into or out of them only by the owner.
+- **New work.** A bug a session finds is filed straight into "Bug fixes and improvements" ("Production" when it only concerns going live; a confirmed finding of the QA agent goes into "QA agent findings", section 11, and stays there), and the coordinator checks the milestone, and sets it on each "Batch check: …" and "Release check: …" issue (`check:local` files them with none). A new task goes there too. Anything else a session finds goes under "Later" in its pull request and its log entry, and the coordinator adds it to the ideas in `docs/ROADMAP.md`, "Later", in its next STATUS pull request; it becomes an issue when the coordinator or the owner chooses it. A new product feature stays a proposal to the owner (above). The coordinator corrects the milestone of a newly filed bug; an issue already placed in "Production" or "Unscheduled" is moved into or out of them only by the owner.
 - **Levels 5 and 6 (research, slow CI, routine dependency updates) pause until the stage's bugs are done,** then go on beside its improvements; the three-one-one share below does not apply in this stage. Improvements that are issues of the stage are not level 5: they come after the bugs, the first of them #73, #332 and #322. A flaky test is a bug (level 3). A flaky test or slow CI that holds up a pull request is fixed as part of it. A dependency update for a security advisory is level 2 and never waits.
 - When every open issue of the stage is blocked or in flight, no new session is started, and the digest says so.
 
@@ -289,13 +289,15 @@ The QA agent (D-246) runs on the Claude Platform and uses the staging shop as a 
 
 | Finding | Goes to |
 |---|---|
-| Confirmed bug | Its own issue, label `bug`, milestone "QA agent findings", Kind Bug, Status Todo |
-| Confirmed design problem | Its own issue without the label, same milestone, Kind Task, Area Design, with a recommendation; decided as any design question (sections 1 and 9), and design still comes before code |
+| Confirmed bug | Its own issue, label `bug`, milestone "QA agent findings", Kind Bug, its Area, Status Todo |
+| Confirmed design problem | Its own issue without the label, same milestone, Kind Task, Area Design, Status Todo, with a recommendation; decided as any design question (sections 1 and 9), and design still comes before code |
 | Idea | The coordinator, for the ideas in `docs/ROADMAP.md`, "Later"; an issue when the coordinator or the owner chooses it |
-| Known already | A comment on its open issue, when it adds something |
+| Known already, its issue open | A comment on that issue, when it adds something |
+| Known, its issue closed as fixed | The fault is back: that issue is reopened and moved to "QA agent findings", with what the run saw. A new issue that links the old one, when the cause is another |
 | Intended, or not reproduced | No issue; the session's list says why |
-| Security problem | The owner and the coordinator at once; nothing that helps an attacker goes into a public issue |
+| Security problem | The owner and the coordinator are told at once, and it is filed (section 9, level 2): the public issue says only that there is one and in which part, and the details go to them directly |
 
+   The confirming session sets the project's fields with `tools/project_item.py`. A cloud session cannot reach the project (section 8): it names the Kind and the Area in the issue, and a session on the Mac sets them.
 4. **The issue** has the page, the screen size, the steps, what was expected and what happened, the released commit, and how the session confirmed it. It names no real host.
 5. **Its place in the work.** The milestone is part of the current stage: its bugs rank with the stage's other bugs (section 9, level 3), its design problems with the improvements. A finding that only concerns going live goes to "Production". The milestone stays open when it is empty, because the next run fills it again.
 6. **The fix** has a test where one can catch it. Once it is on staging, the next run looks at it again; one that is still there is reopened.
