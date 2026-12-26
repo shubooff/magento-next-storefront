@@ -230,7 +230,9 @@ test("a sorted category view is noindex, follow, keeping the category's title", 
   expect(html).not.toMatch(/<link\b[^>]*\brel="canonical"/);
 });
 
-test("the home page's shell has valid Organization and WebSite data", async ({ request }) => {
+test("the home page's shell has valid Organization and WebSite data", async ({
+  request,
+}, testInfo) => {
   const { html } = await readStaticShell(request, "/", { postponed: false });
   expect(new URL(canonical(html) ?? "").pathname).toBe("/");
   const items = await validStructuredData(html);
@@ -240,6 +242,12 @@ test("the home page's shell has valid Organization and WebSite data", async ({ r
     target: { urlTemplate: expect.stringMatching(/\/search\?q=\{search_term_string\}$/) },
   });
   expect(items.some((item) => item["@type"] === "Organization")).toBe(true);
+  // cli/setup gives the home page the shop's name in place of stock's "Magento Commerce" (#774). The committed
+  // recording is from before that; the next recording run renews it, and this then holds in CI too.
+  if (testInfo.project.name === "magento") {
+    expect(website?.name).toBeTruthy();
+    expect(html).toContain(`<title>${String(website?.name)}</title>`);
+  }
 });
 
 test("the search page is noindex, follow, without a canonical URL", async ({ request }) => {

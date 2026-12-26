@@ -25,10 +25,9 @@ final class ModulesTest extends TestCase
             fn (string $name): bool => str_starts_with($name, 'Magento_') && str_ends_with($name, 'Analytics')
         );
         self::assertEqualsCanonicalizing(
-            // The admin's usage tracking and Google's tag are not Advanced Reporting (D-249).
-            ['Magento_AdminAnalytics', 'Magento_PageBuilderAdminAnalytics', 'Magento_GoogleAnalytics'],
+            ['Magento_GoogleAnalytics'], // Google's tag, which only a shop turns on
             array_values(array_filter($analytics, fn (string $name): bool => $committed[$name] === 1)),
-            "Magento's Advanced Reporting is off (D-249)."
+            "Magento's Advanced Reporting and the tracking of how the admin is used are off (D-249)."
         );
         self::assertSame(
             [],
