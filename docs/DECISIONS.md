@@ -3509,3 +3509,17 @@ Rejected: **the font without its width axis** (35 KB instead of 90, for a second
 - **Two different failures.** A link Magento does not take, whichever way it is wrong, says "This tracking link does not work." and leads to the order lookup. Magento not answering says to try again in a few minutes. Both are status 200: the page exists.
 
 Known limits: Magento gives tracking links no expiry, so an old e-mail shows its numbers for as long as the shipment exists. The link holds the order's protect code, as stock's does; the page sends no `Referer`, is never cached, and the log never names the hash.
+
+## D-246 · 2026-12-26 · Accepted · Owner (the milestone, and that the way of working is written down), Claude (how it works, for the coordinator to change on #762)
+
+**The QA agent's confirmed findings are issues in a milestone of their own, "QA agent findings" (16), which is worked on as part of the current stage.** Adds to D-229's milestones. The owner on 2026-12-26: "in github we need one milestone which will have acumullated issues from this agent".
+
+- **The agent files nothing.** A Claude Code session tries each finding again and compares it with the specs, the decisions and the issues; only a confirmed one becomes an issue. In the first run (2026-12-25) one of 7 reported bugs was intended and one was known already.
+- **Part of the stage,** because an issue has one milestone: outside the stage, a bug the agent finds would wait while the same bug found by a session is fixed.
+- **Bugs and design problems get issues, ideas do not,** as D-229 has it for every session.
+- **A run and a retry ask the coordinator for a time on staging,** because both wake it and add to carts. A session that did not ask disturbed #706's measurement on 2026-12-26.
+- **The steps** are in `docs/WORKFLOW.md`, section 11. `tools/sync_roadmap_issues.py` (`WORKED`) and `tools/project_housekeeping.py` give the milestone's issues Todo.
+
+Rejected: **a label beside the stage's milestone** (the owner wants a milestone). **The agent opening issues itself:** unconfirmed findings would be public and take a session's time each.
+
+Known limits: nothing on GitHub holds these steps; the sessions and the coordinator do.

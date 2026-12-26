@@ -26,9 +26,9 @@ This skill is written for a claude.ai/code cloud session. Its `gh` speaks REST a
 Rank by `WORKFLOW` section 9:
 
 1. Levels 1 and 2 first and alone: a red `main`, a failed staging deploy or check, a security finding.
-2. **Then only the current stage's issues (D-229):** the milestones "Bug fixes and improvements", "Phase 3 — CMS" and "Phase 4 — Design" (`WORKFLOW` section 8, "The current stage's open issues").
+2. **Then only the current stage's issues (D-229):** the milestones "Bug fixes and improvements", "Phase 3 — CMS", "Phase 4 — Design" and "QA agent findings" (`WORKFLOW` section 8, "The current stage's open issues"; section 11 for the QA agent).
    - Bugs first, every one: the `bug` issues, "Batch check: …" issues and review findings left open.
-   - Then the rest of the stage in STATUS "Next"'s order, skipping what is blocked on the owner. Close a milestone's last issues before you open new work, and close "Phase 3 — CMS" and "Phase 4 — Design" when they are empty.
+   - Then the rest of the stage in STATUS "Next"'s order, skipping what is blocked on the owner. Close a milestone's last issues before you open new work, and close "Phase 3 — CMS" and "Phase 4 — Design" when they are empty; "QA agent findings" stays open.
    - When every open issue of the stage is blocked or in flight, start nothing more and say so in the digest. Never fill the capacity from "Production" or "Unscheduled".
 3. Levels 5 and 6 (research, slow CI, routine dependency updates) pause until the stage's bugs are done, then go on beside its improvements; the three-one-one share does not apply in this stage (D-229). A security update is level 2 and never waits. A flaky test is a bug, and one that holds up a pull request is fixed as part of it.
 4. Respect the limits: in this stage no fixed number of open pull requests or sessions, one session per area whose files don't overlap, one in the Magento lane, merges one at a time (D-229). After this stage: at most four pull requests open, and the lane holds all of `magento/`. There is no daily limit on opened pull requests (D-191). Skip what is blocked on the inbox.

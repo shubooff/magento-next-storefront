@@ -28,7 +28,8 @@ DRY = "--dry" in sys.argv
 # The milestones since 2026-12-25 (D-229). WORKED is the current stage: its open issues are Todo.
 CURRENT = "Bug fixes and improvements"
 FINISHING = ("Phase 3 — CMS", "Phase 4 — Design")  # worked on until they are empty, then closed
-WORKED = (CURRENT, *FINISHING)
+QA_FINDINGS = "QA agent findings"  # the QA agent's confirmed findings; stays open when empty (D-246)
+WORKED = (CURRENT, *FINISHING, QA_FINDINGS)
 PRODUCTION, UNSCHEDULED = "Production", "Unscheduled"  # not worked on now
 
 

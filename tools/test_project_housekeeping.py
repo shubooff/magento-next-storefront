@@ -26,7 +26,8 @@ def item(status=None, kind="Task", area=("Storefront",)):
 
 class WantedStatus(unittest.TestCase):
     def test_an_issue_of_the_stage_is_todo(self):
-        self.assertEqual(WORKED, ("Bug fixes and improvements", "Phase 3 — CMS", "Phase 4 — Design"))
+        self.assertEqual(WORKED, ("Bug fixes and improvements", "Phase 3 — CMS", "Phase 4 — Design",
+                                  "QA agent findings"))
         for m in WORKED:
             self.assertEqual(wanted_status(issue(milestone=m), set()), "Todo", m)
 

@@ -208,7 +208,7 @@ This repository started from a fresh history on 2026-12-08. Every issue and pull
 - **A placeholder for an archive pull request** keeps the title "Archive #N", with no milestone, and is not in the project.
 - **The project "M2 Storefront"** is linked to this repository. The archive's own items are archived in it (restorable from the project's archive), so the board shows this repository's issues only.
 
-**Where to see progress:** the open milestones (D-229). "Bug fixes and improvements", "Phase 3 — CMS" and "Phase 4 — Design" are the current stage, "Production" and "Unscheduled" wait. Each one's bar counts its issues, open and closed. "v1" ([milestone 12](https://github.com/shubooff/magento-next-storefront/milestone/12?closed=1)) and the finished phases are closed and keep their closed issues; what v1 was is in `docs/V1.md`. A task's phase is its roadmap ID. The project's views "By phase" (grouped by milestone) and "Board" (by Status: Todo is the current stage, Backlog the rest) show the same, once `tools/project_housekeeping.py` has run on the Mac. A task's own progress is its issue, its pull request and its file in `docs/log/`.
+**Where to see progress:** the open milestones (D-229). "Bug fixes and improvements", "Phase 3 — CMS", "Phase 4 — Design" and "QA agent findings" are the current stage, "Production" and "Unscheduled" wait. Each one's bar counts its issues, open and closed. "v1" ([milestone 12](https://github.com/shubooff/magento-next-storefront/milestone/12?closed=1)) and the finished phases are closed and keep their closed issues; what v1 was is in `docs/V1.md`. A task's phase is its roadmap ID. The project's views "By phase" (grouped by milestone) and "Board" (by Status: Todo is the current stage, Backlog the rest) show the same, once `tools/project_housekeeping.py` has run on the Mac. A task's own progress is its issue, its pull request and its file in `docs/log/`.
 
 **GitHub from a cloud session.** Its `gh` speaks REST alone (`gh api`); `gh pr`, `gh issue`, `gh run`, `gh workflow` and `gh api graphql` are refused, and so are the ruleset, environments, secrets, Actions policies, collaborators, and writing a commit status or a check run (`docs/GUARDRAILS.md`, section 3). Reading statuses and check runs works. `R` below is `repos/shubooff/magento-next-storefront`. The `ccr/` paths are the cloud proxy's own, for what GitHub offers only over GraphQL; on the Mac, `gh pr` and `gh api graphql` do the same. Page with `per_page=100&page=N`, never `--paginate`, which can stop after the first page.
 
@@ -222,7 +222,7 @@ This repository started from a fresh history on 2026-12-08. Every issue and pull
 | Mark a draft ready for review | `gh api -X POST $R/pulls/<N>/ccr/ready_for_review` |
 | `main` an ancestor of the head | `git merge-base --is-ancestor origin/main <sha>` after `git fetch origin main` |
 | Merge | `gh api -X PUT $R/pulls/<N>/merge -f merge_method=merge -f sha=<sha>` |
-| The current stage's open issues (D-229) | `gh api "$R/issues?milestone=13&state=open&per_page=100"` for "Bug fixes and improvements", then `milestone=5` (CMS) and `milestone=2` (Design); pull requests carry a `pull_request` key: skip them |
+| The current stage's open issues (D-229) | `gh api "$R/issues?milestone=13&state=open&per_page=100"` for "Bug fixes and improvements", then `milestone=5` (CMS), `milestone=2` (Design) and `milestone=16` ("QA agent findings"); pull requests carry a `pull_request` key: skip them |
 | Open issues of another milestone | 14 is "Production", 15 "Unscheduled"; `gh api "$R/milestones?state=open"` lists them all |
 | Open, label or close an issue | `gh api $R/issues -f title=… -F body=@file -f 'labels[]=bug' -F milestone=13` (13 is "Bug fixes and improvements"); a milestone on an existing issue: `gh api -X PATCH $R/issues/<N> -F milestone=13`; `gh api -X PATCH $R/issues/<N> -f state=closed` |
 | Start a workflow on `main` | `gh api -X POST $R/actions/workflows/<file>/dispatches -f ref=main -f 'inputs[<name>]=<value>'` |
@@ -237,7 +237,7 @@ A cloud session cannot wait inside a turn for a run or a pull request: it ends i
 
 The roadmap is a guide, not a script. Duet chooses the most valuable next work itself, and when it thinks the roadmap is wrong (an order, a missing task, a decision that no longer holds) it opens a pull request that changes `docs/ROADMAP.md` or adds a decision, with its reasons. It builds product features only from the roadmap; a new one goes into the digest as a proposal.
 
-**The current stage (D-229): "Bug fixes and improvements".** The owner, 2026-12-25: "From this point our next stage is Bug fix and Improvements", and "I want also all bugs to be completed and fixed". Work is chosen from the open issues of the milestones "Bug fixes and improvements", "Phase 3 — CMS" and "Phase 4 — Design"; section 8 has the calls that list them. "Production" and "Unscheduled" are not worked on until he says so.
+**The current stage (D-229): "Bug fixes and improvements".** The owner, 2026-12-25: "From this point our next stage is Bug fix and Improvements", and "I want also all bugs to be completed and fixed". Work is chosen from the open issues of the milestones "Bug fixes and improvements", "Phase 3 — CMS", "Phase 4 — Design" and "QA agent findings" (section 11); section 8 has the calls that list them. "Production" and "Unscheduled" are not worked on until he says so.
 - **Bugs first,** every one of them; then the improvements, and what is left of CMS and Design, whose milestones are closed once they are empty. `STATUS.md` "Next" sets the order. An issue blocked on the owner is skipped until his answer.
 - **Close first.** Each free slot goes to an open issue of the stage before anything new.
 - **New work.** A bug a session finds is filed straight into "Bug fixes and improvements" ("Production" when it only concerns going live), and the coordinator checks the milestone, and sets it on each "Batch check: …" and "Release check: …" issue (`check:local` files them with none). A new task goes there too. Anything else a session finds goes under "Later" in its pull request and its log entry, and the coordinator adds it to the ideas in `docs/ROADMAP.md`, "Later", in its next STATUS pull request; it becomes an issue when the coordinator or the owner chooses it. A new product feature stays a proposal to the owner (above). The coordinator corrects the milestone of a newly filed bug; an issue already placed in "Production" or "Unscheduled" is moved into or out of them only by the owner.
@@ -278,3 +278,24 @@ The roadmap is a guide, not a script. Duet chooses the most valuable next work i
 
   On Mondays it adds the week: research findings, budget trends, and proposed changes to the roadmap. Duet creates and changes its own scheduled tasks for this (the owner's delegation allows it).
 - **The Mac's part.** A session on the owner's Mac (or a Remote Control session started from the project) does what the cloud cannot, always for an inbox item: the server by SSH (a failed deploy, a rollback, `shubo:nextcache:status`), the release check, Vercel steps that need the owner's login, and settings through `tools/enforce-guardrails.sh`, which only the owner runs.
+
+## 11. The QA agent
+
+The QA agent (D-246) runs on the Claude Platform and uses the staging shop as a human tester would: in a browser, screen by screen, watching the look, the animations, the console and the network. It writes a report with screenshots and video. It changes no code and files nothing: a finding is a claim until a session has confirmed it.
+
+1. **Before a run.** The owner approves each run, because each costs money. The session that starts it reads the newest state (section 10) and asks the coordinator for a time when staging runs a finished release and nobody measures on it. The same holds for a session that only tries findings again there: on 2026-12-26 one spoiled #706's measurement of a quiet night.
+2. **The run** tests the released commit, and its report names that commit. Reports, pictures and videos stay outside the repository, which is public.
+3. **After the run,** a Claude Code session tries every finding again and compares it with the specs, `docs/DECISIONS.md` and the issues, open and closed. It decides what each one is:
+
+| Finding | Goes to |
+|---|---|
+| Confirmed bug | Its own issue, label `bug`, milestone "QA agent findings", Kind Bug, Status Todo |
+| Confirmed design problem | Its own issue without the label, same milestone, Kind Task, Area Design, with a recommendation; decided as any design question (sections 1 and 9), and design still comes before code |
+| Idea | The coordinator, for the ideas in `docs/ROADMAP.md`, "Later"; an issue when the coordinator or the owner chooses it |
+| Known already | A comment on its open issue, when it adds something |
+| Intended, or not reproduced | No issue; the session's list says why |
+| Security problem | The owner and the coordinator at once; nothing that helps an attacker goes into a public issue |
+
+4. **The issue** has the page, the screen size, the steps, what was expected and what happened, the released commit, and how the session confirmed it. It names no real host.
+5. **Its place in the work.** The milestone is part of the current stage: its bugs rank with the stage's other bugs (section 9, level 3), its design problems with the improvements. A finding that only concerns going live goes to "Production". The milestone stays open when it is empty, because the next run fills it again.
+6. **The fix** has a test where one can catch it. Once it is on staging, the next run looks at it again; one that is still there is reopened.
