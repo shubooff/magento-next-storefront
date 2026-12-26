@@ -384,11 +384,13 @@ body {
 }
 
 /* Breadcrumbs, Pagination */
-.nl-breadcrumbs ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 13px; line-height: 18px; }
-.nl-breadcrumbs li { display: inline-flex; gap: 4px; align-items: center; min-width: 0; }
-.nl-crumb-link { color: var(--muted-foreground); text-decoration: none; overflow-wrap: anywhere; }
+.nl-breadcrumbs ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: nowrap; gap: 4px; align-items: center; font-size: 13px; line-height: 18px; }
+.nl-breadcrumbs li { display: inline-flex; flex: none; gap: 4px; align-items: center; white-space: nowrap; }
+.nl-breadcrumbs li:last-child { flex: 0 1 auto; min-width: 0; }
+.nl-crumb-link { color: var(--muted-foreground); text-decoration: none; }
 .nl-crumb-link:hover { color: var(--foreground); text-decoration: underline; }
-.nl-crumb-current { color: var(--foreground); font-weight: 500; overflow-wrap: anywhere; }
+.nl-crumb-current { color: var(--foreground); font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+.nl-crumb-more { color: var(--muted-foreground); }
 .nl-crumb-sep { color: var(--muted-foreground); }
 .nl-pagination ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .nl-page {
@@ -452,7 +454,7 @@ body {
 .nl-card-body { display: flex; flex-direction: column; gap: 6px; padding: 10px 10px 12px; min-width: 0; }
 .nl-swatches { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; align-items: center; }
 .nl-swatch { display: inline-flex; }
-.nl-swatch > span:first-child { width: 12px; height: 12px; border-radius: 9999px; box-shadow: inset 0 0 0 1px var(--input); }
+.nl-swatch > span:first-child { width: 12px; height: 12px; border-radius: 9999px; box-shadow: inset 0 0 0 1px var(--swatch-ring); }
 .nl-swatch-more { font-size: 11px; line-height: 12px; color: var(--muted-foreground); margin-left: 2px; }
 .nl-card-name { margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; }
 .nl-card-name a { color: inherit; text-decoration: none; overflow-wrap: anywhere; }

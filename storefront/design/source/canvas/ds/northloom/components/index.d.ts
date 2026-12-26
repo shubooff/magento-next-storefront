@@ -46,7 +46,7 @@ export declare function SkeletonText(props: SkeletonTextProps): React.ReactEleme
 export declare function SkeletonCount(): React.ReactElement;
 export interface SpinnerProps { label?: string; size?: number }
 export declare function Spinner(props: SpinnerProps): React.ReactElement;
-export interface BreadcrumbsProps { label: string; items: { label: React.ReactNode; href?: string }[] }
+export interface BreadcrumbsProps { label: string; items: ({ label: React.ReactNode; href?: string } | { more: true })[] }
 export declare function Breadcrumbs(props: BreadcrumbsProps): React.ReactElement;
 export interface PaginationProps { label: string; pages: (number | "…")[]; current: number; previous: { text: string; label: string }; next: { text: string; label: string } }
 export declare function Pagination(props: PaginationProps): React.ReactElement;

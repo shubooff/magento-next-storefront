@@ -61,7 +61,7 @@
 <div style="display: flex; flex-wrap: wrap; gap: 8px;">
 <sc-for list="{{ed.colours}}" as="c" hint-placeholder-count="3">
 <button type="button" aria-pressed="{{c.pressed}}" aria-label="{{c.aria}}" style="display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 12px 4px 6px; border-radius: var(--radius-md); border: {{c.border}}; background: var(--background); color: var(--foreground); font: inherit; cursor: pointer;">
-<span aria-hidden="true" style="width: 26px; height: 26px; border-radius: 9999px; border: 1px solid var(--input); background: {{c.hex}};"></span>{{c.label}}<sc-if value="{{c.note}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; line-height: 14px; color: var(--muted-foreground);">{{c.note}}</span></sc-if></button>
+<span aria-hidden="true" style="width: 26px; height: 26px; border-radius: 9999px; border: 1px solid var(--swatch-ring); background: {{c.hex}};"></span>{{c.label}}<sc-if value="{{c.note}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; line-height: 14px; color: var(--muted-foreground);">{{c.note}}</span></sc-if></button>
 </sc-for>
 </div>
 </fieldset>
