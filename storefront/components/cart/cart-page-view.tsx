@@ -62,7 +62,7 @@ export function CartPageView({
   const lines = viewLines({ ...snapshot, cart: current });
   const updating = isUpdating(snapshot);
   const isEmpty = lines.length === 0;
-  useFocusWhenEmptied(isEmpty);
+  const listFocus = useFocusWhenEmptied(isEmpty);
   if (isEmpty) return <>{empty}</>;
   // A line Magento marks (its own messages), not one whose last change it refused.
   const attention = lines.some((line) => line.errors.length > 0 && line.failure === null);
@@ -82,6 +82,7 @@ export function CartPageView({
         <ul
           data-slot="cart-lines"
           tabIndex={-1}
+          {...listFocus}
           className="m-0 outline-none list-none border-t p-0"
         >
           {lines.map((line) => (
@@ -124,20 +125,22 @@ export function CartPageView({
 /**
  * When the last line goes, the list that held the keyboard's focus goes with it: the focus moves to
  * the empty cart's message, so a screen reader reads it and the next Tab goes on from there (#785).
- * Not on a cart that was empty from the start, nor when the focus is elsewhere.
+ * Only when the list held it: a cart the page draws from memory can also turn out empty when the
+ * page's read arrives, and nothing takes the focus then. Returns the list's handlers. React sends no
+ * blur for what it removes itself, so the note outlives the list.
  */
 function useFocusWhenEmptied(isEmpty: boolean) {
-  const hadLines = useRef(false);
+  const held = useRef(false);
   useLayoutEffect(() => {
-    if (!isEmpty) {
-      hadLines.current = true;
-      return;
-    }
-    if (!hadLines.current) return;
-    hadLines.current = false;
+    if (!isEmpty || !held.current) return;
+    held.current = false;
     if (document.activeElement !== document.body) return;
     document.querySelector<HTMLElement>('[data-slot="cart-empty-title"]')?.focus();
   }, [isEmpty]);
+  return {
+    onFocus: () => void (held.current = true),
+    onBlur: () => void (held.current = false),
+  };
 }
 
 /**

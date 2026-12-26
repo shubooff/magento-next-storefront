@@ -48,7 +48,11 @@ export async function EmptyCart({ store }: { store: StoreContext }) {
       <div className="flex flex-col items-start gap-4 border bg-card px-6 py-10">
         <ShoppingBagIcon aria-hidden="true" className="size-6" />
         {/* Takes the focus when the last line is removed (`useFocusWhenEmptied`, #785). */}
-        <h2 data-slot="cart-empty-title" tabIndex={-1} className="heading m-0 text-xl outline-none">
+        <h2
+          data-slot="cart-empty-title"
+          tabIndex={-1}
+          className="heading m-0 text-xl outline-none focus-visible:focus-ring"
+        >
           {t("cart.empty")}
         </h2>
         <p className="m-0 text-muted-foreground">

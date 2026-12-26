@@ -41,8 +41,9 @@ export function CartTotals({
           <Placeholder chars={7} />
         )}
       </dd>
-      {cart?.discounts.map((discount) => (
-        <DiscountRow key={discount.label} label={discount.label}>
+      {cart?.discounts.map((discount, index) => (
+        // Two of Magento's discounts can share a label.
+        <DiscountRow key={`${index}:${discount.label}`} label={discount.label}>
           {updating
             ? t("cart.updatingFigure")
             : t("cart.discountAmount", { amount: formatMoney(discount.amount, money) })}
