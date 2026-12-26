@@ -58,6 +58,7 @@ State on 2026-12-25: `main` and the staging storefront are at `ecd45480` (#703),
 | "Bug fixes and improvements" | 24, 12 of them labelled `bug` | Worked on |
 | "Phase 3 — CMS" | 2 (#356, #420) | Worked on, then closed |
 | "Phase 4 — Design" | 9, one of them labelled `bug` (#578) | Worked on, then closed |
+| "QA agent findings" | 0 on 2026-12-26, when it was made | Worked on; stays open between runs (D-246) |
 | "Production" | 10 | Waits: not a priority now |
 | "Unscheduled" | 17 | Waits: no date |
 
@@ -153,7 +154,7 @@ Everything that needs the owner is in one list, the issue "Owner inbox", #490 (`
 4. later, when he wants it: a **production server, a domain and an e-mail provider** (#75, #76), Sentry's one free uptime check with them (#76); and on his Mac the **runbook** on staging (#85) and the **release check** (#379);
 5. the word to switch **Duet's scheduled runs** back on, and whether the **review workflow** moves to the newer model.
 
-The project "M2 Storefront" has not been read since the work moved to cloud sessions, which cannot reach it (no GraphQL). From the Mac, `python3 tools/project_housekeeping.py` prints its drift and `--apply` corrects it (D-200; `docs/COMMANDS.md`); what it only lists (closed issues that are not Done, such as #27, #116, #143 and #149, which showed "In review" in 2026-11) is the owner's to fix by hand. One step stays in the web interface: group the "By phase" view by Milestone in reading order ("Bug fixes and improvements", "Phase 3 — CMS", "Phase 4 — Design", "Production", "Unscheduled", then the closed ones).
+The project "M2 Storefront" has not been read since the work moved to cloud sessions, which cannot reach it (no GraphQL). From the Mac, `python3 tools/project_housekeeping.py` prints its drift and `--apply` corrects it (D-200; `docs/COMMANDS.md`); what it only lists (closed issues that are not Done, such as #27, #116, #143 and #149, which showed "In review" in 2026-11) is the owner's to fix by hand. One step stays in the web interface: group the "By phase" view by Milestone in reading order ("Bug fixes and improvements", "Phase 3 — CMS", "Phase 4 — Design", "QA agent findings", "Production", "Unscheduled", then the closed ones).
 
 ## Known unknowns
 
