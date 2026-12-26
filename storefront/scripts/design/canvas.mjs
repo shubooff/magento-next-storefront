@@ -15,6 +15,7 @@ export const FONTS = path.join(DESIGN, "fonts");
 export const REFERENCE = path.join(DESIGN, "reference");
 
 export { BOARD_SLOTS, MASK_COLOUR, sha256 } from "./common.mjs";
+import { sha256 } from "./common.mjs";
 
 const TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -48,6 +49,49 @@ export function withDefaults(html, overrides) {
     }
     return `data-props='${JSON.stringify(props)}'`;
   });
+}
+
+const IMPORTED_BOARD = /<dc-import\b[^>]*?\sname=["']([^"'{]+)["']/g;
+// A file of the canvas's own: no address with a scheme or a host, and its path without query or hash.
+const LINKED =
+  /<(?:link|script)\b[^>]*?\s(?:href|src)=["'](?![a-z][a-z\d+.-]*:|\/\/)([^"'{?#]+)[^"'{]*["']/gi;
+
+/**
+ * What a board is drawn from (#755): its own file, the boards it imports and theirs, the stylesheets and
+ * scripts they link (the design system's bundle, the canvas's tokens), the runtime and the fonts that
+ * fonts.json names (not the folder's listing: a stray `.DS_Store` would change every board's hash on
+ * one machine only). As sorted absolute paths; throws on one that is not in the pinned source.
+ */
+export function sourcesOf(board, { canvas = CANVAS, runtime = RUNTIME, fonts = FONTS } = {}) {
+  const named = path.join(fonts, "fonts.json");
+  const faces = JSON.parse(readFileSync(named, "utf8"));
+  const found = new Set([runtime, named, ...faces.map(({ file }) => path.join(fonts, file))]);
+  const queue = [path.join(canvas, board)];
+  for (let file = queue.pop(); file; file = queue.pop()) {
+    if (found.has(file)) continue;
+    if (!existsSync(file)) throw new Error(`${board}: ${path.relative(canvas, file)} is missing`);
+    found.add(file);
+    if (!file.endsWith(".html")) continue;
+    const html = readFileSync(file, "utf8");
+    for (const [, name] of html.matchAll(IMPORTED_BOARD))
+      queue.push(path.join(canvas, `${name}.dc.html`));
+    for (const [, link] of html.matchAll(LINKED))
+      if (path.basename(link) !== "support.js") queue.push(path.join(canvas, link));
+  }
+  return [...found].sort();
+}
+
+/** One sha256 of everything a board is drawn from, which index.json keeps beside its reference. */
+export function sourceHash(board, options = {}) {
+  const base = path.dirname(options.canvas ?? CANVAS);
+  return sha256(
+    sourcesOf(board, options)
+      .map((file) => {
+        const name = path.relative(base, file).split(path.sep).join("/");
+        return `${name} ${sha256(readFileSync(file))}\n`;
+      })
+      .join(""),
+  );
 }
 
 /** Serves design/source/canvas/ on 127.0.0.1; `/support.js` is the canvas type's runtime. */

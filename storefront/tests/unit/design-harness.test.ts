@@ -1,4 +1,6 @@
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 
 import { PNG } from "pngjs";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -22,14 +24,19 @@ import {
 import { elementKey, normaliseFamily, normaliseLayout } from "@/scripts/design/extract.mjs";
 import { readBuildFonts } from "@/scripts/design/fonts.mjs";
 import { findOrphans } from "@/scripts/design-export.mjs";
-import { compareHashes, compareManifest, recordVersions } from "@/scripts/design-source.mjs";
+import {
+  compareHashes,
+  compareManifest,
+  recordVersions,
+  staleReferences,
+} from "@/scripts/design-source.mjs";
 import { undersizedTargets } from "@/tests/design/interactions/controls";
 import { wheelPoint } from "@/tests/design/interactions/drawers";
 import { END_STATES } from "@/tests/design/interactions/end-states";
 import { animationEasing, motionFailures, splitList } from "@/tests/design/interactions/motion";
 import { applyBlocks, generateBlocks, rem } from "@/scripts/design-tokens.mjs";
 import { magentoBoards, summarise } from "@/scripts/design.mjs";
-import { withDefaults } from "@/scripts/design/canvas.mjs";
+import { sourceHash, sourcesOf, withDefaults } from "@/scripts/design/canvas.mjs";
 
 // The design-to-code harness's own logic (spec 11; DS-5): colour normalisation, the layout and pixel
 // comparisons, the token generator, the source and manifest checks, the font reader and the summary.
@@ -64,6 +71,85 @@ describe("connectOptions", () => {
       wsEndpoint: "ws://127.0.0.1:1/",
       exposeNetwork: "<loopback>",
     });
+  });
+});
+
+describe("a reference older than its board (#755)", () => {
+  it("follows a board's imports, links, runtime and fonts, and nothing else", () => {
+    const names = sourcesOf("Confirmation-mobile.dc.html").map((file) => path.basename(file));
+    for (const name of [
+      "Confirmation-mobile.dc.html",
+      "Confirmation.dc.html",
+      "Header.dc.html",
+      "Footer.dc.html",
+      "nl-tokens.css",
+      "bundle.css",
+      "bundle.js",
+      "dc-runtime.js",
+      "fonts.json",
+    ])
+      expect(names).toContain(name);
+    expect(names).not.toContain("Category.dc.html");
+    // Every board's sources can be read.
+    for (const { board } of BOARDS) expect(sourceHash(board)).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it("names a board after a change of its own, of an imported board, or of a shared source", () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "design-sources-"));
+    try {
+      const canvas = path.join(dir, "canvas");
+      const fonts = path.join(dir, "fonts");
+      mkdirSync(canvas);
+      mkdirSync(fonts);
+      const write = (name: string, text: string) => writeFileSync(path.join(dir, name), text);
+      write("runtime.js", "1");
+      write("fonts/a.woff2", "1");
+      write("fonts/fonts.json", '[{ "file": "a.woff2" }]');
+      write("canvas/tokens.css", "1");
+      write("canvas/Part.dc.html", "part");
+      write("canvas/Alone.dc.html", "alone");
+      write(
+        "canvas/Whole.dc.html",
+        '<link href="tokens.css"><script src="./support.js"></script><dc-import data-name="No" name="Part" x>' +
+          '<link href="tokens.css?v=2"><link href="//cdn.test/a.css"><link href="data:text/css,a">',
+      );
+      const boards = [
+        { board: "Whole.dc.html", page: "a" },
+        { board: "Alone.dc.html", page: "b" },
+      ];
+      const options = { canvas, fonts, runtime: path.join(dir, "runtime.js") };
+      const hashOf = (board: string) => sourceHash(board, options);
+      const exported = () =>
+        Object.fromEntries(boards.map(({ board }) => [board, { source: hashOf(board) }]));
+      const stale = (index: object) =>
+        staleReferences(boards, index, hashOf).map((line: string) => /\/(\w+)\./.exec(line)![1]);
+      for (const [file, expected] of [
+        ["canvas/Whole.dc.html", ["Whole"]],
+        ["canvas/Part.dc.html", ["Whole"]],
+        ["canvas/tokens.css", ["Whole"]],
+        ["runtime.js", ["Whole", "Alone"]],
+        ["fonts/a.woff2", ["Whole", "Alone"]],
+      ] as const) {
+        const index = exported();
+        expect(stale(index), file).toEqual([]);
+        write(file, `${readFileSync(path.join(dir, file), "utf8")} changed`);
+        expect(stale(index), file).toEqual(expected);
+      }
+      // A file no one named, such as Finder's, is no source.
+      const index = exported();
+      write("fonts/.DS_Store", "1");
+      expect(stale(index)).toEqual([]);
+      // A source that is not there is one more problem named, not the end of the check.
+      write("canvas/Alone.dc.html", '<dc-import name="Gone">');
+      expect(staleReferences(boards, index, hashOf)).toEqual([
+        "Alone.dc.html: Gone.dc.html is missing",
+      ]);
+      expect(staleReferences(boards, {}, hashOf)[0]).toBe(
+        "the reference of a/Whole.dc.html is not exported; run pnpm design:export --page a",
+      );
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 
