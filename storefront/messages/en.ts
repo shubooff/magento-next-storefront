@@ -97,6 +97,8 @@ export const en = {
     seeAll: "See all results for “{query}”",
     loading: "Searching",
     noSuggestions: "No suggestions for “{query}”.",
+    suggestionCountOne: "{count} suggestion",
+    suggestionCountOther: "{count} suggestions",
     escapeKey: "Esc",
     moveKeys: "↑ ↓",
     moveHint: "to move",

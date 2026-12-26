@@ -182,12 +182,26 @@ export async function routeOffline(context) {
 }
 
 /**
+ * Runs in a board before anything of its own: no CSS animation ever starts (#776). Under reduced motion
+ * the design system's still run, for 0.01 ms after their delay, and one that Chromium has drawn a frame of is
+ * painted in a layer of its own, where a shape on a fraction of a pixel (a loading bar) has other shades
+ * at its edges. Whether a frame falls into that moment varies from run to run. The shop turns its pulse
+ * off under reduced motion as well (`motion-reduce:animate-none`).
+ */
+export function withoutAnimations() {
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync("*, ::before, ::after { animation: none !important; }");
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+}
+
+/**
  * Opens a board in its final state: booted with notes hidden and its theme, fonts loaded, network
  * idle. The board's root element is its first `.wf` (the board file's own frame).
  */
 export async function openBoard(page, origin, file, theme) {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  await page.addInitScript(withoutAnimations);
   const props = { notes: false, ...(theme ? { theme } : {}) };
   await page.goto(`${origin}/${file}?props=${encodeURIComponent(JSON.stringify(props))}`, {
     waitUntil: "load",
