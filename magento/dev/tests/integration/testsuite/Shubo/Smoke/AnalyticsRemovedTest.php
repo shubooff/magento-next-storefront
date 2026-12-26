@@ -123,7 +123,8 @@ final class AnalyticsRemovedTest extends TestCase
         );
         self::assertNotFalse($role);
         $db->delete($this->resource->getTableName('authorization_rule'), ['role_id = ?' => $role]);
-        foreach ($allowed as $resource) {
+        // Core gives every role the first of these.
+        foreach (['Magento_Backend::admin', ...$allowed] as $resource) {
             $this->insert('authorization_rule', ['role_id' => $role, 'resource_id' => $resource, 'permission' => 'allow']);
         }
         return [$id, $consumer];

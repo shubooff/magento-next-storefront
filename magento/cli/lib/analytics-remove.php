@@ -51,7 +51,11 @@ function shubo_remove_magento_analytics(ObjectManagerInterface $objects): array
                 ->where('role.user_id = ?', $id)
                 ->where('rule.permission = ?', 'allow')
         );
-        $others = array_filter($allowed, fn ($name) => !str_starts_with((string) $name, 'Magento_Analytics::'));
+        // Core adds Magento_Backend::admin, the bare entry to the admin, to every role it saves (Rules::saveRel).
+        $others = array_filter(
+            $allowed,
+            fn ($name) => $name !== 'Magento_Backend::admin' && !str_starts_with((string) $name, 'Magento_Analytics::')
+        );
         if ((int) $integration->getSetupType() !== Integration::TYPE_MANUAL
             || (string) $integration->getEndpoint() !== ''
             || $others !== []
