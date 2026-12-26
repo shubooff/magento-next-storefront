@@ -68,7 +68,7 @@ export default function CartDrawer() {
               { count },
             )}
           </span>
-          <SheetCloseButton label={t("cart.close")} />
+          <SheetCloseButton label={t("cart.close")} className="ml-auto" />
         </div>
         {/* Always there, so that a screen reader hears what is put into it. */}
         <div role="status">
