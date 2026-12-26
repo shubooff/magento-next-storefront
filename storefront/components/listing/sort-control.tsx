@@ -109,10 +109,12 @@ export function SortControl({
         >
           {choices.map((choice) => {
             const selected = choice === current;
+            const sorted = withSort(params, choice.sort);
             return (
               <li key={choice.key}>
                 <ListingLink
-                  href={buildListingUrl(path, withSort(params, choice.sort), query)}
+                  href={buildListingUrl(path, sorted, query)}
+                  params={sorted}
                   aria-current={selected ? "true" : undefined}
                   data-slot="sort-option"
                   className="flex min-h-9 items-center rounded-sm px-2 wrap-label transition-colors outline-none hover:bg-accent focus-visible:focus-ring aria-[current]:font-medium"

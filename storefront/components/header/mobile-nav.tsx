@@ -165,7 +165,8 @@ function DrawerFoot({
         </>
       ) : (
         <div className={cn("contents", account === null && "invisible")}>
-          <div className="flex gap-2">
+          {/* The buttons never shrink: in a narrow window (#783) the second takes its own row. */}
+          <div className="flex flex-wrap gap-2">
             <Link
               href="/sign-in"
               prefetch="hover"

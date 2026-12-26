@@ -311,14 +311,13 @@ for (const [name, sku, path, known] of [
 test("a refine view's count reveals with nothing in the toolbar moved and no shift (exact)", async ({
   page,
 }) => {
-  await page.goto("/e2e/paging");
+  // Opened from another page: within the listing its shown cards stay instead (#778).
+  await page.goto("/default/e2e/reveal-links.test");
   await page.waitForLoadState("networkidle");
-  const filter = page.locator('aside [data-slot="filter-panel"]').getByRole("link", {
-    name: /^Black\b/,
-  });
+  const filtered = page.getByRole("link", { name: "Open a filtered category" });
   const toolbar = (page: Page) => visible(page, '[data-slot="listing-toolbar"]');
   const result = await reveal(page, {
-    link: filter,
+    link: filtered,
     url: (url) => url.pathname === "/e2e/paging" && url.searchParams.get("color") === "4",
     region: toolbar,
     fallback: (page) => toolbar(page).locator('[data-slot="listing-count-placeholder"]'),
@@ -333,13 +332,12 @@ test("a refine view's count reveals with nothing in the toolbar moved and no shi
 test("the first refine view's grid reveals from its placeholder cards, nothing above or beside it moved", async ({
   page,
 }) => {
-  await page.goto("/e2e/paging");
+  // Opened from another page: within the listing its shown cards stay instead (#778).
+  await page.goto("/default/e2e/reveal-links.test");
   await page.waitForLoadState("networkidle");
-  const filter = page.locator('aside [data-slot="filter-panel"]').getByRole("link", {
-    name: /^Black\b/,
-  });
+  const filtered = page.getByRole("link", { name: "Open a filtered category" });
   const result = await revealLoader(page, {
-    link: filter,
+    link: filtered,
     url: (url) => url.pathname === "/e2e/paging" && url.searchParams.get("color") === "4",
     fallback: (page) => visible(page, `main ${GRID_PLACEHOLDER}`),
     content: (page) => visible(page, `[data-view="refine"] ${GRID}`),

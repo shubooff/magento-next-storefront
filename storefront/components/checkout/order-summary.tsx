@@ -1,6 +1,7 @@
 import { cn } from "cn";
 
 import { Image } from "@/components/ui/image";
+import { discountLabel } from "@/lib/cart/discount-label";
 import type { Cart, CartLine } from "@/lib/cart/types";
 import { formatMoney } from "@/lib/format/money";
 import type { MoneyFormat } from "@/lib/format/money";
@@ -162,7 +163,7 @@ function DiscountRow({
 }) {
   return (
     <>
-      <dt>{t("cart.discount", { label })}</dt>
+      <dt>{discountLabel(label, t)}</dt>
       <dd className="figure m-0 text-right">{children}</dd>
     </>
   );

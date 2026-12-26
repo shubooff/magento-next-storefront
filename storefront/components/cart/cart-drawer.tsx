@@ -1,7 +1,7 @@
 "use client";
 
 import { CircleAlertIcon, ShoppingBagIcon } from "lucide-react";
-import { use, useState } from "react";
+import { use, useEffect, useState } from "react";
 
 import { CartLineItem } from "@/components/cart/cart-line";
 import { EarlierOrderLine } from "@/components/cart/earlier-order";
@@ -41,13 +41,23 @@ export default function CartDrawer() {
   const count = viewCount(snapshot, useCartSummary()?.itemCount ?? null) ?? 0;
   // A line Magento marks holds Checkout, as on the cart page (D-111).
   const attention = lines.some((line) => line.errors.length > 0 && line.failure === null);
+  // Mounted closed and opened on the next frame, as the full-screen gallery: its code arrives with
+  // the cart already open, and a sheet that mounts open is drawn in its end place, with no motion
+  // the first time (#779).
+  const [drawn, setDrawn] = useState(false);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setDrawn(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
   return (
-    <Sheet open={snapshot.open} onOpenChange={(open) => store.setOpen(open)}>
+    <Sheet open={drawn && snapshot.open} onOpenChange={(open) => store.setOpen(open)}>
       <SheetContent
         side="right"
         data-slot="cart-drawer"
-        className="w-full max-w-110 gap-0 data-[side=right]:w-full data-[side=right]:max-w-110 data-[side=right]:border-l-0 data-[side=right]:sm:max-w-110"
+        className="w-full max-w-110 gap-0 max-[280px]:overflow-y-auto data-[side=right]:w-full data-[side=right]:max-w-110 data-[side=right]:border-l-0 data-[side=right]:sm:max-w-110"
       >
+        {/* Under 280 px (a phone zoomed to 200 %, #783) the whole drawer scrolls: beside its foot the
+            lines would have a slit of the window. */}
         <div className="flex items-center gap-2 border-b px-4 py-3">
           <SheetTitle className="text-lg leading-7">{t("cart.title")}</SheetTitle>
           <span data-slot="cart-drawer-count" className="figure text-[13px] text-muted-foreground">
@@ -68,7 +78,7 @@ export default function CartDrawer() {
         </div>
         {lines.length > 0 ? (
           <>
-            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+            <div className="flex min-h-0 flex-1 flex-col overflow-y-auto max-[280px]:flex-none max-[280px]:overflow-visible">
               <Announcement snapshot={snapshot} t={t} />
               <ul
                 data-slot="cart-lines"
@@ -227,12 +237,12 @@ function RefusedLine({
   return (
     <li
       data-slot="cart-line-refused"
-      className="grid grid-cols-[72px_minmax(0,1fr)] gap-3 border-b py-4"
+      className="grid grid-cols-[72px_minmax(0,1fr)] gap-3 border-b py-4 max-[280px]:grid-cols-1"
     >
       <div
         aria-hidden="true"
         data-slot="cart-line-image"
-        className="aspect-[4/5] w-full bg-muted opacity-50"
+        className="aspect-[4/5] w-full max-w-18 bg-muted opacity-50"
       >
         {product.image && (
           <Image
