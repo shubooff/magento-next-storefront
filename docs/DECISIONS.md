@@ -3536,6 +3536,18 @@ Known limits: nothing on GitHub holds these steps; the sessions and the coordina
 
 Known limit: the records that these modules' set-up patches ran stay in Magento's tables. A shop that switched the modules on again would have to turn Advanced Reporting on in the admin's settings.
 
+## D-254 · 2026-12-26 · Accepted · the coordinator (#782, #788, #789, #791, #792, each on its issue), Claude (how)
+
+**Five points of the QA agent's in the listings: prices on one line, a lower category banner, "Skip to products", a breadcrumb that cuts only its last part, and a clearer ring around colour dots.** The boards and the design system were changed first (canvas `1798278420-d10c`, design system `1798278418-0d5c`).
+
+- **Prices (#782):** "From" gets a line height of 14 px. It took the text's 20 px and made its price line 2 px higher than the others.
+- **The banner (#788):** the Image block that leads a category's block is at most 320 px high from `lg`, cropped at the middle. At 1440 by 900 the first products start at 727 px instead of 1095. On a low window, such as 1280 by 720, they still start just below the edge.
+- **"Skip to products" (#789)** is the first thing in a category's content, not beside "Skip to content": the frame around every page does not know which page is shown, and would need a script on all of them. A search's stands after its box.
+- **The breadcrumb (#791):** the server cannot measure text, so it estimates each part's width, rather too wide, and gives each part a container query at which it leaves for the "…". On some trails a part leaves slightly early. A part that left is not read out either, at that width.
+- **Colour dots (#792):** a colour of its own, `swatch-ring`: as `input` in light mode, 7.8 to 1 on the card in dark mode instead of 3.7. Every dot gets it, since around a light one it hardly shows. A black dot on a nearly black card still does not look filled, whatever the ring.
+
+Known limit: the editor's canvas draws a category's leading image at its full height, not cropped as the shop does.
+
 ## D-255 · 2026-12-26 · Accepted · the coordinator (#786: core's variants, only with one colour chosen, the link carrying it, at most 150 ms more in Magento), Claude (measured, and how)
 
 **With one colour chosen in a listing, each card shows its product in that colour, and its link opens it.** Changes spec 03 section 3.1, where a tile has one picture whatever the filter.

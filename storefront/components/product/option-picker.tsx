@@ -238,7 +238,7 @@ function SwatchMark({ swatch }: { swatch: OptionSwatch }) {
     return (
       <span
         aria-hidden="true"
-        className="size-[26px] shrink-0 rounded-[9999px] border border-input"
+        className="size-[26px] shrink-0 rounded-[9999px] border border-swatch-ring"
         style={{ backgroundColor: swatch.color }}
       />
     );
@@ -250,7 +250,7 @@ function SwatchMark({ swatch }: { swatch: OptionSwatch }) {
         alt=""
         width={26}
         height={26}
-        className="size-[26px] shrink-0 rounded-[9999px] border border-input object-cover"
+        className="size-[26px] shrink-0 rounded-[9999px] border border-swatch-ring object-cover"
       />
     );
   }

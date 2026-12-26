@@ -1763,6 +1763,27 @@ const CATEGORY: Partial<Board> = {
   ],
 };
 
+/** "Category · desktop · with a banner (Sale)": the block that leads the demo's Sale category. */
+const CATEGORY_BANNER: Partial<Board> = {
+  status: "active",
+  route: "/sale",
+  origin: "fixtures",
+  regions: [
+    {
+      name: "banner",
+      board: `${BOARD_MAIN} > [data-slot="category-block"]`,
+      page: `${PAGE_MAIN} > [data-slot="category-block"]`,
+      owner: DS7,
+      status: "enforced",
+      mask: {
+        board: [".wf-img"],
+        page: ['[data-block="image"] img'],
+        reason: "the shop's picture, a placeholder on the board; its box is compared",
+      },
+    },
+  ],
+};
+
 /** "Category · mobile · refine view (Colour: Black)". */
 const CATEGORY_MOBILE: Partial<Board> = {
   status: "active",
@@ -2034,7 +2055,7 @@ const SEARCH_CARD: Region = {
   crop: {
     height: 411,
     reason:
-      "down to the price row: the board's first card has a \"From\" price (a 20 px line) and Magento's first a plain one (18 px, as the board's own Linen Trousers); both are enforced through the Category boards' card",
+      "down to the price row: the board's first card has a \"From\" price and Magento's first a plain one; both are enforced through the Category boards' card",
   },
 };
 
@@ -2576,11 +2597,7 @@ const PRODUCT_SOLD_OUT: Partial<Board> = {
   ],
 };
 
-/**
- * "Product · mobile" and its dark board: the same regions but the breadcrumb, which the phone
- * boards wrap onto a second line where the shop keeps one line and cuts the current page (D-101,
- * owner 2026-11-23: a trail that wraps moved the page when the web font arrived, DS-7).
- */
+/** "Product · mobile" and its dark board: the same regions, two of them in their phone version. */
 const PRODUCT_MOBILE: Partial<Board> = {
   ...PRODUCT,
   // Not the rail's card either: on phones the board's card starts at a fractional y (after the
@@ -2588,9 +2605,7 @@ const PRODUCT_MOBILE: Partial<Board> = {
   // edges rounds one row apart, 1.7 % of the card (DS-8's runs, spec 11 §15). The same
   // ProductCard is enforced at this width by the Category refine board's `card` region, and the
   // rail's heading is compared here.
-  regions: PRODUCT.regions!.filter(
-    (region) => region !== PRODUCT_BREADCRUMB && region !== PRODUCT_RELATED_CARD,
-  ).map((region) =>
+  regions: PRODUCT.regions!.filter((region) => region !== PRODUCT_RELATED_CARD).map((region) =>
     region === PRODUCT_STEPPER
       ? PRODUCT_STEPPER_MOBILE
       : region === PRODUCT_BUY_BOX
@@ -4941,6 +4956,17 @@ export const BOARDS: Board[] = [
     "light",
     true,
     CATEGORY_EMPTY_MOBILE,
+  ),
+  board(
+    "Category-banner.dc.html",
+    "category",
+    "Category · desktop · with a banner (Sale)",
+    DS7,
+    1440,
+    900,
+    "light",
+    true,
+    CATEGORY_BANNER,
   ),
   board("Product.dc.html", "product", "Product · desktop", DS8, 1440, 3200, "light", true, PRODUCT),
   board(

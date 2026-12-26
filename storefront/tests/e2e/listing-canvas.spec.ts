@@ -309,6 +309,77 @@ test.describe("at 320 px", () => {
   });
 });
 
+/** Refuses the links' prefetches: at these windows they ask for pages that are not recorded. */
+const refusePrefetches = (page: Page) =>
+  page
+    .context()
+    .route("**/*", (route) =>
+      route.request().headers()["next-router-prefetch"] ? route.abort() : route.fallback(),
+    );
+
+// #791, D-254: only the page's own name is ever cut, and the first parts leave whole.
+for (const [width, path, parts, cut] of [
+  [390, "/linen-chore-jacket", ["Home", "Women", "Clothing", "Outerwear"], true],
+  [320, "/linen-chore-jacket", ["Home", "…", "Outerwear"], false],
+  [1280, "/linen-chore-jacket", ["Home", "Women", "Clothing", "Outerwear"], false],
+  [390, "/women/clothing/trousers-jeans", ["Home", "Women", "Clothing"], false],
+] as const) {
+  test(`the breadcrumb of ${path} at ${width} px cuts no part but the last`, async ({ page }) => {
+    await refusePrefetches(page);
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto(path);
+    const trail = page.locator('main nav[aria-label="Breadcrumb"]').filter({ visible: true });
+    await expect(trail).toHaveCount(1);
+    const items = trail.locator("li").filter({ visible: true });
+    await expect(items).toHaveCount(parts.length + 1);
+    const read = await items.evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const text = (node.querySelector("a, span") ?? node) as HTMLElement;
+        return { text: node.textContent, cut: text.scrollWidth > text.clientWidth };
+      }),
+    );
+    expect(read.slice(0, -1)).toEqual(parts.map((text) => ({ text, cut: false })));
+    expect(read.at(-1)!.cut).toBe(cut);
+  });
+}
+
+// #782, D-254: "From" beside a price does not make its line higher.
+test("the lines above the prices of one row are at one height, with and without From", async ({
+  page,
+}) => {
+  await refusePrefetches(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/women/clothing/dresses");
+  const feet = page.locator('[data-slot="product-grid"] [data-slot="product-card-foot"]');
+  await expect(feet.first()).toBeVisible();
+  const row = await feet.evaluateAll((nodes) =>
+    nodes.slice(0, 4).map((node) => ({
+      top: node.getBoundingClientRect().top,
+      from: node.textContent!.includes("From"),
+    })),
+  );
+  expect(new Set(row.map(({ from }) => from)).size).toBe(2);
+  expect(new Set(row.map(({ top }) => top)).size).toBe(1);
+});
+
+// #788, D-254: the first products are in view under a category's banner.
+for (const [width, height, banner] of [
+  [1440, 900, 320],
+  [768, 1024, 352],
+] as const) {
+  test(`the Sale page's banner is ${banner} px high at ${width} px`, async ({ page }) => {
+    await refusePrefetches(page);
+    await page.setViewportSize({ width, height });
+    await page.goto("/sale");
+    const image = page.locator('[data-slot="category-block"] [data-block="image"] img');
+    await expect(image).toBeVisible();
+    expect((await image.boundingBox())!.height).toBe(banner);
+    const first = page.locator('[data-slot="product-card"]').filter({ visible: true }).first();
+    await expect(first).toBeVisible();
+    expect((await first.boundingBox())!.y).toBeLessThan(height - 100);
+  });
+}
+
 test("the toolbar's one live region announces the count after a filter, and only then", async ({
   page,
 }) => {
