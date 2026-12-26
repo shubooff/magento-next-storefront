@@ -243,7 +243,7 @@ test("the home page's shell has valid Organization and WebSite data", async ({
   });
   expect(items.some((item) => item["@type"] === "Organization")).toBe(true);
   // cli/setup gives the home page the shop's name in place of stock's "Magento Commerce" (#774). The committed
-  // recording is from before that, and no recording run can renew it until #800 is fixed.
+  // recording is from before that; the next recording run renews it, and this then holds in CI too.
   if (testInfo.project.name === "magento") {
     expect(website?.name).toBeTruthy();
     expect(html).toContain(`<title>${String(website?.name)}</title>`);
