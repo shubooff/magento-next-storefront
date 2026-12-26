@@ -428,38 +428,50 @@ test.describe("with the app's bundle", () => {
 
   // #577, D-188: a filtered view opened from another page shows its placeholder, which
   // keeps the chips' row free, so the grid is already where the chips will push it.
-  test("a filtered view opened from another page reserves the chips' row in its placeholder", async ({
-    page,
-  }) => {
-    await page.goto("/default/e2e/reveal-links.test");
-    await page.waitForLoadState("networkidle");
-    const link = page.getByRole("link", { name: "Open a filtered category" });
-    await hydrated(link);
-    // The hover prefetches the category's frame, which the placeholder stands in (D-219).
-    const prefetched = trackRequests(page);
-    await link.hover();
-    await prefetched();
-    let held = 0;
-    await instant(page, async () => {
-      await link.dispatchEvent("click");
-      await page.waitForURL((url) => url.search === "?color=4");
-      const placeholder = page
-        .locator('div[aria-busy="true"][data-slot="product-grid"]')
-        .filter({ visible: true });
-      await expect(placeholder).toBeVisible();
-      await expect(
-        page.locator('[data-slot="active-filters-space"]').filter({ visible: true }),
-      ).toBeVisible();
-      held = await shownGridTop(placeholder);
+  // Also for a category visited before, which the router keeps hidden with its listing (#778).
+  for (const [name, visited] of [
+    ["a filtered view opened from another page", false],
+    ["a filtered view of a category visited before, opened from another page", true],
+  ] as const) {
+    test(`${name} reserves the chips' row in its placeholder`, async ({ page }) => {
+      await page.goto("/default/e2e/reveal-links.test");
+      await page.waitForLoadState("networkidle");
+      if (visited) {
+        const category = page.getByRole("link", { name: "Open a category" });
+        await hydrated(category);
+        await category.click();
+        await expect(grid(page).locator('[data-slot="product-card"]')).toHaveCount(24);
+        await expect(panel(page).getByRole("link", { name: /^Black\b/ })).toBeVisible();
+        await page.goBack();
+      }
+      const link = page.getByRole("link", { name: "Open a filtered category" });
+      await hydrated(link);
+      // The hover prefetches the category's frame, which the placeholder stands in (D-219).
+      const prefetched = trackRequests(page);
+      await link.hover();
+      await prefetched();
+      let held = 0;
+      await instant(page, async () => {
+        await link.dispatchEvent("click");
+        await page.waitForURL((url) => url.search === "?color=4");
+        const placeholder = page
+          .locator('div[aria-busy="true"][data-slot="product-grid"]')
+          .filter({ visible: true });
+        await expect(placeholder).toBeVisible();
+        await expect(
+          page.locator('[data-slot="active-filters-space"]').filter({ visible: true }),
+        ).toBeVisible();
+        held = await shownGridTop(placeholder);
+      });
+      await expect(chips(page)).toHaveText(["Colour: Black"]);
+      await expect(grid(page)).toHaveJSProperty("tagName", "UL");
+      const loaded = await shownGridTop(grid(page).and(page.locator("ul")));
+      expect(
+        Math.abs(loaded - held),
+        `the grid's top: ${held} px held, ${loaded} px loaded`,
+      ).toBeLessThanOrEqual(1);
     });
-    await expect(chips(page)).toHaveText(["Colour: Black"]);
-    await expect(grid(page)).toHaveJSProperty("tagName", "UL");
-    const loaded = await shownGridTop(grid(page).and(page.locator("ul")));
-    expect(
-      Math.abs(loaded - held),
-      `the grid's top: ${held} px held, ${loaded} px loaded`,
-    ).toBeLessThanOrEqual(1);
-  });
+  }
 
   // Navigation between two categories (#296). Since #553 (D-193) the category's frame is written in
   // place with no boundary, so the route's App Shell holds no frame: a click whose link had only the

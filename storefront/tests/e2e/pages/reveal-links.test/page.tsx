@@ -10,6 +10,9 @@ export default function RevealLinksFixture() {
       <Link href="/search?q=linen" prefetch="hover">
         Search for linen
       </Link>
+      <Link href="/e2e/paging" prefetch="hover">
+        Open a category
+      </Link>
       <Link href="/e2e/paging?color=4" prefetch="hover">
         Open a filtered category
       </Link>

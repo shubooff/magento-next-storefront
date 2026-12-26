@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { act, Suspense, use, useEffect, useState } from "react";
+import { act, Activity, Suspense, use, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { ReactNode } from "react";
 import type { Root } from "react-dom/client";
@@ -40,6 +40,7 @@ const listing = (totalCount: number, color?: string): ListingState => ({
 });
 const DEFAULT = listing(50);
 const BLACK = listing(25, "4");
+const DEFAULT_SHOWN = Promise.resolve({ ...DEFAULT });
 
 type View = { readonly name: string; readonly state: Promise<ListingState> };
 
@@ -177,4 +178,29 @@ it("announces the result, not the listing being left when that one reports late"
   expect(announced()).toBe("");
   await act(async () => refined.resolve(BLACK));
   expect(announced()).toBe("25 products");
+});
+
+it("shows the placeholder again in a listing the shopper left and comes back to", async () => {
+  const refined = Promise.withResolvers<ListingState>();
+  const frame = (visible: boolean) =>
+    act(async () =>
+      root.render(
+        <Activity mode={visible ? "visible" : "hidden"}>
+          <Frame>
+            <Controls />
+            <Page first={{ name: "default", state: DEFAULT_SHOWN }} />
+          </Frame>
+        </Activity>,
+      ),
+    );
+  await frame(true);
+  expect(find('[data-listing="default"]')).not.toBeNull();
+  await frame(false);
+  await act(async () => {
+    show({ name: "refine", state: refined.promise });
+  });
+  await frame(true);
+  expect(placeholder()).not.toBeNull();
+  await act(async () => refined.resolve(BLACK));
+  expect(find("button")!.dataset).toMatchObject({ chosen: "4", count: "25" });
 });

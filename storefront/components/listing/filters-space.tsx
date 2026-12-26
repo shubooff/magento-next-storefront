@@ -32,8 +32,8 @@ export function RequestUrl() {
 const NEVER = new Promise<never>(() => {});
 
 /**
- * Inside a grid's placeholder: renders nothing on a full load and in a listing just opened, and
- * keeps the placeholder off the screen once this listing has shown its products. The default and the
+ * Inside a grid's placeholder: renders nothing on a full load and in a listing opened from another
+ * page, and keeps the placeholder off the screen while this listing shows its products. The default and the
  * refine view are two routes, so the first filter mounts a new boundary, and React shows a new
  * boundary's fallback even in a transition; a fallback that waits itself makes the transition keep
  * the products, dimmed, until the next ones have come (#778, D-251). In this file so that the

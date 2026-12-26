@@ -56,6 +56,7 @@ export function ListingResults({
   const filtered = Object.keys(params.filters).length > 0;
   // Only when Magento counts no product at all do the filters exclude everything; an empty page
   // with a count is a page past the last (D-082), which the page links lead back from.
+  const cleared = clearFilters(params);
   const noMatch = filtered && listing.totalCount === 0;
   return (
     <section data-view={view} className={className}>
@@ -80,8 +81,8 @@ export function ListingResults({
           >
             {noMatch && (
               <ListingLink
-                href={buildListingUrl(path, clearFilters(params), query)}
-                params={clearFilters(params)}
+                href={buildListingUrl(path, cleared, query)}
+                params={cleared}
                 data-slot="listing-empty-clear"
                 className={buttonVariants({ variant: "outline" })}
               >

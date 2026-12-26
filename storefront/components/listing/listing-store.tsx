@@ -66,12 +66,15 @@ export function ListingStoreProvider({
   const navigate = useCallback<ListingNavigate>(
     (href, options) => {
       startTransition(() => {
-        if (options?.params) setChosen(options.params);
+        setChosen(options?.params ?? null);
         router.push(href, { scroll: options?.scroll ?? false });
       });
     },
     [router, setChosen],
   );
+  // The router keeps a frame the shopper has left, hidden: what it showed is no longer on screen, so
+  // coming back starts as in a new one, and the page then shown publishes its own state again.
+  useLayoutEffect(() => () => store.set(initial), [store, initial]);
   const navigation = useMemo(() => ({ navigate, pending, chosen }), [navigate, pending, chosen]);
   return (
     <ListingStoreContext value={store}>
@@ -87,8 +90,8 @@ function useListingStore(): ListingStore {
 }
 
 /**
- * Whether a page has shown its listing in this frame: false on the server, while the first page
- * hydrates, in a frame just opened and outside a frame.
+ * Whether this frame is showing a listing: false on the server, while the first page hydrates, in a
+ * frame just opened or come back to from another page, and outside a frame.
  */
 export function useListingShown(): boolean {
   const store = use(ListingStoreContext);
