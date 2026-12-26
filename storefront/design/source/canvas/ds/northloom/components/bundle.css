@@ -410,7 +410,7 @@ body {
 
 /* Price: figures in JetBrains Mono, tabular. */
 .nl-price { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; font-family: var(--font-mono); font-variant-numeric: tabular-nums; hyphens: none; }
-.nl-price-prefix { font-family: var(--font-sans); font-size: 12px; color: var(--muted-foreground); }
+.nl-price-prefix { font-family: var(--font-sans); font-size: 12px; line-height: 14px; color: var(--muted-foreground); }
 .nl-price-final { font-weight: 500; color: var(--foreground); }
 .nl-price-regular { color: var(--muted-foreground); text-decoration-thickness: 1px; }
 .nl-price--sm .nl-price-final, .nl-price--sm .nl-price-regular { font-size: 12px; line-height: 14px; }
