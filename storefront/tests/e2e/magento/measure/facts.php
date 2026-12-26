@@ -20,7 +20,7 @@ $limiter = $om->get(\Magento\Framework\GraphQl\Query\QueryComplexityLimiter::cla
 foreach ((new \ReflectionClass($limiter))->getProperties() as $property) {
     if ($property->isInitialized($limiter) && is_scalar($value = $property->getValue($limiter))) { $facts['limiter ' . $property->getName()] = $value; }
 }
-echo json_encode($facts, JSON_PRETTY_PRINT), "\n";
+foreach ($facts as $name => $value) { echo json_encode((object) [$name => $value]), "\n"; }
 // The few functions of core that decide what is refused.
 $print = static function (string $class, string $method): void {
     try {
@@ -33,7 +33,7 @@ $print(\Magento\Framework\GraphQl\Query\QueryComplexityLimiter::class, 'execute'
 $print(\Magento\CatalogGraphQl\Model\Resolver\Category\Products::class, 'resolve');
 $print(\Magento\CatalogGraphQl\Model\Resolver\Products::class, 'validateInput');
 echo "\n--- where a page size limit is read or applied\n";
-echo shell_exec('grep -rlE "maximum_page_size|maximum_alias_allowed|PageSizeValidator|SearchCriteriaValidator|input_limit_enabled|InputLimit" vendor/magento --include=*.php --include=*.xml | grep -v /Test/ | head -40');
+echo shell_exec('grep -rlE "maximum_page_size|maximum_alias_allowed|PageSizeValidator|SearchCriteriaValidator|input_limit_enabled|InputLimit" vendor/magento --include=*.php --include=*.xml | grep -v /Test/ | head -20 | tr "\\n" " "');
 foreach (explode("\n", trim((string) shell_exec('grep -rlE "maximum_page_size|MAXIMUM_PAGE_SIZE" vendor/magento --include=*.php | grep -v /Test/ | head -6'))) as $file) {
     if ($file !== '') { echo "\n--- $file\n", implode('', array_filter(file($file), static fn ($line) => preg_match('/const|function|throw|if \(|return|maximum/i', $line))); }
 }

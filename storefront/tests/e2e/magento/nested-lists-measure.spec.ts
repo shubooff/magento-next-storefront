@@ -1,27 +1,45 @@
 import { execFile } from "node:child_process";
-import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
 
 import { test } from "@playwright/test";
 
-import { graphqlPost, graphqlPostResponse } from "../support/magento";
+import { graphqlPostResponse } from "../support/magento";
 
 // #176: what documents that nest product lists cost Magento. A measurement for the proposal, not a check.
 
 const run = promisify(execFile);
-const LOG = path.join(process.cwd(), ".local-checks/nested-lists.log");
+const FACTS = path.join(os.tmpdir(), "nested-lists-facts.txt");
+let lines: string[] = [];
 const SECONDS = 30;
 
 type Result = { id: string; mode: string; end: string; ms: number; error?: string | null };
 
 function log(text: string): void {
-  mkdirSync(path.dirname(LOG), { recursive: true });
-  appendFileSync(LOG, `${text}\n`);
+  lines.push(text);
+}
+
+// A cloud session reads the job's log, where check:local prints a failed test's error (40 lines), not
+// the artifact. So each measurement ends in an error that holds its results.
+function report(): never {
+  const text = lines.join("\n");
+  lines = [];
+  throw new Error(`RESULTS\n${text}`);
+}
+
+async function facts(): Promise<string> {
+  if (!existsSync(FACTS)) writeFileSync(FACTS, await php("facts.php", "2G"));
+  return readFileSync(FACTS, "utf8");
+}
+
+async function largestCategory(): Promise<string> {
+  return /"categories by products[^{]*\{\s*"(\d+)"/.exec(await facts())?.[1] ?? "2";
 }
 
 async function php(file: string, memory: string, ...args: string[]): Promise<string> {
-  const code = readFileSync(path.join(import.meta.dirname, "measure", file), "utf8");
+  const code = readFileSync(path.join(__dirname, "measure", file), "utf8");
   try {
     const { stdout } = await run(
       path.join(process.cwd(), "../magento/cli/docker/shell"),
@@ -51,6 +69,7 @@ async function measure(id: string, query: string, mode = "developer"): Promise<R
   const result = line
     ? (JSON.parse(line.slice(7)) as Result)
     : { id, mode, end: `no result: ${said.trim().slice(-300)}`, ms: -1 };
+
   log(JSON.stringify(result));
   return result;
 }
@@ -73,14 +92,11 @@ const bundle = (fields: string): string =>
 const grouped = (fields: string): string =>
   `... on GroupedProduct { items { product { ${fields} } } }`;
 
-test("measure nested product lists", async () => {
-  test.setTimeout(40 * 60_000);
-  const facts = await php("facts.php", "2G");
-  log(facts);
-  const ids = /"categories by products[^{]*\{\s*"(\d+)": "?\d+"?,\s*"(\d+)"/.exec(facts);
-  const category = ids?.[1] ?? "2";
+test.describe.configure({ timeout: 20 * 60_000 });
 
-  log(`\n### Categories in products in categories (category ${category}), only sku`);
+test("category products", async () => {
+  const category = await largestCategory();
+  log(`category ${category}`);
   for (const size of [5, 20, 100]) {
     for (let levels = 1; levels <= 6; levels++) {
       const result = await measure(
@@ -90,7 +106,12 @@ test("measure nested product lists", async () => {
       if (result.end !== "answered") break;
     }
   }
-  log("\n### The same with a tile's fields at the end, and with variants at the end");
+  report();
+});
+
+test("tiles and variants under category products", async () => {
+  const category = await largestCategory();
+  log(`category ${category}`);
   for (const levels of [1, 2, 3]) {
     const tile = await measure(
       `tiles, size 20, levels ${levels}`,
@@ -103,14 +124,20 @@ test("measure nested product lists", async () => {
     );
     if (deep.end !== "answered") break;
   }
-  log("\n### Variants, bundle and grouped items under one list");
+  report();
+});
+
+test("variants, bundle and grouped items", async () => {
   for (const size of [20, 100, 1000]) {
     await measure(`plain, size ${size}`, all(size, TILE));
     await measure(`variants, size ${size}`, all(size, `sku ${variants(TILE)}`));
     await measure(`bundle items, size ${size}`, all(size, `sku ${bundle(TILE)}`));
     await measure(`grouped items, size ${size}`, all(size, `sku ${grouped(TILE)}`));
   }
-  log("\n### Linked products beside them (at most 2 levels, #149)");
+  report();
+});
+
+test("linked products", async () => {
   await measure(
     "related 2 levels, size 20",
     all(20, `sku related_products { sku related_products { ${TILE} } }`),
@@ -119,8 +146,12 @@ test("measure nested product lists", async () => {
     "related 2 levels with variants, size 20",
     all(20, `sku related_products { sku related_products { sku ${variants(TILE)} } }`),
   );
+  report();
+});
 
-  log("\n### Production mode: what core stops by itself");
+test("production mode", async () => {
+  const category = await largestCategory();
+  log(`category ${category}`);
   for (const [id, query] of [
     ["category products, size 20, levels 2", nested(category, 2, 20)],
     ["category products, size 20, levels 3", nested(category, 3, 20)],
@@ -130,8 +161,12 @@ test("measure nested product lists", async () => {
     ["variants, size 1000", all(1000, `sku ${variants(TILE)}`)],
   ] as const)
     await measure(id, query, "production");
+  report();
+});
 
-  log("\n### Over HTTP (developer mode, the web server's own limits)");
+test("over HTTP", async () => {
+  const category = await largestCategory();
+  log(`category ${category}`);
   for (const [id, query] of [
     ["category products, size 20, levels 2", nested(category, 2, 20)],
     ["variants, size 1000", all(1000, `sku ${variants(TILE)}`)],
@@ -148,5 +183,12 @@ test("measure nested product lists", async () => {
       }),
     );
   }
-  await graphqlPost("{ storeConfig { store_code } }");
+  report();
 });
+
+for (let part = 0; part < 4; part++)
+  test(`facts ${part}`, async () => {
+    const text = (await facts()).split("\n").filter((line) => line.trim() !== "");
+    log(text.slice(part * 36, (part + 1) * 36).join("\n"));
+    report();
+  });
