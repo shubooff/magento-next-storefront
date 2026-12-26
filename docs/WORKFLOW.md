@@ -287,7 +287,7 @@ The QA agent (D-246) runs on the Claude Platform and uses the staging shop as a 
    - **Keeping staging quiet:** while the state issue (#491) has the label `qa-hold`, a daily run ends before it opens the shop. The coordinator puts it on before a measurement or a release that a visitor would disturb (`gh api -X POST repos/shubooff/magento-next-storefront/issues/491/labels -f 'labels[]=qa-hold'`) and takes it off afterwards (`gh api -X DELETE repos/shubooff/magento-next-storefront/issues/491/labels/qa-hold`). The run reads the issue's public page once, at its start; when it cannot tell, it does not run. Set the label some minutes before 09:00 UTC: a run that is already going on is not stopped by it.
    - **A run outside the schedule:** the session that starts it reads the newest state (section 10) and asks the coordinator for a time when staging runs a finished release and nobody measures on it.
    - **The same holds for a session that only tries findings again there:** on 2026-12-26 one spoiled #706's measurement of a quiet night.
-2. **The run** tests the released commit, and its report names that commit. Reports, pictures and videos stay outside the repository, which is public.
+2. **The run** tests the released commit, and its report names that commit. Reports, videos and the full pictures stay outside the repository, which is public.
 3. **After the run,** a Claude Code session tries every finding again and compares it with the specs, `docs/DECISIONS.md` and the issues, open and closed. It decides what each one is:
 
 | Finding | Goes to |
@@ -302,5 +302,7 @@ The QA agent (D-246) runs on the Claude Platform and uses the staging shop as a 
 
    The confirming session sets the project's fields with `tools/project_item.py`. A cloud session cannot reach the project (section 8): it names the Kind and the Area in the issue, and a session on the Mac sets them.
 4. **The issue** has the page, the screen size, the steps, what was expected and what happened, the released commit, and how the session confirmed it. It names no real host.
+   - **One picture** (the owner, 2026-12-26), when it helps to see the problem: cropped to it, with the hidden data removed, at most 300 kB; for a motion bug a few frames side by side, because a session cannot watch a video. The confirming session looks at it first: it shows no address, name, e-mail or key, and an issue about a security problem gets none.
+   - The pictures are on the branch `claude/qa-evidence`, which shares no history with `main`, is never merged and is not a leftover to delete: the issues show the pictures from there. Its own settings keep Vercel from building it.
 5. **Its place in the work.** The milestone is part of the current stage: its bugs rank with the stage's other bugs (section 9, level 3), its design problems with the improvements. A finding that only concerns going live goes to "Production". The milestone stays open when it is empty, because the next run fills it again.
 6. **The fix** has a test where one can catch it. Once it is on staging, the next run looks at it again; one that is still there is reopened.
