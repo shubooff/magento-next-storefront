@@ -3536,3 +3536,13 @@ Known limits: nothing on GitHub holds these steps; the sessions and the coordina
 Rejected: **adding only a category's `products` to today's count** (the top list is not counted, so three lists would still pass). **A cost by page size** (more code that has to read page sizes from variables, and a wrong budget refuses honest large pages).
 
 Known limits: one very large page is not capped by a count, and on a large catalogue two lists can already be heavy. Magento's own maximum page size is off by default, and whether it reaches a nested list was not tried. Each document was measured once.
+
+## D-250 · 2026-12-26 · Accepted · Owner (#80: the check runs at every release instead of every night), Claude (written down)
+
+**The contract check against staging runs at every release, not nightly.** The owner on 2026-12-26 ("Yes to all three", in the coordinator's chat), closing #80's open half (the nightly run against staging was never built).
+
+- **What runs, and where:** `pnpm schema:diff` (spec 10 section 3) compares the committed `schema.graphql` with a running Magento and reports only the changes that touch a document the storefront sends. The batch check runs it on its own Magento before each release (#769), and the coordinator runs it against staging after each deploy (`docs/WORKFLOW.md` section 3, step 7). A field, argument or value the storefront uses that changed fails it; its unit test and today's real case (#768) show it catches one.
+- **No nightly run, no environment and no secret on GitHub.** The nightly run against staging proposed on #80 (2026-12-23) is dropped; a per-release check needs no scheduled workflow and no staging credentials in Actions.
+- **The contract suite's own specs** stay where they are: the Magento check and the batch check (local-Magento), not a separate staging run.
+
+Supersedes P7-6's "Done when" (nightly) in `docs/ROADMAP.md` and the "nightly" wording in spec 10 section 3.
