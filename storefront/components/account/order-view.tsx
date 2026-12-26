@@ -15,6 +15,7 @@ import { buttonVariants } from "@/components/ui/button-variants";
 import { Link } from "@/components/ui/link";
 import { Placeholder } from "@/components/ui/placeholder";
 import { textLinkVariants } from "@/components/ui/text-link-variants";
+import { discountLabel } from "@/lib/cart/discount-label";
 import { cancellationOutcome } from "@/lib/customer/cancellation";
 import type { OrderDetail, OrderLine } from "@/lib/customer/types";
 import type { Translate } from "@/lib/i18n/messages";
@@ -250,7 +251,7 @@ export function OrderView({
           {order?.totals.discounts.map((discount, index) => (
             <Total
               key={index}
-              label={t("cart.discount", { label: discount.label })}
+              label={discountLabel(discount.label, t)}
               value={t("cart.discountAmount", { amount: money(discount.amount, locale) })}
             />
           ))}

@@ -194,6 +194,7 @@ From Baymard, NN/g and performance studies cited in `research/08-design-ux.md`:
 - No scroll-jacking, no auto-rotating carousels, no smooth-scroll library. Product carousels and everything else never move by themselves; the BrandStrip, the owner's one exception until D-196, is a still grid of the brands since then (spec 04 section 4.4), so nothing on a page loops. The Hero's background video (D-097) is not a carousel: it plays only on wide screens after the page has loaded, with a Pause button, and never under reduced motion; the Hero's overlay layout (D-196) plays none.
 - Totals show "Updating…" while a cart change is pending; the checkout button is disabled until it settles.
 - **Form inputs are at least 16 px below `md`** (owner, 2026-11-23): iOS Safari zooms the page in on focus into a field under 16 px and leaves it zoomed. A board that draws a 14 px field keeps 14 px from `md`; below it the field is 16 px with a 24 px line, its padding adjusted so its box stays the board's (the 404 page's search field, DS-10: 5 px instead of 7 px, still 36 px), and the manifest waives that text style on the phone boards. The base `Input` (`text-base md:text-sm`) already follows it.
+- **Under 280 px** (a 390 px phone at 200 % page zoom is 195 px wide; #783) no board draws the cart: a line's image, name, total and controls each take a row, an amount stands under its name in the totals, and the cart drawer scrolls as a whole. The buttons at the foot of the filter and menu drawers wrap when they do not fit. From 280 px on the boards' layout holds. *Test:* `tests/e2e/fixture-origin/narrow-window.spec.ts`.
 
 ## 7. Performance and accessibility budgets
 
@@ -209,6 +210,7 @@ From Baymard, NN/g and performance studies cited in `research/08-design-ux.md`:
 - Text contrast at least 4.5:1; the signal colour is used on large type and surfaces, with a tested contrast pair for text on it.
 - Focus is always visible. Drawers and dialogs trap and restore focus. All interactions work by keyboard.
 - A control that is `disabled` while it sends gets the focus back when the send ends (`lib/hooks/use-keep-focus.ts`, in both form hooks; #82).
+- Removing the last line on the cart page gives the focus to the empty cart's message, when the list held it (#785); in the drawer the dialog takes it.
 - Every shop page starts with "Skip to content" (`components/shell/skip-link.tsx`, #82): hidden until it has the focus, then the outline button over the header. No board draws it. The checkout has none: its header holds two links.
 - The breadcrumb is one line (`components/ui/breadcrumb.tsx`, #791, D-254): the page's own name is cut first; before it keeps less than about eight letters, the first parts after "Home" leave, each as a whole, for one "…". `breadcrumb-fit.ts` estimates the widths on the server and gives each part a container query, so no script runs and nothing moves.
 - A colour dot's ring is `swatch-ring` (#792, D-254): 3:1 or better on the card and the page in both schemes.

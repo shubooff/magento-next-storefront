@@ -242,6 +242,75 @@ test("Remove on the cart page keeps the focus in the list", async ({ page, conte
   await expect.poll(() => requestCount("RemoveCartLine", { cartId, uid: first!.uid })).toBe(1);
 });
 
+test("Remove of the last line on the cart page gives the focus to the empty cart's message (#785)", async ({
+  page,
+  context,
+}) => {
+  const cart = boardCart();
+  const [only] = cart.itemsV2.items;
+  const having = (items: unknown[]) => ({ ...cart, itemsV2: { ...cart.itemsV2, items } });
+  const cartId = await openCart(context, having([only]), 1);
+  await answer(
+    "RemoveCartLine",
+    { cartId, uid: only!.uid },
+    { removeItemFromCart: { cart: having([]) } },
+  );
+  await page.goto("/cart");
+  const remove = page.locator('main [data-slot="cart-line"]').getByRole("button", {
+    name: /^Remove /,
+  });
+  await expect(remove).toBeEnabled();
+  await hydrated(remove);
+  await tabTo(page, remove);
+  await page.keyboard.press("Enter");
+  const message = page
+    .locator('main [data-slot="cart-empty"]')
+    .getByRole("heading", { name: en.cart.empty });
+  await expect(message).toBeFocused();
+  expect(await focusShown(page)).toBe(true);
+  await expect.poll(() => requestCount("RemoveCartLine", { cartId, uid: only!.uid })).toBe(1);
+  await expect(message).toBeFocused();
+  // The next Tab goes on from there: the sign-in link under the message.
+  await page.keyboard.press("Tab");
+  await expect(
+    page.locator('main [data-slot="cart-empty"]').getByRole("link", { name: en.cart.signIn }),
+  ).toBeFocused();
+});
+
+test("a cart that turns out empty when the page reads it takes no focus (#785)", async ({
+  page,
+  context,
+}) => {
+  const cart = boardCart();
+  const cartId = await openCart(context, cart, 3);
+  await page.goto("/");
+  await expect(page.locator('[data-slot="cart-count"]:visible')).toHaveText("4");
+  // Emptied in another tab: this page still knows the lines, and draws them until its read is taken
+  // in, before it is painted: the lines are seen only in what is taken out.
+  await page.evaluate(() => {
+    const seen: string[] = [];
+    Object.assign(window, { __seen: seen });
+    new MutationObserver((records) => {
+      for (const node of records.flatMap((record) => [...record.removedNodes]))
+        if (node instanceof Element && node.querySelector('[data-slot="cart-line-edit"]'))
+          seen.push("lines");
+    }).observe(document.body, { subtree: true, childList: true });
+  });
+  const empty = { ...cart, total_quantity: 0, itemsV2: { ...cart.itemsV2, items: [] } };
+  await answer("Cart", { cartId }, { cart: empty });
+  const link = page.locator('header a[href="/cart"]:visible');
+  await link.click();
+  // Nothing holds the focus, as after Back.
+  await link.blur();
+  const message = page.locator('main [data-slot="cart-empty-title"]:visible');
+  await expect(message).toBeVisible();
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => (window as unknown as { __seen: string[] }).__seen)).not.toEqual(
+    [],
+  );
+  await expect(message).not.toBeFocused();
+});
+
 test("a guest cancels an order: no answer keeps the focus on the button, the answer takes it", async ({
   page,
 }) => {

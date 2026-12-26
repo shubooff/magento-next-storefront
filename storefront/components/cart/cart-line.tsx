@@ -29,7 +29,8 @@ const LineEditor = lazy(() => import("@/components/cart/line-editor"));
  * message when the line needs attention, the quantity stepper, Edit where the line has options to
  * change (#547; its editor opens inside the line) and Remove. Its total is Magento's
  * row total; while its quantity is on its way it reads "Updating…" (spec 00 rule 5). The line the
- * last add went to is highlighted, as the drawer board draws it.
+ * last add went to is highlighted, as the drawer board draws it. Under 280 px (a phone zoomed to
+ * 200 %, #783) the image, the name, the total and the controls each take a row of their own.
  */
 export function CartLineItem({ line, compact }: { line: ViewLine; compact: boolean }) {
   const t = useTranslator();
@@ -96,7 +97,7 @@ export function CartLineItem({ line, compact }: { line: ViewLine; compact: boole
     </span>
   );
   // The name fills its row, as the boards' link does (`flex: 1`).
-  const nameClass = `min-w-0 font-medium wrap-anywhere ${compact ? "flex-1" : ""}`;
+  const nameClass = `min-w-0 font-medium wrap-anywhere ${compact ? "flex-1 max-[280px]:basis-full" : ""}`;
   const name = href ? (
     <Link
       href={href}
@@ -119,15 +120,15 @@ export function CartLineItem({ line, compact }: { line: ViewLine; compact: boole
       data-pending={line.pending || undefined}
       className={
         compact
-          ? `-mx-4 grid grid-cols-[72px_minmax(0,1fr)] gap-3 border-b px-4 py-4 transition-colors ${line.added ? "bg-accent motion-safe:animate-added-fade motion-reduce:animate-added-cut" : ""}`
-          : "grid grid-cols-[96px_minmax(0,1fr)] gap-4 border-b py-[18px]"
+          ? `-mx-4 grid grid-cols-[72px_minmax(0,1fr)] gap-3 max-[280px]:grid-cols-1 border-b px-4 py-4 transition-colors ${line.added ? "bg-accent motion-safe:animate-added-fade motion-reduce:animate-added-cut" : ""}`
+          : "grid grid-cols-[96px_minmax(0,1fr)] gap-4 border-b py-[18px] max-[280px]:grid-cols-1"
       }
     >
       <LineImage line={line} width={compact ? 72 : 96} />
       <div className={`flex min-w-0 flex-col ${compact ? "gap-1.5" : "gap-2"}`}>
         {compact ? (
           <>
-            <div className="flex items-start gap-2">
+            <div className="flex items-start gap-2 max-[280px]:flex-wrap">
               {name}
               {total}
             </div>
@@ -136,8 +137,8 @@ export function CartLineItem({ line, compact }: { line: ViewLine; compact: boole
             </p>
           </>
         ) : (
-          <div className="flex items-start gap-3">
-            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <div className="flex items-start gap-3 max-[280px]:flex-wrap">
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5 max-[280px]:basis-full">
               {name}
               <span data-slot="cart-line-details" className="text-xs text-muted-foreground">
                 {detailText}
@@ -212,16 +213,16 @@ export function CartLinePlaceholder() {
   return (
     <li
       data-slot="cart-line"
-      className="grid grid-cols-[96px_minmax(0,1fr)] gap-4 border-b py-[18px]"
+      className="grid grid-cols-[96px_minmax(0,1fr)] gap-4 border-b py-[18px] max-[280px]:grid-cols-1"
     >
       <div
         data-slot="cart-line-image"
         aria-hidden="true"
-        className="aspect-[4/5] w-full bg-muted"
+        className="aspect-[4/5] w-full max-w-24 bg-muted"
       />
       <div className="flex min-w-0 flex-col gap-2">
-        <div className="flex items-start gap-3">
-          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <div className="flex items-start gap-3 max-[280px]:flex-wrap">
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5 max-[280px]:basis-full">
             <span data-slot="cart-line-name" className="min-w-0 font-medium">
               <Placeholder chars={22} />
             </span>
@@ -249,7 +250,11 @@ function optionText(line: ViewLine): string {
 function LineImage({ line, width }: { line: ViewLine; width: number }) {
   const height = Math.round((width * 5) / 4);
   return (
-    <div data-slot="cart-line-image" aria-hidden="true" className="aspect-[4/5] w-full bg-muted">
+    <div
+      data-slot="cart-line-image"
+      aria-hidden="true"
+      className={`aspect-[4/5] w-full bg-muted ${width === 72 ? "max-w-18" : "max-w-24"}`}
+    >
       {line.image && (
         <Image
           src={line.image.url}

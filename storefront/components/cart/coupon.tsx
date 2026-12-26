@@ -78,7 +78,7 @@ export function CouponForm({ labelled }: { labelled: boolean }) {
     <form data-slot="coupon-form" noValidate action={submit}>
       <Field data-invalid={message ? true : undefined} className="gap-2">
         {labelled && <FieldLabel htmlFor={`${id}-code`}>{t("cart.discountCode")}</FieldLabel>}
-        <div data-slot="coupon-row" className="flex gap-2">
+        <div data-slot="coupon-row" className="flex gap-2 max-[280px]:flex-wrap">
           <Input
             {...field.input}
             id={`${id}-code`}
@@ -90,7 +90,7 @@ export function CouponForm({ labelled }: { labelled: boolean }) {
             aria-label={labelled ? undefined : t("cart.discountCode")}
             aria-invalid={message ? true : undefined}
             aria-describedby={message ? `${id}-message` : undefined}
-            className="flex-1"
+            className="flex-1 max-[280px]:basis-full"
           />
           <button
             type="submit"

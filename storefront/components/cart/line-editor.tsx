@@ -572,7 +572,10 @@ function Editor({
       )}
       {(failure ?? blocked) && <Alert message={(failure ?? blocked) as string} />}
       {compact ? (
-        <div data-slot="line-editor-actions" className="flex items-center gap-2">
+        <div
+          data-slot="line-editor-actions"
+          className="flex items-center gap-2 max-[280px]:flex-wrap"
+        >
           {saveButton}
           {spinner}
           {cancel}
@@ -581,7 +584,7 @@ function Editor({
         <div data-slot="line-editor-row" className="flex flex-wrap items-center gap-x-3 gap-y-2">
           {stateBadge}
           {priceText}
-          <span className="ml-auto inline-flex items-center gap-2">
+          <span className="ml-auto inline-flex items-center gap-2 max-[280px]:flex-wrap">
             {spinner}
             {cancel}
             {saveButton}
