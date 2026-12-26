@@ -3524,3 +3524,14 @@ Known limits: Magento gives tracking links no expiry, so an old e-mail shows its
 Rejected: **a label beside the stage's milestone** (the owner wants a milestone). **A branch as the hold:** a cloud session, and so the coordinator, cannot delete one. **Reading the label through GitHub's API:** the agent's machine reaches only the shop and `github.com`, and the API allows 60 requests an hour without a sign-in for each address. **The agent opening issues itself:** unconfirmed findings would be public and take a session's time each.
 
 Known limits: nothing on GitHub holds these steps; the sessions and the coordinator do. The hold's check was tried from the Mac with and without the label and with a page that does not answer, not yet in a run; it reads GitHub's page, and a change of that page stops the runs until the check is corrected.
+
+## D-249 · 2026-12-26 · Accepted · the owner ("I think magento analytics should be disabled. we might add custom analytics later", #459), Claude (how it is built)
+
+**Magento's Advanced Reporting is off in every shop, and what it left in an existing one is removed.** It collects the shop's customers, orders, products, carts, reviews and wishlists and sends them to Adobe, for reports the shop does not use. Every install also got an integration with an access token for it. Turning it off is a change of core behaviour, which the owner approved for this alone.
+
+- **Ten modules are 0 in `app/etc/config.php`:** `Magento_Analytics`, `Magento_CatalogAnalytics`, `Magento_CustomerAnalytics`, `Magento_QuoteAnalytics`, `Magento_ReviewAnalytics`, `Magento_SalesAnalytics`, `Magento_WishlistAnalytics`, `Magento_PageBuilderAnalytics`, `Magento_CmsPageBuilderAnalytics` and `Magento_CatalogPageBuilderAnalytics`. Nothing outside the ten needs one of them but the packages that only list modules, and Stripe's module needs none (`composer.lock`). The setting `analytics/subscription/enabled` alone would have left the integration, the menu and the jobs.
+- **`cli/setup` removes what an earlier install left,** on every run, because switching a module off removes nothing it wrote: the integration "Magento Analytics user" with its consumer, token and role, its settings, flags and scheduled jobs, and `media/analytics`. One of the settings is a cron schedule, which would keep a job without code in Magento's schedule. An integration of that name with an endpoint or other rights is kept and named.
+- **Not touched:** `Magento_AdminAnalytics` with `Magento_PageBuilderAdminAnalytics` (Adobe's tracking of how the admin is used, a separate question for the owner) and `Magento_GoogleAnalytics`.
+- **Analytics of our own does not need these modules:** the Analytics pack (P6-10, #72; D-037) brings its own.
+
+Known limit: the records that these modules' set-up patches ran stay in Magento's tables. A shop that switched the modules on again would have to turn Advanced Reporting on in the admin's settings.
