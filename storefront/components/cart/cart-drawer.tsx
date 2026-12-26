@@ -19,6 +19,7 @@ import { Sheet, SheetCloseButton, SheetContent, SheetTitle } from "@/components/
 import { isUpdating, viewCount, viewLines } from "@/lib/cart/browser";
 import type { CartSnapshot } from "@/lib/cart/browser";
 import type { AddedProduct } from "@/lib/cart/types";
+import { pluralCategory } from "@/lib/format/number";
 import type { ClientTranslate } from "@/lib/i18n/translate";
 
 /**
@@ -50,7 +51,12 @@ export default function CartDrawer() {
         <div className="flex items-center gap-2 border-b px-4 py-3">
           <SheetTitle className="text-lg leading-7">{t("cart.title")}</SheetTitle>
           <span data-slot="cart-drawer-count" className="figure text-[13px] text-muted-foreground">
-            {t(count === 1 ? "cart.countOne" : "cart.countOther", { count })}
+            {t(
+              pluralCategory(count, t("catalogue.language")) === "one"
+                ? "cart.countOne"
+                : "cart.countOther",
+              { count },
+            )}
           </span>
           <SheetCloseButton label={t("cart.close")} />
         </div>

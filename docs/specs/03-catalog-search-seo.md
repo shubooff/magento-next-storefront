@@ -144,6 +144,7 @@ The cart mapping for each type is in spec 05, section 4.4.
 - Prices are formatted in one place (`lib/format/money.ts`) with `Intl.NumberFormat`, using the store's locale and currency from `getStoreConfig(store)` (spec 02, section 4), never a value in code. Expected, for a store with locale `en-US` and currency USD: `1234.5` → `$1,234.50`; for `de-DE` with EUR: `1234.5` → `1.234,50 €` (the space is non-breaking). A locale whose `Intl` data a server runtime may lack (Georgian is one, in the unscheduled pack) gets its own test before it ships.
 - Interface copy: the implementing session writes plain English strings into `messages/en.ts` as it builds each screen, and the owner reviews them (listed in `STATUS.md`). No placeholder text is left in the catalogue.
 - Dates, numbers and phone numbers are formatted through the same module.
+- A message that shows a count has a `…One` and a `…Other` form, chosen with `pluralCategory(count, t("catalogue.language"))` (`lib/format/number.ts`), never with `count === 1` (#350). Each catalogue names its own language there, so a store that reads the English fallback gets English plurals. A language with more forms (`few`, `many`) waits for the choice of a translator, which #350 keeps open.
 
 ## 9. Acceptance checks
 

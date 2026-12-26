@@ -22,6 +22,19 @@ describe("messagesFor", () => {
   );
 });
 
+describe("the catalogue's language", () => {
+  it("is English for a store without a catalogue of its own, on the server and in the browser", () => {
+    expect(translator("fr-FR")("catalogue.language")).toBe("en");
+    expect(createTranslator(clientMessages("fr-FR"))("catalogue.language")).toBe("en");
+  });
+
+  it("is a catalogue's own where there is one", () => {
+    const polish = { ...en, catalogue: { language: "pl" } };
+    expect(createTranslator(polish, en)("catalogue.language")).toBe("pl");
+    expect(createTranslator(pickClientMessages(polish))("catalogue.language")).toBe("pl");
+  });
+});
+
 describe("translator", () => {
   const t = translator("en-US");
 

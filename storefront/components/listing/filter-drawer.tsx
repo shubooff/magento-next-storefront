@@ -115,7 +115,7 @@ export function FilterDrawer({
             aria-busy={pending || undefined}
             onClick={() => setOpen(false)}
           >
-            {pluralCategory(totalCount, locale) === "one"
+            {pluralCategory(totalCount, t("catalogue.language")) === "one"
               ? t("listing.showResultsOne", { count })
               : t("listing.showResultsOther", { count })}
           </Button>

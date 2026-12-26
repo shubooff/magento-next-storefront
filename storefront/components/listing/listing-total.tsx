@@ -24,9 +24,12 @@ export function ListingTotal({
   );
 }
 
-/** "46 products", in the locale's plural form. */
+/** "46 products", the number in the store's locale, the word in its messages' plural form. */
 export function listingCountText(count: number, locale: string, t: ClientTranslate): string {
-  const key = pluralCategory(count, locale) === "one" ? "listing.countOne" : "listing.countOther";
+  const key =
+    pluralCategory(count, t("catalogue.language")) === "one"
+      ? "listing.countOne"
+      : "listing.countOther";
   return t(key, { count: formatNumber(count, locale) });
 }
 

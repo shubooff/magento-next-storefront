@@ -11,6 +11,7 @@ import { buttonVariants } from "@/components/ui/button-variants";
 import { Link } from "@/components/ui/link";
 import { PlaceholderCount } from "@/components/ui/placeholder";
 import { viewCount } from "@/lib/cart/browser";
+import { pluralCategory } from "@/lib/format/number";
 
 /**
  * The count beside the bag, as the Shell boards draw it: always shown, "0" for an empty cart.
@@ -35,7 +36,12 @@ export function CartBadge({ count }: { count: number | null }) {
       <span className="sr-only">
         {count === null
           ? t("header.cart")
-          : t(count === 1 ? "header.cartCountOne" : "header.cartCountOther", { count })}
+          : t(
+              pluralCategory(count, t("catalogue.language")) === "one"
+                ? "header.cartCountOne"
+                : "header.cartCountOther",
+              { count },
+            )}
       </span>
     </>
   );
