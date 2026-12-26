@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 
-import { FiltersSpace } from "@/components/listing/filters-space";
+import { FiltersSpace, KeepShownListing } from "@/components/listing/filters-space";
 import { ProductCard } from "@/components/listing/product-card";
 import { Hole } from "@/components/shell/hole";
 import { LISTING_FIRST_ROW as FIRST_ROW } from "@/lib/catalog/listing";
@@ -73,7 +73,7 @@ async function ProductGridCards({
 /**
  * The cards in the grid's layout. `money` null while the store config is read: the cards without
  * their images (the hole's content sends those, so the HTML carries each srcset once) and with
- * their prices' figures as placeholders.
+ * their prices' figures as placeholders; never shown over a listing's own products (#778).
  */
 export function ProductGridView({
   products,
@@ -96,6 +96,7 @@ export function ProductGridView({
       className={GRID}
       data-slot="product-grid"
     >
+      {!money && <KeepShownListing />}
       {products.map((product, index) => (
         <li key={product.uid}>
           <ProductCard
@@ -151,7 +152,8 @@ export function RefineGridPlaceholder({
  * A page of results not yet read (a refine view, a search, a category never rendered): `count`
  * placeholder cards in the grid's own layout (D-123). Fewer results move only what is below.
  * `footerWaits` hides the footer until the results replace it (`data-footer-waits`, #570): for a
- * search, whose answer is often far shorter than a page.
+ * search, whose answer is often far shorter than a page. Never shown over products this listing has
+ * shown already (`KeepShownListing`, #778).
  */
 export function ListingGridPlaceholder({
   count,
@@ -168,6 +170,7 @@ export function ListingGridPlaceholder({
       data-slot="product-grid"
       data-footer-waits={footerWaits ? "" : undefined}
     >
+      <KeepShownListing />
       {Array.from({ length: count }, (_, index) => (
         <div key={index}>
           <ProductCardPlaceholder />

@@ -228,6 +228,8 @@ export const en = {
     removeCode: "Remove discount code {code}",
     subtotal: "Subtotal",
     discount: "Discount ({label})",
+    /** A discount Magento gives no other name (#780). */
+    discountUnnamed: "Discount",
     discountAmount: "\u2212{amount}",
     shipping: "Shipping",
     shippingLater: "Calculated at checkout",

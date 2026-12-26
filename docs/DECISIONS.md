@@ -3536,6 +3536,19 @@ Known limits: nothing on GitHub holds these steps; the sessions and the coordina
 
 Known limit: the records that these modules' set-up patches ran stay in Magento's tables. A shop that switched the modules on again would have to turn Advanced Reporting on in the admin's settings.
 
+## D-251 · 2026-12-26 · Accepted · the coordinator (the products stay and the box is ticked at once, in the brief on #778), Claude (how)
+
+**A listing's first filter keeps the products on the page, dimmed, and ticks its box at the click, as every later one does.** Changes spec 03 section 3.2, which let "the first transition from the default view" show the skeleton, and narrows D-188: the refine view's placeholder shows on a full load and when a filtered listing is opened from another page.
+
+- **Why the first one differed:** the default and the refine view are two routes, so the first filter mounts the refine page's boundary anew, and React shows a new boundary's fallback even in a transition. A second filter stays in that boundary, whose content React keeps. The skeleton's commit also ended the transition, so nothing said that the click was still being answered. "Clear all" had the same fault the other way.
+- **The products stay:** the grid's placeholders hold `KeepShownListing`, which waits for ever once the listing store says this listing has shown products. A fallback that waits passes the wait on to the transition, which keeps the page as it is. The router keeps a category the shopper has left, hidden, with its store, so the store is reset when the frame is hidden: coming back from another page shows the placeholder again (the review of #797). On the server, on a full load and in a listing just opened it renders nothing, so the HTML and the stored segments are the same as before. The grid's inner placeholder (cards without pictures while the store config is read) holds it too: without it, it showed for a moment between the two listings.
+- **The choice shows at once:** a listing link hands its parameters to the navigation, and the frame's controls show them (`useOptimistic`) until the results come or the navigation fails. This also fixes a lost choice: a second filter clicked while the first was loading used to replace it. Page links hand over nothing, since no control shows the page; one followed while a filter is loading replaces that filter, and its tick goes at once.
+- **The announcement:** a page that finished hydrating after the click could have its own count announced as the result, and the result's never. Now only what is published once the navigation has ended is announced.
+
+Known limits: the address changes when the results come, as it did for every later filter. The chips' row comes with them and moves the grid down by its height, where the placeholder used to reserve it. A click before the first listing has hydrated its state still shows the placeholder.
+
+Rejected, from reading and not tried: **one boundary in the layout for both views** (its fallback would be in every category's static shell, and cannot tell a filtered URL from the default one there). **The default view through the refine route** (the default view is static, D-193). **A grid kept as a copy in the placeholder** (it mounts every card again, pictures included, twice).
+
 ## D-253 · 2026-12-26 · Accepted · the coordinator (that the picture is limited, #790), Claude (how)
 
 **Below `md` the Hero's picture is no higher than the window leaves beside the headline.** At 200 % zoom on a 1440 × 900 screen the window is 720 × 450 px: the upright picture was 900 px high there and the headline started at 1058 px.
