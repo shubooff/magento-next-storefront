@@ -19,17 +19,20 @@ async function hero(page: Page, path: string, viewport: { width: number; height:
   return { picture, image, headline };
 }
 
-test("at 720 × 450 the home page's headline is in the window", async ({ page }) => {
-  const { headline } = await hero(page, "/", { width: 720, height: 450 });
-  expect(headline.y + headline.height).toBeLessThanOrEqual(450);
-});
+/** What each layout's picture leaves of the window: the header, the eyebrow and one line of headline. */
+const REST = { overlay: 204, split: 212 } as const;
 
 for (const [layout, path] of LAYOUTS) {
-  test(`${layout}: the picture is as high as a short window allows, and covers its box`, async ({
+  test(`${layout}: the picture is as high as a short window allows beside the headline`, async ({
     page,
   }) => {
-    const { picture, image } = await hero(page, path, { width: 720, height: 450 });
-    expect(picture.height).toBeCloseTo(450 - 204, 0);
+    const { picture, image, headline } = await hero(page, path, { width: 720, height: 450 });
+    expect(picture.height).toBeCloseTo(450 - REST[layout], 0);
+    // The headline is in the window when the Hero stands right under the header; the split one's
+    // test page has a heading above it.
+    const header = (await page.locator("header").first().boundingBox())!;
+    const underHeader = headline.y + headline.height - picture.y + header.y + header.height;
+    expect(underHeader).toBeLessThanOrEqual(450);
     expect(image).toEqual(picture);
     // A window hardly higher than the header still shows a strip of it.
     const strip = await hero(page, path, { width: 320, height: 256 });

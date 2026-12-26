@@ -3540,8 +3540,8 @@ Known limit: the records that these modules' set-up patches ran stay in Magento'
 
 **Below `md` the Hero's picture is no higher than the window leaves beside the headline.** At 200 % zoom on a 1440 × 900 screen the window is 720 × 450 px: the upright picture was 900 px high there and the headline started at 1058 px.
 
-- **The limit** is the window's height less 204 px: the header (98), the panel's padding, the eyebrow and a headline of one line. Never under 128 px, so a very short window still shows a strip. The picture covers its box around its focal point, as from `md`.
-- **Both layouts,** overlay and split: below `md` each has the picture over the words.
+- **The limit** is the window's height less the header (98 px), the space over the words, the eyebrow and a headline of one line: 204 px in the overlay, 212 px in the split layout, whose words have more space above them. Never under 128 px, so a very short window still shows a strip. The picture covers its box around its focal point, as from `md`.
+- **Both layouts:** below `md` each has the picture over the words. What a page puts between its header and the Hero (a heading, a block's space above) comes on top and is not counted.
 - **No board changes.** At 390 × 844 and at 1440 × 900 the picture keeps its proportions. A phone of 390 px whose browser bars leave less than 692 px gets a picture a little lower than 4:5 (`svh`, the height with the bars shown, so the picture does not change size while scrolling).
 
 Rejected: **a limit from `md` too:** there the words stand over the picture or beside it. **A share of the window's height:** one low enough for 450 px (55 %) would cut the picture on the boards' phone.
