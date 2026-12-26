@@ -78,27 +78,30 @@ reload_varnish_vcl() {
 }
 
 # Recreates web and edge when the config they run differs from the file on disk. Both configs are
-# single-file bind mounts (compose.yaml), so after a git update the running container keeps the old
-# inode: "compose up -d" leaves it (the definition is unchanged), a restart re-renders from that old
-# inode, and "nginx -s reload" rereads it, so only --force-recreate picks up the change (as for
-# Varnish's VCL above, #175). An unchanged file recreates nothing. Addresses are fixed (compose.yaml),
-# so a recreated container keeps the same address and its neighbours reconnect.
+# single-file bind mounts (compose.yaml). For web we compare the rendered /etc/nginx/conf.d/default.conf
+# (envsubst leaves our template's nginx variables untouched, so it equals the template when in sync),
+# so an in-place edit is noticed as well as a git update. A `compose up -d` leaves a running container
+# as it is, a `restart` does not recreate it (a single-file mount keeps the inode it was bound to at
+# create, and nginx -s reload rereads that same file), so only --force-recreate picks up a changed
+# file. When the running file cannot be read, recreate rather than skip. Addresses are fixed
+# (compose.yaml), so a recreated container keeps its address and its neighbours reconnect.
 renew_nginx_config() {
     local svc path file running changed=()
     for pair in \
-        "web:/etc/nginx/templates/default.conf.template:docker/web/default.conf.template" \
+        "web:/etc/nginx/conf.d/default.conf:docker/web/default.conf.template" \
         "edge:/etc/nginx/conf.d/default.conf:docker/edge/default.conf"; do
         IFS=: read -r svc path file <<<"$pair"
         [ -f "$MAGENTO_DIR/$file" ] || continue
-        running="$(compose exec -T "$svc" cat "$path" 2>/dev/null)" || continue
-        [ "$running" = "$(cat "$MAGENTO_DIR/$file")" ] && continue
+        if running="$(compose exec -T "$svc" cat "$path" 2>/dev/null)" &&
+            [ "$running" = "$(cat "$MAGENTO_DIR/$file")" ]; then
+            continue
+        fi
         changed+=("$svc")
     done
     [ "${#changed[@]}" -eq 0 ] && return 0
     info "Renewing the web server's rules"
     compose up -d --wait --force-recreate "${changed[@]}" >/dev/null
 }
-
 # Reads a value from .env without sourcing it.
 env_value() {
     local line
