@@ -3524,3 +3524,15 @@ Known limits: Magento gives tracking links no expiry, so an old e-mail shows its
 Rejected: **a label beside the stage's milestone** (the owner wants a milestone). **A branch as the hold:** a cloud session, and so the coordinator, cannot delete one. **Reading the label through GitHub's API:** the agent's machine reaches only the shop and `github.com`, and the API allows 60 requests an hour without a sign-in for each address. **The agent opening issues itself:** unconfirmed findings would be public and take a session's time each.
 
 Known limits: nothing on GitHub holds these steps; the sessions and the coordinator do. The hold's check was tried from the Mac with and without the label and with a page that does not answer, not yet in a run; it reads GitHub's page, and a change of that page stops the runs until the check is corrected.
+
+## D-247 · 2026-12-26 · Accepted · the coordinator (nothing is built, as recommended on #176), Claude (measured)
+
+**Magento gets no further limit on nested product lists. When anything besides the storefront is given GraphQL, one shared count is built first: a list of products may hold another list of products, not a third.** The rule on related, upsell and cross-sell products (#149, 2 levels) stays as it is.
+
+- **Only a category's `products` inside a product grows without bound.** Measured on a runner's Magento with the demo catalogue: two lists deep at most 2.0 s with only the SKU (2.9 s with every variant's name, image and price), three deep 11.7 s at 20 a page, four deep the memory is exhausted. Variants, bundle and grouped items do not nest further and stay cheap. Core's own limits do not multiply by the page size (spec 08, section 2.3; the table is on #176).
+- **Why nothing now:** `/graphql` answers only a request with the origin secret, none of the storefront's 86 operations nests this way, and whoever held the secret could overload Magento with ordinary queries too.
+- **The later limit** counts `products` (the query's and a category's) with the three linked lists, in `Shubo_HeadlessGraphQl`'s `LinkedProductDepth`. It would refuse related products of related products, which today's rule allows, and it refuses queries stock Magento answers, so building it needs the owner's yes.
+
+Rejected: **adding only a category's `products` to today's count** (the top list is not counted, so three lists would still pass). **A cost by page size** (more code that has to read page sizes from variables, and a wrong budget refuses honest large pages).
+
+Known limits: one very large page is not capped by a count, and on a large catalogue two lists can already be heavy. Magento's own maximum page size is off by default, and whether it reaches a nested list was not tried. Each document was measured once.
