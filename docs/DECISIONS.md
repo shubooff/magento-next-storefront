@@ -3549,6 +3549,16 @@ Known limits: the address changes when the results come, as it did for every lat
 
 Rejected, from reading and not tried: **one boundary in the layout for both views** (its fallback would be in every category's static shell, and cannot tell a filtered URL from the default one there). **The default view through the refine route** (the default view is static, D-193). **A grid kept as a copy in the placeholder** (it mounts every card again, pictures included, twice).
 
+## D-252 · 2026-12-26 · Accepted · the coordinator (the corner in the brief on #779, the menu's groups on #793), Claude (how they are drawn)
+
+**The close button of the cart drawer and the phone menu stands 16 px from the right edge, as in the filter drawer; and in the phone menu a category's groups stand out from what is inside them.** Changes D-097's "Menu drawer" item where the board left the group's link out: the board draws it now.
+
+- **The corner (#787):** both boards already asked for the button on the right, by a `margin-left: auto` on it, but the canvas draws an imported button without its `style`, so it stood after the title and the code followed. The boards now place it by its row. After "1 item" in the cart it could be read as "remove this item".
+- **The groups (#793):** each child of an open category ("Clothing", "Shoes") has the weight and colour of "All Women", 500 in the text colour, and its own children are muted and 12 px further in, one step of the list. The desktop panel does the same by columns, where the three share a weight too. In the markup a group's children are a list inside its item.
+- **A stricter check:** the menu list's `omit` no longer hides the group's link from the design tests.
+
+Rejected: **the groups at 600**, the desktop panel's weight: in the drawer that is the weight of the top categories' rows, one level up.
+
 ## D-253 · 2026-12-26 · Accepted · the coordinator (that the picture is limited, #790), Claude (how)
 
 **Below `md` the Hero's picture is no higher than the window leaves beside the headline.** At 200 % zoom on a 1440 × 900 screen the window is 720 × 450 px: the upright picture was 900 px high there and the headline started at 1058 px.
