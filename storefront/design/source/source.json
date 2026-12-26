@@ -5,11 +5,11 @@
   },
   "canvas": {
     "url": "https://claude.ai/artifact/TbMRV5NTYsLigQaG7kQFdM",
-    "version": "1798278420-d10c",
+    "version": "1798298581-28e8",
     "designSystemVersion": "1795325154-53df"
   },
   "runtime": "the canvas type's artifact-type/dc-runtime.js, served to boards as ./support.js",
-  "pulledAt": "2026-12-26T09:47:24.240Z",
+  "pulledAt": "2026-12-26T15:23:29.615Z",
   "files": {
     "canvas/Account-addresses-empty-mobile.dc.html": "e11000b352cbb0a9db74b0327622fca49ddaeb9c8c225f8464e30b2a7b570a5f",
     "canvas/Account-addresses.dc.html": "9fb87fa2521eb7d1a1bb38f42b523bb06ab0c390d3498b7528ec10e845178f8d",
@@ -72,7 +72,7 @@
     "canvas/Category-empty-mobile.dc.html": "d9171a2a8f4f14306dba5d9a0c0e571453632edbeeb556b9f629c37cbd3927f5",
     "canvas/Category-filters-mobile.dc.html": "ae9a9f821d38fe9c6c706345f59ce9a021c7d4a166f1b7de83385b8408059b4f",
     "canvas/Category-mobile.dc.html": "df2510120a0d80d17d9240dc2e90f0f21485b161d6d721629b9fa75fab9382f0",
-    "canvas/Category.dc.html": "189b9ff59ba39f9fd96445ec189d0c54e6ed51c2bc6987b2e227e6bf02fb1a6b",
+    "canvas/Category.dc.html": "ea2798d7b8275d0bb0598d665dd2a840604c6c5f1a8ca78032a62ece5bb35054",
     "canvas/Checkout-charged-states.dc.html": "2ecd22719695f3571079018bba65d8d90a69b791512285dcf2150b2eb5135e8b",
     "canvas/Checkout-delivery-mobile.dc.html": "89f66ba0d07fcc77f2e531f20283f5ce1e92ad49b6ba5b5fc29bca32e9b07826",
     "canvas/Checkout-delivery.dc.html": "0a568301c12f0d96a9d23a17bd65509a10ed4a63e7062001d110ff1afb511c0c",
@@ -127,7 +127,7 @@
     "canvas/Product-mobile.dc.html": "7f8b64a94544fae558b0f7a08743210139b1c73fdfd426c4cc2c26e649337c0e",
     "canvas/Product-soldout.dc.html": "9931a6e0016dc3ac00c180a51e1c2d81455b80d6bf6837f062859046fbea49d7",
     "canvas/Product-wishlist-error-mobile.dc.html": "0ea9bcb3d8b3488fb8a2f073826bcc62644714924737d0fa03a37c00c692433a",
-    "canvas/Product.dc.html": "68114e4e7d3cab0a1c13ae5ace62fd281a72e8068e3ea17cc3239b573cfae632",
+    "canvas/Product.dc.html": "31f3c56176ad79fd21cf8fe0c26d28ede9f649e911dd11142df1ef0c198b2535",
     "canvas/ProductType-bundle.dc.html": "60fd9a1a45125614141a12205ec2398238b763df042d6c4324d9ba3c85f627e1",
     "canvas/ProductType-downloadable.dc.html": "2d4fdd0db8264a3087a738303b07f17bdbe0456205be5e7f5f8ef1108036d22c",
     "canvas/ProductType-grouped-mobile.dc.html": "ca147149baf3d7b0557eaf77fecff26cc6db318d047af9a05139c2c50af7230a",

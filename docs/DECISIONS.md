@@ -3594,7 +3594,7 @@ Rejected: **a limit from `md` too:** there the words stand over the picture or b
 
 ## D-254 · 2026-12-26 · Accepted · the coordinator (#782, #788, #789, #791, #792, each on its issue), Claude (how)
 
-**Five points of the QA agent's in the listings: prices on one line, a lower category banner, "Skip to products", a breadcrumb that cuts only its last part, and a clearer ring around colour dots.** The boards and the design system were changed first (canvas `1798278420-d10c`, design system `1798278418-0d5c`).
+**Five points of the QA agent's in the listings: prices on one line, a lower category banner, "Skip to products", a breadcrumb that cuts only its last part, and a clearer ring around colour dots.** The boards and the design system were changed first (canvas `1798298581-28e8`, design system `1798278418-0d5c`).
 
 - **Prices (#782):** "From" gets a line height of 14 px. It took the text's 20 px and made its price line 2 px higher than the others.
 - **The banner (#788):** the Image block that leads a category's block is at most 320 px high from `lg`, cropped at the middle. At 1440 by 900 the first products start at 727 px instead of 1095. On a low window, such as 1280 by 720, they still start just below the edge.
