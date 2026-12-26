@@ -1,8 +1,10 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
+import { use } from "react";
 
 import { ActiveFiltersSpace } from "@/components/listing/active-filters-space";
+import { useListingShown } from "@/components/listing/listing-store";
 import { hasFilterParams } from "@/lib/catalog/listing-url";
 
 /**
@@ -24,5 +26,20 @@ export function FiltersSpace({ kept }: { kept?: readonly string[] }) {
  */
 export function RequestUrl() {
   useSearchParams();
+  return null;
+}
+
+const NEVER = new Promise<never>(() => {});
+
+/**
+ * Inside a grid's placeholder: renders nothing on a full load and in a listing just opened, and
+ * keeps the placeholder off the screen once this listing has shown its products. The default and the
+ * refine view are two routes, so the first filter mounts a new boundary, and React shows a new
+ * boundary's fallback even in a transition; a fallback that waits itself makes the transition keep
+ * the products, dimmed, until the next ones have come (#778, D-251). In this file so that the
+ * listing's client modules stay the same set (D-193, `check:bundles`).
+ */
+export function KeepShownListing() {
+  if (useListingShown()) use(NEVER);
   return null;
 }

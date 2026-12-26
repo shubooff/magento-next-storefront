@@ -35,6 +35,7 @@ export function ActiveFilters({
     values.map((value) => ({ code, value })),
   );
   if (chips.length === 0) return null;
+  const cleared = clearFilters(params);
   return (
     <div
       role="group"
@@ -43,13 +44,15 @@ export function ActiveFilters({
       className="flex flex-wrap items-center gap-2"
     >
       {chips.map(({ code, value }) => {
+        const removed = removeFilter(params, code, value);
         const facet = facets.find((entry) => entry.code === code)?.label ?? code;
         const shown = filterLabel(code, value, facets, money, t);
         const label = t("listing.filterChip", { facet, value: shown });
         return (
           <ListingLink
             key={`${code}:${value}`}
-            href={buildListingUrl(path, removeFilter(params, code, value), query)}
+            href={buildListingUrl(path, removed, query)}
+            params={removed}
             aria-label={t("listing.removeFilter", { filter: label })}
             data-slot="filter-chip"
             data-filter={code}
@@ -67,7 +70,8 @@ export function ActiveFilters({
         );
       })}
       <ListingLink
-        href={buildListingUrl(path, clearFilters(params), query)}
+        href={buildListingUrl(path, cleared, query)}
+        params={cleared}
         data-slot="filter-chips-clear"
         className={textLinkVariants({ size: "sm", className: "leading-5" })}
       >

@@ -8,6 +8,7 @@ import {
   useEffect,
   useLayoutEffect,
   useMemo,
+  useOptimistic,
   useRef,
   useState,
   useSyncExternalStore,
@@ -19,7 +20,7 @@ import { ListingTotal, listingCountText } from "@/components/listing/listing-tot
 import { useLocale, useTranslator } from "@/components/shell/locale-provider";
 import { createListingStore } from "@/lib/catalog/browser";
 import type { ListingStore } from "@/lib/catalog/browser";
-import type { ListingState } from "@/lib/catalog/types";
+import type { ListingParams, ListingState } from "@/lib/catalog/types";
 
 // The category layout cannot see the URL (layouts get no searchParams and do not re-render on a
 // query change), so each page tells it which listing it rendered (spec 02, section 4). The layout
@@ -28,12 +29,25 @@ import type { ListingState } from "@/lib/catalog/types";
 //
 // The provider also runs the listing's navigations (filter, sort, page links) in one transition,
 // so the current grid stays visible and dimmed while the next one loads (spec 03, section 3.2).
+// Until the next one is shown, the frame's controls already hold what was chosen (`chosen`), so a
+// filter is ticked at the click and the next click adds to it (#778, D-251).
 
 const ListingStoreContext = createContext<ListingStore | null>(null);
 
-export type ListingNavigate = (href: string, options?: { scroll?: boolean }) => void;
+type NavigateOptions = {
+  scroll?: boolean;
+  /** The parameters `href` holds, which the frame's controls show from the click on. */
+  params?: ListingParams;
+};
 
-type ListingNavigation = { readonly navigate: ListingNavigate; readonly pending: boolean };
+export type ListingNavigate = (href: string, options?: NavigateOptions) => void;
+
+type ListingNavigation = {
+  readonly navigate: ListingNavigate;
+  readonly pending: boolean;
+  /** What the pending navigation asks for; null without one. */
+  readonly chosen: ListingParams | null;
+};
 
 const ListingNavigationContext = createContext<ListingNavigation | null>(null);
 
@@ -48,15 +62,17 @@ export function ListingStoreProvider({
   const [store] = useState(() => createListingStore(initial));
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const [chosen, setChosen] = useOptimistic<ListingParams | null>(null);
   const navigate = useCallback<ListingNavigate>(
     (href, options) => {
       startTransition(() => {
+        if (options?.params) setChosen(options.params);
         router.push(href, { scroll: options?.scroll ?? false });
       });
     },
-    [router],
+    [router, setChosen],
   );
-  const navigation = useMemo(() => ({ navigate, pending }), [navigate, pending]);
+  const navigation = useMemo(() => ({ navigate, pending, chosen }), [navigate, pending, chosen]);
   return (
     <ListingStoreContext value={store}>
       <ListingNavigationContext value={navigation}>{children}</ListingNavigationContext>
@@ -70,8 +86,27 @@ function useListingStore(): ListingStore {
   return store;
 }
 
-/** The state of the listing the current page rendered: its parameters, facets and count. */
+/**
+ * Whether a page has shown its listing in this frame: false on the server, while the first page
+ * hydrates, in a frame just opened and outside a frame.
+ */
+export function useListingShown(): boolean {
+  const store = use(ListingStoreContext);
+  return store !== null && store.get() !== store.getInitial();
+}
+
+/**
+ * The listing's state for the frame's controls: the facets and the count of the listing the page
+ * rendered, with the parameters the shopper chose, also while their listing is still loading.
+ */
 export function useListingState(): ListingState {
+  const shown = useShownListing();
+  const chosen = useListingNavigation()?.chosen;
+  return chosen ? { ...shown, params: chosen } : shown;
+}
+
+/** The state of the listing the current page rendered: its parameters, facets and count. */
+function useShownListing(): ListingState {
   const store = useListingStore();
   // Hydration reads what the server rendered, even when a page published before this reader hydrated.
   return useSyncExternalStore(store.subscribe, store.get, store.getInitial);
@@ -113,24 +148,23 @@ export function ListingCount() {
  * toolbar's count shows the same number.
  */
 export function ListingCountAnnouncer() {
-  const state = useListingState();
+  const state = useShownListing();
   const pending = useListingNavigation()?.pending ?? false;
   const locale = useLocale();
   const t = useTranslator();
   const [message, setMessage] = useState("");
-  // Set when a listing navigation starts; the next state the page publishes is its result.
+  // Set when a listing navigation starts; the first state published once it has ended is its result.
+  // One published before that is the page's the shopper is leaving, hydrated after the click.
   const navigated = useRef(false);
   const shown = useRef(state);
   useEffect(() => {
     if (pending) navigated.current = true;
-  }, [pending]);
-  useEffect(() => {
     if (state === shown.current) return;
     shown.current = state;
-    if (!navigated.current) return;
+    if (pending || !navigated.current) return;
     navigated.current = false;
     setMessage(listingCountText(state.totalCount, locale, t));
-  }, [state, locale, t]);
+  }, [pending, state, locale, t]);
   return (
     <p className="sr-only" aria-live="polite" data-slot="listing-announcer">
       {message}

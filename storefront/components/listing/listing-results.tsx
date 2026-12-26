@@ -81,6 +81,7 @@ export function ListingResults({
             {noMatch && (
               <ListingLink
                 href={buildListingUrl(path, clearFilters(params), query)}
+                params={clearFilters(params)}
                 data-slot="listing-empty-clear"
                 className={buttonVariants({ variant: "outline" })}
               >
