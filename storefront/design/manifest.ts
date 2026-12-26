@@ -1769,6 +1769,10 @@ const CATEGORY_BANNER: Partial<Board> = {
   route: "/sale",
   origin: "fixtures",
   regions: [
+    ...shellRegions(),
+    CATEGORY_BREADCRUMB,
+    CATEGORY_HEADING,
+    CATEGORY_TOOLBAR,
     {
       name: "banner",
       board: `${BOARD_MAIN} > [data-slot="category-block"]`,

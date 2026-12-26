@@ -554,6 +554,7 @@ describe("the manifest", () => {
       "CartPage-removed.dc.html",
       "CartPage-reorder-mobile.dc.html",
       "CartPage-reorder.dc.html",
+      "Category-banner.dc.html",
       "Category-empty-mobile.dc.html",
       "Category-filters-mobile.dc.html",
       "Category-mobile.dc.html",
