@@ -34,7 +34,7 @@ A new Magento Open Source 2.4.9 project in `magento/`. Local development follows
 
 **No copied modules in the core install.** The owner's modules live in the reference store and enter this project only through the unscheduled packs: the analytics modules (`Shubo_Ga4`, `Shubo_MetaPixel`) with the Analytics pack, task P6-10 (D-037); the Georgian modules (`Shubo_Flitt`, `Shubo_Qshpr`, `Shubo_GeorgianCheckout`) with the Georgia pack (D-036). A pack copies them into `magento/app/code/Shubo/` at the commits recorded in the "Copied commit" table of the reference store's `README.md`, and records them in `magento/README.md`; reading that file is allowed, running git or any other command inside that project is not. The payment provider's module is added in Phase 6 (spec 06).
 
-**Magento's Advanced Reporting is off in every shop** (#459, D-249): `Magento_Analytics` and the nine modules that feed it are 0 in `app/etc/config.php`, and `cli/setup` removes the integration, token, settings, cron jobs and files an earlier install left. The Analytics pack (section 6) does not need them.
+**Magento's Advanced Reporting is off in every shop** (#459, D-249): `Magento_Analytics` and the nine modules that feed it are 0 in `app/etc/config.php`, and `cli/setup` removes the integration, token, settings, cron jobs and files an earlier install left. So is Adobe's tracking of how the admin is used (`Magento_AdminAnalytics`, `Magento_PageBuilderAdminAnalytics`). The Analytics pack (section 6) needs none of them.
 
 ## 2. Configuration for running headless
 

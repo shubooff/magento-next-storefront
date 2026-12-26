@@ -57,7 +57,7 @@ Most intrusive first within each group. **Risk** is the risk when Magento is upg
 | A9 | GraphQL answers with `errors[]` are never cached by Varnish | **after** `QueryProcessor::process` → `CacheableQuery::setCacheValidity(false)` | every shop (graphql) | low | No: a transient fault stayed cached (#234, D-107) |
 | A10 | Core configuration set by `cli/setup`: Varnish, GraphQL sessions off, no URL suffixes, no category-product rewrites, sold-out shown with "only 5 left", 30-day customer token, store links on the storefront host, admin URL, sitemap off, 2FA Google (unless `ADMIN_TWO_FACTOR=off`, which switches core's two 2FA modules off, never in production; D-226), mail to Mailpit outside production and to the shop's own provider in production; also our bridge and editor settings | `bin/magento config:set` and `env.php` (`cli/setup:23-45`, `:241-321`) | every stack `cli/setup` runs on | low (config paths) | Most values are spec 08's (sections 1, 2.1, 2.2). Weight unit, optional-zip countries and `force_providers` have no row there. Non-`--lock-env` default-scope values changed in the admin are overwritten by the next `cli/setup` run; `--lock-env` ones cannot be changed in the admin. What changed since 2026-12-13 is in A10's second table |
 | A11 | **2026-12-23: Stripe's own payment module,** unchanged, in every install; its tax half is switched off | 58 plugins, nearly all on core classes, 62 observers, 5 cron jobs, 24 REST routes; 22 tables with the tax half on, as #101 measured; fewer with it off, not counted | every shop; offers nothing without keys | medium: Stripe's to keep up, and pinned in `composer.lock` (4.8.3) | Only with card payments. The owner said yes on 2026-12-22 (#64, D-222) |
-| A12 | **2026-12-26: Magento's Advanced Reporting is off:** ten core modules, and what they left in a shop is removed | `config.php` and `cli/setup` | every shop | low | Yes; the shop's data then goes to Adobe again (#459, D-249) |
+| A12 | **2026-12-26: Magento's Advanced Reporting and Adobe's tracking of the admin's use are off:** twelve core modules, and what the first left in a shop is removed | `config.php` and `cli/setup` | every shop | low | Yes; the shop's data then goes to Adobe again (#459, D-249) |
 
 ### B. Adds functionality beside core
 
@@ -244,7 +244,8 @@ By `Shubo_DemoContent`, only where the demo's content is installed: free shippin
 
 - **Stock 2.4.9:** `Magento_Analytics` and nine modules that feed it collect the shop's data and send it to Adobe. They bring three cron jobs, one of which soon after the install makes the integration "Magento Analytics user" with an access token.
 - **Ours:** the ten modules are 0 in the committed `config.php`, and `cli/setup` removes what an earlier install left (`cli/lib/analytics-remove.php`).
-- **Runs on:** every shop. The owner said yes on 2026-12-26.
+- **Off the same way, the same day:** `Magento_AdminAnalytics` and `Magento_PageBuilderAdminAnalytics`, with which stock tells Adobe how the admin is used.
+- **Runs on:** every shop. The owner said yes to both on 2026-12-26.
 - **Upgrade risk:** low. A new `Magento_*Analytics` module in a later version comes in switched on; a test (`Smoke/ModulesTest.php`) names it.
 - **Drop?** Yes: switch the modules on again. The shop's data then goes to Adobe once more.
 

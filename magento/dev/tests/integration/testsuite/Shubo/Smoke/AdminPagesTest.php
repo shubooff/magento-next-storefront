@@ -7,7 +7,7 @@ use Magento\TestFramework\TestCase\AbstractBackendController;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
- * The admin's pages that Advanced Reporting adds to open without it (#459, D-249).
+ * The admin's pages open without Advanced Reporting and without Adobe's usage tracking (#459, D-249).
  *
  * @magentoAppArea adminhtml
  * @magentoDbIsolation enabled
@@ -23,6 +23,10 @@ final class AdminPagesTest extends AbstractBackendController
         $body = (string) $this->getResponse()->getBody();
         self::assertStringContainsString($expected, $body);
         self::assertStringNotContainsString('Advanced Reporting', $body);
+        // Adobe's tracking of how the admin is used: its script's data, its host and its question to the admin.
+        foreach (['adminAnalyticsMetadata', 'adobedtm', 'admin_usage_notification'] as $tracking) {
+            self::assertStringNotContainsString($tracking, $body);
+        }
     }
 
     /**
