@@ -188,7 +188,7 @@
                 "position": 0,
                 "values": [
                   {
-                    "uid": "Y29uZmlndXJhYmxlLzE0MC80OQ==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OC80OQ==",
                     "label": "30",
                     "swatch_data": {
                       "__typename": "TextSwatchData",
@@ -196,7 +196,7 @@
                     }
                   },
                   {
-                    "uid": "Y29uZmlndXJhYmxlLzE0MC81MA==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OC81MA==",
                     "label": "32",
                     "swatch_data": {
                       "__typename": "TextSwatchData",
@@ -204,7 +204,7 @@
                     }
                   },
                   {
-                    "uid": "Y29uZmlndXJhYmxlLzE0MC81MQ==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OC81MQ==",
                     "label": "34",
                     "swatch_data": {
                       "__typename": "TextSwatchData",
@@ -212,7 +212,7 @@
                     }
                   },
                   {
-                    "uid": "Y29uZmlndXJhYmxlLzE0MC81Mg==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OC81Mg==",
                     "label": "36",
                     "swatch_data": {
                       "__typename": "TextSwatchData",
@@ -227,7 +227,7 @@
                 "position": 1,
                 "values": [
                   {
-                    "uid": "Y29uZmlndXJhYmxlLzE0MS81NA==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OS81NA==",
                     "label": "32",
                     "swatch_data": {
                       "__typename": "TextSwatchData",
@@ -235,7 +235,7 @@
                     }
                   },
                   {
-                    "uid": "Y29uZmlndXJhYmxlLzE0MS81NQ==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OS81NQ==",
                     "label": "34",
                     "swatch_data": {
                       "__typename": "TextSwatchData",
@@ -255,12 +255,12 @@
                   },
                   {
                     "code": "waist",
-                    "uid": "Y29uZmlndXJhYmxlLzE0MC80OQ==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OC80OQ==",
                     "value_index": 49
                   },
                   {
                     "code": "length",
-                    "uid": "Y29uZmlndXJhYmxlLzE0MS81NA==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OS81NA==",
                     "value_index": 54
                   }
                 ],
@@ -282,12 +282,12 @@
                   },
                   {
                     "code": "waist",
-                    "uid": "Y29uZmlndXJhYmxlLzE0MC80OQ==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OC80OQ==",
                     "value_index": 49
                   },
                   {
                     "code": "length",
-                    "uid": "Y29uZmlndXJhYmxlLzE0MS81NQ==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OS81NQ==",
                     "value_index": 55
                   }
                 ],
@@ -309,12 +309,12 @@
                   },
                   {
                     "code": "waist",
-                    "uid": "Y29uZmlndXJhYmxlLzE0MC81MA==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OC81MA==",
                     "value_index": 50
                   },
                   {
                     "code": "length",
-                    "uid": "Y29uZmlndXJhYmxlLzE0MS81NA==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OS81NA==",
                     "value_index": 54
                   }
                 ],
@@ -336,12 +336,12 @@
                   },
                   {
                     "code": "waist",
-                    "uid": "Y29uZmlndXJhYmxlLzE0MC81MA==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OC81MA==",
                     "value_index": 50
                   },
                   {
                     "code": "length",
-                    "uid": "Y29uZmlndXJhYmxlLzE0MS81NQ==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OS81NQ==",
                     "value_index": 55
                   }
                 ],
@@ -363,12 +363,12 @@
                   },
                   {
                     "code": "waist",
-                    "uid": "Y29uZmlndXJhYmxlLzE0MC81MQ==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OC81MQ==",
                     "value_index": 51
                   },
                   {
                     "code": "length",
-                    "uid": "Y29uZmlndXJhYmxlLzE0MS81NA==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OS81NA==",
                     "value_index": 54
                   }
                 ],
@@ -390,12 +390,12 @@
                   },
                   {
                     "code": "waist",
-                    "uid": "Y29uZmlndXJhYmxlLzE0MC81MQ==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OC81MQ==",
                     "value_index": 51
                   },
                   {
                     "code": "length",
-                    "uid": "Y29uZmlndXJhYmxlLzE0MS81NQ==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OS81NQ==",
                     "value_index": 55
                   }
                 ],
@@ -417,12 +417,12 @@
                   },
                   {
                     "code": "waist",
-                    "uid": "Y29uZmlndXJhYmxlLzE0MC81Mg==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OC81Mg==",
                     "value_index": 52
                   },
                   {
                     "code": "length",
-                    "uid": "Y29uZmlndXJhYmxlLzE0MS81NA==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OS81NA==",
                     "value_index": 54
                   }
                 ],
@@ -444,12 +444,12 @@
                   },
                   {
                     "code": "waist",
-                    "uid": "Y29uZmlndXJhYmxlLzE0MC81Mg==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OC81Mg==",
                     "value_index": 52
                   },
                   {
                     "code": "length",
-                    "uid": "Y29uZmlndXJhYmxlLzE0MS81NQ==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OS81NQ==",
                     "value_index": 55
                   }
                 ],
@@ -471,12 +471,12 @@
                   },
                   {
                     "code": "waist",
-                    "uid": "Y29uZmlndXJhYmxlLzE0MC80OQ==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OC80OQ==",
                     "value_index": 49
                   },
                   {
                     "code": "length",
-                    "uid": "Y29uZmlndXJhYmxlLzE0MS81NA==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OS81NA==",
                     "value_index": 54
                   }
                 ],
@@ -498,12 +498,12 @@
                   },
                   {
                     "code": "waist",
-                    "uid": "Y29uZmlndXJhYmxlLzE0MC80OQ==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OC80OQ==",
                     "value_index": 49
                   },
                   {
                     "code": "length",
-                    "uid": "Y29uZmlndXJhYmxlLzE0MS81NQ==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OS81NQ==",
                     "value_index": 55
                   }
                 ],
@@ -525,12 +525,12 @@
                   },
                   {
                     "code": "waist",
-                    "uid": "Y29uZmlndXJhYmxlLzE0MC81MA==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OC81MA==",
                     "value_index": 50
                   },
                   {
                     "code": "length",
-                    "uid": "Y29uZmlndXJhYmxlLzE0MS81NA==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OS81NA==",
                     "value_index": 54
                   }
                 ],
@@ -552,12 +552,12 @@
                   },
                   {
                     "code": "waist",
-                    "uid": "Y29uZmlndXJhYmxlLzE0MC81MA==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OC81MA==",
                     "value_index": 50
                   },
                   {
                     "code": "length",
-                    "uid": "Y29uZmlndXJhYmxlLzE0MS81NQ==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OS81NQ==",
                     "value_index": 55
                   }
                 ],
@@ -579,12 +579,12 @@
                   },
                   {
                     "code": "waist",
-                    "uid": "Y29uZmlndXJhYmxlLzE0MC81MQ==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OC81MQ==",
                     "value_index": 51
                   },
                   {
                     "code": "length",
-                    "uid": "Y29uZmlndXJhYmxlLzE0MS81NA==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OS81NA==",
                     "value_index": 54
                   }
                 ],
@@ -606,12 +606,12 @@
                   },
                   {
                     "code": "waist",
-                    "uid": "Y29uZmlndXJhYmxlLzE0MC81MQ==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OC81MQ==",
                     "value_index": 51
                   },
                   {
                     "code": "length",
-                    "uid": "Y29uZmlndXJhYmxlLzE0MS81NQ==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OS81NQ==",
                     "value_index": 55
                   }
                 ],
@@ -633,12 +633,12 @@
                   },
                   {
                     "code": "waist",
-                    "uid": "Y29uZmlndXJhYmxlLzE0MC81Mg==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OC81Mg==",
                     "value_index": 52
                   },
                   {
                     "code": "length",
-                    "uid": "Y29uZmlndXJhYmxlLzE0MS81NA==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OS81NA==",
                     "value_index": 54
                   }
                 ],
@@ -660,12 +660,12 @@
                   },
                   {
                     "code": "waist",
-                    "uid": "Y29uZmlndXJhYmxlLzE0MC81Mg==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OC81Mg==",
                     "value_index": 52
                   },
                   {
                     "code": "length",
-                    "uid": "Y29uZmlndXJhYmxlLzE0MS81NQ==",
+                    "uid": "Y29uZmlndXJhYmxlLzE0OS81NQ==",
                     "value_index": 55
                   }
                 ],

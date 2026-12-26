@@ -2,6 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 
+import { chosenSwatches } from "@/lib/catalog/chosen-colour";
 import { panelFacets, readFacetCounts } from "@/lib/catalog/listing";
 import { hasActiveListingParams, parseListingParams } from "@/lib/catalog/listing-url";
 import type { SearchInput } from "@/lib/catalog/listing-url";
@@ -83,7 +84,9 @@ export async function searchRefinement(
   const refined = base.products.length > 0 && hasActiveListingParams(params);
   const [listing, counts] = refined
     ? await Promise.all([
-        fetchSearchResults(store, query, params).then((results) => results.listing),
+        fetchSearchResults(store, query, params, chosenSwatches(params, base.facets)).then(
+          (results) => results.listing,
+        ),
         readFacetCounts(
           params,
           async (others) => (await fetchSearchResults(store, query, others)).listing.facets,

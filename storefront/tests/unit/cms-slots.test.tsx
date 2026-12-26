@@ -85,8 +85,29 @@ describe("FigureText", () => {
       </p>,
     );
     expect(markup).toBe(
-      '<p>Free shipping over <span class="figure">$100</span>. Ships in 2–3 days; <span class="figure">20 €</span> back.</p>',
+      '<p>Free shipping over <span class="figure">$100</span>. Ships in 2–3 days; <span class="figure">20<span class="font-sans"> </span>€</span> back.</p>',
     );
+  });
+
+  it("gives a space inside an amount the text's width, not a digit's (#781)", () => {
+    expect(html(<FigureText text="Up to 40 % off" />)).toBe(
+      'Up to <span class="figure">40<span class="font-sans"> </span>%</span> off',
+    );
+    expect(html(<FigureText text="Up to 40% off" />)).toBe(
+      'Up to <span class="figure">40%</span> off',
+    );
+  });
+
+  it("keeps an amount whose thousands are grouped with a space whole", () => {
+    const amounts = (text: string) =>
+      [
+        ...html(<FigureText text={text} />).matchAll(/<span class="figure">(.*?)<\/span>(?!\d|€)/g),
+      ].map(([, amount]) => amount!.replace(/<[^>]+>/g, ""));
+    expect(amounts("Free over 1 234,00 € today")).toEqual(["1 234,00 €"]);
+    expect(amounts("Free over 12\u202f345\u00a0€ today")).toEqual(["12\u202f345\u00a0€"]);
+    expect(amounts("Free over $1 000 today")).toEqual(["$1 000"]);
+    expect(amounts("Since 2026 100 € less")).toEqual(["100 €"]);
+    expect(amounts("Over $20 2026 styles")).toEqual(["$20"]);
   });
 });
 

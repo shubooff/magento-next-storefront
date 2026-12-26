@@ -299,7 +299,7 @@ test.describe("the side of the Hero's words", () => {
   test("changes sides from md", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(SIDES);
-    await expect(page.locator('main [data-block="hero"]')).toHaveCount(5);
+    await expect(page.locator('main [data-block="hero"]')).toHaveCount(7);
     const [start, end, bleed, over, overEnd] = await boxes(page);
     // Beside the image: the same two columns, mirrored, 48 px between the words and the image.
     expect(start!.words.x).toBe(start!.hero.x);
@@ -330,7 +330,7 @@ test.describe("the side of the Hero's words", () => {
   test("changes nothing on a phone", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(SIDES);
-    await expect(page.locator('main [data-block="hero"]')).toHaveCount(5);
+    await expect(page.locator('main [data-block="hero"]')).toHaveCount(7);
     const [start, end, , over, overEnd] = await boxes(page);
     expect(end).toEqual(start);
     expect(overEnd).toEqual(over);

@@ -37,7 +37,8 @@ function interimLoaded(_event: SyntheticEvent<HTMLImageElement>) {}
  * with nothing chosen, which the static shell shows; the selection is read in the browser.
  *
  * `morph` is the view transition name the product card's image shares with the main image (spec 07
- * section 8): only the gallery with nothing chosen carries it, which is what a card's link opens.
+ * section 8): a card's link opens the gallery with nothing chosen, or from a listing
+ * filtered by one colour the one with that colour (#786).
  */
 export function ProductGallery({
   images,
@@ -96,6 +97,7 @@ function VariantGallery({
       label={label}
       name={name}
       preloadFirst={false}
+      morph={morph}
     />
   );
 }
