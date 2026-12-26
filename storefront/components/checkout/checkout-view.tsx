@@ -19,6 +19,7 @@ import type { CheckoutCart } from "@/lib/checkout/types";
 import type { AccountAddress } from "@/lib/customer/types";
 import { formatMoney } from "@/lib/format/money";
 import type { MoneyFormat } from "@/lib/format/money";
+import { pluralCategory } from "@/lib/format/number";
 import type { Translate } from "@/lib/i18n/messages";
 import type { PaymentSettings, StripeSettings } from "@/lib/settings/types";
 import type { AddressFormConfig } from "@/lib/store/types";
@@ -103,8 +104,9 @@ function paymentQuote(
   };
 }
 
-function itemCount(t: Translate, quantity: number): string {
-  return t(quantity === 1 ? "cart.countOne" : "cart.countOther", { count: quantity });
+function itemCount(t: Translate, quantity: number, locale: string): string {
+  const key = pluralCategory(quantity, locale) === "one" ? "cart.countOne" : "cart.countOther";
+  return t(key, { count: quantity });
 }
 
 /** The phone's summary bar: "Order summary · 4 items" and the total; opened, the lines and totals. */
@@ -126,7 +128,9 @@ function SummaryBar({
     >
       <DisclosureTrigger className="flex items-center gap-2 px-3.5 py-3 font-medium">
         <ShoppingBagIcon aria-hidden="true" className="size-4 shrink-0" />
-        <span>{t("checkout.summaryBar", { count: itemCount(t, cart.quantity) })}</span>
+        <span>
+          {t("checkout.summaryBar", { count: itemCount(t, cart.quantity, money.locale) })}
+        </span>
         <span className="figure ml-auto">
           {cart.total === null ? null : formatMoney(cart.total, money)}
         </span>

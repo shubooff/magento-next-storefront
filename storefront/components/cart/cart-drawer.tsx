@@ -8,7 +8,7 @@ import { EarlierOrderLine } from "@/components/cart/earlier-order";
 import { useCart, useCartSnapshot, useCartSummary } from "@/components/cart/cart-provider";
 import { CartTotals } from "@/components/cart/cart-totals";
 import { CouponChips, CouponForm } from "@/components/cart/coupon";
-import { useTranslator } from "@/components/shell/locale-provider";
+import { useLocale, useTranslator } from "@/components/shell/locale-provider";
 import { Button } from "@/components/ui/button";
 import { Image } from "@/components/ui/image";
 import { buttonVariants } from "@/components/ui/button-variants";
@@ -19,6 +19,7 @@ import { Sheet, SheetCloseButton, SheetContent, SheetTitle } from "@/components/
 import { isUpdating, viewCount, viewLines } from "@/lib/cart/browser";
 import type { CartSnapshot } from "@/lib/cart/browser";
 import type { AddedProduct } from "@/lib/cart/types";
+import { pluralCategory } from "@/lib/format/number";
 import type { ClientTranslate } from "@/lib/i18n/translate";
 
 /**
@@ -31,6 +32,7 @@ import type { ClientTranslate } from "@/lib/i18n/translate";
  */
 export default function CartDrawer() {
   const t = useTranslator();
+  const locale = useLocale();
   const { store, money, categories } = useCart();
   const snapshot = useCartSnapshot();
   const lines = viewLines(snapshot);
@@ -50,7 +52,9 @@ export default function CartDrawer() {
         <div className="flex items-center gap-2 border-b px-4 py-3">
           <SheetTitle className="text-lg leading-7">{t("cart.title")}</SheetTitle>
           <span data-slot="cart-drawer-count" className="figure text-[13px] text-muted-foreground">
-            {t(count === 1 ? "cart.countOne" : "cart.countOther", { count })}
+            {t(pluralCategory(count, locale) === "one" ? "cart.countOne" : "cart.countOther", {
+              count,
+            })}
           </span>
           <SheetCloseButton label={t("cart.close")} />
         </div>
