@@ -393,9 +393,18 @@ export async function fetchShipmentTracking(
       { hash },
       { store: access.store, method: "POST" },
     );
-    return data.shipmentTrackingByHash.shipments.map((shipment) =>
-      shipment.tracking.map((track) => ({ title: track.title, number: track.number ?? null })),
-    );
+    // Magento's schema allows a null in either list, and our module never answers one, nor an empty
+    // list of shipments: such an answer is a fault, not a page with nothing on it.
+    const fault = () => new Error("shipmentTrackingByHash answered an empty entry");
+    const { shipments } = data.shipmentTrackingByHash;
+    if (shipments.length === 0) throw fault();
+    return shipments.map((shipment) => {
+      if (!shipment) throw fault();
+      return shipment.tracking.map((track) => {
+        if (!track) throw fault();
+        return { title: track.title, number: track.number ?? null };
+      });
+    });
   } catch (error) {
     if (isNoSuchEntity(error)) return null;
     throw error;

@@ -3510,6 +3510,21 @@ Rejected: **the font without its width axis** (35 KB instead of 90, for a second
 
 Known limits: Magento gives tracking links no expiry, so an old e-mail shows its numbers for as long as the shipment exists. The link holds the order's protect code, as stock's does; the page sends no `Referer`, is never cached, and the log never names the hash.
 
+## D-246 · 2026-12-26 · Accepted · Owner (the milestone, and that the way of working is written down), Claude (how it works, for the coordinator to change on #762)
+
+**The QA agent's confirmed findings are issues in a milestone of their own, "QA agent findings" (16), which is worked on as part of the current stage.** Adds to D-229's milestones. The owner on 2026-12-26: "in github we need one milestone which will have acumullated issues from this agent".
+
+- **The agent files nothing.** A Claude Code session tries each finding again and compares it with the specs, the decisions and the issues; only a confirmed one becomes an issue. In the first run (2026-12-25) one of 7 reported bugs was intended and one was known already.
+- **Part of the stage,** because an issue has one milestone: outside the stage, a bug the agent finds would wait while the same bug found by a session is fixed.
+- **Bugs and design problems get issues, ideas do not,** as D-229 has it for every session.
+- **Every day, at most $100 a month** (the owner, 2026-12-26: "every day once at least to run. Max limit 100 $ monthly"). One area a day with a limit for each run, because the platform limits a run and not a month; the month's limit is the owner's setting in his account. On 2026-12-26 the daily run is built and its schedule is off.
+- **The daily run has a fixed time and a hold, the label `qa-hold` on #491;** any other run, and a retry, asks the coordinator for a time on staging. All of them wake it and add to carts. A session that did not ask disturbed #706's measurement on 2026-12-26.
+- **The steps** are in `docs/WORKFLOW.md`, section 11. `tools/sync_roadmap_issues.py` (`WORKED`) and `tools/project_housekeeping.py` give the milestone's issues Todo.
+
+Rejected: **a label beside the stage's milestone** (the owner wants a milestone). **A branch as the hold:** a cloud session, and so the coordinator, cannot delete one. **Reading the label through GitHub's API:** the agent's machine reaches only the shop and `github.com`, and the API allows 60 requests an hour without a sign-in for each address. **The agent opening issues itself:** unconfirmed findings would be public and take a session's time each.
+
+Known limits: nothing on GitHub holds these steps; the sessions and the coordinator do. The hold's check was tried from the Mac with and without the label and with a page that does not answer, not yet in a run; it reads GitHub's page, and a change of that page stops the runs until the check is corrected.
+
 ## D-249 · 2026-12-26 · Accepted · the owner ("I think magento analytics should be disabled. we might add custom analytics later", #459), Claude (how it is built)
 
 **Magento's Advanced Reporting is off in every shop, and what it left in an existing one is removed.** It collects the shop's customers, orders, products, carts, reviews and wishlists and sends them to Adobe, for reports the shop does not use. Every install also got an integration with an access token for it. Turning it off is a change of core behaviour, which the owner approved for this alone.

@@ -23,6 +23,7 @@ export const FALLBACK_LOCALE = "en";
  * component that needs a key of another namespace fails the type-check: add the namespace here.
  */
 export const CLIENT_NAMESPACES = [
+  "catalogue",
   "header",
   "listing",
   "search",
