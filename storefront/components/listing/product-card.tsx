@@ -87,7 +87,7 @@ export function ProductCard({
         {product.swatches && <TileSwatches swatches={product.swatches} t={t} />}
         <h3 className="text-sm font-medium wrap-label">
           <ProductCardLink
-            href={`/${product.urlKey}`}
+            href={productHref(product)}
             prefetch={prefetch}
             morph={morph}
             className="outline-none group-hover:underline group-hover:underline-offset-3 focus-visible:focus-ring after:absolute after:inset-0"
@@ -108,6 +108,12 @@ export function ProductCard({
       </div>
     </article>
   );
+}
+
+/** The product's page, in the colour the card shows it in (#786). */
+function productHref({ urlKey, chosen }: ProductTile): string {
+  if (!chosen) return `/${urlKey}`;
+  return `/${urlKey}?${encodeURIComponent(chosen.code)}=${encodeURIComponent(chosen.value)}`;
 }
 
 function ProductImage({

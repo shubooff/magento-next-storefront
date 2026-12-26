@@ -5,6 +5,7 @@ import {
   CategoryBlockProductsDocument,
   CategoryListingDocument,
   CategoryProductsDocument,
+  CategoryProductsInColourDocument,
   CmsBlockDocument,
   CmsPageDocument,
   EditorCategoriesByUidDocument,
@@ -19,6 +20,7 @@ import {
   ProductsBySkuDocument,
   RouteDocument,
   SearchResultsDocument,
+  SearchResultsInColourDocument,
   SearchSuggestionsDocument,
   StoreConfigDocument,
 } from "@/lib/graphql/graphql";
@@ -62,6 +64,12 @@ export function getRequests(uid: string): Record<string, StorefrontRequest> {
       pageSize: 24,
       currentPage: 1,
     }),
+    CategoryProductsInColour: storefrontRequest(CategoryProductsInColourDocument, {
+      filter: { category_uid: { eq: uid }, color: { eq: "4" } },
+      sort: { name: "ASC" },
+      pageSize: 24,
+      currentPage: 1,
+    }),
     CmsBlock: storefrontRequest(CmsBlockDocument, { identifier: "e2e-category-block" }),
     CmsPage: storefrontRequest(CmsPageDocument, { identifier: "e2e-cms" }),
     EditorCategoriesByUid: storefrontRequest(EditorCategoriesByUidDocument, {
@@ -88,6 +96,12 @@ export function getRequests(uid: string): Record<string, StorefrontRequest> {
     Route: storefrontRequest(RouteDocument, { url: "e2e-simple" }),
     SearchResults: storefrontRequest(SearchResultsDocument, {
       search: "paging",
+      pageSize: 24,
+      currentPage: 1,
+    }),
+    SearchResultsInColour: storefrontRequest(SearchResultsInColourDocument, {
+      search: "paging",
+      filter: { color: { eq: "4" } },
       pageSize: 24,
       currentPage: 1,
     }),

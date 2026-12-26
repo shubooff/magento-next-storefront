@@ -83,7 +83,12 @@ export type ProductTile = {
    * for a configurable product without one.
    */
   readonly swatches: { readonly label: string; readonly values: readonly TileSwatch[] } | null;
+  /** The colour the listing is filtered by, which `image` shows and the card's link opens (#786). */
+  readonly chosen?: ChosenSwatch;
 };
+
+/** An attribute's code and one of its option IDs, as a listing's and a product's URL write them. */
+export type ChosenSwatch = { readonly code: string; readonly value: string };
 
 /** One option of a facet: `value` is what a filter parameter carries (spec 03, section 3.2). */
 export type FacetOption = {

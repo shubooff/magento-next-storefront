@@ -175,6 +175,13 @@ describe("ProductCard", () => {
     expect(html).toContain('href="/e2e-configurable"');
   });
 
+  it("links to the colour it is shown in, when the listing is filtered by one (#786)", () => {
+    const chosen = { ...product, chosen: { code: "color", value: "4" } };
+    expect(renderToStaticMarkup(<ProductCard product={chosen} money={money} t={t} />)).toContain(
+      'href="/e2e-configurable?color=4"',
+    );
+  });
+
   it("does not repeat the name as the image's alt text", () => {
     expect(html).toMatch(/data-alt=""/);
   });
