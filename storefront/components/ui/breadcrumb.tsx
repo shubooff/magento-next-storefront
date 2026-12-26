@@ -4,6 +4,7 @@ import { useRender } from "@base-ui/react/use-render";
 import { cn } from "cn";
 import { ChevronRightIcon, MoreHorizontalIcon } from "lucide-react";
 
+import { fitTrail } from "@/components/ui/breadcrumb-fit";
 import { Link } from "@/components/ui/link";
 
 // The design system's Breadcrumbs (`nl-breadcrumbs`) as the boards draw them: 13 px on an 18 px
@@ -121,30 +122,55 @@ function BreadcrumbTrail({
   current: React.ReactNode;
   className?: string;
 }) {
+  const fit = fitTrail(
+    home,
+    crumbs.map((crumb) => crumb.name),
+    typeof current === "string" ? current : undefined,
+  );
+  const link = (name: string, path: string) => (
+    <>
+      <Link href={path} className={`${CRUMB_LINK} truncate`}>
+        {name}
+      </Link>
+      <TrailChevron />
+    </>
+  );
   return (
-    <Breadcrumb label={label} className={className}>
+    <Breadcrumb label={label} className={cn("@container", className)}>
       {/* One line whatever the font: a trail that wraps could wrap differently once the web font
           replaces its fallback, and move the page below it after first paint (DS-7: 0.23 on a
-          product). Where the line is too short, the crumbs are cut with an ellipsis rather than
-          widen the page: the current page first (it is the page's heading too), then the
-          ancestors; "Home" keeps its width. */}
+          product). Too long for the line, the current page is cut first, down to about eight
+          letters: it is the page's heading too. Before that, the first ancestors leave as a whole for
+          a "…" (`fitTrail`, #791). The ancestors could still be cut, so that a name wider than
+          estimated neither widens the page nor takes the current page's last letters. */}
       <BreadcrumbList className="flex-nowrap">
-        {[{ key: "home", name: home, path: "/" }, ...crumbs].map((crumb, index) => (
-          <BreadcrumbItem key={crumb.key} className={index === 0 ? "shrink-0" : undefined}>
-            <Link href={crumb.path} className={`${CRUMB_LINK} truncate`}>
-              {crumb.name}
-            </Link>
-            <ChevronRightIcon
-              aria-hidden="true"
-              className="size-3.5 shrink-0 text-muted-foreground"
-            />
+        <BreadcrumbItem className="shrink-0">{link(home, "/")}</BreadcrumbItem>
+        {fit.more && (
+          <BreadcrumbItem
+            aria-hidden="true"
+            data-slot="breadcrumb-more"
+            className={cn("hidden shrink-0 text-muted-foreground", fit.more)}
+          >
+            …
+            <TrailChevron />
+          </BreadcrumbItem>
+        )}
+        {crumbs.map((crumb, index) => (
+          <BreadcrumbItem key={crumb.key} className={fit.ancestors[index]}>
+            {link(crumb.name, crumb.path)}
           </BreadcrumbItem>
         ))}
-        <BreadcrumbItem className="shrink-[4]">
+        <BreadcrumbItem className={fit.current}>
           <BreadcrumbPage className="truncate">{current}</BreadcrumbPage>
         </BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>
+  );
+}
+
+function TrailChevron() {
+  return (
+    <ChevronRightIcon aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
   );
 }
 

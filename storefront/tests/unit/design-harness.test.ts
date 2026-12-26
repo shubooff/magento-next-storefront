@@ -484,8 +484,8 @@ describe("design:source", () => {
 });
 
 describe("the manifest", () => {
-  it("lists the 136 boards; the shell, P3-9's areas included, enforced on every active board", () => {
-    expect(BOARDS).toHaveLength(136);
+  it("lists the 137 boards; the shell, P3-9's areas included, enforced on every active board", () => {
+    expect(BOARDS).toHaveLength(137);
     const notFound = BOARDS.find((entry) => entry.board === "NotFound.dc.html")!;
     expect(notFound.status).toBe("active");
     expect(notFound.regions?.map((region) => [region.name, region.status, region.issue])).toEqual([
@@ -554,6 +554,7 @@ describe("the manifest", () => {
       "CartPage-removed.dc.html",
       "CartPage-reorder-mobile.dc.html",
       "CartPage-reorder.dc.html",
+      "Category-banner.dc.html",
       "Category-empty-mobile.dc.html",
       "Category-filters-mobile.dc.html",
       "Category-mobile.dc.html",

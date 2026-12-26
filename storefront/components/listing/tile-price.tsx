@@ -61,7 +61,7 @@ export function TilePrice({
       data-slot="tile-price"
     >
       {range && (
-        <span className="font-sans text-[12px] text-muted-foreground">
+        <span className="font-sans text-[12px] leading-[14px] text-muted-foreground">
           {t("product.priceFrom")}
         </span>
       )}

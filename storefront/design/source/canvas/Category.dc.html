@@ -20,9 +20,19 @@
 
 <x-import component-from-global-scope="NorthLoom.Breadcrumbs" label="Breadcrumb" items="{{crumbs}}"></x-import>
 <header style="display: flex; flex-direction: column; gap: 8px;">
-<h1 class="heading h-page" style="margin: 0; font-size: 44px; line-height: 48px;">Clothing</h1>
-<span class="wf-tag">Category CMS block slot (Magento's "CMS block" setting; empty for Clothing)</span>
+<h1 class="heading h-page" style="margin: 0; font-size: 44px; line-height: 48px;">{{title}}</h1>
+<sc-if value="{{noBanner}}" hint-placeholder-val="{{ true }}"><span class="wf-tag">Category CMS block slot (Magento's "CMS block" setting; empty for Clothing)</span></sc-if>
 </header>
+
+<sc-if value="{{banner}}" hint-placeholder-val="{{ false }}">
+<section data-slot="category-block" style="display: flex; flex-direction: column; gap: 32px;">
+<div class="wf-img" style="height: 320px;"><span class="wf-img-label">Image · from lg at most 320 px high, cropped at the middle; below lg its own proportions</span></div>
+<div style="display: flex; flex-direction: column; gap: 10px; max-width: 760px;">
+<h2 class="heading" style="margin: 0; font-size: 24px; line-height: 30px;">Sale: up to 40% off</h2>
+<p style="margin: 0;">Last pieces of the season, while they last.</p>
+</div>
+</section>
+</sc-if>
 
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-block: 8px; border-block: 1px solid var(--border);">
 <button type="button" class="narrow nl-btn nl-btn--outline nl-btn--size-sm">
@@ -133,11 +143,12 @@
 </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"view":{"editor":"enum","options":["default","refine","empty"],"default":"default"},"drawer":{"editor":"boolean","default":false},"vh":{"editor":"int","default":844,"min":500,"max":1200,"unit":"px"},"notes":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":3650}}'>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"view":{"editor":"enum","options":["default","refine","empty"],"default":"default"},"drawer":{"editor":"boolean","default":false},"banner":{"editor":"boolean","default":false},"vh":{"editor":"int","default":844,"min":500,"max":1200,"unit":"px"},"notes":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":3650}}'>
 class Component extends DCLogic {
   renderVals() {
     const notes = this.props.notes ?? true;
     const view = this.props.view ?? 'default';
+    const banner = Boolean(this.props.banner);
     const pat = 'repeating-conic-gradient(var(--foreground) 0 25%, var(--background) 0 50%) 0 0 / 6px 6px';
     const C = {
       Black: '#1C1C1C', White: '#F7F7F5', Ivory: '#EFE8DA', Sand: '#D8C3A0', Camel: '#B58A5A', Olive: '#6B6B3A',
@@ -191,7 +202,7 @@ class Component extends DCLogic {
     const opt = (label, count, colour) => {
       const on = checked.indexOf(label) >= 0;
       return { label, count: String(count), checked: on, current: on ? 'true' : undefined, boxStyle: box(on),
-        swatch: Boolean(colour), swatchStyle: colour ? 'display: inline-block; width: 14px; height: 14px; border-radius: 9999px; border: 1px solid var(--input); background: ' + colour + ';' : '' };
+        swatch: Boolean(colour), swatchStyle: colour ? 'display: inline-block; width: 14px; height: 14px; border-radius: 9999px; border: 1px solid var(--swatch-ring); background: ' + colour + ';' : '' };
     };
     const groups = [
       { title: 'Category', open: true, options: [opt('Dresses', 10), opt('Tops', 10), opt('Trousers & jeans', 8), opt('Knitwear', 7), opt('Outerwear', 7), opt('Skirts', 4)] },
@@ -210,13 +221,14 @@ class Component extends DCLogic {
     ].map((g) => Object.assign({ chevron: g.open ? 'chevron-down' : 'chevron-right', more: g.more || '' }, g));
     const list = view === 'refine' ? black : (view === 'empty' ? [] : pageOne);
     const chips = view === 'refine' ? [{ n: 'Colour', v: 'Black' }] : (view === 'empty' ? [{ n: 'Category', v: 'Trousers & jeans' }, { n: 'Colour', v: 'Lilac' }] : []);
-    const count = view === 'refine' ? '16 products' : (view === 'empty' ? '0 products' : '46 products');
+    const count = view === 'refine' ? '16 products' : (view === 'empty' ? '0 products' : (banner ? '15 products' : '46 products'));
     return {
       theme: this.props.theme ?? 'light',
       notes, notesClass: notes ? '' : 'wf-hide-notes',
       drawer: Boolean(this.props.drawer),
       vh: (this.props.vh ?? 844) + 'px',
-      crumbs: [{ label: 'Home' }, { label: 'Women' }, { label: 'Clothing' }],
+      crumbs: banner ? [{ label: 'Home' }, { label: 'Sale' }] : [{ label: 'Home' }, { label: 'Women' }, { label: 'Clothing' }],
+      title: banner ? 'Sale' : 'Clothing', banner, noBanner: !banner,
       countLabel: count,
       filtersLabel: chips.length ? 'Filters (' + chips.length + ')' : 'Filters',
       chips, hasChips: chips.length > 0,

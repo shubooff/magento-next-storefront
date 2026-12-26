@@ -28,6 +28,7 @@ export const en = {
     breadcrumb: "Breadcrumb",
   },
   category: {
+    skipToProducts: "Skip to products",
     breadcrumb: "Breadcrumb",
     empty: "There are no products in this category yet.",
   },

@@ -1,3 +1,4 @@
+import { CATEGORY_BLOCK } from "@/components/category/layout";
 import { CmsBody } from "@/components/cms/cms-body";
 import { leadsWithImage } from "@/lib/cms/render";
 import type { CmsBlock } from "@/lib/cms/types";
@@ -24,7 +25,7 @@ export function CategoryBlock({ store, block }: { store: StoreContext; block: Cm
     <section
       data-slot="category-block"
       data-identifier={block.identifier}
-      className="flex flex-col gap-8"
+      className={CATEGORY_BLOCK}
     >
       <CmsBody
         content={block.content}

@@ -15,6 +15,7 @@ import { ListingGridPlaceholder } from "@/components/listing/product-grid";
 import { SortControl } from "@/components/listing/sort-control";
 import { Hole } from "@/components/shell/hole";
 import { readInlineNavigation } from "@/components/shell/inline-navigation";
+import { productsId, SkipToProducts } from "@/components/shell/skip-link";
 import { TopCategoryLinks } from "@/components/shell/not-found-view";
 import { Placeholder } from "@/components/ui/placeholder";
 import { defaultListingState, LISTING_PAGE_SIZE } from "@/lib/catalog/listing";
@@ -133,9 +134,11 @@ export async function SearchFrame({
       />
     );
   }
+  const products = productsId(`search ${query}`);
   return (
     <ListingStoreProvider initial={defaultListingState(unrefined)}>
       <section data-slot="search-results" className="flex flex-col gap-5">
+        <SkipToProducts target={products} t={t} />
         <h2 className="text-lg font-medium wrap-label">{t("search.resultsFor", { query })}</h2>
         <div
           data-slot="listing-toolbar"
@@ -175,7 +178,7 @@ export async function SearchFrame({
               headingLevel={3}
             />
           </aside>
-          <div className="flex min-w-0 flex-col gap-6">
+          <div id={products} tabIndex={-1} className="flex min-w-0 flex-col gap-6 outline-none">
             {/* The cards' names are h3: without it they fall under "Filters" (#711), as in a
                 category's layout. */}
             <h2 className="sr-only">{t("listing.products")}</h2>

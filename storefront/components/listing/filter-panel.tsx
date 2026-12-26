@@ -301,7 +301,7 @@ function OptionSwatch({ swatch }: { swatch: FacetSwatch | null | undefined }) {
       <span
         aria-hidden="true"
         data-slot="facet-swatch"
-        className="size-3.5 shrink-0 rounded-[9999px] border border-input"
+        className="size-3.5 shrink-0 rounded-[9999px] border border-swatch-ring"
         style={{ backgroundColor: swatch.color }}
       />
     );
@@ -314,7 +314,7 @@ function OptionSwatch({ swatch }: { swatch: FacetSwatch | null | undefined }) {
         width={14}
         height={14}
         data-slot="facet-swatch"
-        className="size-3.5 shrink-0 rounded-[9999px] border border-input object-cover"
+        className="size-3.5 shrink-0 rounded-[9999px] border border-swatch-ring object-cover"
       />
     );
   }

@@ -124,6 +124,7 @@ const NAMES = [
   "warning",
   "border",
   "input",
+  "swatch-ring",
   "ring",
   "overlay",
 ];
@@ -149,6 +150,7 @@ const APPROVED: Record<string, [string, string]> = {
   warning: ["oklch(0.51 0.105 78)", "oklch(0.82 0.13 82)"],
   border: ["oklch(0.9 0.005 255)", "oklch(0.29 0.01 255)"],
   input: ["oklch(0.6 0.012 255)", "oklch(0.55 0.012 255)"],
+  "swatch-ring": ["oklch(0.6 0.012 255)", "oklch(0.74 0.012 255)"],
   ring: ["oklch(0.2 0.012 255)", "oklch(0.955 0.004 255)"],
   overlay: ["oklch(0.2 0.012 255 / 0.45)", "oklch(0 0 0 / 0.6)"],
 };
@@ -175,6 +177,8 @@ const PAIRS: Array<[string, string, number]> = [
   ["background", "foreground", 4.5],
   ["input", "background", 3],
   ["input", "card", 3],
+  ["swatch-ring", "background", 3],
+  ["swatch-ring", "card", 3],
   ["ring", "background", 3],
   ["ring", "card", 3],
 ];

@@ -3572,6 +3572,16 @@ Known limits: the address changes when the results come, as it did for every lat
 
 Rejected, from reading and not tried: **one boundary in the layout for both views** (its fallback would be in every category's static shell, and cannot tell a filtered URL from the default one there). **The default view through the refine route** (the default view is static, D-193). **A grid kept as a copy in the placeholder** (it mounts every card again, pictures included, twice).
 
+## D-252 · 2026-12-26 · Accepted · the coordinator (the corner in the brief on #779, the menu's groups on #793), Claude (how they are drawn)
+
+**The close button of the cart drawer and the phone menu stands 16 px from the right edge, as in the filter drawer; and in the phone menu a category's groups stand out from what is inside them.** Changes D-097's "Menu drawer" item where the board left the group's link out: the board draws it now.
+
+- **The corner (#787):** both boards already asked for the button on the right, by a `margin-left: auto` on it, but the canvas draws an imported button without its `style`, so it stood after the title and the code followed. The boards now place it by its row. After "1 item" in the cart it could be read as "remove this item".
+- **The groups (#793):** each child of an open category ("Clothing", "Shoes") has the weight and colour of "All Women", 500 in the text colour, and its own children are muted and 12 px further in, one step of the list. The desktop panel does the same by columns, where the three share a weight too. In the markup a group's children are a list inside its item.
+- **A stricter check:** the menu list's `omit` no longer hides the group's link from the design tests.
+
+Rejected: **the groups at 600**, the desktop panel's weight: in the drawer that is the weight of the top categories' rows, one level up.
+
 ## D-253 · 2026-12-26 · Accepted · the coordinator (that the picture is limited, #790), Claude (how)
 
 **Below `md` the Hero's picture is no higher than the window leaves beside the headline.** At 200 % zoom on a 1440 × 900 screen the window is 720 × 450 px: the upright picture was 900 px high there and the headline started at 1058 px.
@@ -3581,6 +3591,18 @@ Rejected, from reading and not tried: **one boundary in the layout for both view
 - **No board changes.** At 390 × 844 and at 1440 × 900 the picture keeps its proportions. A phone of 390 px whose browser bars leave less than 692 px gets a picture a little lower than 4:5 (`svh`, the height with the bars shown, so the picture does not change size while scrolling).
 
 Rejected: **a limit from `md` too:** there the words stand over the picture or beside it. **A share of the window's height:** one low enough for 450 px (55 %) would cut the picture on the boards' phone.
+
+## D-254 · 2026-12-26 · Accepted · the coordinator (#782, #788, #789, #791, #792, each on its issue), Claude (how)
+
+**Five points of the QA agent's in the listings: prices on one line, a lower category banner, "Skip to products", a breadcrumb that cuts only its last part, and a clearer ring around colour dots.** The boards and the design system were changed first (canvas `1798298581-28e8`, design system `1798278418-0d5c`).
+
+- **Prices (#782):** "From" gets a line height of 14 px. It took the text's 20 px and made its price line 2 px higher than the others.
+- **The banner (#788):** the Image block that leads a category's block is at most 320 px high from `lg`, cropped at the middle. At 1440 by 900 the first products start at 727 px instead of 1095. On a low window, such as 1280 by 720, they still start just below the edge.
+- **"Skip to products" (#789)** is the first thing in a category's content, not beside "Skip to content": the frame around every page does not know which page is shown, and would need a script on all of them. A search's stands after its box.
+- **The breadcrumb (#791):** the server cannot measure text, so it estimates each part's width, rather too wide, and gives each part a container query at which it leaves for the "…". On some trails a part leaves slightly early. A part that left is not read out either, at that width.
+- **Colour dots (#792):** a colour of its own, `swatch-ring`: as `input` in light mode, 7.8 to 1 on the card in dark mode instead of 3.7. Every dot gets it, since around a light one it hardly shows. A black dot on a nearly black card still does not look filled, whatever the ring.
+
+Known limit: the editor's canvas draws a category's leading image at its full height; the full-page preview crops it as the shop does.
 
 ## D-255 · 2026-12-26 · Accepted · the coordinator (#786: core's variants, only with one colour chosen, the link carrying it, at most 150 ms more in Magento), Claude (measured, and how)
 

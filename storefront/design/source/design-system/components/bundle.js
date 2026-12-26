@@ -436,7 +436,7 @@
           return h(
             "li",
             { key: i },
-            last ? h("span", { "aria-current": "page", className: "nl-crumb-current" }, it.label) : h("a", { href: it.href || "#", className: "nl-crumb-link" }, it.label),
+            last ? h("span", { "aria-current": "page", className: "nl-crumb-current" }, it.label) : it.more ? h("span", { "aria-hidden": "true", className: "nl-crumb-more" }, "…") : h("a", { href: it.href || "#", className: "nl-crumb-link" }, it.label),
             last ? null : h(Icon, { name: "chevron-right", size: 14, className: "nl-crumb-sep" }),
           );
         }),

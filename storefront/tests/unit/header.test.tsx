@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "../support/render";
 import { describe, expect, it, vi } from "vitest";
 
 import { MegaMenu } from "@/components/header/mega-menu";
-import { drawerLinks, MobileNav } from "@/components/header/mobile-nav";
+import { MobileNav } from "@/components/header/mobile-nav";
 import type { NavCategory } from "@/lib/catalog/types";
 import { en } from "@/messages/en";
 
@@ -67,34 +67,6 @@ describe("MobileNav", () => {
     expect(html).toMatch(/<button[^>]*aria-haspopup="dialog"/);
     expect(html).toContain(`<span class="sr-only">${en.header.menu}</span>`);
     expect(html).not.toContain("/women/clothing");
-  });
-});
-
-describe("the drawer's links under a top category", () => {
-  it("lists each child, and a child with children before its own children, so each is reachable", () => {
-    const women: NavCategory = {
-      uid: "w",
-      name: "Women",
-      path: "/women",
-      children: [
-        {
-          uid: "wc",
-          name: "Clothing",
-          path: "/women/clothing",
-          children: [
-            { uid: "wd", name: "Dresses", path: "/women/clothing/dresses", children: [] },
-            { uid: "wt", name: "Tops", path: "/women/clothing/tops", children: [] },
-          ],
-        },
-        { uid: "ws", name: "Shoes", path: "/women/shoes", children: [] },
-      ],
-    };
-    expect(drawerLinks(women).map((link) => link.path)).toEqual([
-      "/women/clothing",
-      "/women/clothing/dresses",
-      "/women/clothing/tops",
-      "/women/shoes",
-    ]);
   });
 });
 

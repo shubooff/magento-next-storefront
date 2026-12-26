@@ -177,7 +177,7 @@ function TileSwatches({
           {swatch.color ? (
             <span
               aria-hidden="true"
-              className="size-3 rounded-[9999px] shadow-[inset_0_0_0_1px_var(--input)]"
+              className="size-3 rounded-[9999px] shadow-[inset_0_0_0_1px_var(--swatch-ring)]"
               style={{ backgroundColor: swatch.color }}
             />
           ) : swatch.image ? (
@@ -186,7 +186,7 @@ function TileSwatches({
               alt=""
               width={12}
               height={12}
-              className="size-3 rounded-[9999px] object-cover shadow-[inset_0_0_0_1px_var(--input)]"
+              className="size-3 rounded-[9999px] object-cover shadow-[inset_0_0_0_1px_var(--swatch-ring)]"
             />
           ) : null}
           <span className="sr-only">{swatch.label}</span>

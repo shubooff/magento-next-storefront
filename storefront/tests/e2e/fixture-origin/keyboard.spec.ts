@@ -390,6 +390,48 @@ for (const [name, route] of [
   });
 }
 
+// #789, D-254: the filters are over 40 stops. A category reached from another one must not jump to
+// the listing the router keeps hidden.
+for (const [name, route, next, stops] of [
+  ["a category", "/women/clothing", undefined, 1],
+  ["a category reached from another one", "/women/clothing", "/women", 1],
+  // The search box and its button come first in the search's content.
+  ["a search", "/search?q=linen", undefined, 4],
+] as const) {
+  test(`"Skip to products" on ${name} leads from the content's start to the first product`, async ({
+    page,
+  }) => {
+    await page.goto(route);
+    if (next) {
+      const crumb = page
+        .getByRole("navigation", { name: en.category.breadcrumb })
+        .locator(`a[href="${next}"]`);
+      await hydrated(crumb);
+      await crumb.click();
+      await expect(page).toHaveURL((url) => url.pathname === next);
+    }
+    const skip = page.getByRole("link", { name: en.category.skipToProducts });
+    await expect(skip).toHaveCount(1);
+    const box = () => skip.evaluate((element) => element.getBoundingClientRect().width);
+    expect(await box()).toBeLessThanOrEqual(1);
+    await page.getByRole("link", { name: en.header.skip }).focus();
+    await page.keyboard.press("Enter");
+    let presses = 0;
+    while (presses < stops && !(await skip.evaluate((it) => it === document.activeElement))) {
+      await page.keyboard.press("Tab");
+      presses += 1;
+    }
+    await expect(skip).toBeFocused();
+    await expect(skip).toBeInViewport({ ratio: 1 });
+    expect(await focusShown(page)).toBe(true);
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Tab");
+    const first = page.locator('[data-slot="product-card"] a').filter({ visible: true }).first();
+    await expect(first).toBeFocused();
+    expect(await box()).toBeLessThanOrEqual(1);
+  });
+}
+
 test("a refused sign-in leaves the focus on its button", async ({ page }) => {
   const email = `e2e-keyboard-${crypto.randomUUID()}@example.com`;
   const variables = { email, password: "xxxxxxxx" };

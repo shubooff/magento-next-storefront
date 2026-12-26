@@ -15,9 +15,10 @@ import { ListingFilters } from "@/components/listing/listing-filters";
 import { ListingCountAnnouncer, ListingStoreProvider } from "@/components/listing/listing-store";
 import { SortControl } from "@/components/listing/sort-control";
 import { JsonLd } from "@/components/seo/json-ld";
+import { productsId, SkipToProducts } from "@/components/shell/skip-link";
 import { orNotFound } from "@/components/shell/static-params";
 import { CATEGORY_DEFAULT_SORT, defaultListingState } from "@/lib/catalog/listing";
-import { categoryUid } from "@/lib/catalog/request";
+import { categoryParam, categoryUid } from "@/lib/catalog/request";
 import { getCategoryListing } from "@/lib/catalog/server";
 import { getCategoryBlock } from "@/lib/cms/server";
 import { env } from "@/lib/config/env";
@@ -81,6 +82,7 @@ async function CategoryFrame({
     storeChrome(store),
   ]);
   const t = translator(locale);
+  const products = productsId(categoryParam(uid));
   // With the category, so it arrives with the header; a failed read is no block (D-123).
   const block = category.cmsBlock ? await getCategoryBlock(store, category.cmsBlock) : null;
   return (
@@ -93,6 +95,7 @@ async function CategoryFrame({
           }),
         ]}
       />
+      {category.listing.products.length > 0 && <SkipToProducts target={products} t={t} />}
       <CategoryHeader category={category} t={t} />
       <CategoryBlock store={store} block={block} />
       {/* The toolbar (the boards' one row between hairlines): the drawer's button below lg, the
@@ -126,7 +129,7 @@ async function CategoryFrame({
         <aside aria-label={t("listing.filters")} className="hidden lg:block">
           <ListingFilters store={store} money={money} path={category.path} />
         </aside>
-        <div className="flex min-w-0 flex-col">
+        <div id={products} tabIndex={-1} className="flex min-w-0 flex-col outline-none">
           {/* The cards' names are h3: without it they skip a level, or fall under the last facet. */}
           <h2 className="sr-only">{t("listing.products")}</h2>
           {children}

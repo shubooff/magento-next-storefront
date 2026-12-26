@@ -31,7 +31,7 @@ Fashion photography is mostly neutral and skin-toned; a cool grey page lets it c
 
 ### Contrast
 
-Every pair below is checked the way `tests/unit/design-tokens.test.ts` checks it (OKLCH clipped to sRGB, WCAG 2 relative luminance), and the test will hold these values when DS-3 swaps them in. Text needs 4.5:1; `input` and `ring` need 3:1. Vermilion and crimson are also kept apart from each other: ΔE<sub>OK</sub> 0.121 in light and 0.123 in dark, and the lightness contrast between them is 1.47:1 and 1.30:1.
+Every pair below is checked the way `tests/unit/design-tokens.test.ts` checks it (OKLCH clipped to sRGB, WCAG 2 relative luminance), and the test will hold these values when DS-3 swaps them in. Text needs 4.5:1; `input`, `swatch-ring` and `ring` need 3:1. Vermilion and crimson are also kept apart from each other: ΔE<sub>OK</sub> 0.121 in light and 0.123 in dark, and the lightness contrast between them is 1.47:1 and 1.30:1.
 
 | Text or mark | On | Needs | Light | Dark |
 |---|---|---|---|---|
@@ -63,6 +63,8 @@ Every pair below is checked the way `tests/unit/design-tokens.test.ts` checks it
 | `background` | `foreground` | 4.5:1 | 17.34 | 16.90 |
 | `input` | `background` | 3:1 | 3.78 | 3.97 |
 | `input` | `card` | 3:1 | 3.94 | 3.69 |
+| `swatch-ring` | `background` | 3:1 | 3.78 | 8.36 |
+| `swatch-ring` | `card` | 3:1 | 3.94 | 7.77 |
 | `ring` | `background` | 3:1 | 17.34 | 16.90 |
 | `ring` | `card` | 3:1 | 18.10 | 15.71 |
 | `success` | `background` 10% tint | 4.5:1 | 4.74 | 8.92 |
