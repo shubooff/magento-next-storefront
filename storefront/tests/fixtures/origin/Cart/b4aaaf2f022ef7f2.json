@@ -18,7 +18,7 @@
         "itemsV2": {
           "items": [
             {
-              "uid": "MTE5",
+              "uid": "MTM5",
               "quantity": 1,
               "errors": null,
               "product": {
@@ -60,7 +60,7 @@
               "customizable_options": []
             },
             {
-              "uid": "MTE4",
+              "uid": "MTM4",
               "quantity": 2,
               "errors": null,
               "product": {

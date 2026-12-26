@@ -18,7 +18,7 @@
         "itemsV2": {
           "items": [
             {
-              "uid": "MTA4",
+              "uid": "MTI4",
               "quantity": 1,
               "errors": null,
               "product": {
@@ -60,7 +60,7 @@
               "customizable_options": []
             },
             {
-              "uid": "MTA2",
+              "uid": "MTI2",
               "quantity": 1,
               "errors": null,
               "product": {
@@ -102,7 +102,7 @@
               "customizable_options": []
             },
             {
-              "uid": "MTA1",
+              "uid": "MTI1",
               "quantity": 2,
               "errors": [
                 {
