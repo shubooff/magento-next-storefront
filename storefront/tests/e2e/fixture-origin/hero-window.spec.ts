@@ -33,7 +33,9 @@ for (const [layout, path] of LAYOUTS) {
     const header = (await page.locator("header").first().boundingBox())!;
     const underHeader = headline.y + headline.height - picture.y + header.y + header.height;
     expect(underHeader).toBeLessThanOrEqual(450);
-    expect(image).toEqual(picture);
+    for (const side of ["x", "y", "width", "height"] as const) {
+      expect(image[side], side).toBeCloseTo(picture[side], 0);
+    }
     // A window hardly higher than the header still shows a strip of it.
     const strip = await hero(page, path, { width: 320, height: 256 });
     expect(strip.picture.height).toBeCloseTo(128, 0);

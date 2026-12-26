@@ -6,4 +6,4 @@
 
 **Changed checks:** the snapshot `cms-unchanged.html` has the new class on its six Hero pictures.
 
-Two expectations of `cms-options.test.tsx` no longer end at `bg-muted`, since the new class follows it.
+Two expectations of `cms-options.test.tsx` have the new class too.
