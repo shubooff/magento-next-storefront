@@ -6,6 +6,7 @@ import { isBuildInput } from "../../scripts/build-stamp.mjs";
 import {
   ciDesignArgs,
   deferredSection,
+  forcedSteps,
   originRepository,
   parseArgs,
   plan,
@@ -78,6 +79,7 @@ const STATIC = [
 ];
 const SUITES = [
   "harness-plan",
+  "schema-diff",
   "build-fixtures",
   "e2e-fixtures",
   "design",
@@ -352,6 +354,39 @@ describe("check:local levels", () => {
       "all",
     );
     expect(taken(["storefront/app/[store]/layout.tsx"], "local")["build-fixtures"]).toBe("skip");
+  });
+
+  it("compares the schema with Magento's when the diff can move them apart, and in every batch (#768)", () => {
+    const runs = (change: string, level: string) => forcedSteps([change], level).schemaDiff;
+    for (const change of [
+      "magento/app/code/Shubo/HeadlessGraphQl/etc/schema.graphqls",
+      "magento/app/etc/config.php",
+      "magento/composer.lock",
+      "magento/patches/example.patch",
+    ])
+      for (const level of ["local", "pr"])
+        expect(runs(change, level), `${change} ${level}`).toBe(true);
+    for (const change of [
+      "storefront/schema.graphql",
+      "storefront/lib/graphql/graphql.ts",
+      "storefront/scripts/schema-changes.mjs",
+    ]) {
+      expect(runs(change, "local"), change).toBe(true);
+      // `--ci-fallback` stands in for CI, which has no Magento.
+      expect(runs(change, "pr"), change).toBe(false);
+    }
+    for (const change of ["storefront/components/ui/button.tsx", "magento/README.md"]) {
+      expect(runs(change, "local"), change).toBe(false);
+      for (const level of ["batch", "release"]) expect(runs(change, level), level).toBe(true);
+    }
+    expect(runs("storefront/schema.graphql", "commit")).toBe(false);
+    // It asks Magento: with none answering, the run says so and is not green.
+    const changes = ["storefront/schema.graphql"];
+    const steps = plan(changes, { level: "local", selection: selection(changes, "local") });
+    expect(steps.find((step: { id: string }) => step.id === "schema-diff")).toMatchObject({
+      run: true,
+      magento: true,
+    });
   });
 
   it("runs every local-Magento spec the batch selects, with no budget", () => {

@@ -101,7 +101,13 @@ describe("readTracking", () => {
   });
 
   it("does not call a link wrong when Magento gave no answer, and logs no hash", async () => {
+    const answered = (shipments: unknown) => () =>
+      Response.json({ data: { shipmentTrackingByHash: { shipments } } });
     for (const failure of [
+      // Not an answer our module gives: said and logged, never shown as an empty page (#768).
+      answered([]),
+      answered([null]),
+      answered([{ tracking: [null] }]),
       () => new Response("down", { status: 503 }),
       refusal(),
       () => {
