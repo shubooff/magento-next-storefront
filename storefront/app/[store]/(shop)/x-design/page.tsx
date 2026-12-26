@@ -83,6 +83,7 @@ import {
 } from "@/components/ui/sheet";
 import { LoadingRegion } from "@/components/ui/loading-region";
 import { Placeholder } from "@/components/ui/placeholder";
+import { SentenceFigure } from "@/components/ui/sentence-figure";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
@@ -123,6 +124,10 @@ function Specimens({ text, id }: { text: SpecimenText; id: string }) {
           <p className="text-sm text-muted-foreground">{text.help}</p>
           <p className="figure-xl">{formatMoney(129, PRICE_FORMAT)}</p>
           <p className="figure-sm text-muted-foreground">{specimen.sku}</p>
+          <p className="text-base">
+            {text.help} <SentenceFigure>40 %</SentenceFigure> ·{" "}
+            <SentenceFigure>20,00 €</SentenceFigure>
+          </p>
         </div>
       </Row>
       <Row name="Button">

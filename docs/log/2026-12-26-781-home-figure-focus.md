@@ -2,6 +2,8 @@
 
 **#781, the cause.** The Banner sets "40 %" in the figure face, and that face draws a space as wide as a digit. In the sale's sentence the space measured 9.61 px, and the sentence's own spaces about 3.4 px. An amount inside a sentence is now `SentenceFigure` (`components/ui/sentence-figure.tsx`): its digits and its sign stay in the figure face, a space between them takes the text's face (3.36 px). It is used wherever a sentence holds an amount that can have a space: the blocks' and the slots' text (`FigureText`: Banner, Notice, the announcement bar, the delivery note) and the checkout's two sentences with a total ("20,00 €" in a German store). An amount without a space renders the same markup as before. Prices that stand alone (cards, totals, tables) are not sentences and keep the figure face.
 
+**Found in the review of #796, fixed here:** an amount whose thousands are grouped with a space ("1 234,00 €", "$1 000") was cut in two, its first digits left in the text's face. The design preview shows an amount in a sentence.
+
 **The demo's text** says "40%" in both places that wrote "40 %" (`Shubo_DemoContent`: the home page's sale and the sale's landing block).
 
 **The board.** `Main.dc.html` drew "40 %" too, so it is changed first, as the coordinator's brief on #781 decides: one character in one file. The copy is "North Loom Wireframes · proposal #781 (copy)", <https://claude.ai/artifact/YRAchXPu3Ry74daGXZSm77>, version `1798276278-8094`: all 143 `project/` files of the pinned canvas `1798233966-4c3f`, with that change and the index's title. `Main.dc.html` was `4eea4c8a…b50d` and is `d7ce6c64…76cf`; it was read back and equals what was sent.

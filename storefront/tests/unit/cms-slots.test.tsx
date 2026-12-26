@@ -97,6 +97,18 @@ describe("FigureText", () => {
       'Up to <span class="figure">40%</span> off',
     );
   });
+
+  it("keeps an amount whose thousands are grouped with a space whole", () => {
+    const amounts = (text: string) =>
+      [
+        ...html(<FigureText text={text} />).matchAll(/<span class="figure">(.*?)<\/span>(?!\d|€)/g),
+      ].map(([, amount]) => amount!.replace(/<[^>]+>/g, ""));
+    expect(amounts("Free over 1 234,00 € today")).toEqual(["1 234,00 €"]);
+    expect(amounts("Free over 12\u202f345\u00a0€ today")).toEqual(["12\u202f345\u00a0€"]);
+    expect(amounts("Free over $1 000 today")).toEqual(["$1 000"]);
+    expect(amounts("Since 2026 100 € less")).toEqual(["100 €"]);
+    expect(amounts("Over $20 2026 styles")).toEqual(["$20"]);
+  });
 });
 
 describe("the slot blocks", () => {

@@ -55,7 +55,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     ["desktop", { width: 1440, height: 900 }],
     ["phone", { width: 390, height: 844 }],
   ] as const) {
-    test(`shows whole around every tile of the home page (${label}, ${colorScheme})`, async ({
+    test(`the focus frame shows whole around every tile of the home page (${label}, ${colorScheme})`, async ({
       page,
       context,
     }) => {
