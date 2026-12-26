@@ -6,8 +6,9 @@
 // per manifest region (clipped to the region's board selector), and layout.json (the element list
 // of the whole board and of each region; scripts/design/extract.mjs). Boards with a `theme` prop
 // whose default is light are rendered again with the prop set to dark, into dark/ (the e-mails are
-// light only, as the e-mails are, spec 11 section 5.5). index.json records, per board, the source
-// file's sha256 and the sha256 of every file written, with the render environment.
+// light only, as the e-mails are, spec 11 section 5.5). index.json records, per board, one sha256 of
+// everything it is drawn from (sourceHash) and the sha256 of every file written, with the render
+// environment.
 //
 // The browser is the pinned Docker image's (scripts/design/browser.mjs); the script refuses any
 // other. A board removed from the manifest (or moved to another page) has its folder and index
@@ -40,13 +41,13 @@ import {
 } from "./design/browser.mjs";
 import {
   BOARD_SLOTS,
-  CANVAS,
   MASK_COLOUR,
   openBoard,
   REFERENCE,
   rendersOf,
   routeOffline,
   sha256,
+  sourceHash,
   startCanvasServer,
 } from "./design/canvas.mjs";
 import {
@@ -181,7 +182,7 @@ function indexEntry(root, entry) {
   const dir = boardDir(root, entry);
   return {
     page: entry.page,
-    source: sha256(readFileSync(path.join(CANVAS, entry.board))),
+    source: sourceHash(entry.board),
     files: Object.fromEntries(
       listFiles(dir)
         .sort()

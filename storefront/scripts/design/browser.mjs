@@ -117,7 +117,7 @@ export async function startDockerBrowser() {
     "3000",
     "--host",
     "0.0.0.0",
-    // Lets a client launch its browser with GRAYSCALE_ARGS; the port is published on 127.0.0.1 only.
+    // Lets a client launch its browser with the flags of connectOptions(); the port is published on 127.0.0.1 only.
     "--unsafe",
   ]);
   if (started.status !== 0) throw new Error(`docker run failed: ${started.stderr.trim()}`);
