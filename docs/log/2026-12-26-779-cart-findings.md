@@ -15,4 +15,6 @@
 - Pictures of the cart, its drawer, the filters and the menu at 320 and 390 px are byte for byte those of `main`.
 - `/cart` loads 290,578 bytes of JavaScript; its budget is 291,840.
 
+**Carried:** #797 (#778) and #794, each with its own log entry. The review of #794 is answered here, in the coordinator's words: `docs/WORKFLOW.md` section 11 says that a picture shows no host or URL of a real server, how it is named, and that an issue links it by the commit's SHA. The 16 pictures already in #778 to #793 are still linked by the branch's name.
+
 **Later:** at 195 px the header cuts the shop's name to a sliver ("N"); the finding does not name it.
