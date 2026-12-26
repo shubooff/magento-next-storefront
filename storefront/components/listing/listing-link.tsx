@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { useListingNavigation } from "@/components/listing/listing-store";
 import { Link } from "@/components/ui/link";
 import type { LinkProps } from "@/components/ui/link";
+import type { ListingParams } from "@/lib/catalog/types";
 
 /**
  * A filter, sort, chip or page link (spec 03, section 3.2): a real `<a href>`, so it works as a
@@ -14,11 +15,17 @@ import type { LinkProps } from "@/components/ui/link";
  */
 export function ListingLink({
   href,
+  params,
   scroll = false,
   prefetch = "shell",
   ...props
 }: Omit<LinkProps, "href" | "prefetch" | "scroll" | "onNavigate"> & {
   href: string;
+  /**
+   * The parameters `href` holds: the filter panel and the sort control show them from the click on
+   * (#778). A page link leaves them out, since it changes neither.
+   */
+  params?: ListingParams;
   /** Scroll to the top after the navigation (page links). */
   scroll?: boolean;
   /**
@@ -38,7 +45,7 @@ export function ListingLink({
       onNavigate={(event) => {
         if (!navigation) return;
         event.preventDefault();
-        navigation.navigate(href, { scroll });
+        navigation.navigate(href, { scroll, params });
       }}
     />
   );

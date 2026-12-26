@@ -342,36 +342,136 @@ test.describe("with the app's bundle", () => {
     await expect(results).not.toHaveAttribute("data-pending", "");
   });
 
-  // #577, D-188: the first filter from the default view shows the refine view's placeholder, which
-  // keeps the chips' row free, so the grid is already where the chips will push it.
-  test("a filter from the default view reserves the chips' row in its placeholder", async ({
-    page,
-  }) => {
-    await page.goto(CATEGORY);
-    await page.waitForLoadState("networkidle");
-    const black = panel(page).getByRole("link", { name: /^Black\b/ });
-    await hydrated(black);
-    let held = 0;
-    await instant(page, async () => {
-      await black.dispatchEvent("click");
-      await page.waitForURL((url) => url.search === "?color=4");
-      const placeholder = page
-        .locator('div[aria-busy="true"][data-slot="product-grid"]')
-        .filter({ visible: true });
-      await expect(placeholder).toBeVisible();
-      await expect(
-        page.locator('[data-slot="active-filters-space"]').filter({ visible: true }),
-      ).toBeVisible();
-      held = await shownGridTop(placeholder);
+  /** Holds the navigations to the category's own URLs back until the returned function is called. */
+  async function holdNavigations(page: Page): Promise<() => void> {
+    let release: () => void = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
     });
-    await expect(chips(page)).toHaveText(["Colour: Black"]);
-    await expect(grid(page)).toHaveJSProperty("tagName", "UL");
-    const loaded = await shownGridTop(grid(page).and(page.locator("ul")));
-    expect(
-      Math.abs(loaded - held),
-      `the grid's top: ${held} px held, ${loaded} px loaded`,
-    ).toBeLessThanOrEqual(1);
-  });
+    await page.route(
+      (url) => url.pathname === CATEGORY && url.searchParams.has("_rsc"),
+      async (route) => {
+        if (route.request().headers()["next-router-prefetch"] === undefined) await held;
+        await route.continue();
+      },
+    );
+    return release;
+  }
+
+  /** Records, frame by frame, how many product cards are shown and whether a stand-in's grid is. */
+  async function recordGrids(page: Page): Promise<() => Promise<string[]>> {
+    await page.evaluate(() => {
+      const w = window as unknown as { __grids: string[] };
+      w.__grids = [];
+      const tick = () => {
+        const grids = [
+          ...document.querySelectorAll('main[data-template="category"] [data-slot="product-grid"]'),
+        ].filter((node) => node.checkVisibility());
+        const seen = grids
+          .map((node) =>
+            node.tagName === "UL"
+              ? `${node.querySelectorAll('[data-slot="product-card"]').length} cards`
+              : "placeholder",
+          )
+          .join(" + ");
+        if (w.__grids.at(-1) !== seen) w.__grids.push(seen);
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+    return () => page.evaluate(() => (window as unknown as { __grids: string[] }).__grids);
+  }
+
+  // #778, D-251: the default and the refine view are two routes, and the first filter used to show
+  // the second one's placeholder in place of the cards, with the box ticked only once they came.
+  for (const [name, start] of [
+    ["the first filter", CATEGORY],
+    ["a filter after the filters were cleared", `${CATEGORY}?color=4`],
+  ] as const) {
+    test(`${name} keeps the cards, dimmed, and is ticked at once`, async ({ page }) => {
+      await page.goto(start);
+      await page.waitForLoadState("networkidle");
+      const black = panel(page).getByRole("link", { name: /^Black\b/ });
+      await hydrated(black);
+      const gridsShown = await recordGrids(page);
+      if (start !== CATEGORY) {
+        // Back to the default view: its cards replace the filtered ones, with no placeholder either.
+        await black.click();
+        await expectListing(page, { url: CATEGORY, skus: range(1, 24), chips: [], currentPage: 1 });
+        await expect(black).not.toHaveAttribute("aria-current", "true");
+      }
+
+      const release = await holdNavigations(page);
+      await black.click();
+      const results = page.locator('[data-slot="listing-results"]').filter({ visible: true });
+      await expect(results).toHaveAttribute("data-pending", "");
+      await expect(black).toHaveAttribute("aria-current", "true");
+      await expect(grid(page).locator('[data-slot="product-card"]')).toHaveCount(24);
+      // The next choice adds to the one still loading, instead of replacing it.
+      await expect(panel(page).getByRole("link", { name: /^White\b/ })).toHaveAttribute(
+        "href",
+        `${CATEGORY}?color=4,5`,
+      );
+
+      release();
+      await expectListing(page, {
+        url: `${CATEGORY}?color=4`,
+        skus: range(2, 48, 2),
+        chips: ["Colour: Black"],
+        currentPage: 1,
+      });
+      await expect(results).not.toHaveAttribute("data-pending", "");
+      await expect(black).toHaveAttribute("aria-current", "true");
+      expect(await gridsShown()).toEqual(["24 cards"]);
+    });
+  }
+
+  // #577, D-188: a filtered view opened from another page shows its placeholder, which
+  // keeps the chips' row free, so the grid is already where the chips will push it.
+  // Also for a category visited before, which the router keeps hidden with its listing (#778).
+  for (const [name, visited] of [
+    ["a filtered view opened from another page", false],
+    ["a filtered view of a category visited before, opened from another page", true],
+  ] as const) {
+    test(`${name} reserves the chips' row in its placeholder`, async ({ page }) => {
+      await page.goto("/default/e2e/reveal-links.test");
+      await page.waitForLoadState("networkidle");
+      if (visited) {
+        const category = page.getByRole("link", { name: "Open a category" });
+        await hydrated(category);
+        await category.click();
+        await expect(grid(page).locator('[data-slot="product-card"]')).toHaveCount(24);
+        await expect(panel(page).getByRole("link", { name: /^Black\b/ })).toBeVisible();
+        await page.goBack();
+      }
+      const link = page.getByRole("link", { name: "Open a filtered category" });
+      await hydrated(link);
+      // The hover prefetches the category's frame, which the placeholder stands in (D-219).
+      const prefetched = trackRequests(page);
+      await link.hover();
+      await prefetched();
+      let held = 0;
+      await instant(page, async () => {
+        await link.dispatchEvent("click");
+        await page.waitForURL((url) => url.search === "?color=4");
+        const placeholder = page
+          .locator('div[aria-busy="true"][data-slot="product-grid"]')
+          .filter({ visible: true });
+        await expect(placeholder).toBeVisible();
+        await expect(
+          page.locator('[data-slot="active-filters-space"]').filter({ visible: true }),
+        ).toBeVisible();
+        held = await shownGridTop(placeholder);
+      });
+      await expect(chips(page)).toHaveText(["Colour: Black"]);
+      await expect(grid(page)).toHaveJSProperty("tagName", "UL");
+      const loaded = await shownGridTop(grid(page).and(page.locator("ul")));
+      expect(
+        Math.abs(loaded - held),
+        `the grid's top: ${held} px held, ${loaded} px loaded`,
+      ).toBeLessThanOrEqual(1);
+    });
+  }
 
   // Navigation between two categories (#296). Since #553 (D-193) the category's frame is written in
   // place with no boundary, so the route's App Shell holds no frame: a click whose link had only the

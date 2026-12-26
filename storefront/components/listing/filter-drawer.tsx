@@ -69,6 +69,7 @@ export function FilterDrawer({
   if (facets.length === 0) return null;
   const active = Object.values(params.filters).reduce((sum, values) => sum + values.length, 0);
   const count = formatNumber(totalCount, locale);
+  const cleared = clearFilters(params);
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger
@@ -97,7 +98,8 @@ export function FilterDrawer({
         <SheetFooter className="mt-0 flex-row flex-wrap gap-2 border-t px-4 py-3">
           {active > 0 ? (
             <ListingLink
-              href={buildListingUrl(path, clearFilters(params), query)}
+              href={buildListingUrl(path, cleared, query)}
+              params={cleared}
               data-slot="filter-drawer-clear"
               className={buttonVariants({ variant: "outline" })}
             >
