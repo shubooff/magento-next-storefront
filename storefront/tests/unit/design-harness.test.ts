@@ -36,12 +36,35 @@ import { END_STATES } from "@/tests/design/interactions/end-states";
 import { animationEasing, motionFailures, splitList } from "@/tests/design/interactions/motion";
 import { applyBlocks, generateBlocks, rem } from "@/scripts/design-tokens.mjs";
 import { magentoBoards, summarise } from "@/scripts/design.mjs";
-import { sourceHash, sourcesOf, withDefaults } from "@/scripts/design/canvas.mjs";
+import {
+  openBoard,
+  sourceHash,
+  sourcesOf,
+  withDefaults,
+  withoutAnimations,
+} from "@/scripts/design/canvas.mjs";
 
 // The design-to-code harness's own logic (spec 11; DS-5): colour normalisation, the layout and pixel
 // comparisons, the token generator, the source and manifest checks, the font reader and the summary.
 // The browser half (export, tests) runs in the Docker browser through pnpm design:export and
 // pnpm test:design.
+
+describe("openBoard", () => {
+  it("turns animations off before the board is loaded (#776)", async () => {
+    const steps: unknown[] = [];
+    const stop = new Error("loaded");
+    const page = {
+      on: () => {},
+      addInitScript: async (script: unknown) => void steps.push(script),
+      goto: async () => {
+        steps.push("goto");
+        throw stop;
+      },
+    };
+    await expect(openBoard(page as never, "http://localhost", "Any.dc.html")).rejects.toBe(stop);
+    expect(steps).toEqual([withoutAnimations, "goto"]);
+  });
+});
 
 describe("connectOptions", () => {
   afterEach(() => {
