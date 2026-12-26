@@ -296,6 +296,29 @@ for (const [name, listing, href] of [
     );
     expect(between.map((frame) => describeFrame(frame))).toEqual([]);
     await expect(box.locator("picture img")).not.toHaveClass(/opacity-0/);
+
+    // Back: the listing as it was, the card with its picture in its place, and no second transition
+    // (only a card's click starts one).
+    await page.goBack();
+    await page.waitForURL((url) => url.pathname + url.search === listing);
+    const picture = page
+      .locator(`article[data-slot="product-card"]:has(a[href="${href}"])`)
+      .filter({ visible: true })
+      .first()
+      .locator('[data-slot="product-card-image"]');
+    await expect(picture).toBeInViewport();
+    await expect(picture.locator("picture img")).toHaveJSProperty("complete", true);
+    await expect(picture.locator("picture img")).toHaveCSS("opacity", "1");
+    expect(
+      await page.evaluate(() => (window as unknown as { __transitions: number }).__transitions),
+    ).toBe(1);
+    // And forward again, by the browser: the product in the colour the card had, without one either.
+    await page.goForward();
+    await page.waitForURL((url) => url.pathname + url.search === href);
+    await expect(box.locator("picture img").first()).toBeVisible();
+    expect(
+      await page.evaluate(() => (window as unknown as { __transitions: number }).__transitions),
+    ).toBe(1);
   });
 }
 
